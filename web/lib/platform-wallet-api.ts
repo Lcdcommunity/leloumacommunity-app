@@ -1,5 +1,9 @@
 // web/lib/platform-wallet-api.ts
 //
+// v1.1 — CommissionOptions.antennas[] : `currency` (devise UNIQUE de l'antenne, utilisée pour
+//   le virement) et `accepted` (false = devise non acceptée par la plateforme). Champs
+//   facultatifs : rétro-compatible avec l'ancien backend.
+//
 // v1.0 — Client API du wallet plateforme (Grand Chef) et des virements de commission.
 //   Fichier isolé : aucune route existante n'est touchée. Les montants arrivent en
 //   chaînes décimales ("120.50") pour ne jamais passer par un flottant côté serveur.
@@ -43,6 +47,10 @@ export type CommissionOptions = {
     name: string;
     city: string | null;
     associationName: string;
+    /** Devise unique de l'antenne : c'est celle du virement de commission. */
+    currency?: CurrencyCode;
+    /** false = la plateforme n'accepte pas cette devise (virement impossible). */
+    accepted?: boolean;
     balances: Array<{ currency: CurrencyCode; balance: string; reserved: string; available: string }>;
   }>;
 };

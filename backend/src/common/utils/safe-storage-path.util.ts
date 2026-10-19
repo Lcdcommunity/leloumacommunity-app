@@ -1,4 +1,9 @@
-// backend/src/common/utils/safe-storage-path.util.ts
+//backend/src/common/utils/safe-storage-path.util.ts
+//
+// v1.1 — 🔥 CORRIGÉ (sécurité) : `.svg` / `.svgz` ajoutés aux extensions
+//   interdites. Un SVG peut embarquer du JavaScript et s'exécute lorsqu'il est
+//   ouvert directement (servi par /static sous l'origine de l'API). Les
+//   avatars n'acceptent déjà que JPG/PNG/WEBP/GIF ; aucun écran n'envoie de SVG.
 //
 // v1.0 — 🔥 NOUVEAU (correctif sécurité) : utilitaire isolé d'assainissement des
 //   chemins de stockage. Avant, `folder` (champ libre du formulaire multipart de
@@ -14,6 +19,7 @@ import { extname, resolve, sep } from 'path';
 /** Extensions exécutables / interprétables par un navigateur ou un serveur. */
 const FORBIDDEN_EXTENSIONS = new Set([
   '.html', '.htm', '.xhtml', '.shtml', '.mhtml',
+  '.svg', '.svgz',
   '.js', '.mjs', '.cjs',
   '.php', '.phtml', '.phar',
   '.sh', '.bash', '.bat', '.cmd', '.ps1',

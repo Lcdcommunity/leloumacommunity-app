@@ -1,4 +1,13 @@
-// backend/src/modules/events/events.service.ts
+//backend/src/modules/events/events.service.ts
+//
+// v1.2 — 🔥 CORRIGÉ (cloisonnement multi-tenant) : createEvent / updateEvent
+//   rattachaient `antennaIds` (super admin), `memberIds` (invités) et
+//   `coverImageId` tels que reçus, sans vérifier qu'ils appartiennent à
+//   l'association de l'appelant : un super admin connaissant l'identifiant
+//   d'une antenne d'une AUTRE association pouvait y publier son événement, et
+//   inviter (notifier / pousser) des membres d'ailleurs. Nouveau contrôle
+//   assertRefsInAssociation() : 400 si un identifiant ne vient pas de
+//   l'association. Aucun changement pour les usages normaux.
 //
 // v1.1 — 🔥 CORRIGÉ (périmètre des ANTENNA_ADMIN) : l'antenne d'un admin
 //   d'antenne était déduite de son adhésion principale (Membership). Or les
@@ -13,7 +22,7 @@
 //   événements de toutes ses antennes ; à la création il peut cibler un
 //   sous-ensemble de ses antennes via antennaIds, sinon toutes.
 //
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateEventDto, UpdateEventDto, RegisterAttendanceDto } from './dto/event.dto';
 import { EventStatus, UserRole, Prisma, EventType, AttendanceStatus, NotificationType } from '@prisma/client';
@@ -44,6 +53,39 @@ export class EventsService {
       select: { antennaId: true },
     });
     return membership ? [membership.antennaId] : [];
+  }
+
+  /**
+   * Vérifie que les antennes, membres invités et image de couverture fournis
+   * appartiennent bien à l'association de l'appelant (cloisonnement strict).
+   */
+  private async assertRefsInAssociation(
+    associationId: string,
+    refs: { antennaIds?: string[]; memberIds?: string[]; coverImageId?: string | null },
+  ): Promise<void> {
+    const antennaIds = Array.from(new Set(refs.antennaIds ?? []));
+    if (antennaIds.length > 0) {
+      const n = await this.prisma.antenna.count({ where: { id: { in: antennaIds }, associationId } });
+      if (n !== antennaIds.length) {
+        throw new BadRequestException('Une ou plusieurs antennes sont introuvables dans votre association.');
+      }
+    }
+
+    const memberIds = Array.from(new Set(refs.memberIds ?? []));
+    if (memberIds.length > 0) {
+      const n = await this.prisma.user.count({ where: { id: { in: memberIds }, associationId } });
+      if (n !== memberIds.length) {
+        throw new BadRequestException('Un ou plusieurs membres invités sont introuvables dans votre association.');
+      }
+    }
+
+    if (refs.coverImageId) {
+      const asset = await this.prisma.fileAsset.findFirst({
+        where: { id: refs.coverImageId, associationId },
+        select: { id: true },
+      });
+      if (!asset) throw new BadRequestException('Image de couverture introuvable.');
+    }
   }
 
   // ==========================================
@@ -158,6 +200,12 @@ export class EventsService {
 
     if (!user) throw new NotFoundException("Utilisateur introuvable");
 
+    await this.assertRefsInAssociation(associationId, {
+      antennaIds: dto.antennaIds,
+      memberIds: dto.memberIds,
+      coverImageId: dto.coverImageId,
+    });
+
     let connectAntennas = [];
     if (user.role === UserRole.SUPER_ADMIN && dto.antennaIds && dto.antennaIds.length > 0) {
       connectAntennas = dto.antennaIds.map(id => ({ id }));
@@ -229,6 +277,12 @@ export class EventsService {
         throw new ForbiddenException("Vous n'avez pas le droit de modifier cet événement");
       }
     }
+
+    await this.assertRefsInAssociation(associationId, {
+      antennaIds: dto.antennaIds,
+      memberIds: dto.memberIds,
+      coverImageId: dto.coverImageId,
+    });
 
     const updateData: Prisma.EventUpdateInput = {
       title: dto.title,

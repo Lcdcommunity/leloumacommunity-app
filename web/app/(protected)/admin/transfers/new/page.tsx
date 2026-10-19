@@ -1,9 +1,14 @@
 // web/app/(protected)/admin/transfers/new/page.tsx
+//
+// v1.1 — 🔒 AJOUTÉ : affichage du solde disponible de l'antenne expéditrice
+//   (dans sa devise, choisie automatiquement) et blocage de l'envoi si le
+//   montant le dépasse (le backend refuse de toute façon : plafond de solde).
+//
 'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { api, type MyTransferAntenna } from '@/lib/api-client';
+import { api, type MyTransferAntenna, type TransferSenderInfo } from '@/lib/api-client';
 
 type DestAntenna = { id: string; name: string; defaultCurrency: string; city?: string | null };
 
@@ -37,6 +42,7 @@ export default function NewTransferPage() {
   const [notes, setNotes]           = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError]           = useState('');
+  const [senderInfo, setSenderInfo] = useState<TransferSenderInfo | null>(null);
 
   // Charge les antennes que l'admin gère
   useEffect(() => {
@@ -66,15 +72,37 @@ export default function NewTransferPage() {
     return () => { cancelled = true; };
   }, [senderAntennaId]);
 
+  // Solde disponible de l'antenne expéditrice (plafond de solde)
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      if (!senderAntennaId) {
+        if (!cancelled) setSenderInfo(null);
+        return;
+      }
+      try {
+        const info = await api.getTransferSenderInfo(senderAntennaId);
+        if (!cancelled) setSenderInfo(info);
+      } catch {
+        if (!cancelled) setSenderInfo(null);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [senderAntennaId]);
+
   const sender      = myAntennas.find(a => a.id === senderAntennaId);
+  const capActive   = !!senderInfo && senderInfo.balanceCheckEnabled !== false && typeof senderInfo.availableBalance === 'number';
+  const available   = capActive ? Math.max(0, senderInfo!.availableBalance as number) : null;
+  const overBalance = available !== null && +sendAmt > available;
   const dest         = dests.find(d => d.id === destId);
   const hasMultiple  = myAntennas.length > 1;
-  const btnEnabled   = !submitting && !!senderAntennaId && !!destId && !!sendAmt && !!recvAmt && +sendAmt > 0 && +recvAmt > 0;
+  const btnEnabled   = !submitting && !overBalance && !!senderAntennaId && !!destId && !!sendAmt && !!recvAmt && +sendAmt > 0 && +recvAmt > 0;
 
   const handleSubmit = async () => {
     if (!senderAntennaId) { setError('Sélectionnez une antenne expéditrice.'); return; }
     if (!destId || !sendAmt || !recvAmt) { setError('Tous les champs sont obligatoires.'); return; }
     if (+sendAmt <= 0 || +recvAmt <= 0)  { setError('Les montants doivent être positifs.'); return; }
+    if (overBalance) { setError('Le montant dépasse le solde disponible de votre antenne.'); return; }
     setError('');
     setSubmitting(true);
     try {
@@ -202,6 +230,16 @@ export default function NewTransferPage() {
                   {sender ? (SYM[sender.defaultCurrency] ?? sender.defaultCurrency) : ''}
                 </span>
               </div>
+              {available !== null && sender && (
+                <p style={{ margin: '6px 0 0', fontSize: '.75rem', fontWeight: 600,
+                            color: overBalance ? '#DC2626' : '#64748B' }}>
+                  {overBalance ? 'Dépasse le solde disponible : ' : 'Solde disponible : '}
+                  {available.toLocaleString('fr-FR')} {SYM[sender.defaultCurrency] ?? sender.defaultCurrency}
+                  {!!senderInfo?.pendingOut && senderInfo.pendingOut > 0
+                    ? ` (dont ${senderInfo.pendingOut.toLocaleString('fr-FR')} déjà en attente)`
+                    : ''}
+                </p>
+              )}
             </div>
 
             <div>

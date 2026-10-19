@@ -1,13 +1,19 @@
 //web/components/layout/AppShell.tsx
-'use client'; // ⚡ Indispensable pour les hooks et les timers
+//
+// v1.1 — 🔒 REFACTOR (déconnexion automatique) : la logique d'inactivité était
+//   copiée ici en dur (15 min, un setTimeout recréé à chaque mousemove, activité
+//   non partagée entre onglets). Elle vit maintenant dans hooks/useIdleTimeout.ts
+//   via <IdleLogoutGuard /> : durée configurable (NEXT_PUBLIC_IDLE_TIMEOUT_MINUTES),
+//   avertissement avant déconnexion, activité partagée entre onglets. Le reste
+//   du composant (mise en page) est inchangé.
+//
+'use client';
 
-import React, { useEffect, useRef, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import React from 'react';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { MobileNav } from './MobileNav';
-import { api } from '../../lib/api-client';
-import { clearAuthState } from '../../lib/auth-store';
+import { IdleLogoutGuard } from '../auth/IdleLogoutGuard';
 
 type AppShellProps = {
   title: string;
@@ -18,109 +24,6 @@ export function AppShell({
   title,
   children,
 }: AppShellProps) {
-  const router = useRouter();
-
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  // 🔥 CORRIGÉ : Date.now() appelé directement pendant le rendu pour
-  // initialiser le ref déclenchait l'erreur ESLint react-hooks/purity
-  // ("Cannot call impure function during render"). Initialisé à 0 à la
-  // place : resetTimer() (appelé en tout premier dans le useEffect
-  // ci-dessous, avant tout listener) écrase immédiatement cette valeur
-  // avec Date.now() au montage — la valeur initiale n'est donc jamais
-  // réellement lue ni utilisée, ce changement est sans effet sur le
-  // comportement.
-  const lastActivityRef = useRef<number>(0);
-
-  const TIMEOUT_IN_MS = 15 * 60 * 1000; // 15 minutes
-
-  const logoutUser = useCallback(async () => {
-    try {
-      await api.logout();
-    } catch (error) {
-      console.warn('Déconnexion forcée par inactivité.', error);
-    } finally {
-      clearAuthState();
-      router.push('/login?reason=idle');
-    }
-  }, [router]);
-
-  const resetTimer = useCallback(() => {
-    lastActivityRef.current = Date.now();
-
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
-
-    timerRef.current = setTimeout(() => {
-      void logoutUser();
-    }, TIMEOUT_IN_MS);
-  }, [logoutUser, TIMEOUT_IN_MS]);
-
-  const checkInactivityOnResume = useCallback(() => {
-    // ⚡ Vérifie si l'utilisateur revient après verrouillage / veille
-    if (document.visibilityState !== 'visible') {
-      return;
-    }
-
-    const now = Date.now();
-    const elapsed = now - lastActivityRef.current;
-
-    if (elapsed >= TIMEOUT_IN_MS) {
-      void logoutUser();
-      return;
-    }
-
-    const remaining = TIMEOUT_IN_MS - elapsed;
-
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
-
-    timerRef.current = setTimeout(() => {
-      void logoutUser();
-    }, remaining);
-  }, [logoutUser, TIMEOUT_IN_MS]);
-
-  useEffect(() => {
-    const events: Array<keyof DocumentEventMap> = [
-      'mousedown',
-      'mousemove',
-      'keypress',
-      'scroll',
-      'touchstart',
-      'click',
-    ];
-
-    // Initialisation
-    resetTimer();
-
-    // Écouteurs d'activité
-    events.forEach((event) => {
-      document.addEventListener(event, resetTimer);
-    });
-
-    // ⚡ Mobile / reprise après verrouillage écran
-    document.addEventListener(
-      'visibilitychange',
-      checkInactivityOnResume
-    );
-
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-
-      events.forEach((event) => {
-        document.removeEventListener(event, resetTimer);
-      });
-
-      document.removeEventListener(
-        'visibilitychange',
-        checkInactivityOnResume
-      );
-    };
-  }, [resetTimer, checkInactivityOnResume]);
-
   return (
     <>
       <style>{`
@@ -185,6 +88,7 @@ export function AppShell({
       </div>
 
       <MobileNav />
+      <IdleLogoutGuard />
     </>
   );
 }

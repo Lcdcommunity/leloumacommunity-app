@@ -1,4 +1,9 @@
-/////// backend/src/modules/elections/elections.controller.ts
+//backend/src/modules/elections/elections.controller.ts
+//
+// v1.1 — 🔥 CORRIGÉ (confidentialité) : le rôle de l'appelant est transmis à
+//   getLiveResults() pour ne renvoyer l'e-mail / la sous-préfecture des
+//   candidats qu'aux administrateurs (cf. elections.service.ts v1.1).
+//
 import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
 import { ElectionsService } from './elections.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -46,6 +51,6 @@ export class ElectionsController {
     @CurrentUser() user: AuthUser,
     @Param('id') electionId: string
   ) {
-    return this.service.getLiveResults(electionId, user.associationId);
+    return this.service.getLiveResults(electionId, user.associationId, user.role);
   }
 }

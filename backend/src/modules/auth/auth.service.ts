@@ -1,6 +1,27 @@
-// backend/src/modules/auth/auth.service.ts
+//backend/src/modules/auth/auth.service.ts
+//
+// v1.2 — 🔒 AJOUTÉ (sécurité) : blocage temporaire du compte après N échecs de
+//   connexion (défaut 5). Utilise les colonnes DÉJÀ présentes de
+//   UserSecuritySetting (failedLoginCount, lastFailedLoginAt, lockedUntil) :
+//   aucune migration. Paramètres (variables d'environnement, tous facultatifs) :
+//   LOGIN_MAX_FAILED_ATTEMPTS (5), LOGIN_LOCK_MINUTES (15),
+//   LOGIN_FAILURE_WINDOW_MINUTES (15 : des échecs plus anciens ne comptent plus),
+//   LOGIN_LOCKOUT_ENABLED=false (coupe-circuit). Compte bloqué ⇒ HTTP 429 avec
+//   le délai restant. Le compteur est remis à zéro à la première connexion
+//   réussie et à la réinitialisation du mot de passe (qui débloque aussi le
+//   compte). Pendant le blocage les tentatives ne sont plus comparées au mot de
+//   passe et ne prolongent pas le blocage.
+//
+// v1.1 — 🔥 CORRIGÉ (sécurité) : login() répondait immédiatement quand l'e-mail
+//   n'existait pas, mais passait ~250 ms dans bcrypt quand il existait : en
+//   mesurant le temps de réponse, on pouvait lister les adresses e-mail
+//   inscrites. Si l'utilisateur est introuvable, une comparaison bcrypt factice
+//   (même coût) est exécutée avant de répondre « Identifiants invalides ».
+//
 import {
   BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -21,6 +42,16 @@ import { NotificationType } from '@prisma/client';
 
 @Injectable()
 export class AuthService {
+  /** Hash factice (coût 12, comme les mots de passe réels) pour égaliser les temps de réponse. */
+  private dummyHashPromise: Promise<string> | null = null;
+
+  private getDummyHash(): Promise<string> {
+    if (!this.dummyHashPromise) {
+      this.dummyHashPromise = bcrypt.hash(randomBytes(16).toString('hex'), 12);
+    }
+    return this.dummyHashPromise;
+  }
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
@@ -128,6 +159,79 @@ export class AuthService {
     };
   }
 
+  // ── Blocage après échecs de connexion ─────────────────────────────────────
+  private envInt(name: string, fallback: number, min: number, max: number): number {
+    const raw = Number(this.config.get<string>(name));
+    if (!Number.isFinite(raw) || raw < min) return fallback;
+    return Math.min(Math.floor(raw), max);
+  }
+
+  private get lockoutEnabled(): boolean {
+    return String(this.config.get<string>('LOGIN_LOCKOUT_ENABLED') ?? 'true').toLowerCase() !== 'false';
+  }
+
+  private get lockoutPolicy() {
+    return {
+      maxAttempts: this.envInt('LOGIN_MAX_FAILED_ATTEMPTS', 5, 1, 100),
+      lockMs: this.envInt('LOGIN_LOCK_MINUTES', 15, 1, 24 * 60) * 60_000,
+      windowMs: this.envInt('LOGIN_FAILURE_WINDOW_MINUTES', 15, 1, 24 * 60) * 60_000,
+    };
+  }
+
+  private lockedException(lockedUntil: Date): HttpException {
+    const minutes = Math.max(1, Math.ceil((lockedUntil.getTime() - Date.now()) / 60_000));
+    return new HttpException(
+      `Trop de tentatives de connexion échouées. Compte bloqué temporairement : réessaie dans ${minutes} minute${minutes > 1 ? 's' : ''}, ou réinitialise ton mot de passe.`,
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
+  }
+
+  /**
+   * Enregistre un échec de connexion. Retourne la date de fin de blocage si ce
+   * échec vient de déclencher le blocage, sinon null.
+   */
+  private async registerFailedLogin(
+    userId: string,
+    current: { lastFailedLoginAt: Date | null; lockedUntil: Date | null } | null,
+  ): Promise<Date | null> {
+    const { maxAttempts, lockMs, windowMs } = this.lockoutPolicy;
+    const now = new Date();
+
+    const lockExpired = !!current?.lockedUntil && current.lockedUntil <= now;
+    const stale =
+      !current?.lastFailedLoginAt || now.getTime() - current.lastFailedLoginAt.getTime() > windowMs;
+
+    const row = await this.prisma.userSecuritySetting.upsert({
+      where: { userId },
+      create: { userId, failedLoginCount: 1, lastFailedLoginAt: now },
+      update:
+        stale || lockExpired
+          ? { failedLoginCount: 1, lastFailedLoginAt: now, lockedUntil: null }
+          : { failedLoginCount: { increment: 1 }, lastFailedLoginAt: now },
+    });
+
+    if (row.failedLoginCount >= maxAttempts) {
+      const lockedUntil = new Date(now.getTime() + lockMs);
+      await this.prisma.userSecuritySetting.update({
+        where: { userId },
+        data: { lockedUntil },
+      });
+      console.warn(`[Auth-Lockout] Compte ${userId} bloqué jusqu'à ${lockedUntil.toISOString()} (${row.failedLoginCount} échecs).`);
+      return lockedUntil;
+    }
+    return null;
+  }
+
+  private async clearFailedLogins(userId: string): Promise<void> {
+    await this.prisma.userSecuritySetting.updateMany({
+      where: {
+        userId,
+        OR: [{ failedLoginCount: { gt: 0 } }, { lockedUntil: { not: null } }],
+      },
+      data: { failedLoginCount: 0, lockedUntil: null, lastFailedLoginAt: null },
+    });
+  }
+
   /**
    * Connexion sécurisée avec barrière anti-spoofing intelligente
    */
@@ -139,29 +243,55 @@ export class AuthService {
       where: { email: dto.email.toLowerCase().trim() },
     });
 
-    // 1. Vérification existence utilisateur
+    // 1. Vérification existence utilisateur (temps de réponse égalisé : une
+    //    comparaison bcrypt factice est faite même si l'e-mail est inconnu)
     if (!user) {
+      await bcrypt.compare(dto.password, await this.getDummyHash());
       throw new UnauthorizedException('Identifiants invalides');
     }
 
-    // 2. Vérification mot de passe
+    // 2. 🔒 Compte temporairement bloqué ? (trop d'échecs récents)
+    const lockoutEnabled = this.lockoutEnabled;
+    const security = lockoutEnabled
+      ? await this.prisma.userSecuritySetting.findUnique({
+          where: { userId: user.id },
+          select: { failedLoginCount: true, lastFailedLoginAt: true, lockedUntil: true },
+        })
+      : null;
+
+    if (security?.lockedUntil && security.lockedUntil > new Date()) {
+      throw this.lockedException(security.lockedUntil);
+    }
+
+    // 3. Vérification mot de passe
     const isPasswordValid = await bcrypt.compare(
       dto.password,
       user.passwordHash,
     );
 
     if (!isPasswordValid) {
+      if (lockoutEnabled) {
+        const lockedUntil = await this.registerFailedLogin(user.id, security).catch((e) => {
+          console.error('[Auth-Lockout] enregistrement impossible', e);
+          return null;
+        });
+        if (lockedUntil) throw this.lockedException(lockedUntil);
+      }
       throw new UnauthorizedException('Identifiants invalides');
     }
 
-    // 3. Vérification statut du compte
+    if (lockoutEnabled && security && (security.failedLoginCount > 0 || security.lockedUntil)) {
+      await this.clearFailedLogins(user.id).catch(() => undefined);
+    }
+
+    // 4. Vérification statut du compte
     if (user.status !== 'ACTIVE') {
       throw new UnauthorizedException(
         "Votre compte n'est pas actif ou en attente de validation.",
       );
     }
 
-    // 4. 🔒 Association active + verrouillage de domaine (multi-tenant).
+    // 5. 🔒 Association active + verrouillage de domaine (multi-tenant).
     // SYSTEM_ADMIN est exempté : il opère au niveau plateforme, pas rattaché
     // à une seule instance.
     if (user.role !== 'SYSTEM_ADMIN' && user.associationId) {
@@ -192,7 +322,7 @@ export class AuthService {
       }
     }
 
-    // 5. Génération des tokens
+    // 6. Génération des tokens
     const tokens = await this.tokens.issueLoginTokens(
       {
         id: user.id,
@@ -342,6 +472,13 @@ export class AuthService {
       await tx.refreshTokenSession.updateMany({
         where: { userId: record.userId, revokedAt: null },
         data: { revokedAt: new Date() },
+      });
+
+      // Le mot de passe vient d'être réinitialisé via un lien reçu par e-mail :
+      // on lève le blocage éventuel (échecs de connexion).
+      await tx.userSecuritySetting.updateMany({
+        where: { userId: record.userId },
+        data: { failedLoginCount: 0, lockedUntil: null, lastFailedLoginAt: null },
       });
     });
 

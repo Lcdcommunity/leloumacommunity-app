@@ -1,4 +1,12 @@
-// backend/src/main.ts
+//backend/src/main.ts
+//
+// v1.4 — 🔥 AJOUT (sécurité / robustesse) : (1) en-têtes de sécurité sur toutes
+//   les réponses (middleware isolé common/middleware/security-headers, coupe-
+//   circuit SECURITY_HEADERS_ENABLED=false) ; (2) plafond/normalisation globale
+//   de ?page et ?pageSize (common/middleware/pagination-guard, MAX_PAGE_SIZE) ;
+//   (3) /static : tout fichier « actif » (.svg, .html, .xml, .js…) déjà présent
+//   sur le disque est servi en téléchargement + sandbox, et X-Content-Type-
+//   Options: nosniff partout. Aucun changement de route ni de contrat d'API.
 //
 // v1.1 — 🔥 CORRIGÉ (sécurité / fiabilité) :
 //   • CORS : `hostname.endsWith('leloumacommunity.com')` acceptait aussi
@@ -30,6 +38,8 @@ import * as express from 'express';
 import cookieParser = require('cookie-parser');
 import { AppModule } from './app.module';
 import { PrismaService } from './prisma/prisma.service';
+import { paginationGuard } from './common/middleware/pagination-guard.middleware';
+import { securityHeaders, staticFileHeaders } from './common/middleware/security-headers.middleware';
 
 // VAPID (push notifications)
 import { configureVapid } from './config/vapid.config';
@@ -170,9 +180,11 @@ async function bootstrap() {
   app.setGlobalPrefix('api'); 
 
   // Middlewares
+  app.use(securityHeaders);
   app.use(cookieParser());
   app.use(json({ limit: '10mb' }));
   app.use(urlencoded({ extended: true, limit: '10mb' }));
+  app.use(paginationGuard);
 
   const allowedOrigins = getAllowedOrigins();
   console.log('🌍 CORS ORIGINS:', allowedOrigins);
@@ -260,6 +272,7 @@ async function bootstrap() {
     '/static',
     express.static(
       path.resolve(process.env.LOCAL_UPLOAD_DIR || './uploads'),
+      { setHeaders: (res, filePath) => staticFileHeaders(res as any, filePath) },
     ),
   );
 

@@ -1,4 +1,15 @@
-// web/lib/api-client.ts
+//web/lib/api-client.ts
+//
+// v1.3 — 🔒 TransferSenderInfo : champs facultatifs balance / pendingOut /
+//   availableBalance / balanceCheckEnabled (plafond de solde des virements).
+//
+// v1.2 — 🔥 NETTOYAGE (cohérence front/back) : suppression de 3 fonctions qui
+//   appelaient des routes INEXISTANTES côté backend et qu'aucun écran
+//   n'utilise : runContributionProjection (POST /admin/projections/
+//   contributions), updateAntennaExpense (PATCH /admin/expenses/:id) et
+//   updateAntennaDocument (PATCH /admin/documents/:id). Toute future utilisation
+//   aurait renvoyé un 404 ; mieux vaut qu'elles n'existent pas. Aucun autre
+//   changement.
 //
 // v1.1 — 🔥 SÉCURITÉ : updateMyPassword(currentPassword, password) envoie
 //   désormais le mot de passe actuel (exigé par PATCH /users/me/password).
@@ -15,7 +26,7 @@ import type { ApiListResponse } from '../types/api';
 import type { Antenna } from '../types/antenna';
 import type { AuditItem } from '../types/audit';
 import type { Association } from '../types/association';
-import type { AntennaDashboardStats, ProjectionResult } from '../types/stats';
+import type { AntennaDashboardStats } from '../types/stats';
 import type { Election, PositionResult, ElectionPosition, ElectionCandidate } from '../types/election';
 
 import { http } from './http';
@@ -193,6 +204,14 @@ export interface TransferSenderInfo {
   antennaId: string;
   antennaName: string;
   currency: string;
+  /** Solde de l'antenne dans sa devise (ledger). */
+  balance?: number;
+  /** Total des virements déjà envoyés et encore en attente de validation. */
+  pendingOut?: number;
+  /** Montant maximum virable (solde − en attente − réserve). */
+  availableBalance?: number;
+  /** false = le plafond de solde est désactivé pour cette association. */
+  balanceCheckEnabled?: boolean;
 }
 export interface MyTransferAntenna {
   id: string;
@@ -1018,14 +1037,6 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
   deleteMyContribution: (id: string) =>
     http(`/member/contributions/${id}`, { method: 'DELETE' }),
 
-  runContributionProjection: (body: {
-    expectedMembersPaying: number;
-    averageContribution: number;
-    currency?: string;
-    periodLabel?: string;
-  }) =>
-    http<ProjectionResult, typeof body>('/admin/projections/contributions', { method: 'POST', body }),
-
   // ==========================================
   // DÉPENSES (EXPENSES)
   // ==========================================
@@ -1049,17 +1060,6 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
     proofFileId?: string | null;
   }) =>
     http<Expense, typeof body>('/admin/expenses', { method: 'POST', body }),
-
-  updateAntennaExpense: (id: string, body: Partial<{
-    amount: number;
-    category: string;
-    title: string;
-    description: string;
-    expenseDate: string;
-    paymentMethod: string;
-    proofFileId: string | null;
-  }>) =>
-    http<Expense, typeof body>(`/admin/expenses/${id}`, { method: 'PATCH', body }),
 
   deleteAntennaExpense: (id: string) =>
     http(`/admin/expenses/${id}`, { method: 'DELETE' }),
@@ -1304,9 +1304,6 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
     antennaId?: string;
   }) =>
     http<DocumentItem, typeof body>('/admin/documents', { method: 'POST', body }),
-
-  updateAntennaDocument: (id: string, body: Partial<DocumentItem>) =>
-    http<DocumentItem, Partial<DocumentItem>>(`/admin/documents/${id}`, { method: 'PATCH', body }),
 
   deleteAntennaDocument: (id: string) =>
     http(`/admin/documents/${id}`, { method: 'DELETE' }),

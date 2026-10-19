@@ -2,6 +2,7 @@
 //
 // Wallet plateforme + virements de commission : rôles, DTO, solde signé, cycle de vie complet
 // (création → validation / refus / annulation), atomicité, double validation, idempotence.
+// v1.1 — devise automatique : celle de l'antenne (Antenna.defaultCurrency), jamais choisie par le client.
 // Base simulée en mémoire avec ROLLBACK des transactions (pas de moteur Prisma requis).
 import 'reflect-metadata';
 import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
@@ -153,7 +154,7 @@ function makeDb(seed: { ledger?: any[]; assignments?: any[]; settings?: any } = 
   return db;
 }
 
-const ANT = { id: 'an1', name: 'Antenne Paris', city: 'Paris', associationId: 'as1', association: { name: 'Association Un' }, isActive: true };
+const ANT = { id: 'an1', name: 'Antenne Paris', city: 'Paris', defaultCurrency: 'EUR', associationId: 'as1', association: { name: 'Association Un' }, isActive: true };
 const assign = (userId: string, antenna: any = ANT) => ({ adminUserId: userId, antennaId: antenna.id, isActive: true, antenna });
 const ledger = (type: LedgerEntryType, amount: number, currency = 'EUR', antennaId = 'an1') => ({ id: `l-${Math.random()}`, associationId: 'as1', antennaId, type, amount: D(amount), currency });
 
@@ -228,6 +229,7 @@ describe('DTO', () => {
   const errs = async (cls: any, o: object) => (await validate(plainToInstance(cls, o), pipe)).map((e) => e.property);
   it('création : devise en minuscules acceptée, 3 décimales / négatif / champ inconnu refusés', async () => {
     expect(await errs(CreatePlatformTransferDto, { currency: 'eur', amount: 10 })).toEqual([]);
+    expect(await errs(CreatePlatformTransferDto, { amount: 10 })).toEqual([]); // devise facultative : celle de l'antenne
     expect(await errs(CreatePlatformTransferDto, { currency: 'EUR', amount: 10.123 })).toContain('amount');
     expect(await errs(CreatePlatformTransferDto, { currency: 'EUR', amount: -3 })).toContain('amount');
     expect(await errs(CreatePlatformTransferDto, { currency: 'EUR', amount: 1e15 })).toContain('amount');
@@ -268,9 +270,30 @@ describe('Création par l’admin d’antenne', () => {
     await expect(transfers.create(antennaAdmin, dto({ amount: 30 }))).resolves.toBeDefined(); // 70 + 30 = 100 : pile le solde
   });
 
-  it('le solde d’une devise ne couvre pas une autre devise', async () => {
-    const { transfers } = make({ ledger: [ledger('CONTRIBUTION_IN', 1000, 'EUR')] });
-    await expect(transfers.create(antennaAdmin, dto({ currency: 'XOF', amount: 1 }))).rejects.toThrow(/Solde insuffisant/);
+  it('le solde d’une devise ne couvre pas une autre devise (antenne en XOF, solde en EUR)', async () => {
+    const usa = { ...ANT, defaultCurrency: 'XOF' };
+    const { transfers } = make({ ledger: [ledger('CONTRIBUTION_IN', 1000, 'EUR')], assignments: [assign('u-admin', usa)] });
+    await expect(transfers.create(antennaAdmin, { amount: 1 } as any)).rejects.toThrow(/Solde insuffisant/);
+  });
+
+  it('devise AUTOMATIQUE : celle de l’antenne, sans la fournir ; créditée au wallet dans cette devise', async () => {
+    const usa = { ...ANT, id: 'an-us', name: 'Antenne USA', defaultCurrency: 'USD' };
+    const { transfers, state } = make({
+      ledger: [ledger('CONTRIBUTION_IN', 500, 'USD', 'an-us')],
+      assignments: [assign('u-admin', usa)],
+    });
+    const t = await transfers.create(antennaAdmin, { amount: 80 } as any);
+    expect(t.currency).toBe('USD');
+    await transfers.validate(grandChef, t.id);
+    expect(state.wallet[0]).toMatchObject({ type: 'COMMISSION_IN', currency: 'USD' });
+    expect(state.ledger.find((l: any) => l.type === 'TRANSFER_OUT')).toMatchObject({ currency: 'USD', antennaId: 'an-us' });
+  });
+
+  it('devise fournie mais différente de celle de l’antenne ⇒ 400 (pas de conversion silencieuse)', async () => {
+    const { transfers, state } = make({ ledger: [ledger('CONTRIBUTION_IN', 500, 'USD')] });
+    await expect(transfers.create(antennaAdmin, dto({ currency: 'USD', amount: 10 }))).rejects.toThrow(/devise d'un virement est celle de l'antenne/);
+    expect(state.transfers).toHaveLength(0);
+    await expect(transfers.create(antennaAdmin, dto({ currency: 'EUR', amount: 10 }))).rejects.toThrow(/Solde insuffisant/);
   });
 
   it('les sorties (dépenses, virements) viennent en déduction du solde', async () => {
@@ -279,9 +302,14 @@ describe('Création par l’admin d’antenne', () => {
     await expect(transfers.create(antennaAdmin, dto({ amount: 30 }))).resolves.toBeDefined();
   });
 
-  it('refuse une devise inactive dans le wallet (paramétrable)', async () => {
-    const { transfers } = make({ ledger: [ledger('CONTRIBUTION_IN', 100, 'GBP')], settings: { platformWalletCurrencies: ['EUR', 'USD'] } });
-    await expect(transfers.create(antennaAdmin, dto({ currency: 'GBP', amount: 1 }))).rejects.toThrow(/n'est pas acceptée/);
+  it('refuse une devise d’antenne inactive dans le wallet (paramétrable)', async () => {
+    const uk = { ...ANT, defaultCurrency: 'GBP' };
+    const { transfers } = make({
+      ledger: [ledger('CONTRIBUTION_IN', 100, 'GBP')],
+      settings: { platformWalletCurrencies: ['EUR', 'USD'] },
+      assignments: [assign('u-admin', uk)],
+    });
+    await expect(transfers.create(antennaAdmin, { amount: 1 } as any)).rejects.toThrow(/n'est pas acceptée/);
   });
 
   it('plusieurs antennes ⇒ senderAntennaId obligatoire ; antenne étrangère ⇒ 403', async () => {
@@ -449,6 +477,23 @@ describe('Lecture (périmètre)', () => {
     const eur = o.antennas[0].balances.find((b: any) => b.currency === 'EUR');
     expect(eur).toEqual({ currency: 'EUR', balance: '300.00', reserved: '120.00', available: '180.00' });
     expect(o.antennas[0].balances.find((b: any) => b.currency === 'XOF').available).toBe('5000.00');
+  });
+
+  it('options : une seule devise par antenne (la sienne) ; les autres seulement si de l’argent y reste', async () => {
+    const usa = { ...ANT, id: 'an-us', name: 'Antenne USA', defaultCurrency: 'USD' };
+    const ctx = make({ ledger: [ledger('CONTRIBUTION_IN', 200, 'USD', 'an-us')], assignments: [assign('u-admin', usa)] });
+    const o: any = await ctx.transfers.options(antennaAdmin);
+    expect(o.antennas[0]).toMatchObject({ currency: 'USD', accepted: true });
+    expect(o.antennas[0].balances.map((b: any) => b.currency)).toEqual(['USD']);
+    expect(o.antennas[0].balances[0].available).toBe('200.00');
+  });
+
+  it('options : antenne dont la devise n’est pas acceptée par la plateforme ⇒ accepted=false', async () => {
+    const uk = { ...ANT, defaultCurrency: 'GBP' };
+    const ctx = make({ assignments: [assign('u-admin', uk)] });
+    const o: any = await ctx.transfers.options(antennaAdmin);
+    expect(o.antennas[0]).toMatchObject({ currency: 'GBP', accepted: false });
+    expect(o.antennas[0].balances.map((b: any) => b.currency)).toEqual(['GBP']);
   });
 });
 

@@ -10,6 +10,13 @@
 //   dans la même transaction. Aligné sur admin.service.ts v1.5 (route
 //   /admin/contributions/* réellement utilisée par le back-office web).
 //
+// v1.2 — 🔥 CORRIGÉ (cancelContribution, concurrence) : le statut PENDING était
+//   lu puis la cotisation passée à CANCELLED par un `update where id` sans
+//   condition. Si un admin la validait entre-temps (écriture de ledger créée),
+//   le membre la repassait à CANCELLED : cotisation annulée MAIS comptée dans le
+//   solde. L'annulation est maintenant réservée de façon atomique (updateMany
+//   conditionné à PENDING_VALIDATION) ; 409 clair si elle vient d'être traitée.
+//
 import {
   BadRequestException,
   ConflictException,
@@ -726,15 +733,27 @@ export class ContributionsService {
       );
     }
 
-    return this.prisma.contribution.update({
-      where: { id },
+    const claimed = await this.prisma.contribution.updateMany({
+      where: {
+        id,
+        associationId: actor.associationId,
+        memberUserId: actor.id,
+        status: ContributionStatus.PENDING_VALIDATION,
+      },
       data: {
-        status:
-          ContributionStatus.CANCELLED,
+        status: ContributionStatus.CANCELLED,
         cancelledByUserId: actor.id,
         cancelledAt: new Date(),
       },
     });
+
+    if (claimed.count !== 1) {
+      throw new ConflictException(
+        'Cette cotisation vient d\'être traitée : elle ne peut plus être annulée.',
+      );
+    }
+
+    return this.prisma.contribution.findUniqueOrThrow({ where: { id } });
   }
 
   async lateMembers(

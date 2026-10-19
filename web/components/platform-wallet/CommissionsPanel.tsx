@@ -1,5 +1,11 @@
 // web/components/platform-wallet/CommissionsPanel.tsx
 //
+// v1.1 — 🔒 DEVISE AUTOMATIQUE : le sélecteur « Devise » est supprimé. Une antenne n'a qu'une
+//   devise (France = EUR, USA = USD…) : le virement est toujours libellé dans cette devise,
+//   affichée en lecture seule ; le Grand Chef crédite le solde correspondant de son wallet.
+//   Les cartes de soldes ne montrent plus que la devise de l'antenne. Si la plateforme
+//   n'accepte pas cette devise, un message l'indique et l'envoi est bloqué.
+//
 // v1.0 — Commissions envoyées à la plateforme (Grand Chef) par virement.
 //   • Admin d'antenne : formulaire d'envoi + historique + annulation d'un virement en attente.
 //   • Super admin     : mêmes données en LECTURE SEULE (readOnly) — pas de bouton de virement.
@@ -31,7 +37,6 @@ export function CommissionsPanel({ readOnly }: { readOnly: boolean }) {
 
   // Formulaire
   const [antennaId, setAntennaId] = useState('');
-  const [currency, setCurrency] = useState<CurrencyCode>('EUR');
   const [amount, setAmount] = useState('');
   const [period, setPeriod] = useState('');
   const [notes, setNotes] = useState('');
@@ -52,7 +57,6 @@ export function CommissionsPanel({ readOnly }: { readOnly: boolean }) {
         if (!alive) return;
         setOpts(o);
         setAntennaId((cur) => cur || o.antennas[0]?.id || '');
-        setCurrency((cur) => (o.currencies.includes(cur) ? cur : o.currencies[0] ?? 'EUR'));
         setItems(r.items);
         setPage(r.page);
         setTotalPages(r.totalPages);
@@ -74,10 +78,13 @@ export function CommissionsPanel({ readOnly }: { readOnly: boolean }) {
   }
 
   const antenna = useMemo(() => opts?.antennas.find((a) => a.id === antennaId), [opts, antennaId]);
+  // Devise = celle de l'antenne (jamais choisie à la main).
+  const currency: CurrencyCode = antenna?.currency ?? antenna?.balances[0]?.currency ?? 'EUR';
+  const accepted = antenna?.accepted !== false;
   const bal = antenna?.balances.find((b) => b.currency === currency);
   const amountNum = Number(amount.replace(',', '.'));
   const tooMuch = !!bal && Number.isFinite(amountNum) && amountNum > Number(bal.available);
-  const valid = Number.isFinite(amountNum) && amountNum > 0 && !tooMuch && !!antennaId;
+  const valid = Number.isFinite(amountNum) && amountNum > 0 && !tooMuch && !!antennaId && accepted;
 
   async function submit() {
     if (!valid || busy) return;
@@ -164,6 +171,11 @@ export function CommissionsPanel({ readOnly }: { readOnly: boolean }) {
           {!readOnly && opts?.canSend && opts.antennas.length > 0 && (
             <div style={{ ...card, padding: '1.2rem', marginBottom: 20 }}>
               <h2 style={{ margin: '0 0 1rem', fontSize: '1.05rem', fontWeight: 800, color: '#0F172A' }}>Nouveau virement de commission</h2>
+              {!accepted && (
+                <Alert kind="error">
+                  La devise {currency} de cette antenne n&apos;est pas acceptée par la plateforme : contacte le Grand Chef.
+                </Alert>
+              )}
               <div className="pw-grid2">
                 {opts.antennas.length > 1 && (
                   <div>
@@ -174,10 +186,16 @@ export function CommissionsPanel({ readOnly }: { readOnly: boolean }) {
                   </div>
                 )}
                 <div>
-                  <label style={label} htmlFor="pw-currency">Devise</label>
-                  <select id="pw-currency" style={input} value={currency} onChange={(e) => setCurrency(e.target.value as CurrencyCode)}>
-                    {opts.currencies.map((c) => <option key={c} value={c}>{CUR_FLAG[c]} {c}</option>)}
-                  </select>
+                  <div style={label} id="pw-currency-label">Devise de l&apos;antenne</div>
+                  <div
+                    role="textbox"
+                    aria-readonly="true"
+                    aria-labelledby="pw-currency-label"
+                    style={{ ...input, display: 'flex', alignItems: 'center', gap: 8, background: '#F8FAFC', fontWeight: 800, color: '#0F172A', cursor: 'default' }}
+                  >
+                    <span>{CUR_FLAG[currency]}</span>
+                    <span>{currency}</span>
+                  </div>
                 </div>
                 <div>
                   <label style={label} htmlFor="pw-amount">Montant</label>

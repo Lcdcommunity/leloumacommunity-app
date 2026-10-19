@@ -1,4 +1,4 @@
-// backend/src/modules/expenses/expenses.service.ts
+//backend/src/modules/expenses/expenses.service.ts
 //
 // v1.1 — 🔥 CORRIGÉ (createAntennaExpense) : la dépense (statut VALIDATED, sous
 //   le seuil) était créée, PUIS son écriture de ledger dans un 2e appel Prisma
@@ -13,7 +13,16 @@
 //   recopié tel quel dans le ledger. Contrôle strict (fini, > 0, < 1e12) et
 //   arrondi à 2 décimales avant toute écriture.
 //
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+// v1.3 — 🔥 CORRIGÉ (validateExpense / rejectExpense, concurrence) : le statut
+//   était lu hors transaction puis écrit sans condition. Deux validations
+//   simultanées → la 2e échouait sur la contrainte unique du ledger
+//   (expenseId) avec une erreur 500 ; valider et refuser en même temps
+//   pouvait laisser une dépense REJECTED avec une écriture de ledger. La
+//   transition est maintenant réservée de façon atomique (updateMany conditionné
+//   à PENDING_VALIDATION) dans la même $transaction que l'écriture de ledger ;
+//   le perdant reçoit un 409 clair.
+//
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ExpenseStatus, LedgerEntryType, ExpenseCategory, CurrencyCode, PaymentMethod, Prisma, NotificationType } from '@prisma/client';
 import { CreateExpenseDto, RejectExpenseDto } from './dto/expense.dto';
@@ -221,16 +230,21 @@ export class ExpensesService {
       throw new BadRequestException("Cette dépense n'est pas en attente de validation.");
     }
 
-    const [updatedExpense] = await this.prisma.$transaction([
-      this.prisma.expense.update({
-        where: { id: expenseId },
+    const updatedExpense = await this.prisma.$transaction(async (tx) => {
+      // Réservation atomique : une seule validation (ou un seul refus) peut passer.
+      const claimed = await tx.expense.updateMany({
+        where: { id: expenseId, associationId, status: ExpenseStatus.PENDING_VALIDATION },
         data: {
           status: ExpenseStatus.VALIDATED,
           validatedByUserId: superAdminId,
-          validatedAt: new Date()
-        }
-      }),
-      this.prisma.ledgerEntry.create({
+          validatedAt: new Date(),
+        },
+      });
+      if (claimed.count !== 1) {
+        throw new ConflictException('Cette dépense vient déjà d\'être traitée.');
+      }
+
+      await tx.ledgerEntry.create({
         data: {
           associationId: expense.associationId,
           antennaId: expense.antennaId,
@@ -241,9 +255,11 @@ export class ExpensesService {
           effectiveDate: expense.expenseDate,
           expenseId: expense.id,
           createdByUserId: superAdminId,
-        }
-      })
-    ]);
+        },
+      });
+
+      return tx.expense.findUniqueOrThrow({ where: { id: expenseId } });
+    });
 
     await this.notifications.createForUserWithPush({
       associationId: updatedExpense.associationId,
@@ -269,8 +285,8 @@ export class ExpensesService {
       throw new BadRequestException("Cette dépense n'est pas en attente de validation.");
     }
 
-    const updated = await this.prisma.expense.update({
-      where: { id: expenseId },
+    const claimed = await this.prisma.expense.updateMany({
+      where: { id: expenseId, associationId, status: ExpenseStatus.PENDING_VALIDATION },
       data: {
         status: ExpenseStatus.REJECTED,
         rejectionReason: reason,
@@ -278,6 +294,10 @@ export class ExpensesService {
         validatedAt: new Date()
       }
     });
+    if (claimed.count !== 1) {
+      throw new ConflictException('Cette dépense vient déjà d\'être traitée.');
+    }
+    const updated = await this.prisma.expense.findUniqueOrThrow({ where: { id: expenseId } });
 
     await this.notifications.createForUserWithPush({
       associationId: updated.associationId,

@@ -1,4 +1,15 @@
-// backend/src/modules/member/member.service.ts
+//backend/src/modules/member/member.service.ts
+//
+// v2.1 — 🔥 CORRIGÉ (concurrence / cohérence argent) : updateMyContribution et
+//   deleteMyContribution lisaient le statut PENDING hors transaction puis
+//   écrivaient sans condition. Si un admin validait la cotisation entre-temps
+//   (écriture de ledger créée avec l'ancien montant), le membre pouvait encore
+//   en changer le montant (cotisation ≠ ledger, silencieusement) ou la
+//   supprimer. Les deux opérations sont maintenant conditionnées au statut
+//   PENDING_VALIDATION de façon atomique (updateMany / deleteMany) ; 409 clair
+//   sinon. Le nouveau montant est aussi borné (fini, > 0, < 1e12).
+//   createProjectProposal / updateProjectProposal : la pièce jointe (attachmentFileAssetId) doit
+//   appartenir à l'association du membre (avant : n'importe quel identifiant).
 //
 // v2.0 — 🔥 CORRIGÉ (15/08) : listLateMembers() (panneau "Retardataires ·
 //   +3 mois" côté membre) excluait de vrais retardataires de son antenne.
@@ -24,6 +35,7 @@
 //
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -867,14 +879,31 @@ export class MemberService {
       );
     }
 
-    if (newAmount <= 0) {
+    if (typeof newAmount !== 'number' || !Number.isFinite(newAmount) || newAmount <= 0) {
       throw new BadRequestException('Le montant doit être supérieur à 0.');
     }
+    if (newAmount >= 1e12) {
+      throw new BadRequestException('Montant trop élevé.');
+    }
 
-    return this.prisma.contribution.update({
-      where: { id: contributionId },
-      data: { amount: new Prisma.Decimal(newAmount) },
+    // Mise à jour conditionnée au statut (atomique) : si l'admin vient de la
+    // valider, on n'écrase pas un montant déjà reporté dans le ledger.
+    const claimed = await this.prisma.contribution.updateMany({
+      where: {
+        id: contributionId,
+        associationId: me.associationId,
+        status: ContributionStatus.PENDING_VALIDATION,
+        OR: [{ memberUserId: userId }, { submitterUserId: userId }],
+      },
+      data: { amount: new Prisma.Decimal(newAmount.toFixed(2)) },
     });
+    if (claimed.count !== 1) {
+      throw new ConflictException(
+        'Cette contribution vient d\'être traitée : elle ne peut plus être modifiée.',
+      );
+    }
+
+    return this.prisma.contribution.findUniqueOrThrow({ where: { id: contributionId } });
   }
 
   // ─── deleteMyContribution ─────────────────────────────────────────────────
@@ -898,7 +927,19 @@ export class MemberService {
       );
     }
 
-    await this.prisma.contribution.delete({ where: { id: contributionId } });
+    const removed = await this.prisma.contribution.deleteMany({
+      where: {
+        id: contributionId,
+        associationId: me.associationId,
+        status: ContributionStatus.PENDING_VALIDATION,
+        OR: [{ memberUserId: userId }, { submitterUserId: userId }],
+      },
+    });
+    if (removed.count !== 1) {
+      throw new ConflictException(
+        'Cette contribution vient d\'être traitée : elle ne peut plus être supprimée.',
+      );
+    }
     return { success: true };
   }
 
@@ -1121,6 +1162,17 @@ export class MemberService {
         ? ProposalStatus.DRAFT
         : ProposalStatus.SUBMITTED;
 
+    // La pièce jointe doit appartenir à l'association du membre.
+    if (dto.attachmentFileAssetId) {
+      const asset = await this.prisma.fileAsset.findFirst({
+        where: { id: dto.attachmentFileAssetId, associationId: me.associationId },
+        select: { id: true },
+      });
+      if (!asset) {
+        throw new BadRequestException('Pièce jointe introuvable.');
+      }
+    }
+
     const created = await this.prisma.projectProposal.create({
       data: {
         associationId: me.associationId,
@@ -1238,6 +1290,17 @@ export class MemberService {
       throw new BadRequestException(
         'Cette proposition ne peut plus être modifiée.',
       );
+    }
+
+    // La pièce jointe doit appartenir à l'association du membre.
+    if (dto.attachmentFileAssetId) {
+      const asset = await this.prisma.fileAsset.findFirst({
+        where: { id: dto.attachmentFileAssetId, associationId: me.associationId },
+        select: { id: true },
+      });
+      if (!asset) {
+        throw new BadRequestException('Pièce jointe introuvable.');
+      }
     }
 
     const isSubmitting =

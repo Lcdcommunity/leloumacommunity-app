@@ -1,7 +1,7 @@
 // web/app/login/page.tsx
 //
-// v1.1 — 🔥 CORRIGÉ (console unique) : après connexion, le SYSTEM_ADMIN est envoyé sur le hub
-//   /system-admin/hub (choix associations / sociétés de transfert).
+// v1.1 — 🔒 Message « déconnecté pour inactivité » : /login?reason=idle (redirection
+//   de la déconnexion automatique) affiche un avis dans le bandeau d'erreur existant.
 //
 'use client';
 
@@ -36,6 +36,14 @@ export default function LoginPage() {
   const [email, setEmail]           = useState('');
   const [password, setPassword]     = useState('');
   const [error, setError]           = useState<string | null>(null);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('reason') === 'idle') {
+      queueMicrotask(() =>
+        setError("Tu as été déconnecté(e) après une période d'inactivité. Reconnecte-toi pour continuer."),
+      );
+    }
+  }, []);
   const [loading, setLoading]       = useState(false);
   const [mounted, setMounted]       = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -156,7 +164,7 @@ export default function LoginPage() {
       setShowCurtain(true);
       setCurtainOpen(false);
       let target = '/dashboard';
-      if      (role === 'SYSTEM_ADMIN')  target = '/system-admin/hub';
+      if      (role === 'SYSTEM_ADMIN')  target = '/system-admin';
       else if (role === 'SUPER_ADMIN')   target = '/super-admin';
       else if (role === 'ANTENNA_ADMIN') target = '/admin';
       else if (role === 'MEMBER')        target = '/member';

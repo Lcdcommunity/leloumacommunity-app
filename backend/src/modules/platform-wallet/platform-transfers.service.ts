@@ -1,5 +1,15 @@
 // backend/src/modules/platform-wallet/platform-transfers.service.ts
 //
+// v1.1 — 🔒 DEVISE AUTOMATIQUE : une antenne n'a qu'une seule devise (Antenna.defaultCurrency :
+//   France = EUR, USA = USD…). La devise d'un virement de commission est donc TOUJOURS celle de
+//   l'antenne expéditrice, décidée par le serveur : le champ `currency` du DTO devient facultatif
+//   (s'il est envoyé et différent de la devise de l'antenne ⇒ 400, jamais de conversion
+//   silencieuse). La devise doit rester acceptée par la plateforme (wallet du Grand Chef) sinon 400.
+//   options() renvoie `currency` + `accepted` par antenne et ne détaille plus que la devise de
+//   l'antenne (+ toute autre devise où elle a encore un solde ou un virement en attente : on ne
+//   cache jamais de l'argent). À la validation, le wallet du Grand Chef est crédité sur la devise
+//   du virement (donc celle de l'antenne) — inchangé.
+//
 // v1.0 — Virements de commission : antenne → wallet de la plateforme (Grand Chef).
 //
 //   Cycle de vie (TransferStatus) :
@@ -59,7 +69,7 @@ export class PlatformTransfersService {
   private async assignedAntennas(userId: string) {
     const rows = await this.prisma.antennaAdminAssignment.findMany({
       where: { adminUserId: userId, isActive: true, antenna: { isActive: true } },
-      include: { antenna: { select: { id: true, name: true, city: true, associationId: true, association: { select: { name: true } } } } },
+      include: { antenna: { select: { id: true, name: true, city: true, defaultCurrency: true, associationId: true, association: { select: { name: true } } } } },
     });
     return rows.map((r) => r.antenna).filter(Boolean);
   }
@@ -94,7 +104,7 @@ export class PlatformTransfersService {
       if (u?.associationId) {
         antennas = await this.prisma.antenna.findMany({
           where: { associationId: u.associationId, isActive: true },
-          select: { id: true, name: true, city: true, associationId: true, association: { select: { name: true } } },
+          select: { id: true, name: true, city: true, defaultCurrency: true, associationId: true, association: { select: { name: true } } },
           orderBy: { name: 'asc' },
         });
       }
@@ -118,11 +128,17 @@ export class PlatformTransfersService {
           name: a.name,
           city: a.city,
           associationName: a.association.name,
-          balances: currencies.map((currency) => {
+          // Devise unique de l'antenne (celle du virement) et acceptation par la plateforme.
+          currency: a.defaultCurrency,
+          accepted: currencies.includes(a.defaultCurrency),
+          // La devise de l'antenne d'abord, puis seulement les autres devises où elle a encore
+          // un solde ou un virement en attente (on ne masque jamais de l'argent).
+          balances: [a.defaultCurrency, ...currencies.filter((c) => c !== a.defaultCurrency)].flatMap((currency) => {
             const b = bal.get(`${a.id}|${currency}`) ?? new Prisma.Decimal(0);
             const r = reserved.get(`${a.id}|${currency}`) ?? new Prisma.Decimal(0);
+            if (currency !== a.defaultCurrency && b.isZero() && r.isZero()) return [];
             const avail = b.sub(r);
-            return { currency, balance: money(b), reserved: money(r), available: money(avail.isNeg() ? new Prisma.Decimal(0) : avail) };
+            return [{ currency, balance: money(b), reserved: money(r), available: money(avail.isNeg() ? new Prisma.Decimal(0) : avail) }];
           }),
         })),
     };
@@ -148,7 +164,18 @@ export class PlatformTransfersService {
       throw new BadRequestException("Vous administrez plusieurs antennes : précisez l'antenne expéditrice (senderAntennaId).");
     }
 
-    if (!currencies.includes(dto.currency)) throw new BadRequestException(`La devise ${dto.currency} n'est pas acceptée par la plateforme.`);
+    // 🔒 Devise = celle de l'antenne (une seule par antenne), jamais choisie par le client.
+    const currency = antenna.defaultCurrency;
+    if (dto.currency && dto.currency !== currency) {
+      throw new BadRequestException(
+        `La devise d'un virement est celle de l'antenne « ${antenna.name} » : ${currency} (et non ${dto.currency}).`,
+      );
+    }
+    if (!currencies.includes(currency)) {
+      throw new BadRequestException(
+        `La devise ${currency} de l'antenne « ${antenna.name} » n'est pas acceptée par la plateforme : contacte le Grand Chef.`,
+      );
+    }
     const amount = toMoney(dto.amount);
 
     if (dto.idempotencyKey) {
@@ -166,7 +193,7 @@ export class PlatformTransfersService {
       initiatedByUserId: actor.id,
       initiatedByName: `${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim() || 'Administrateur',
       amount,
-      currency: dto.currency,
+      currency,
       periodLabel: dto.periodLabel || null,
       notes: dto.notes || null,
       idempotencyKey: dto.idempotencyKey ?? null,
@@ -176,16 +203,16 @@ export class PlatformTransfersService {
     for (let attempt = 0; attempt < 3 && !created; attempt++) {
       try {
         created = await this.prisma.$transaction(async (tx) => {
-          await lockKey(tx, antennaLockKey(antenna.id, dto.currency));
+          await lockKey(tx, antennaLockKey(antenna.id, currency));
           const [bal, reserved] = await Promise.all([
-            antennaBalance(tx, antenna.associationId, antenna.id, dto.currency),
-            pendingReservedFor(tx, antenna.id, dto.currency),
+            antennaBalance(tx, antenna.associationId, antenna.id, currency),
+            pendingReservedFor(tx, antenna.id, currency),
           ]);
           const available = bal.sub(reserved);
           if (available.lt(amount)) {
             throw new BadRequestException(
-              `Solde insuffisant : ${money(available.isNeg() ? new Prisma.Decimal(0) : available)} ${dto.currency} disponibles sur « ${antenna.name} »` +
-                (reserved.gt(0) ? ` (${money(reserved)} ${dto.currency} déjà engagés dans des virements en attente).` : '.'),
+              `Solde insuffisant : ${money(available.isNeg() ? new Prisma.Decimal(0) : available)} ${currency} disponibles sur « ${antenna.name} »` +
+                (reserved.gt(0) ? ` (${money(reserved)} ${currency} déjà engagés dans des virements en attente).` : '.'),
             );
           }
           const t = await tx.platformTransfer.create({ data: { ...base, reference: newReference() } });
@@ -194,7 +221,7 @@ export class PlatformTransfersService {
               action: AuditAction.CREATE_PLATFORM_TRANSFER,
               entity: 'PlatformTransfer',
               entityId: t.id,
-              details: { reference: t.reference, amount: amount.toFixed(2), currency: dto.currency, periodLabel: base.periodLabel },
+              details: { reference: t.reference, amount: amount.toFixed(2), currency, periodLabel: base.periodLabel },
               actorUserId: actor.id,
               associationId: antenna.associationId,
               antennaId: antenna.id,
@@ -217,7 +244,7 @@ export class PlatformTransfersService {
 
     await this.safely(() =>
       this.notifications.notifySystemAdmins(
-        `💸 Commission à valider : ${money(amount)} ${dto.currency} de « ${antenna.name} » (${antenna.association.name}) — réf. ${created!.reference}.`,
+        `💸 Commission à valider : ${money(amount)} ${currency} de « ${antenna.name} » (${antenna.association.name}) — réf. ${created!.reference}.`,
         NotificationType.SYSTEM_ALERT,
         { kind: 'PLATFORM_TRANSFER', transferId: created.id },
       ),

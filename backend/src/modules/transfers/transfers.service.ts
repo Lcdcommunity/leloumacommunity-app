@@ -1,6 +1,31 @@
-// backend/src/modules/transfers/transfers.service.ts
+//backend/src/modules/transfers/transfers.service.ts
+//
+// v1.2 — 🔒 AJOUTÉ (argent) : plafond de solde. Un virement ne peut plus dépasser
+//   le solde DISPONIBLE de l'antenne expéditrice dans sa devise (solde du ledger
+//   − virements déjà en attente − réserve minimale). Contrôlé à la création,
+//   à la modification à la hausse du montant, et à la validation (le solde a pu
+//   baisser entre-temps). Paramétrable sans redéploiement : AssociationSetting
+//   de clé « transfers.balanceCheck » = { "enabled": true, "minReserve": 0 }
+//   (par association) ; à défaut variables d'environnement
+//   TRANSFER_BALANCE_CHECK (défaut true) et TRANSFER_MIN_RESERVE (défaut 0).
+//   getSenderInfo() renvoie en plus balance / pendingOut / availableBalance /
+//   balanceCheckEnabled (champs ajoutés : rétro-compatible).
+//
+// v1.1 — 🔥 CORRIGÉ (argent, concurrence) : validateTransfer / rejectTransfer /
+//   cancelTransfer / updateTransfer lisaient le statut HORS transaction puis
+//   écrivaient sans condition (`update where id`). Deux validations simultanées
+//   (double clic, deux admins de l'antenne) créaient chacune leurs 2 écritures
+//   de ledger : solde doublé, écritures orphelines. Valider pendant que
+//   l'expéditeur annule (ou modifie le montant) donnait aussi un virement
+//   incohérent. La transition est maintenant RÉSERVÉE de façon atomique
+//   (`updateMany` conditionné à PENDING_VALIDATION) ; le perdant reçoit un 409
+//   clair. À la validation, les montants du ledger sont relus APRÈS la
+//   réservation (plus de montant périmé si l'expéditeur vient de corriger).
+//   Mêmes règles que les cotisations (cf. CLAUDE.md).
+//
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -13,6 +38,7 @@ import {
   UserRole,
 } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
+import { LedgerService } from '../ledger/ledger.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateTransferDto, UpdateTransferDto } from './dto/create-transfer.dto';
 
@@ -21,7 +47,91 @@ export class TransfersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly ledger: LedgerService,
   ) {}
+
+  // ── Plafond de solde ──────────────────────────────────────────────────────
+  private round2(n: number): number {
+    return Math.round(n * 100) / 100;
+  }
+
+  /** Politique du plafond : réglage de l'association, sinon variables d'environnement. */
+  private async getBalancePolicy(associationId: string): Promise<{ enabled: boolean; minReserve: number }> {
+    let enabled = String(process.env.TRANSFER_BALANCE_CHECK ?? 'true').toLowerCase() !== 'false';
+    let minReserve = Number(process.env.TRANSFER_MIN_RESERVE ?? 0);
+    if (!Number.isFinite(minReserve) || minReserve < 0) minReserve = 0;
+
+    try {
+      const row = await this.prisma.associationSetting.findUnique({
+        where: { associationId_key: { associationId, key: 'transfers.balanceCheck' } },
+        select: { value: true },
+      });
+      const v = row?.value as { enabled?: unknown; minReserve?: unknown } | null | undefined;
+      if (v && typeof v === 'object') {
+        if (typeof v.enabled === 'boolean') enabled = v.enabled;
+        const r = Number(v.minReserve);
+        if (v.minReserve !== undefined && Number.isFinite(r) && r >= 0) minReserve = r;
+      }
+    } catch {
+      // réglage illisible : on garde les valeurs par défaut / environnement
+    }
+    return { enabled, minReserve };
+  }
+
+  /**
+   * Solde d'une antenne dans une devise : solde du ledger, virements en attente
+   * (déjà « réservés » à l'envoi), et disponible = solde − en attente − réserve.
+   */
+  private async computeAvailability(
+    associationId: string,
+    antennaId: string,
+    currency: string,
+    excludeTransferId?: string,
+  ) {
+    const policy = await this.getBalancePolicy(associationId);
+    const balances = await this.ledger.getBalances(associationId, antennaId);
+    const balance = this.round2(balances.totalByCurrency[currency] ?? 0);
+
+    const pending = await this.prisma.antennaTransfer.aggregate({
+      where: {
+        associationId,
+        senderAntennaId: antennaId,
+        sendCurrency: currency as any,
+        status: TransferStatus.PENDING_VALIDATION,
+        ...(excludeTransferId ? { id: { not: excludeTransferId } } : {}),
+      },
+      _sum: { sendAmount: true },
+    });
+    const pendingOut = this.round2(Number(pending._sum.sendAmount ?? 0));
+
+    return {
+      ...policy,
+      balance,
+      pendingOut,
+      availableBalance: this.round2(balance - pendingOut - policy.minReserve),
+    };
+  }
+
+  /** Refuse (400) si le montant dépasse le solde disponible. */
+  private async assertSufficientBalance(
+    associationId: string,
+    antennaId: string,
+    currency: string,
+    amount: number,
+    opts: { excludeTransferId?: string; ignorePending?: boolean } = {},
+  ) {
+    const a = await this.computeAvailability(associationId, antennaId, currency, opts.excludeTransferId);
+    if (!a.enabled) return;
+
+    const available = opts.ignorePending ? this.round2(a.balance - a.minReserve) : a.availableBalance;
+    if (this.round2(amount) > available) {
+      const pendingNote =
+        !opts.ignorePending && a.pendingOut > 0 ? `, dont ${a.pendingOut} ${currency} déjà engagés dans des virements en attente` : '';
+      throw new BadRequestException(
+        `Solde insuffisant : ${Math.max(0, available)} ${currency} disponible(s) (solde ${a.balance} ${currency}${pendingNote}), montant demandé ${this.round2(amount)} ${currency}.`,
+      );
+    }
+  }
 
   // ── Contexte "j'agis en tant que CETTE antenne" (création / prérequis) ────
   // Utilisé uniquement là où une antenne unique doit être déterminée
@@ -176,7 +286,16 @@ export class TransfersService {
   // ── Info expéditeur (pré-remplissage formulaire) ───────────────────────────
   async getSenderInfo(adminId: string, antennaId?: string) {
     const { antennaId: resolvedId, antenna } = await this.getAdminContext(adminId, antennaId);
-    return { antennaId: resolvedId, antennaName: antenna.name, currency: antenna.defaultCurrency };
+    const a = await this.computeAvailability(antenna.associationId, resolvedId, antenna.defaultCurrency);
+    return {
+      antennaId: resolvedId,
+      antennaName: antenna.name,
+      currency: antenna.defaultCurrency,
+      balance: a.balance,
+      pendingOut: a.pendingOut,
+      availableBalance: a.availableBalance,
+      balanceCheckEnabled: a.enabled,
+    };
   }
 
   // ── Liste des antennes de destination disponibles ─────────────────────────
@@ -199,6 +318,9 @@ export class TransfersService {
     if (!receiver) throw new NotFoundException('Antenne de destination introuvable.');
     if (receiver.id === antennaId)
       throw new BadRequestException('Impossible de virer vers sa propre antenne.');
+
+    // 🔒 Plafond de solde (devise = celle de l'antenne expéditrice)
+    await this.assertSufficientBalance(associationId, antennaId, antenna.defaultCurrency, dto.sendAmount);
 
     const transfer = await this.prisma.antennaTransfer.create({
       data: {
@@ -303,16 +425,53 @@ export class TransfersService {
 
     await this.assertManagesAntenna(adminId, user, transfer.receiverAntennaId, transfer.associationId);
 
+    // 🔒 Le solde de l'expéditeur a pu baisser depuis l'envoi : on re-vérifie
+    //    (les autres virements en attente ne comptent pas ici, ils seront
+    //    contrôlés à leur propre validation).
+    try {
+      await this.assertSufficientBalance(
+        transfer.associationId,
+        transfer.senderAntennaId,
+        transfer.sendCurrency,
+        Number(transfer.sendAmount),
+        { ignorePending: true },
+      );
+    } catch (e) {
+      if (e instanceof BadRequestException) {
+        throw new ConflictException(
+          `Validation impossible : l'antenne expéditrice n'a plus le solde suffisant. ${e.message}`,
+        );
+      }
+      throw e;
+    }
+
     await this.prisma.$transaction(async (tx) => {
+      // Réservation atomique : une seule validation peut passer.
+      const claimed = await tx.antennaTransfer.updateMany({
+        where: { id: transferId, status: TransferStatus.PENDING_VALIDATION },
+        data: {
+          status: TransferStatus.VALIDATED,
+          validatedByUserId: adminId,
+          validatedAt: new Date(),
+        },
+      });
+      if (claimed.count !== 1) {
+        throw new ConflictException('Ce virement vient déjà d\'être traité.');
+      }
+
+      // Montants relus APRÈS la réservation (l'expéditeur a pu les corriger
+      // juste avant) : le ledger reflète toujours l'état validé réel.
+      const fresh = await tx.antennaTransfer.findUniqueOrThrow({ where: { id: transferId } });
+
       const sEntry = await tx.ledgerEntry.create({
         data: {
-          associationId: transfer.associationId,
-          antennaId: transfer.senderAntennaId,
+          associationId: fresh.associationId,
+          antennaId: fresh.senderAntennaId,
           type: LedgerEntryType.TRANSFER_OUT,
-          amount: transfer.sendAmount,
-          currency: transfer.sendCurrency,
+          amount: fresh.sendAmount,
+          currency: fresh.sendCurrency,
           title: `Virement sortant → ${transfer.receiverAntenna.name}`,
-          description: transfer.notes,
+          description: fresh.notes,
           effectiveDate: new Date(),
           createdByUserId: adminId,
           referenceCode: transferId,
@@ -321,13 +480,13 @@ export class TransfersService {
 
       const rEntry = await tx.ledgerEntry.create({
         data: {
-          associationId: transfer.associationId,
-          antennaId: transfer.receiverAntennaId,
+          associationId: fresh.associationId,
+          antennaId: fresh.receiverAntennaId,
           type: LedgerEntryType.TRANSFER_IN,
-          amount: transfer.receiveAmount,
-          currency: transfer.receiveCurrency,
+          amount: fresh.receiveAmount,
+          currency: fresh.receiveCurrency,
           title: `Virement reçu ← ${transfer.senderAntenna.name}`,
-          description: transfer.notes,
+          description: fresh.notes,
           effectiveDate: new Date(),
           createdByUserId: adminId,
           referenceCode: transferId,
@@ -337,9 +496,6 @@ export class TransfersService {
       await tx.antennaTransfer.update({
         where: { id: transferId },
         data: {
-          status: TransferStatus.VALIDATED,
-          validatedByUserId: adminId,
-          validatedAt: new Date(),
           senderLedgerEntryId: sEntry.id,
           receiverLedgerEntryId: rEntry.id,
         },
@@ -376,8 +532,8 @@ export class TransfersService {
 
     await this.assertManagesAntenna(adminId, user, transfer.receiverAntennaId, transfer.associationId);
 
-    await this.prisma.antennaTransfer.update({
-      where: { id: transferId },
+    const claimed = await this.prisma.antennaTransfer.updateMany({
+      where: { id: transferId, status: TransferStatus.PENDING_VALIDATION },
       data: {
         status: TransferStatus.REJECTED,
         rejectedByUserId: adminId,
@@ -385,6 +541,9 @@ export class TransfersService {
         rejectionReason: reason,
       },
     });
+    if (claimed.count !== 1) {
+      throw new ConflictException('Ce virement vient déjà d\'être traité.');
+    }
 
     await this.notifications.createForUser({
       associationId: transfer.associationId,
@@ -420,13 +579,31 @@ export class TransfersService {
       throw new BadRequestException('Aucune modification fournie.');
     }
 
-    const updated = await this.prisma.antennaTransfer.update({
-      where: { id: transferId },
+    // 🔒 Plafond de solde si le montant d'envoi augmente
+    if (dto.sendAmount !== undefined && dto.sendAmount > Number(transfer.sendAmount)) {
+      await this.assertSufficientBalance(
+        transfer.associationId,
+        transfer.senderAntennaId,
+        transfer.sendCurrency,
+        dto.sendAmount,
+        { excludeTransferId: transferId },
+      );
+    }
+
+    const claimed = await this.prisma.antennaTransfer.updateMany({
+      where: { id: transferId, status: TransferStatus.PENDING_VALIDATION },
       data: {
         ...(dto.sendAmount !== undefined ? { sendAmount: new Prisma.Decimal(dto.sendAmount) } : {}),
         ...(dto.receiveAmount !== undefined ? { receiveAmount: new Prisma.Decimal(dto.receiveAmount) } : {}),
         ...(dto.notes !== undefined ? { notes: dto.notes } : {}),
       },
+    });
+    if (claimed.count !== 1) {
+      throw new ConflictException('Ce virement vient déjà d\'être traité : il ne peut plus être modifié.');
+    }
+
+    const updated = await this.prisma.antennaTransfer.findUniqueOrThrow({
+      where: { id: transferId },
       include: {
         senderAntenna: { select: { name: true, city: true } },
         receiverAntenna: { select: { name: true, city: true } },
@@ -452,10 +629,13 @@ export class TransfersService {
 
     await this.assertManagesAntenna(adminId, user, transfer.senderAntennaId, transfer.associationId);
 
-    await this.prisma.antennaTransfer.update({
-      where: { id: transferId },
+    const claimed = await this.prisma.antennaTransfer.updateMany({
+      where: { id: transferId, status: TransferStatus.PENDING_VALIDATION },
       data: { status: TransferStatus.CANCELLED },
     });
+    if (claimed.count !== 1) {
+      throw new ConflictException('Ce virement vient déjà d\'être traité : il ne peut plus être annulé.');
+    }
 
     return { success: true };
   }

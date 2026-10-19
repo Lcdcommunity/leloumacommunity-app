@@ -1,5 +1,8 @@
 // backend/src/modules/platform-wallet/dto/platform-wallet.dto.ts
 //
+// v1.1 — CreatePlatformTransferDto.currency devient FACULTATIF : la devise d'un virement de
+//   commission est celle de l'antenne (décidée par le serveur). Toujours validée si présente.
+//
 // v1.0 — DTOs du wallet plateforme. Le ValidationPipe global est en
 //   forbidNonWhitelisted : chaque champ accepté est décoré.
 //
@@ -30,9 +33,11 @@ export class CreatePlatformTransferDto {
   @IsOptional() @IsString() @MaxLength(64)
   senderAntennaId?: string;
 
+  /** Facultatif : la devise est celle de l'antenne. Si fournie, elle doit y correspondre. */
+  @IsOptional()
   @Transform(upper)
   @IsEnum(CurrencyCode, { message: 'Devise inconnue.' })
-  currency: CurrencyCode;
+  currency?: CurrencyCode;
 
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2, allowNaN: false, allowInfinity: false }, { message: 'Montant invalide (2 décimales au maximum).' })

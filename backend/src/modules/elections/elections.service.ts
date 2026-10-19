@@ -1,4 +1,16 @@
-/////// backend/src/modules/elections/elections.service.ts
+//backend/src/modules/elections/elections.service.ts
+//
+// v1.1 — 🔥 CORRIGÉ (intégrité du scrutin) : castVote() n'avait aucun contrôle
+//   que `candidateId` appartienne bien au poste `positionId` voté. Un membre
+//   pouvait envoyer le candidat d'un AUTRE poste (voire d'une autre
+//   association : seule la clé étrangère était vérifiée) : le vote comptait
+//   pour ce candidat sans compter dans le poste visé. Le candidat doit
+//   maintenant appartenir au poste (400 sinon).
+//   getLiveResults() renvoyait l'e-mail et la sous-préfecture d'origine des
+//   candidats à TOUT utilisateur connecté (membres inclus). Ces deux champs
+//   ne sont plus renvoyés qu'aux administrateurs ; l'écran des résultats ne
+//   les affichait pas, donc aucun changement visible côté membre.
+//
 import { Injectable, BadRequestException, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ElectionStatus, UserRole } from '@prisma/client';
@@ -76,7 +88,16 @@ export class ElectionsService {
       throw new BadRequestException("Le temps imparti pour ce scrutin est écoulé.");
     }
 
-    // 3. Enregistrement du vote
+    // 3. Le candidat doit se présenter à CE poste
+    const candidate = await this.prisma.electionCandidate.findFirst({
+      where: { id: candidateId, positionId },
+      select: { id: true },
+    });
+    if (!candidate) {
+      throw new BadRequestException("Ce candidat ne se présente pas à ce poste.");
+    }
+
+    // 4. Enregistrement du vote
     try {
       return await this.prisma.electionVote.create({
         data: {
@@ -97,7 +118,10 @@ export class ElectionsService {
   /**
    * Résultats en temps réel (Live Stats)
    */
-  async getLiveResults(electionId: string, associationId: string) {
+  async getLiveResults(electionId: string, associationId: string, role?: UserRole) {
+    const isAdminViewer =
+      role === UserRole.SUPER_ADMIN || role === UserRole.ANTENNA_ADMIN || role === UserRole.SYSTEM_ADMIN;
+
     const election = await this.prisma.election.findFirst({
       where: { id: electionId, associationId }
     });
@@ -131,8 +155,9 @@ export class ElectionsService {
       results: p.candidates.map(c => ({
         candidateId: c.id,
         name: `${c.user.firstName} ${c.user.lastName}`,
-        email: c.user.email,
-        originSubPrefecture: c.user.originSubPrefecture,
+        ...(isAdminViewer
+          ? { email: c.user.email, originSubPrefecture: c.user.originSubPrefecture }
+          : {}),
         votes: c._count.votes,
         percentage: p._count.votes > 0 ? (c._count.votes / p._count.votes) * 100 : 0
       }))
