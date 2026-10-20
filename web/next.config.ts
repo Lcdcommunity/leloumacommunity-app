@@ -1,5 +1,14 @@
 //web/next.config.ts
 //
+// v1.2 — 🔥 CORRIGÉ : « Consulter les sociétés de transfert » (console Grand Chef) ouvre
+//   dkmoney.store/transfert/sso#a=<jeton> mais RIEN ne servait /transfert : l'application
+//   LCD répondait par son 404 Next.js. Le portail Direct Transf'air (apps/web-admin, Vite,
+//   construit avec VITE_BASE_PATH=/transfert) est un autre déploiement Vercel : on le monte
+//   derrière la console par une réécriture /transfert/* → TRANSFERT_WEB_URL/* (le préfixe est
+//   retiré : le déploiement Direct Transf'air sert ses fichiers à la racine). Adresse du portail
+//   = variable d'environnement TRANSFERT_WEB_URL (ex. https://mon-portail.vercel.app), rien en
+//   dur : variable absente ⇒ aucune réécriture, comportement strictement inchangé.
+//
 // v1.1 — 🔥 AJOUT (sécurité) : en-têtes de sécurité sur toutes les pages
 //   (aucun n'était défini) : nosniff, anti-clickjacking (X-Frame-Options
 //   SAMEORIGIN — aucune <iframe> dans l'application), Referrer-Policy, HSTS et
@@ -11,6 +20,9 @@
 import type { NextConfig } from 'next';
 
 const BACKEND_URL = (process.env.BACKEND_URL ?? 'https://lcd-community.onrender.com').replace(/\/+$/, '');
+
+// Portail Direct Transf'air (déploiement Vercel séparé), monté sous /transfert. Facultatif.
+const TRANSFERT_WEB_URL = (process.env.TRANSFERT_WEB_URL ?? '').trim().replace(/\/+$/, '');
 
 const SECURITY_HEADERS = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -36,6 +48,12 @@ const nextConfig: NextConfig = {
         source: '/static/:path*',
         destination: `${BACKEND_URL}/static/:path*`,
       },
+      ...(TRANSFERT_WEB_URL
+        ? [
+            { source: '/transfert', destination: `${TRANSFERT_WEB_URL}/` },
+            { source: '/transfert/:path*', destination: `${TRANSFERT_WEB_URL}/:path*` },
+          ]
+        : []),
     ];
   },
 
