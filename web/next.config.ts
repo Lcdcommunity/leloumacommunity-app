@@ -22,7 +22,19 @@ import type { NextConfig } from 'next';
 const BACKEND_URL = (process.env.BACKEND_URL ?? 'https://lcd-community.onrender.com').replace(/\/+$/, '');
 
 // Portail Direct Transf'air (déploiement Vercel séparé), monté sous /transfert. Facultatif.
-const TRANSFERT_WEB_URL = (process.env.TRANSFERT_WEB_URL ?? '').trim().replace(/\/+$/, '');
+// Doit être une adresse complète (https://…) : une valeur mal formée est IGNORÉE (avertissement
+// au build) au lieu de faire échouer le déploiement de toute la console.
+const TRANSFERT_WEB_URL = (() => {
+  const raw = (process.env.TRANSFERT_WEB_URL ?? '').trim().replace(/\/+$/, '');
+  if (!raw) return '';
+  if (!/^https?:\/\/[^\s/]+$/i.test(raw)) {
+    console.warn(
+      `[next.config] TRANSFERT_WEB_URL ignorée : « ${raw} » n'est pas une adresse de la forme https://mon-portail.vercel.app (sans chemin).`,
+    );
+    return '';
+  }
+  return raw;
+})();
 
 const SECURITY_HEADERS = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
