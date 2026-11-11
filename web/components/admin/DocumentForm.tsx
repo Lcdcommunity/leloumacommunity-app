@@ -1,5 +1,7 @@
 // web/components/admin/DocumentForm.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -103,9 +105,9 @@ export function DocumentForm({
   return (
     <form onSubmit={handleSubmit}>
       <style>{`
-        .df-dropzone { border: 2px dashed rgba(37,99,235,0.2); border-radius: 12px; padding: 1.5rem 1rem; text-align: center; cursor: pointer; transition: all 0.2s ease; background: rgba(239,246,255,0.3); }
-        .df-dropzone.drag { background: rgba(239,246,255,0.8); border-color: #2563EB; }
-        .df-dropzone:hover { background: rgba(239,246,255,0.6); }
+        .df-dropzone { border: 2px dashed rgba(37,99,235,0.2); border-radius: 12px; padding: 1.5rem 1rem; text-align: center; cursor: pointer; transition: all 0.2s ease; background: rgb(var(--bgc-239-246-255, 239 246 255) / 0.3); }
+        .df-dropzone.drag { background: rgb(var(--bgc-239-246-255, 239 246 255) / 0.8); border-color: #2563EB; }
+        .df-dropzone:hover { background: rgb(var(--bgc-239-246-255, 239 246 255) / 0.6); }
         .df-icon-wrap { width: 42px; height: 42px; border-radius: 10px; background: var(--bg-ffffff, white); border: 1px solid rgba(37,99,235,0.15); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.8rem; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
         .df-file-success { background: var(--bg-ecfdf5, #ECFDF5); border: 1px solid var(--bd-a7f3d0, #A7F3D0); border-radius: 12px; padding: 1rem; display: flex; align-items: center; justify-content: space-between; }
         .df-remove-btn { width: 28px; height: 28px; border-radius: 50%; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); color: var(--fg-dc2626, #DC2626); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s; }

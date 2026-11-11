@@ -1,5 +1,7 @@
 // web/app/(protected)/member/elections/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -110,7 +112,7 @@ export default function ElectionPage() {
         <style>{`
           @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&display=swap');
           .ev-empty { max-width: 520px; margin: 5rem auto; background: var(--bg-ffffff, white); border-radius: 28px; padding: 4rem 2.5rem; text-align: center; border: 1px solid var(--bd-e2e8f0, #E2E8F0); box-shadow: 0 4px 20px rgba(0,0,0,0.04); font-family: 'DM Sans', sans-serif; }
-          .ev-empty-orb { width: 72px; height: 72px; background: linear-gradient(135deg, #EFF6FF, #DBEAFE); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 1.75rem; }
+          .ev-empty-orb { width: 72px; height: 72px; background: linear-gradient(135deg, var(--bg-eff6ff, #EFF6FF), var(--bg-dbeafe, #DBEAFE)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 1.75rem; }
           .ev-empty h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.875rem; font-weight: 700; color: var(--fg-0f172a, #0F172A); margin-bottom: 0.75rem; letter-spacing: -0.02em; }
           .ev-empty p { color: var(--fg-64748b, #64748B); font-size: 0.9rem; line-height: 1.6; font-weight: 500; }
         `}</style>
@@ -136,22 +138,22 @@ export default function ElectionPage() {
 
         /* ── VARIABLES ── */
         :root {
-          --ev-ink: #0A0F1E;
-          --ev-ink2: #1E293B;
-          --ev-slate: #64748B;
+          --ev-ink: var(--fg-0a0f1e, #0A0F1E);
+          --ev-ink2: var(--fg-1e293b, #1E293B);
+          --ev-slate: var(--fg-64748b, #64748B);
           --ev-muted: #94A3B8;
-          --ev-border: #E2E8F0;
-          --ev-surface: #F8FAFC;
-          --ev-white: #FFFFFF;
+          --ev-border: var(--bd-e2e8f0, #E2E8F0);
+          --ev-surface: var(--bg-f8fafc, #F8FAFC);
+          --ev-white: var(--bg-ffffff, #FFFFFF);
           --ev-blue: #2563EB;
           --ev-blue-d: #1D4ED8;
-          --ev-blue-l: #EFF6FF;
-          --ev-blue-m: #BFDBFE;
+          --ev-blue-l: var(--bg-eff6ff, #EFF6FF);
+          --ev-blue-m: var(--bg-bfdbfe, #BFDBFE);
           --ev-green: #059669;
-          --ev-green-l: #ECFDF5;
-          --ev-green-m: #A7F3D0;
+          --ev-green-l: var(--bg-ecfdf5, #ECFDF5);
+          --ev-green-m: var(--bg-a7f3d0, #A7F3D0);
           --ev-red: #DC2626;
-          --ev-red-l: #FEF2F2;
+          --ev-red-l: var(--bg-fef2f2, #FEF2F2);
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -305,7 +307,7 @@ export default function ElectionPage() {
         }
         .ev-step-btn:hover { border-color: var(--bd-cbd5e1, #CBD5E1); color: var(--ev-ink2); }
         .ev-step-btn.current {
-          background: var(--ev-ink); color: white;
+          background: var(--ev-ink); color: var(--ev-white);
           border-color: var(--ev-ink);
           box-shadow: 0 4px 12px rgba(10,15,30,0.2);
         }
@@ -429,7 +431,7 @@ export default function ElectionPage() {
           position: relative; z-index: 1;
         }
         .ev-vote-btn.idle {
-          background: var(--ev-ink); color: white;
+          background: var(--ev-ink); color: var(--ev-white);
           box-shadow: 0 4px 12px rgba(10,15,30,0.15);
         }
         .ev-vote-btn.idle:hover:not(:disabled) {
@@ -445,7 +447,7 @@ export default function ElectionPage() {
 
         /* ── ÉTAT COMPLET ── */
         .ev-all-done {
-          background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+          background: linear-gradient(135deg, var(--bg-ecfdf5, #ECFDF5), var(--bg-d1fae5, #D1FAE5));
           border: 1.5px solid var(--ev-green-m);
           border-radius: 20px;
           padding: 3rem 2rem; text-align: center;

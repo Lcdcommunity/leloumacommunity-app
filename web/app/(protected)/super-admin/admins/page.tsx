@@ -1,5 +1,7 @@
 // web/app/(protected)/super-admin/admins/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -116,11 +118,11 @@ export default function SuperAdminAdminsPage() {
           gap: 0.7rem; margin-bottom: 1.4rem;
           opacity: 0; transform: translateY(10px); animation: sadin .5s .08s cubic-bezier(.22,1,.36,1) forwards;
         }
-        .sad-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(253,253,255,.93); border-radius: 14px; border: 1px solid rgba(220,38,38,.09); border-top: 3px solid; box-shadow: 0 2px 8px rgba(220,38,38,.04); padding: .8rem .5rem; }
+        .sad-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgb(var(--bgc-253-253-255, 253 253 255) / .93); border-radius: 14px; border: 1px solid rgba(220,38,38,.09); border-top: 3px solid; box-shadow: 0 2px 8px rgba(220,38,38,.04); padding: .8rem .5rem; }
         .sad-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; line-height: 1; margin-bottom: .3rem; }
         .sad-stat-lbl { font-size: .65rem; font-weight: 800; color: var(--fg-6b7280, #6B7280); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
-        .sad-panel { background: rgba(253,253,255,.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(220,38,38,.09); box-shadow: 0 2px 18px rgba(220,38,38,.06), 0 0 0 1px rgba(255,255,255,.9) inset; overflow: hidden; opacity: 0; transform: translateY(10px); animation: sadin .5s .13s cubic-bezier(.22,1,.36,1) forwards; }
+        .sad-panel { background: rgb(var(--bgc-253-253-255, 253 253 255) / .94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(220,38,38,.09); box-shadow: 0 2px 18px rgba(220,38,38,.06), 0 0 0 1px rgba(255,255,255,.9) inset; overflow: hidden; opacity: 0; transform: translateY(10px); animation: sadin .5s .13s cubic-bezier(.22,1,.36,1) forwards; }
         .sad-panel-head { padding: 1rem 1.4rem; border-bottom: 1px solid rgba(220,38,38,.07); display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
         .sad-panel-titlerow { display: flex; align-items: center; gap: .55rem; }
         .sad-panel-ico { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg,#991B1B,#DC2626); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(220,38,38,.3); }
@@ -143,7 +145,7 @@ export default function SuperAdminAdminsPage() {
         .sad-tw { overflow-x: auto; }
         .sad-table { width: 100%; border-collapse: collapse; min-width: 820px; }
         .sad-table thead tr { border-bottom: 2px solid rgba(220,38,38,.1); }
-        .sad-table th { padding: .8rem 1.2rem; font-size: .65rem; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; color: var(--fg-374151, #374151); background: rgba(254,242,242,.35); text-align: left; white-space: nowrap; }
+        .sad-table th { padding: .8rem 1.2rem; font-size: .65rem; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; color: var(--fg-374151, #374151); background: rgb(var(--bgc-254-242-242, 254 242 242) / .35); text-align: left; white-space: nowrap; }
         .sad-table tbody tr { border-bottom: 1px solid rgba(220,38,38,.05); transition: background .15s; animation: sadin .4s cubic-bezier(.22,1,.36,1) both; cursor: pointer; }
         .sad-table tbody tr:last-child { border-bottom: none; }
         .sad-table tbody tr:hover { background: rgba(220,38,38,.04); }

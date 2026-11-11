@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/members/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -625,7 +627,7 @@ export default function AdminMembersDirectoryPage() {
   };
 
   /* ── Table styles ── */
-  const thStyle: React.CSSProperties = { padding: '.65rem .9rem', fontSize: '.62rem', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--fg-374151, #374151)', textAlign: 'left', background: 'rgba(248,250,252,.6)', whiteSpace: 'nowrap' };
+  const thStyle: React.CSSProperties = { padding: '.65rem .9rem', fontSize: '.62rem', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--fg-374151, #374151)', textAlign: 'left', background: 'rgb(var(--bgc-248-250-252, 248 250 252) / .6)', whiteSpace: 'nowrap' };
   const tdStyle: React.CSSProperties = { padding: '.75rem .9rem', verticalAlign: 'middle', fontSize: '.8rem', color: 'var(--fg-111827, #111827)' };
   const trStyle = (i: number): React.CSSProperties => ({ borderBottom: '1px solid rgba(37,99,235,.055)', animation: 'aaFadeInUp .4s cubic-bezier(.22,1,.36,1) both', animationDelay: `${i * 0.03}s`, cursor: 'pointer' });
 
@@ -658,7 +660,7 @@ export default function AdminMembersDirectoryPage() {
         .aa-select { flex: 0 1 auto; min-width: 0; height: 40px; border-radius: 11px; border: 1px solid rgba(37,99,235,.15); background: var(--bgw-88, rgba(255,255,255,.88)); padding: 0 clamp(1.2rem, 3vw, 2rem) 0 clamp(0.3rem, 1vw, 0.85rem); font-family: 'DM Sans', sans-serif; font-size: clamp(0.7rem, 2vw, 0.82rem); color: var(--fg-374151, #374151); font-weight: 600; outline: none; appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right clamp(0.25rem, 1vw, 0.65rem) center; }
         .aa-filter-btn { flex: 0 0 auto; height: 40px; padding: 0 clamp(0.6rem, 2vw, 1.4rem); border-radius: 11px; background: linear-gradient(135deg,#1D4ED8,#2563EB); border: none; color: white; cursor: pointer; font-weight: 700; font-size: clamp(0.75rem, 2vw, 0.8rem); box-shadow: 0 3px 10px rgba(37,99,235,.28); }
         
-        .aa-members-panel { background: rgba(253,253,255,.93); backdrop-filter: blur(12px); border-radius: 20px; border: 1px solid rgba(37,99,235,.09); box-shadow: 0 2px 14px rgba(37,99,235,.05); overflow: hidden; animation: aaFadeInUp 0.5s 0.1s cubic-bezier(.22,1,.36,1) both; }
+        .aa-members-panel { background: rgb(var(--bgc-253-253-255, 253 253 255) / .93); backdrop-filter: blur(12px); border-radius: 20px; border: 1px solid rgba(37,99,235,.09); box-shadow: 0 2px 14px rgba(37,99,235,.05); overflow: hidden; animation: aaFadeInUp 0.5s 0.1s cubic-bezier(.22,1,.36,1) both; }
         .aa-members-head { padding: 1rem 1.3rem; border-bottom: 1px solid rgba(37,99,235,.07); display: flex; align-items: center; justify-content: space-between; }
         .aa-members-title { font-size: 0.73rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-1f2937, #1F2937); display: flex; align-items: center; gap: 0.5rem; }
         .aa-members-ico { width: 26px; height: 26px; border-radius: 7px; background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-2563eb, #2563EB); display: flex; align-items: center; justify-content: center; }

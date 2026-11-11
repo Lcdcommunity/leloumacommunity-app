@@ -1,5 +1,7 @@
 // web/app/(protected)/system-admin/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🔥 CORRIGÉ : le « Parc des Associations » affiche le logo de chaque association
 //   (logoFile) au lieu des seules initiales ; repli sur les initiales sans logo.
 //
@@ -146,16 +148,16 @@ export default function SystemAdminDashboard() {
 
     :root {
       --bg: var(--bg-f8fafc, #F8FAFC); 
-      --surface: #FFFFFF;
-      --surface-2: #F1F5F9; 
+      --surface: var(--bg-ffffff, #FFFFFF);
+      --surface-2: var(--bg-f1f5f9, #F1F5F9); 
       --border: rgba(15, 23, 42, 0.08);
       --border-hover: rgba(139, 92, 246, 0.4);
       --accent: #8B5CF6;
       --accent-glow: rgba(139, 92, 246, 0.15);
       --accent-2: #C026D3;
-      --text-1: #0F172A; 
-      --text-2: #334155; 
-      --text-3: #64748B; 
+      --text-1: var(--fg-0f172a, #0F172A); 
+      --text-2: var(--fg-334155, #334155); 
+      --text-3: var(--fg-64748b, #64748B); 
       --green: #059669;
       --green-bg: rgba(16, 185, 129, 0.15);
       --red: #DC2626;

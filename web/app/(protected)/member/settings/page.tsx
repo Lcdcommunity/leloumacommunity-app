@@ -1,5 +1,7 @@
 // web/app/(protected)/member/settings/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.4 — 🌍 LANGUES : sélecteur fr · en · pt · ff (espagnol et arabe retirés, plus de RTL) ;
 //   le choix s'applique via changeAppLanguage() à toute l'application.
 //
@@ -288,7 +290,7 @@ export default function MemberSettingsPage() {
           @media (max-width: 900px) { .ms-layout { grid-template-columns: 1fr; } }
 
           .ms-panel {
-            background: rgba(253,253,255,0.92);
+            background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.92);
             backdrop-filter: blur(12px);
             border-radius: 20px;
             border: 1px solid rgba(37,99,235,0.09);
@@ -311,7 +313,7 @@ export default function MemberSettingsPage() {
             display: flex; align-items: center; justify-content: space-between;
             padding: 0.7rem 0.85rem; border-radius: 12px;
             border: 1px solid rgba(37,99,235,0.09);
-            background: rgba(249,250,251,0.6);
+            background: rgb(var(--bgc-249-250-251, 249 250 251) / 0.6);
             margin-bottom: 0.55rem; gap: 0.75rem;
             transition: background 0.2s, border-color 0.2s;
             cursor: pointer;

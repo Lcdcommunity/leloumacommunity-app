@@ -24,7 +24,7 @@ interface SponsorExtended extends Sponsor {
 
 const TIER_CONFIG: Record<string, { label: string; color: string; bg: string; border: string; accent: string }> = {
   PLATINUM: { label: '⭐ Platine', color: 'var(--fg-4c1d95, #4C1D95)', bg: 'var(--bg-ede9fe, #EDE9FE)', border: 'var(--bd-c4b5fd, #C4B5FD)', accent: '#7C3AED' },
-  GOLD:     { label: '🥇 Or',      color: 'var(--fg-92400e, #92400E)', bg: 'var(--bg-fef3c7, #FEF3C7)', border: '#FCD34D', accent: '#D97706' },
+  GOLD:     { label: '🥇 Or',      color: 'var(--fg-92400e, #92400E)', bg: 'var(--bg-fef3c7, #FEF3C7)', border: 'var(--bd-fcd34d, #FCD34D)', accent: '#D97706' },
   SILVER:   { label: '🥈 Argent',  color: 'var(--fg-374151, #374151)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-d1d5db, #D1D5DB)', accent: '#6B7280' },
   STANDARD: { label: '📌 Standard',color: 'var(--fg-1e40af, #1E40AF)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)', accent: '#2563EB' },
 };

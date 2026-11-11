@@ -1,5 +1,7 @@
 /////// web/app/(protected)/super-admin/antennas/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -123,11 +125,11 @@ export default function SuperAdminAntennasPage() {
           gap: 0.7rem; margin-bottom: 1.4rem;
           opacity: 0; transform: translateY(10px); animation: sain .5s .08s cubic-bezier(.22,1,.36,1) forwards;
         }
-        .sa-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(253,253,255,.93); border-radius: 14px; border: 1px solid rgba(0,0,0,0.05); border-top: 3px solid; box-shadow: 0 2px 8px rgba(0,0,0,0.04); padding: .8rem .5rem; }
+        .sa-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgb(var(--bgc-253-253-255, 253 253 255) / .93); border-radius: 14px; border: 1px solid rgba(0,0,0,0.05); border-top: 3px solid; box-shadow: 0 2px 8px rgba(0,0,0,0.04); padding: .8rem .5rem; }
         .sa-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; line-height: 1; margin-bottom: .3rem; }
         .sa-stat-lbl { font-size: .65rem; font-weight: 800; color: var(--fg-6b7280, #6B7280); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
-        .sa-panel { background: rgba(253,253,255,.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(0,0,0,.05); box-shadow: 0 2px 18px rgba(0,0,0,0.06), 0 0 0 1px rgba(255,255,255,.9) inset; overflow: hidden; opacity: 0; transform: translateY(10px); animation: sain .5s .13s cubic-bezier(.22,1,.36,1) forwards; }
+        .sa-panel { background: rgb(var(--bgc-253-253-255, 253 253 255) / .94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(0,0,0,.05); box-shadow: 0 2px 18px rgba(0,0,0,0.06), 0 0 0 1px rgba(255,255,255,.9) inset; overflow: hidden; opacity: 0; transform: translateY(10px); animation: sain .5s .13s cubic-bezier(.22,1,.36,1) forwards; }
         .sa-panel-head { padding: 1rem 1.4rem; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
         .sa-panel-titlerow { display: flex; align-items: center; gap: .55rem; }
         .sa-panel-ico { width: 28px; height: 28px; border-radius: 8px; background: #1E3A8A; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: white; }

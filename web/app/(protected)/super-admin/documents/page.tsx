@@ -1,5 +1,7 @@
 // web/app/(protected)/super-admin/documents/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -44,12 +46,12 @@ function fixEncoding(str?: string | null): string {
 /* ══════════════════════════════════════════════════════ FILE TYPE BADGE */
 function FileTypeBadge({ mimeType }: { mimeType?: string | null }) {
   const mime = mimeType ?? '';
-  let ext = 'FILE'; let color = '#6B7280'; let bg = '#F3F4F6'; let border = '#E5E7EB';
-  if (mime.includes('pdf'))                                     { ext = 'PDF'; color = '#DC2626'; bg = '#FEF2F2'; border = '#FECACA'; }
-  else if (mime.includes('word') || mime.includes('document')) { ext = 'DOC'; color = '#2563EB'; bg = '#EFF6FF'; border = '#BFDBFE'; }
-  else if (mime.includes('sheet') || mime.includes('excel'))   { ext = 'XLS'; color = '#059669'; bg = '#ECFDF5'; border = '#A7F3D0'; }
-  else if (mime.includes('image'))                             { ext = 'IMG'; color = '#7C3AED'; bg = '#F5F3FF'; border = '#DDD6FE'; }
-  else if (mime.includes('zip') || mime.includes('compress'))  { ext = 'ZIP'; color = '#D97706'; bg = '#FFFBEB'; border = '#FDE68A'; }
+  let ext = 'FILE'; let color = '#6B7280'; let bg = 'var(--bg-f3f4f6, #F3F4F6)'; let border = 'var(--bd-e5e7eb, #E5E7EB)';
+  if (mime.includes('pdf'))                                     { ext = 'PDF'; color = '#DC2626'; bg = 'var(--bg-fef2f2, #FEF2F2)'; border = 'var(--bd-fecaca, #FECACA)'; }
+  else if (mime.includes('word') || mime.includes('document')) { ext = 'DOC'; color = '#2563EB'; bg = 'var(--bg-eff6ff, #EFF6FF)'; border = 'var(--bd-bfdbfe, #BFDBFE)'; }
+  else if (mime.includes('sheet') || mime.includes('excel'))   { ext = 'XLS'; color = '#059669'; bg = 'var(--bg-ecfdf5, #ECFDF5)'; border = 'var(--bd-a7f3d0, #A7F3D0)'; }
+  else if (mime.includes('image'))                             { ext = 'IMG'; color = '#7C3AED'; bg = 'var(--bg-f5f3ff, #F5F3FF)'; border = 'var(--bd-ddd6fe, #DDD6FE)'; }
+  else if (mime.includes('zip') || mime.includes('compress'))  { ext = 'ZIP'; color = '#D97706'; bg = 'var(--bg-fffbeb, #FFFBEB)'; border = 'var(--bd-fde68a, #FDE68A)'; }
   return (
     <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '.62rem', fontWeight: 800, color, background: bg, border: `1px solid ${border}`, borderRadius: 6, padding: '.15rem .45rem', whiteSpace: 'nowrap', display: 'inline-block' }}>
       {ext}
@@ -95,7 +97,7 @@ function DeleteModal({
           <strong style={{ color: 'var(--fg-111827, #111827)' }}>{fixEncoding(doc.title)}</strong> sera supprim&eacute; d&eacute;finitivement.
         </p>
         <div style={{ display: 'flex', gap: '.6rem', justifyContent: 'center' }}>
-          <button onClick={onCancel} disabled={busy} style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid rgba(220,38,38,.18)', background: 'rgba(249,250,251,.95)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: 'var(--fg-374151, #374151)', cursor: 'pointer' }}>Annuler</button>
+          <button onClick={onCancel} disabled={busy} style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid rgba(220,38,38,.18)', background: 'rgb(var(--bgc-249-250-251, 249 250 251) / .95)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: 'var(--fg-374151, #374151)', cursor: 'pointer' }}>Annuler</button>
           <button onClick={onConfirm} disabled={busy} style={{ height: 40, padding: '0 1.3rem', borderRadius: 10, border: 'none', background: 'linear-gradient(135deg,#991B1B,#DC2626)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 800, color: 'white', cursor: 'pointer', boxShadow: '0 4px 14px rgba(220,38,38,.35)', opacity: busy ? .6 : 1, display: 'flex', alignItems: 'center', gap: '.4rem' }}>
             {busy && <div style={{ width: 12, height: 12, border: '2px solid rgba(255,255,255,.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'sdspin .7s linear infinite' }} />}
             Supprimer
@@ -128,7 +130,7 @@ function UploadModal({
   return (
     <>
       <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,.45)', backdropFilter: 'blur(4px)', zIndex: 100 }} onClick={() => !busy && onCancel()} />
-      <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', zIndex: 101, background: 'rgba(253,253,255,.98)', backdropFilter: 'blur(18px)', borderRadius: 22, padding: 'clamp(1.5rem,4vw,2rem)', width: 'min(500px,calc(100vw - 2rem))', border: '1px solid rgba(220,38,38,.15)', boxShadow: '0 24px 60px rgba(220,38,38,.12)', maxHeight: '90vh', overflowY: 'auto' }}>
+      <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', zIndex: 101, background: 'rgb(var(--bgc-253-253-255, 253 253 255) / .98)', backdropFilter: 'blur(18px)', borderRadius: 22, padding: 'clamp(1.5rem,4vw,2rem)', width: 'min(500px,calc(100vw - 2rem))', border: '1px solid rgba(220,38,38,.15)', boxShadow: '0 24px 60px rgba(220,38,38,.12)', maxHeight: '90vh', overflowY: 'auto' }}>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem', marginBottom: '1.25rem' }}>
           <div style={{ width: 38, height: 38, borderRadius: 10, background: 'linear-gradient(135deg,#991B1B,#DC2626)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 2px 8px rgba(220,38,38,.3)' }}>
@@ -191,7 +193,7 @@ function UploadModal({
             />
           </div>
           <div style={{ display: 'flex', gap: '.6rem', justifyContent: 'flex-end', marginTop: '.5rem', paddingTop: '1rem', borderTop: '1px solid rgba(220,38,38,.08)' }}>
-            <button type="button" onClick={onCancel} disabled={busy} style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid rgba(220,38,38,.18)', background: 'rgba(249,250,251,.95)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: 'var(--fg-374151, #374151)', cursor: 'pointer' }}>Annuler</button>
+            <button type="button" onClick={onCancel} disabled={busy} style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid rgba(220,38,38,.18)', background: 'rgb(var(--bgc-249-250-251, 249 250 251) / .95)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: 'var(--fg-374151, #374151)', cursor: 'pointer' }}>Annuler</button>
             <button type="submit" disabled={busy || !file} style={{ height: 40, padding: '0 1.3rem', borderRadius: 10, border: 'none', background: 'linear-gradient(135deg,#991B1B,#DC2626)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 800, color: 'white', cursor: 'pointer', boxShadow: '0 4px 14px rgba(220,38,38,.35)', opacity: (busy || !file) ? .6 : 1, display: 'flex', alignItems: 'center', gap: '.4rem' }}>
               {busy && <div style={{ width: 12, height: 12, border: '2px solid rgba(255,255,255,.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'sdspin .7s linear infinite' }} />}
               Uploader
@@ -210,7 +212,7 @@ function DocumentDetailsModal({
   return (
     <>
       <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,.45)', backdropFilter: 'blur(4px)', zIndex: 100 }} onClick={onClose} />
-      <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', zIndex: 101, background: 'rgba(253,253,255,.98)', backdropFilter: 'blur(18px)', borderRadius: 22, padding: 'clamp(1.5rem,4vw,2rem)', width: 'min(550px,calc(100vw - 2rem))', border: '1px solid rgba(220,38,38,.15)', boxShadow: '0 24px 60px rgba(220,38,38,.12)', maxHeight: '90vh', overflowY: 'auto' }}>
+      <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', zIndex: 101, background: 'rgb(var(--bgc-253-253-255, 253 253 255) / .98)', backdropFilter: 'blur(18px)', borderRadius: 22, padding: 'clamp(1.5rem,4vw,2rem)', width: 'min(550px,calc(100vw - 2rem))', border: '1px solid rgba(220,38,38,.15)', boxShadow: '0 24px 60px rgba(220,38,38,.12)', maxHeight: '90vh', overflowY: 'auto' }}>
 
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', marginBottom: '1.2rem' }}>
@@ -232,7 +234,7 @@ function DocumentDetailsModal({
         </div>
 
         {/* Description */}
-        <div style={{ background: 'rgba(249,250,251,.8)', border: '1px solid var(--bd-e5e7eb, #E5E7EB)', borderRadius: 14, padding: '1rem', marginBottom: '1.2rem' }}>
+        <div style={{ background: 'rgb(var(--bgc-249-250-251, 249 250 251) / .8)', border: '1px solid var(--bd-e5e7eb, #E5E7EB)', borderRadius: 14, padding: '1rem', marginBottom: '1.2rem' }}>
           <h4 style={{ fontSize: '.65rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--fg-9ca3af, #9CA3AF)', marginBottom: '.4rem' }}>Description du document</h4>
           <p style={{ fontSize: '.86rem', color: 'var(--fg-374151, #374151)', lineHeight: 1.5, whiteSpace: 'pre-wrap', margin: 0, fontWeight: 500 }}>
             {doc.description
@@ -279,12 +281,12 @@ function DocumentDetailsModal({
               transition: 'all .17s', flexShrink: 0,
             }}
             onMouseEnter={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background = '#FEE2E2';
+              (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg-fee2e2, #FEE2E2)';
               (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-1px)';
               (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 4px 10px rgba(220,38,38,.18)';
             }}
             onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background = '#FEF2F2';
+              (e.currentTarget as HTMLButtonElement).style.background = 'var(--bg-fef2f2, #FEF2F2)';
               (e.currentTarget as HTMLButtonElement).style.transform = 'none';
               (e.currentTarget as HTMLButtonElement).style.boxShadow = 'none';
             }}
@@ -409,7 +411,7 @@ export default function SuperAdminDocumentsPage() {
         .sd-title span{background:linear-gradient(135deg,#991B1B,#EF4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 
         .sd-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:2rem;opacity:0;transform:translateY(10px);animation:sdin .5s .08s cubic-bezier(.22,1,.36,1) forwards}
-        .sd-stat{background:rgba(253,253,255,.93);border-radius:14px;border:1px solid rgba(220,38,38,.09);border-top:3px solid;box-shadow:0 2px 8px rgba(220,38,38,.04);padding:.7rem .5rem;text-align:center}
+        .sd-stat{background:rgb(var(--bgc-253-253-255, 253 253 255) / .93);border-radius:14px;border:1px solid rgba(220,38,38,.09);border-top:3px solid;box-shadow:0 2px 8px rgba(220,38,38,.04);padding:.7rem .5rem;text-align:center}
         .sd-stat-val{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:700;line-height:1;margin-bottom:.2rem}
         .sd-stat-lbl{font-size:.58rem;font-weight:900;color:var(--fg-6b7280, #6B7280);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
 
@@ -440,7 +442,7 @@ export default function SuperAdminDocumentsPage() {
         .sd-card-bottom{background:var(--bg-ffffff, white);padding:.875rem 1.25rem;border-top:1px solid rgba(243,244,246,.8);display:flex;align-items:center}
         .sd-card-action{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:600;color:var(--fg-374151, #374151)}
 
-        .sd-upload-success{display:flex;align-items:center;gap:.55rem;padding:.75rem 1.4rem;background:rgba(236,253,245,.8);border-bottom:1px solid rgba(5,150,105,.15);border-radius:12px;margin-bottom:1rem;font-size:.8rem;font-weight:700;color:var(--fg-059669, #059669)}
+        .sd-upload-success{display:flex;align-items:center;gap:.55rem;padding:.75rem 1.4rem;background:rgb(var(--bgc-236-253-245, 236 253 245) / .8);border-bottom:1px solid rgba(5,150,105,.15);border-radius:12px;margin-bottom:1rem;font-size:.8rem;font-weight:700;color:var(--fg-059669, #059669)}
         .sd-error{display:flex;align-items:center;gap:.65rem;padding:.9rem 1.2rem;background:var(--bg-fef2f2, #FEF2F2);border:1px solid var(--bd-fecaca, #FECACA);border-radius:12px;color:var(--fg-b91c1c, #B91C1C);font-size:.82rem;font-weight:800;margin-bottom:1rem}
 
         .sd-loader{display:flex;align-items:center;justify-content:center;padding:3rem;gap:.75rem;color:var(--fg-6b7280, #6B7280);font-size:.84rem;font-weight:700}

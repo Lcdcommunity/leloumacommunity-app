@@ -1,5 +1,7 @@
 // web/components/layout/MobileNav.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.5 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -224,10 +226,10 @@ type RoleColorEntry = {
 };
 
 const ROLE_COLORS: Record<string, RoleColorEntry> = {
-  SYSTEM_ADMIN:  { accent: '#8B5CF6', dim: 'rgba(139,92,246,0.15)',  pillBg: '#F5F3FF', pillText: '#7C3AED', label: 'Grand Chef',    shadow: 'rgba(139,92,246,0.4)'  },
-  SUPER_ADMIN:   { accent: '#EF4444', dim: 'rgba(239,68,68,0.15)',   pillBg: '#FEF2F2', pillText: '#B91C1C', label: 'Super Admin',   shadow: 'rgba(239,68,68,0.4)'   },
-  ANTENNA_ADMIN: { accent: '#3B82F6', dim: 'rgba(59,130,246,0.15)',  pillBg: '#EFF6FF', pillText: '#1D4ED8', label: 'Admin antenne', shadow: 'rgba(59,130,246,0.4)'  },
-  MEMBER:        { accent: '#10B981', dim: 'rgba(16,185,129,0.15)',  pillBg: '#ECFDF5', pillText: '#047857', label: 'Membre',        shadow: 'rgba(16,185,129,0.4)'  },
+  SYSTEM_ADMIN:  { accent: '#8B5CF6', dim: 'rgba(139,92,246,0.15)',  pillBg: 'var(--bg-f5f3ff, #F5F3FF)', pillText: '#7C3AED', label: 'Grand Chef',    shadow: 'rgba(139,92,246,0.4)'  },
+  SUPER_ADMIN:   { accent: '#EF4444', dim: 'rgba(239,68,68,0.15)',   pillBg: 'var(--bg-fef2f2, #FEF2F2)', pillText: '#B91C1C', label: 'Super Admin',   shadow: 'rgba(239,68,68,0.4)'   },
+  ANTENNA_ADMIN: { accent: '#3B82F6', dim: 'rgba(59,130,246,0.15)',  pillBg: 'var(--bg-eff6ff, #EFF6FF)', pillText: '#1D4ED8', label: 'Admin antenne', shadow: 'rgba(59,130,246,0.4)'  },
+  MEMBER:        { accent: '#10B981', dim: 'rgba(16,185,129,0.15)',  pillBg: 'var(--bg-ecfdf5, #ECFDF5)', pillText: '#047857', label: 'Membre',        shadow: 'rgba(16,185,129,0.4)'  },
 };
 
 // ── FAB : bouton central — gris moyen pour que l'ombre soit visible (effet flottant) ──

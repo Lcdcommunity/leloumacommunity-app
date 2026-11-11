@@ -1,5 +1,7 @@
 // web/app/(protected)/super-admin/settings/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.3 — 🌍 LANGUES : sélecteur fr · en · pt · ff (espagnol et arabe retirés, plus de RTL) ;
 //   le choix s'applique via changeAppLanguage() à toute l'application.
 //
@@ -435,7 +437,7 @@ export default function SuperAdminSettingsPage() {
           .ss-layout{display:grid;grid-template-columns:1fr 380px;gap:1.4rem;align-items:start}
           .ss-left-col { display: flex; flex-direction: column; gap: 1.4rem; }
           @media(max-width:900px){.ss-layout{grid-template-columns:1fr}}
-          .ss-panel{background:rgba(253,253,255,.94);backdrop-filter:blur(14px);border-radius:22px;border:1px solid rgba(220,38,38,.09);box-shadow:0 2px 18px rgba(220,38,38,.06),0 0 0 1px rgba(255,255,255,.9) inset;overflow:hidden}
+          .ss-panel{background:rgb(var(--bgc-253-253-255, 253 253 255) / .94);backdrop-filter:blur(14px);border-radius:22px;border:1px solid rgba(220,38,38,.09);box-shadow:0 2px 18px rgba(220,38,38,.06),0 0 0 1px rgba(255,255,255,.9) inset;overflow:hidden}
           .ss-panel-left{opacity:0;transform:translateY(10px);animation:ssin .5s .10s cubic-bezier(.22,1,.36,1) forwards}
           .ss-panel-right{opacity:0;transform:translateY(10px);animation:ssin .5s .16s cubic-bezier(.22,1,.36,1) forwards}
           .ss-panel-head{padding:1rem 1.5rem;border-bottom:1px solid rgba(220,38,38,.07);display:flex;align-items:center;justify-content:space-between;gap:.55rem}
@@ -451,7 +453,7 @@ export default function SuperAdminSettingsPage() {
           .ss-edit-btn:hover { background: var(--bg-f9fafb, #F9FAFB); border-color: var(--bd-d1d5db, #D1D5DB); }
           .ss-cancel-btn { height: 42px; padding: 0 1.2rem; border-radius: 11px; background: transparent; border: 1px solid var(--bd-d1d5db, #D1D5DB); color: var(--fg-4b5563, #4B5563); font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.84rem; cursor: pointer; transition: all 0.2s; }
           .ss-cancel-btn:hover { background: var(--bg-f3f4f6, #F3F4F6); color: var(--fg-111827, #111827); }
-          .ss-toggle-pref-row { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid rgba(220,38,38,0.09); background: rgba(254,242,242,0.3); margin-bottom: 0.55rem; gap: 0.75rem; transition: background 0.2s, border-color 0.2s; cursor: pointer; }
+          .ss-toggle-pref-row { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid rgba(220,38,38,0.09); background: rgb(var(--bgc-254-242-242, 254 242 242) / 0.3); margin-bottom: 0.55rem; gap: 0.75rem; transition: background 0.2s, border-color 0.2s; cursor: pointer; }
           .ss-toggle-pref-row:hover { background: var(--bg-fef2f2, #FEF2F2); border-color: rgba(220,38,38,0.18); }
           .ss-toggle-pref-row.active { background: var(--bg-fef2f2, #FEF2F2); border-color: rgba(220,38,38,0.22); }
           .ss-toggle-info { display: flex; align-items: center; gap: 0.65rem; flex: 1; min-width: 0; pointer-events: none; }
@@ -491,7 +493,7 @@ export default function SuperAdminSettingsPage() {
           .ss-gov-ico{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#991B1B,#DC2626);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(220,38,38,.28)}
           .ss-gov-title{font-size:.8rem;font-weight:900;color:var(--fg-111827, #111827);margin-bottom:.3rem}
           .ss-gov-body{font-size:.76rem;font-weight:600;color:var(--fg-6b7280, #6B7280);line-height:1.55}
-          .ss-skeleton{height:42px;border-radius:11px;background:linear-gradient(90deg,#f0f0f0 25%,#f8f8f8 50%,#f0f0f0 75%);background-size:200% 100%;animation:ssshimmer 1.4s infinite}
+          .ss-skeleton{height:42px;border-radius:11px;background:linear-gradient(90deg,var(--bg-f0f0f0, #f0f0f0) 25%,var(--bg-f8f8f8, #f8f8f8) 50%,var(--bg-f0f0f0, #f0f0f0) 75%);background-size:200% 100%;animation:ssshimmer 1.4s infinite}
           @keyframes ssshimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
           @keyframes ssin{to{opacity:1;transform:translateY(0)}}
           @keyframes ssspin{to{transform:rotate(360deg)}}

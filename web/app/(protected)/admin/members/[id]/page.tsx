@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/members/[id]/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -329,13 +331,13 @@ export default function AdminMemberDetailPage() {
   }
 
   // 🔥 RESTAURATION DES VARIABLES DE STATUT
-  let statusColor = '#6B7280', statusBg = '#F3F4F6', statusBorder = '#E5E7EB';
+  let statusColor = '#6B7280', statusBg = 'var(--bg-f3f4f6, #F3F4F6)', statusBorder = 'var(--bd-e5e7eb, #E5E7EB)';
   let statusLabel: string = user.status; 
 
-  if (user.status === 'ACTIVE') { statusColor = '#059669'; statusBg = '#ECFDF5'; statusBorder = '#A7F3D0'; statusLabel = 'Actif'; }
-  else if (user.status === 'SUSPENDED') { statusColor = '#DC2626'; statusBg = '#FEF2F2'; statusBorder = '#FECACA'; statusLabel = 'Suspendu'; }
-  else if (user.status === 'PENDING_APPROVAL') { statusColor = '#D97706'; statusBg = '#FFFBEB'; statusBorder = '#FDE68A'; statusLabel = 'En attente'; }
-  else if (user.status === 'REJECTED') { statusColor = '#7C3AED'; statusBg = '#F5F3FF'; statusBorder = '#DDD6FE'; statusLabel = 'Rejeté'; }
+  if (user.status === 'ACTIVE') { statusColor = '#059669'; statusBg = 'var(--bg-ecfdf5, #ECFDF5)'; statusBorder = 'var(--bd-a7f3d0, #A7F3D0)'; statusLabel = 'Actif'; }
+  else if (user.status === 'SUSPENDED') { statusColor = '#DC2626'; statusBg = 'var(--bg-fef2f2, #FEF2F2)'; statusBorder = 'var(--bd-fecaca, #FECACA)'; statusLabel = 'Suspendu'; }
+  else if (user.status === 'PENDING_APPROVAL') { statusColor = '#D97706'; statusBg = 'var(--bg-fffbeb, #FFFBEB)'; statusBorder = 'var(--bd-fde68a, #FDE68A)'; statusLabel = 'En attente'; }
+  else if (user.status === 'REJECTED') { statusColor = '#7C3AED'; statusBg = 'var(--bg-f5f3ff, #F5F3FF)'; statusBorder = 'var(--bd-ddd6fe, #DDD6FE)'; statusLabel = 'Rejeté'; }
 
   return (
     <AppShell title={`Profil : ${fullName(user)}`}>
@@ -352,7 +354,7 @@ export default function AdminMemberDetailPage() {
         @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
 
         /* ── Hero ── */
-        .md-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: rgba(253,253,255,0.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(37,99,235,0.09); box-shadow: 0 2px 18px rgba(37,99,235,0.06), 0 0 0 1px rgba(255,255,255,0.9) inset; padding: 1.5rem; margin-bottom: 1rem; opacity: 0; transform: translateY(10px); animation: fadein 0.5s 0.08s cubic-bezier(.22,1,.36,1) forwards; }
+        .md-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(37,99,235,0.09); box-shadow: 0 2px 18px rgba(37,99,235,0.06), 0 0 0 1px rgba(255,255,255,0.9) inset; padding: 1.5rem; margin-bottom: 1rem; opacity: 0; transform: translateY(10px); animation: fadein 0.5s 0.08s cubic-bezier(.22,1,.36,1) forwards; }
         .md-hero-left { display: flex; align-items: center; gap: 1rem; min-width: 0; }
         .md-hero-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.3rem, 3vw, 1.75rem); font-weight: 700; color: var(--fg-0f172a, #0F172A); letter-spacing: -0.01em; line-height: 1.15; margin-bottom: 0.3rem; }
         .md-hero-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
@@ -364,7 +366,7 @@ export default function AdminMemberDetailPage() {
         .md-btn-edit { height: 36px; padding: 0 1rem; border-radius: 9px; border: none; background: linear-gradient(135deg, #1D4ED8, #2563EB); color: white; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; box-shadow: 0 4px 12px rgba(37,99,235,0.28); transition: all 0.15s; white-space: nowrap; }
         .md-btn-edit:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,0.38); }
         
-        .md-btn-cancel-edit { height: 36px; padding: 0 1rem; border-radius: 9px; border: 1.5px solid rgba(220,38,38,0.2); background: rgba(254,242,242,0.5); color: var(--fg-b91c1c, #B91C1C); font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: all 0.15s; white-space: nowrap; }
+        .md-btn-cancel-edit { height: 36px; padding: 0 1rem; border-radius: 9px; border: 1.5px solid rgba(220,38,38,0.2); background: rgb(var(--bgc-254-242-242, 254 242 242) / 0.5); color: var(--fg-b91c1c, #B91C1C); font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: all 0.15s; white-space: nowrap; }
         .md-btn-cancel-edit:hover { background: var(--bg-fee2e2, #FEE2E2); border-color: rgba(220,38,38,0.4); }
         
         .md-btn-suspend { height: 36px; padding: 0 1rem; border-radius: 9px; border: 1.5px solid rgba(217,119,6,0.25); background: var(--bg-fffbeb, #FFFBEB); color: var(--fg-b45309, #B45309); font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: all 0.15s; white-space: nowrap; }
@@ -389,7 +391,7 @@ export default function AdminMemberDetailPage() {
         }
 
         /* ── Info cards ── */
-        .md-card { background: rgba(253,253,255,0.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(37,99,235,0.09); box-shadow: 0 2px 18px rgba(37,99,235,0.06), 0 0 0 1px rgba(255,255,255,0.9) inset; overflow: hidden; margin-bottom: 1rem; opacity: 0; transform: translateY(10px); }
+        .md-card { background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(37,99,235,0.09); box-shadow: 0 2px 18px rgba(37,99,235,0.06), 0 0 0 1px rgba(255,255,255,0.9) inset; overflow: hidden; margin-bottom: 1rem; opacity: 0; transform: translateY(10px); }
         .md-card.d1 { animation: fadein 0.5s 0.12s cubic-bezier(.22,1,.36,1) forwards; }
         .md-card.d2 { animation: fadein 0.5s 0.17s cubic-bezier(.22,1,.36,1) forwards; }
         .md-card.d3 { animation: fadein 0.5s 0.22s cubic-bezier(.22,1,.36,1) forwards; }
@@ -410,8 +412,8 @@ export default function AdminMemberDetailPage() {
         .md-field-value .empty { color: #D1D5DB; font-style: italic; font-weight: 500; }
 
         /* ── Edit form panel ── */
-        .md-edit-panel { background: rgba(253,253,255,0.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1.5px solid rgba(37,99,235,0.18); box-shadow: 0 2px 18px rgba(37,99,235,0.08), 0 0 0 1px rgba(255,255,255,0.9) inset; overflow: hidden; margin-bottom: 1rem; opacity: 0; transform: translateY(10px); animation: fadein 0.4s cubic-bezier(.22,1,.36,1) forwards; }
-        .md-edit-head { padding: 0.9rem 1.4rem; border-bottom: 1px solid rgba(37,99,235,0.1); display: flex; align-items: center; justify-content: space-between; background: rgba(239,246,255,0.5); }
+        .md-edit-panel { background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1.5px solid rgba(37,99,235,0.18); box-shadow: 0 2px 18px rgba(37,99,235,0.08), 0 0 0 1px rgba(255,255,255,0.9) inset; overflow: hidden; margin-bottom: 1rem; opacity: 0; transform: translateY(10px); animation: fadein 0.4s cubic-bezier(.22,1,.36,1) forwards; }
+        .md-edit-head { padding: 0.9rem 1.4rem; border-bottom: 1px solid rgba(37,99,235,0.1); display: flex; align-items: center; justify-content: space-between; background: rgb(var(--bgc-239-246-255, 239 246 255) / 0.5); }
         .md-edit-title { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-1d4ed8, #1D4ED8); }
         .md-edit-body { padding: 1.4rem; }
         .md-edit-section { margin-bottom: 1.5rem; }
@@ -434,7 +436,7 @@ export default function AdminMemberDetailPage() {
         .md-btn-save { min-height: 44px; padding: 0 1.3rem; background: linear-gradient(135deg, #1D4ED8, #2563EB); border: none; border-radius: 11px; color: white; font-family: 'DM Sans', sans-serif; font-size: 0.84rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.45rem; box-shadow: 0 4px 14px rgba(37,99,235,0.28); transition: transform 0.15s, box-shadow 0.2s; }
         .md-btn-save:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(37,99,235,0.38); }
         .md-btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
-        .md-btn-cancel-save { min-height: 44px; padding: 0 1.1rem; background: rgba(249,250,251,0.9); border: 1px solid rgba(37,99,235,0.18); border-radius: 11px; color: var(--fg-6b7280, #6B7280); font-family: 'DM Sans', sans-serif; font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+        .md-btn-cancel-save { min-height: 44px; padding: 0 1.1rem; background: rgb(var(--bgc-249-250-251, 249 250 251) / 0.9); border: 1px solid rgba(37,99,235,0.18); border-radius: 11px; color: var(--fg-6b7280, #6B7280); font-family: 'DM Sans', sans-serif; font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: all 0.15s; }
         .md-btn-cancel-save:hover:not(:disabled) { background: var(--bg-f3f4f6, #F3F4F6); color: var(--fg-374151, #374151); }
         
         .md-save-error { display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 0.9rem; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 10px; color: var(--fg-b91c1c, #B91C1C); font-size: 0.78rem; font-weight: 700; width: 100%; margin-top: 0.5rem; }
@@ -704,7 +706,7 @@ export default function AdminMemberDetailPage() {
         {/* ── Info Account ── */}
         <div className="md-card d1">
           <div className="md-card-h">
-            <div className="md-card-ico" style={{ background: 'rgba(239,246,255,.9)', color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
+            <div className="md-card-ico" style={{ background: 'rgb(var(--bgc-239-246-255, 239 246 255) / .9)', color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
@@ -778,7 +780,7 @@ export default function AdminMemberDetailPage() {
         {/* ── Info Localisation ── */}
         <div className="md-card d3">
           <div className="md-card-h">
-            <div className="md-card-ico" style={{ background: 'rgba(240,253,250,.9)', color: 'var(--fg-0d9488, #0D9488)' }}>
+            <div className="md-card-ico" style={{ background: 'rgb(var(--bgc-240-253-250, 240 253 250) / .9)', color: 'var(--fg-0d9488, #0D9488)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />

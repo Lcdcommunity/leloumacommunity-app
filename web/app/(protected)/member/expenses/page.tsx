@@ -1,5 +1,7 @@
 // web/app/(protected)/member/expenses/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -147,12 +149,12 @@ export default function MemberExpensesPage() {
           .me-stat-lbl { font-size: 0.55rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         }
         
-        .me-stat { background: rgba(253,253,255,0.9); backdrop-filter: blur(12px); border-radius: 16px; border: 1px solid rgba(5,150,105,0.09); border-top: 3px solid; padding: 1.1rem 1.25rem; box-shadow: 0 4px 12px rgba(5,150,105,0.04); }
+        .me-stat { background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.9); backdrop-filter: blur(12px); border-radius: 16px; border: 1px solid rgba(5,150,105,0.09); border-top: 3px solid; padding: 1.1rem 1.25rem; box-shadow: 0 4px 12px rgba(5,150,105,0.04); }
         .me-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 1.85rem; font-weight: 700; line-height: 1; margin-bottom: 0.3rem; }
         .me-stat-lbl { font-size: 0.65rem; font-weight: 800; color: var(--fg-6b7280, #6B7280); text-transform: uppercase; letter-spacing: 0.08em; }
 
-        .me-panel { background: rgba(253,253,255,0.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(5,150,105,0.1); box-shadow: 0 4px 20px rgba(5,150,105,0.05), 0 0 0 1px rgba(255,255,255,0.8) inset; overflow: hidden; opacity: 0; transform: translateY(10px); animation: mein 0.5s 0.12s cubic-bezier(.22,1,.36,1) forwards; }
-        .me-panel-head { padding: 1rem 1.4rem; border-bottom: 1px solid rgba(5,150,105,0.08); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; background: rgba(236,253,245,0.4); }
+        .me-panel { background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(5,150,105,0.1); box-shadow: 0 4px 20px rgba(5,150,105,0.05), 0 0 0 1px rgba(255,255,255,0.8) inset; overflow: hidden; opacity: 0; transform: translateY(10px); animation: mein 0.5s 0.12s cubic-bezier(.22,1,.36,1) forwards; }
+        .me-panel-head { padding: 1rem 1.4rem; border-bottom: 1px solid rgba(5,150,105,0.08); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; background: rgb(var(--bgc-236-253-245, 236 253 245) / 0.4); }
         .me-panel-titlerow { display: flex; align-items: center; gap: 0.55rem; }
         .me-panel-ico { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #047857, #10B981); display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 3px 8px rgba(5,150,105,0.25); }
         .me-panel-title { font-size: 0.78rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-065f46, #065F46); }
@@ -165,7 +167,7 @@ export default function MemberExpensesPage() {
 
         .me-table { width: 100%; border-collapse: collapse; }
         .me-table thead tr { border-bottom: 1px solid rgba(5,150,105,0.1); }
-        .me-table th { padding: 0.85rem 1.4rem; font-size: 0.65rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-6b7280, #6B7280); background: rgba(236,253,245,0.3); text-align: left; white-space: nowrap; }
+        .me-table th { padding: 0.85rem 1.4rem; font-size: 0.65rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-6b7280, #6B7280); background: rgb(var(--bgc-236-253-245, 236 253 245) / 0.3); text-align: left; white-space: nowrap; }
         .me-row { border-bottom: 1px solid rgba(5,150,105,0.06); transition: background 0.15s; cursor: pointer; }
         .me-row:hover { background: rgba(5,150,105,0.03); }
         .me-row:last-child { border-bottom: none; }
@@ -178,7 +180,7 @@ export default function MemberExpensesPage() {
         /* ── MODALE STYLES ── */
         .me-modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(15,23,42,0.5); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 1rem; animation: mefade 0.2s ease; }
         .me-modal { background: var(--bg-ffffff, white); width: 100%; max-width: 500px; border-radius: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.15); overflow: hidden; animation: mescale 0.3s cubic-bezier(.22,1,.36,1); display: flex; flex-direction: column; max-height: 90vh; }
-        .me-modal-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--bd-f3f4f6, #F3F4F6); background: rgba(248,250,252,0.5); }
+        .me-modal-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--bd-f3f4f6, #F3F4F6); background: rgb(var(--bgc-248-250-252, 248 250 252) / 0.5); }
         .me-modal-close { background: var(--bg-ffffff, white); border: 1px solid var(--bd-e5e7eb, #E5E7EB); width: 34px; height: 34px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; color: var(--fg-6b7280, #6B7280); transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
         .me-modal-close:hover { background: var(--bg-f3f4f6, #F3F4F6); color: var(--fg-111827, #111827); }
         .me-modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }

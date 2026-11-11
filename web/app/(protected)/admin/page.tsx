@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
 // v3.6 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -264,7 +266,7 @@ function BalancesModal({
       />
       <div style={{
         position: "fixed", top: "50%", left: "50%", transform: "translate(-50%,-50%)",
-        zIndex: 101, background: "rgba(253,253,255,.98)", backdropFilter: "blur(18px)",
+        zIndex: 101, background: "rgb(var(--bgc-253-253-255, 253 253 255) / .98)", backdropFilter: "blur(18px)",
         borderRadius: 22, padding: "clamp(1.5rem,4vw,2rem)",
         width: "min(480px,calc(100vw - 2rem))",
         border: "1px solid rgba(37,99,235,.15)",
@@ -356,7 +358,7 @@ function LateMembersModal({
       />
       <div style={{
         position: "fixed", top: "50%", left: "50%", transform: "translate(-50%,-50%)",
-        zIndex: 101, background: "rgba(253,253,255,.98)", backdropFilter: "blur(18px)",
+        zIndex: 101, background: "rgb(var(--bgc-253-253-255, 253 253 255) / .98)", backdropFilter: "blur(18px)",
         borderRadius: 22, padding: "clamp(1.5rem,4vw,2rem)",
         width: "min(480px,calc(100vw - 2rem))",
         border: "1px solid rgba(220,38,38,.15)",
@@ -827,7 +829,7 @@ export default function AntennaAdminDashboard() {
 
         /* CARTES CENTRÉES */
         .ad-stat-card {
-            background:rgba(253,253,255,.9); backdrop-filter:blur(12px); border-radius:18px; padding:1.4rem 1.15rem;
+            background:rgb(var(--bgc-253-253-255, 253 253 255) / .9); backdrop-filter:blur(12px); border-radius:18px; padding:1.4rem 1.15rem;
             border:1px solid rgba(37,99,235,.10); box-shadow:0 2px 12px rgba(37,99,235,.05),0 0 0 1px rgba(255,255,255,.8) inset;
             position:relative; overflow:hidden; opacity:0; transform:translateY(16px);
             animation:fadein .5s cubic-bezier(.22,1,.36,1) forwards; transition:transform .2s,box-shadow .2s;
@@ -839,7 +841,7 @@ export default function AntennaAdminDashboard() {
         .ad-stat-card.urgent::after{content:'';position:absolute;inset:0;border-radius:18px;border:1.5px solid currentColor;pointer-events:none;animation:urgentborder 2s ease-in-out infinite}
         @keyframes urgentborder{0%,100%{opacity:.4}50%{opacity:1}}
 
-        .ad-stat-currency{border-color:rgba(5,150,105,.15);background:linear-gradient(135deg,rgba(240,253,244,.9),rgba(253,253,255,.9))}
+        .ad-stat-currency{border-color:rgba(5,150,105,.15);background:linear-gradient(135deg,rgb(var(--bgc-240-253-244, 240 253 244) / .9),rgb(var(--bgc-253-253-255, 253 253 255) / .9))}
 
         /* NOUVEAU LAYOUT CENTRÉ POUR LE HAUT DE CARTE */
         .ad-stat-top {
@@ -883,7 +885,7 @@ export default function AntennaAdminDashboard() {
         /* 🔥 AJOUT : panneau plein-largeur (même pattern que sa-panel-full côté super-admin) */
         .ad-panel-full{grid-column:span 2}
         @media(max-width:768px){.ad-panel-full{grid-column:span 1}}
-        .ad-panel{background:rgba(253,253,255,.9);backdrop-filter:blur(12px);border-radius:20px;border:1px solid rgba(37,99,235,.10);box-shadow:0 2px 12px rgba(37,99,235,.05),0 0 0 1px rgba(255,255,255,.8) inset;overflow:hidden;opacity:0;animation:fadein .5s .3s cubic-bezier(.22,1,.36,1) forwards}
+        .ad-panel{background:rgb(var(--bgc-253-253-255, 253 253 255) / .9);backdrop-filter:blur(12px);border-radius:20px;border:1px solid rgba(37,99,235,.10);box-shadow:0 2px 12px rgba(37,99,235,.05),0 0 0 1px rgba(255,255,255,.8) inset;overflow:hidden;opacity:0;animation:fadein .5s .3s cubic-bezier(.22,1,.36,1) forwards}
         .ad-panel-header{display:flex;align-items:center;justify-content:space-between;padding:1.15rem 1.4rem;border-bottom:1px solid rgba(37,99,235,.08)}
         .ad-panel-title{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-374151, #374151);display:flex;align-items:center;gap:.5rem}
         .ad-panel-icon{width:28px;height:28px;background:var(--bg-eff6ff, #EFF6FF);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--fg-2563eb, #2563EB)}
@@ -956,8 +958,8 @@ export default function AntennaAdminDashboard() {
         @media (min-width: 1024px) { .ad-cards-track { animation: none; flex-wrap: wrap; width: 100%; } }
         .ad-true-card { min-width: 230px; max-width: 260px; flex: 0 0 auto; min-height: 170px; border-radius: 16px; padding: 1rem 1.15rem; display: flex; flex-direction: column; gap: 0.6rem; border: 1px solid rgba(255,255,255,0.6); box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: relative; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
         .ad-true-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
-        .ad-tc-proj { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); border-color: var(--bd-bfdbfe, #BFDBFE); }
-        .ad-tc-news { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border-color: var(--bd-a7f3d0, #A7F3D0); }
+        .ad-tc-proj { background: linear-gradient(135deg, var(--bg-eff6ff, #EFF6FF) 0%, var(--bg-dbeafe, #DBEAFE) 100%); border-color: var(--bd-bfdbfe, #BFDBFE); }
+        .ad-tc-news { background: linear-gradient(135deg, var(--bg-ecfdf5, #ECFDF5) 0%, var(--bg-d1fae5, #D1FAE5) 100%); border-color: var(--bd-a7f3d0, #A7F3D0); }
         .ad-tc-title { font-size: 0.92rem; font-weight: 800; color: var(--fg-111827, #111827); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
         .ad-tc-meta { font-size: 0.7rem; color: var(--fg-4b5563, #4B5563); font-weight: 500; display: flex; align-items: center; gap: 0.4rem; margin-top: auto; }
         .ad-tc-btn { font-size: 0.63rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 0.35rem; }

@@ -1,5 +1,7 @@
 // app/forgot-password/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -67,7 +69,7 @@ export default function ForgotPasswordPage() {
         .sp-root { 
           font-family: 'DM Sans', sans-serif; 
           min-height: 100svh; 
-          background: linear-gradient(150deg, #E8EEF8 0%, #F0F4FC 40%, #E4ECF7 100%); 
+          background: linear-gradient(150deg, var(--bg-e8eef8, #E8EEF8) 0%, var(--bg-f0f4fc, #F0F4FC) 40%, var(--bg-e4ecf7, #E4ECF7) 100%); 
           display: flex; 
           align-items: flex-start; 
           justify-content: center; 

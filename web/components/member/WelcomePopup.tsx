@@ -1,5 +1,7 @@
 //web/components/member/WelcomePopup.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -40,7 +42,7 @@ const CONTENT: Record<PopupMode, {
   // ─── COTISATION / DON soumis, en attente de validation ───────────────────
   regularPending: {
     emoji: '🕐',
-    gradient: 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 50%, #ECFDF5 100%)',
+    gradient: 'linear-gradient(135deg, var(--bg-fffbeb, var(--bg-fffbeb, #FFFBEB)) 0%, var(--bg-fef3c7, var(--bg-fef3c7, #FEF3C7)) 50%, var(--bg-ecfdf5, var(--bg-ecfdf5, #ECFDF5)) 100%)',
     accentColor: '#D97706',
     title: (name) => `Merci ${name} !`,
     subtitle: 'Paiement en cours de validation',
@@ -55,7 +57,7 @@ const CONTENT: Record<PopupMode, {
   // ─── CARTE MEMBRE soumise, en attente de validation ──────────────────────
   cardPending: {
     emoji: '🕐',
-    gradient: 'linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 50%, #E0E7FF 100%)',
+    gradient: 'linear-gradient(135deg, var(--bg-eff6ff, var(--bg-eff6ff, #EFF6FF)) 0%, var(--bg-dbeafe, var(--bg-dbeafe, #DBEAFE)) 50%, var(--bg-e0e7ff, var(--bg-e0e7ff, #E0E7FF)) 100%)',
     accentColor: '#2563EB',
     title: (name) => `Merci ${name} !`,
     subtitle: 'Carte membre en cours de validation',
@@ -219,7 +221,7 @@ export function WelcomePopup({
         /* Bannière spinner "En attente de validation" */
         .wp-pending-banner {
           display: flex; align-items: center; gap: 0.65rem;
-          background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+          background: linear-gradient(135deg, var(--bg-fffbeb, #FFFBEB), var(--bg-fef3c7, #FEF3C7));
           border: 1.5px solid #FCD34D;
           border-radius: 14px; padding: 0.85rem 1rem;
           font-size: 0.8rem; font-weight: 700; color: var(--fg-92400e, #92400E);
@@ -265,7 +267,7 @@ export function WelcomePopup({
         /* Dégradé de fondu en bas du corps */
         .wp-scroll-fade {
           height: 28px; flex-shrink: 0;
-          background: linear-gradient(to bottom, rgba(255,255,255,0), #fff);
+          background: linear-gradient(to bottom, rgba(255,255,255,0), var(--bg-ffffff, #fff));
           margin-top: -28px; pointer-events: none;
           position: relative; z-index: 1;
         }

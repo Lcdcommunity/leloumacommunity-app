@@ -1,5 +1,7 @@
 //web/app/(protected)/admin/projections/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -81,7 +83,7 @@ export default function AdminProjectionsPage() {
 
         /* ── Panel wrapper ── */
         .pj-panel {
-          background: rgba(248,250,252,.95);
+          background: rgb(var(--bgc-248-250-252, 248 250 252) / .95);
           backdrop-filter: blur(12px);
           border-radius: 22px;
           border: 1px solid rgba(15,118,110,.09);

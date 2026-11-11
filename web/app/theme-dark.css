@@ -1,5 +1,8 @@
 /* web/app/theme-dark.css
  *
+ * v1.1 — 🔥 CORRIGÉ : fonds clairs oubliés (dégradés, rgba quasi blancs) → variantes sombres ; voir bas de
+ *   la section .dark (--bg-…/--bgc-…). Le mode clair est inchangé.
+ *
  * v1.0 — 🆕 NOUVEAU : palette du mode SOMBRE de toute l'application (Lelouma Community
  *   et Grand Chef).
  *
@@ -195,6 +198,49 @@
   --bgw-97: rgba(39, 51, 78, 0.97);
   --bgw-98: rgba(39, 51, 78, 0.98);
 
+  /* v1.1 — 🌙 Fonds clairs complémentaires (dégradés, translucides) — ajoutés au correctif « mode sombre » */
+  --bg-bbf7d0: #122418;
+  --bg-e4ecf7: #141c28;
+  --bg-e8eef8: #151d2a;
+  --bg-f0f0f0: #2d2d2d;
+  --bg-f0f4fc: #1f2531;
+  --bg-f8f8f8: #363636;
+  --bg-fdfbff: #36313a;
+
+  /* Fonds clairs translucides : composantes R G B (utilisées avec rgb(var(--bgc-…) / alpha)) */
+  --bgc-236-241-247: 29 37 46;
+  --bgc-236-253-245: 26 60 44;
+  --bgc-239-246-255: 26 44 68;
+  --bgc-240-247-255: 27 39 52;
+  --bgc-240-253-244: 28 63 39;
+  --bgc-240-253-250: 28 63 55;
+  --bgc-241-245-249: 35 44 52;
+  --bgc-243-244-246: 27 35 54;
+  --bgc-248-250-252: 33 42 65;
+  --bgc-249-250-251: 33 42 65;
+  --bgc-250-252-255: 49 53 58;
+  --bgc-253-253-255: 38 49 75;
+  --bgc-254-226-226: 56 21 21;
+  --bgc-254-242-242: 69 28 28;
+  --bgc-255-241-242: 50 28 29;
+  --bgc-255-251-235: 63 55 24;
+  /* En-tête / menus (pastilles de rôle, barre du haut) */
+  --bg-e8f6fd: #192931;
+  --bg-e8f8ef: #193224;
+  --bg-fdf3f2: #332321;
+  --bgc-240-249-255: 26 52 69;
+  --bgc-240-253-246: 33 56 44;
+  --bgc-250-249-255: 35 46 70;
+  --bgc-255-249-248: 56 46 44;
+  /* Palettes locales (élections, Grand Chef, pastilles de statut) */
+  --bg-a7f3d0: #0f1f18;
+  --bg-bfdbfe: #0f161f;
+  --bg-fce7f3: #291520;
+  --bg-fff0f6: #311a23;
+  --bd-fcd34d: #4c442a;
+  /* Textes d'encre / ardoise des palettes locales */
+  --fg-0a0f1e: #e1e5ef;
+  --bgc-245-243-255: 34 31 50;
 }
 
 /* Éléments natifs qui n'héritent pas des variables ci-dessus */

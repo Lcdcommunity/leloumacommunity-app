@@ -1,5 +1,7 @@
 //web/components/projects/ProjectModal.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -276,7 +278,7 @@ export default function ProjectFormModal({
     borderRadius: 10,
     border: focused === name ? '1.5px solid #3B82F6' : '1.5px solid var(--bd-e2e8f0, #E2E8F0)',
     // Changement ici : backgroundColor au lieu de background pour éviter les conflits
-    backgroundColor: focused === name ? 'var(--bg-ffffff, white)' : 'rgba(248,250,252,0.7)',
+    backgroundColor: focused === name ? 'var(--bg-ffffff, white)' : 'rgb(var(--bgc-248-250-252, 248 250 252) / 0.7)',
     padding: '0 .85rem',
     fontFamily: "'DM Sans',sans-serif",
     fontSize: '.84rem',
@@ -347,7 +349,7 @@ export default function ProjectFormModal({
             width: '100%',
             maxWidth: 660,
             maxHeight: '92vh',
-            background: 'linear-gradient(160deg, rgba(248,250,252,0.98) 0%, rgba(239,246,255,0.97) 100%)',
+            background: 'linear-gradient(160deg, rgb(var(--bgc-248-250-252, 248 250 252) / 0.98) 0%, rgb(var(--bgc-239-246-255, 239 246 255) / 0.97) 100%)',
             borderRadius: 24,
             border: '1px solid rgba(59,130,246,.14)',
             boxShadow: '0 30px 70px rgba(15,23,42,.2), 0 0 0 1px rgba(255,255,255,.9) inset',
@@ -364,7 +366,7 @@ export default function ProjectFormModal({
             style={{
               padding: '1.35rem 1.6rem 1.1rem',
               borderBottom: '1px solid rgba(59,130,246,.1)',
-              background: 'linear-gradient(135deg, rgba(239,246,255,.9), rgba(248,250,252,.95))',
+              background: 'linear-gradient(135deg, rgb(var(--bgc-239-246-255, 239 246 255) / .9), rgb(var(--bgc-248-250-252, 248 250 252) / .95))',
               display: 'flex',
               alignItems: 'flex-start',
               justifyContent: 'space-between',

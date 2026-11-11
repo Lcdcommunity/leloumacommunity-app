@@ -1,5 +1,7 @@
 // web/app/(protected)/member/contributions/history/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -255,7 +257,7 @@ export default function MemberContributionsHistoryPage() {
         .ch-select { padding:0 .8rem; font-weight:600; background:var(--bg-ffffff, white); outline:none; }
         .ch-reload-btn { padding:0 .9rem; background:var(--bg-ffffff, white); display:flex; align-items:center; gap:.35rem; cursor:pointer; font-weight:700; }
 
-        .ch-panel { background:rgba(253,253,255,.96); border-radius:18px; border:1px solid rgba(37,99,235,.09); overflow:visible; position:relative; z-index:1; box-shadow:0 8px 24px rgba(15,23,42,.04); }
+        .ch-panel { background:rgb(var(--bgc-253-253-255, 253 253 255) / .96); border-radius:18px; border:1px solid rgba(37,99,235,.09); overflow:visible; position:relative; z-index:1; box-shadow:0 8px 24px rgba(15,23,42,.04); }
         .ch-loader { display:flex; align-items:center; justify-content:center; padding:2rem; gap:.75rem; color:var(--fg-64748b, #64748b); font-weight:600; }
         .ch-ring { width:24px; height:24px; border:2.5px solid rgba(37,99,235,.1); border-top-color:#2563eb; border-radius:50%; animation:spin .8s linear infinite; }
 

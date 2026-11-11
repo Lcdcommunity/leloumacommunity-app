@@ -1,5 +1,7 @@
 // web/app/(protected)/member/projects/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v2.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -176,7 +178,7 @@ function ProjectDetailModal({ project, onClose }: { project: RichProject; onClos
       onClick={onClose}
     >
       <div
-        style={{ width: '100%', maxWidth: 660, background: 'rgba(250,252,255,0.98)', borderRadius: 26, maxHeight: '90vh', display: 'flex', flexDirection: 'column', boxShadow: '0 40px 80px rgba(10,20,40,0.28), 0 0 0 1px rgba(255,255,255,0.9) inset', animation: 'mpscalein 0.3s cubic-bezier(.22,1,.36,1)', overflow: 'hidden' }}
+        style={{ width: '100%', maxWidth: 660, background: 'rgb(var(--bgc-250-252-255, 250 252 255) / 0.98)', borderRadius: 26, maxHeight: '90vh', display: 'flex', flexDirection: 'column', boxShadow: '0 40px 80px rgba(10,20,40,0.28), 0 0 0 1px rgba(255,255,255,0.9) inset', animation: 'mpscalein 0.3s cubic-bezier(.22,1,.36,1)', overflow: 'hidden' }}
         onClick={e => e.stopPropagation()}
       >
 
@@ -301,7 +303,7 @@ function ProjectDetailModal({ project, onClose }: { project: RichProject; onClos
           {/* Promoteur */}
           {project.promoterName && (
             <div style={{ marginBottom: '1rem', padding: '0.75rem 1rem', background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 14, border: '1px solid var(--bd-e2e8f0, #E2E8F0)', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'linear-gradient(135deg,#EFF6FF,#DBEAFE)', border: '1px solid var(--bd-bfdbfe, #BFDBFE)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'linear-gradient(135deg,var(--bg-eff6ff, #EFF6FF),var(--bg-dbeafe, #DBEAFE))', border: '1px solid var(--bd-bfdbfe, #BFDBFE)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--fg-2563eb, #2563EB)" strokeWidth="1.8">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                 </svg>
@@ -360,7 +362,7 @@ function ProjectDetailModal({ project, onClose }: { project: RichProject; onClos
           <InfoSection
             title="Impact & Objectifs"
             icon={<svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>}
-            bgColor="linear-gradient(135deg,rgba(239,246,255,0.7),rgba(245,243,255,0.5))"
+            bgColor="linear-gradient(135deg,rgb(var(--bgc-239-246-255, 239 246 255) / 0.7),rgb(var(--bgc-245-243-255, 245 243 255) / 0.5))"
             borderColor="rgba(37,99,235,0.12)"
             titleColor="#1D4ED8"
             fields={[
@@ -376,8 +378,8 @@ function ProjectDetailModal({ project, onClose }: { project: RichProject; onClos
           <InfoSection
             title="Exécution & Risques"
             icon={<svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>}
-            bgColor="rgba(255,251,235,0.8)"
-            borderColor="#FDE68A"
+            bgColor="rgb(var(--bgc-255-251-235, 255 251 235) / 0.8)"
+            borderColor="var(--bd-fde68a, #FDE68A)"
             titleColor="#B45309"
             fields={[
               { label: "Méthode d'implémentation", value: project.implementationMethod },
@@ -432,7 +434,7 @@ function ProjectDetailModal({ project, onClose }: { project: RichProject; onClos
           </div>
 
           {/* CTA proposer */}
-          <div style={{ padding: '0.9rem 1rem', background: 'linear-gradient(135deg,#EFF6FF,#F5F3FF)', borderRadius: 14, border: '1px solid rgba(37,99,235,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div style={{ padding: '0.9rem 1rem', background: 'linear-gradient(135deg,var(--bg-eff6ff, #EFF6FF),var(--bg-f5f3ff, #F5F3FF))', borderRadius: 14, border: '1px solid rgba(37,99,235,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
             <div>
               <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--fg-1d4ed8, #1D4ED8)', marginBottom: '0.18rem' }}>Vous avez une idée ?</div>
               <div style={{ fontSize: '0.68rem', color: 'var(--fg-64748b, #64748B)' }}>Proposez un projet à votre antenne</div>
@@ -574,7 +576,7 @@ export default function MemberProjectsPage() {
         .mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; opacity: 0; animation: mpin 0.5s 0.16s cubic-bezier(.22,1,.36,1) forwards; }
         @media (max-width: 600px) { .mp-grid { grid-template-columns: 1fr; } }
 
-        .mp-card { background: rgba(253,253,255,0.92); backdrop-filter: blur(10px); border-radius: 18px; border: 1px solid rgba(37,99,235,0.09); box-shadow: 0 2px 12px rgba(37,99,235,0.05), 0 0 0 1px rgba(255,255,255,0.85) inset; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .mp-card { background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.92); backdrop-filter: blur(10px); border-radius: 18px; border: 1px solid rgba(37,99,235,0.09); box-shadow: 0 2px 12px rgba(37,99,235,0.05), 0 0 0 1px rgba(255,255,255,0.85) inset; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .mp-card:hover { transform: translateY(-4px); box-shadow: 0 14px 32px rgba(37,99,235,0.13), 0 0 0 1px rgba(255,255,255,0.9) inset; }
         .mp-card:hover .mp-card-cta { opacity: 1; transform: translateY(0); }
         .mp-card-accent { height: 3px; }
@@ -585,9 +587,9 @@ export default function MemberProjectsPage() {
         .mp-status-dot { width: 4px; height: 4px; border-radius: 50%; }
         .mp-card-dates { font-size: 0.72rem; color: var(--fg-9ca3af, #9CA3AF); display: flex; align-items: center; gap: 0.35rem; }
         .mp-card-budget { margin-top: auto; }
-        .mp-card-cta { display: flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.6rem; font-size: 0.72rem; font-weight: 700; color: var(--fg-2563eb, #2563EB); border-top: 1px solid rgba(37,99,235,0.08); background: rgba(239,246,255,0.5); opacity: 0; transform: translateY(4px); transition: opacity 0.2s, transform 0.2s; }
+        .mp-card-cta { display: flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.6rem; font-size: 0.72rem; font-weight: 700; color: var(--fg-2563eb, #2563EB); border-top: 1px solid rgba(37,99,235,0.08); background: rgb(var(--bgc-239-246-255, 239 246 255) / 0.5); opacity: 0; transform: translateY(4px); transition: opacity 0.2s, transform 0.2s; }
 
-        .mp-list { display: flex; flex-direction: column; gap: 0; background: rgba(253,253,255,0.92); backdrop-filter: blur(10px); border-radius: 18px; border: 1px solid rgba(37,99,235,0.09); box-shadow: 0 2px 12px rgba(37,99,235,0.05), 0 0 0 1px rgba(255,255,255,0.85) inset; overflow: hidden; opacity: 0; animation: mpin 0.5s 0.16s cubic-bezier(.22,1,.36,1) forwards; }        
+        .mp-list { display: flex; flex-direction: column; gap: 0; background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.92); backdrop-filter: blur(10px); border-radius: 18px; border: 1px solid rgba(37,99,235,0.09); box-shadow: 0 2px 12px rgba(37,99,235,0.05), 0 0 0 1px rgba(255,255,255,0.85) inset; overflow: hidden; opacity: 0; animation: mpin 0.5s 0.16s cubic-bezier(.22,1,.36,1) forwards; }        
         .mp-list-head { display: grid; grid-template-columns: 1fr 110px 120px 140px 140px 36px; padding: 0.7rem 1.2rem; border-bottom: 1px solid rgba(37,99,235,0.07); }
         .mp-list-head span { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-9ca3af, #9CA3AF); }
         .mp-list-row { display: grid; grid-template-columns: 1fr 110px 120px 140px 140px 36px; padding: 0.85rem 1.2rem; border-bottom: 1px solid rgba(37,99,235,0.05); align-items: center; transition: background 0.15s; cursor: pointer; -webkit-tap-highlight-color: transparent; }

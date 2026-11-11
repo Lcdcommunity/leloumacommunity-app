@@ -1,5 +1,7 @@
 // web/app/(protected)/super-admin/communication/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -177,7 +179,7 @@ export default function SuperAdminCommunicationPage() {
         .comm-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.45rem,3vw,1.9rem);font-weight:700;color:var(--fg-111827, #111827);letter-spacing:-.02em;line-height:1.15}
         .comm-title span{background:linear-gradient(135deg,#991B1B,#EF4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 
-        .comm-panel{background:rgba(253,253,255,.94);backdrop-filter:blur(14px);border-radius:22px;border:1px solid rgba(220,38,38,.09);box-shadow:0 2px 18px rgba(220,38,38,.06),0 0 0 1px rgba(255,255,255,.9) inset;overflow:hidden;opacity:0;transform:translateY(10px);animation:commin .5s .10s cubic-bezier(.22,1,.36,1) forwards}
+        .comm-panel{background:rgb(var(--bgc-253-253-255, 253 253 255) / .94);backdrop-filter:blur(14px);border-radius:22px;border:1px solid rgba(220,38,38,.09);box-shadow:0 2px 18px rgba(220,38,38,.06),0 0 0 1px rgba(255,255,255,.9) inset;overflow:hidden;opacity:0;transform:translateY(10px);animation:commin .5s .10s cubic-bezier(.22,1,.36,1) forwards}
         .comm-panel-head{padding:1.2rem 1.5rem;border-bottom:1px solid rgba(220,38,38,.07);display:flex;align-items:center;gap:.6rem}
         .comm-panel-ico{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#991B1B,#DC2626);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(220,38,38,.3);color:white}
         .comm-panel-title{font-size:.8rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-1f2937, #1F2937)}
@@ -197,7 +199,7 @@ export default function SuperAdminCommunicationPage() {
         .comm-tab.active{background:var(--bg-ffffff, white);color:var(--fg-dc2626, #DC2626);box-shadow:0 2px 6px rgba(220,38,38,.12)}
 
         /* SÉLECTEUR MULTIPLE MODERNE */
-        .comm-select-all { font-size: .65rem; font-weight: 800; color: var(--fg-dc2626, #DC2626); cursor: pointer; text-transform: none; letter-spacing: 0; background: rgba(254,242,242,.6); padding: .2rem .6rem; border-radius: 6px; border: 1px solid rgba(220,38,38,.2); transition: all .2s; }
+        .comm-select-all { font-size: .65rem; font-weight: 800; color: var(--fg-dc2626, #DC2626); cursor: pointer; text-transform: none; letter-spacing: 0; background: rgb(var(--bgc-254-242-242, 254 242 242) / .6); padding: .2rem .6rem; border-radius: 6px; border: 1px solid rgba(220,38,38,.2); transition: all .2s; }
         .comm-select-all:hover { background: rgba(220,38,38,.1); }
         .comm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6rem; margin-top: .8rem; max-height: 280px; overflow-y: auto; padding-right: .4rem; }
         .comm-card { display: flex; align-items: center; gap: .7rem; padding: .6rem .8rem; border: 1.5px solid rgba(229,231,235,1); border-radius: 10px; cursor: pointer; transition: all .2s; background: var(--bg-ffffff, white); }
@@ -207,7 +209,7 @@ export default function SuperAdminCommunicationPage() {
         .active .comm-chk { background: #DC2626; border-color: #DC2626; color: white; }
 
         .comm-channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.7rem}
-        .comm-channel{display:flex;align-items:center;gap:.6rem;padding:.7rem;border:1.5px solid rgba(220,38,38,.1);border-radius:10px;cursor:pointer;transition:all .2s;background:rgba(254,242,242,.3)}
+        .comm-channel{display:flex;align-items:center;gap:.6rem;padding:.7rem;border:1.5px solid rgba(220,38,38,.1);border-radius:10px;cursor:pointer;transition:all .2s;background:rgb(var(--bgc-254-242-242, 254 242 242) / .3)}
         .comm-channel:hover{background:var(--bg-fef2f2, #FEF2F2);border-color:rgba(220,38,38,.2)}
         .comm-channel.active{background:var(--bg-fef2f2, #FEF2F2);border-color:#DC2626;box-shadow:0 0 0 2px rgba(220,38,38,.1)}
         .comm-channel-name{font-size:.8rem;font-weight:700;color:var(--fg-1f2937, #1F2937)}

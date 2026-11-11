@@ -1,5 +1,7 @@
 // web/app/(protected)/member/contributions/new/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -182,7 +184,7 @@ export default function MemberNewContributionPage() {
         @media (max-width: 820px) { .nc-grid { grid-template-columns: 1fr; } }
 
         .nc-panel {
-          background: rgba(253,253,255,0.9);
+          background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.9);
           backdrop-filter: blur(12px);
           border-radius: 20px;
           border: 1px solid rgba(37,99,235,0.10);
@@ -211,7 +213,7 @@ export default function MemberNewContributionPage() {
         }
 
         .nc-info-card {
-          background: rgba(253,253,255,0.9);
+          background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.9);
           backdrop-filter: blur(12px);
           border-radius: 16px;
           border: 1px solid rgba(37,99,235,0.09);
@@ -292,7 +294,7 @@ export default function MemberNewContributionPage() {
         }
         .nc-success-icon {
           width: 56px; height: 56px; border-radius: 50%;
-          background: linear-gradient(135deg, #DCFCE7, #BBF7D0);
+          background: linear-gradient(135deg, var(--bg-dcfce7, #DCFCE7), var(--bg-bbf7d0, #BBF7D0));
           display: flex; align-items: center; justify-content: center;
           box-shadow: 0 0 0 8px rgba(5,150,105,0.08);
           animation: ncpop 0.5s cubic-bezier(.22,1,.36,1);

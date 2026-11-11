@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/approvals/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -216,7 +218,7 @@ export default function AdminApprovalsPage() {
 
         /* Panel */
         .aa-panel {
-          background: rgba(253,253,255,0.93);
+          background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.93);
           backdrop-filter: blur(12px); border-radius: 20px;
           border: 1px solid rgba(37,99,235,0.09);
           box-shadow: 0 2px 14px rgba(37,99,235,0.05), 0 0 0 1px rgba(255,255,255,0.85) inset;
@@ -231,7 +233,7 @@ export default function AdminApprovalsPage() {
           padding: 0.85rem 1.25rem;
           font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em;
           text-transform: uppercase; color: var(--fg-374151, #374151); text-align: left;
-          background: rgba(248,250,252,0.6);
+          background: rgb(var(--bgc-248-250-252, 248 250 252) / 0.6);
         }
         .aa-table tbody tr {
           border-bottom: 1px solid rgba(37,99,235,0.055);

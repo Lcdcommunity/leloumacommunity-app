@@ -1,4 +1,6 @@
 // v2.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
 'use client';
@@ -201,9 +203,9 @@ export function PendingActionsAlertBar({
           background:
             linear-gradient(
               135deg,
-              rgba(248, 250, 252, 0.96) 0%,
-              rgba(241, 245, 249, 0.90) 38%,
-              rgba(236, 241, 247, 0.86) 100%
+              rgb(var(--bgc-248-250-252, 248 250 252) / 0.96) 0%,
+              rgb(var(--bgc-241-245-249, 241 245 249) / 0.90) 38%,
+              rgb(var(--bgc-236-241-247, 236 241 247) / 0.86) 100%
             ),
             url("${backgroundImage}") center center / cover no-repeat;
         }
@@ -406,7 +408,7 @@ export function PendingActionsAlertBar({
             linear-gradient(
               135deg,
               rgba(255,255,255,0.96),
-              rgba(248,250,252,0.91)
+              rgb(var(--bgc-248-250-252, 248 250 252) / 0.91)
             );
 
           box-shadow:

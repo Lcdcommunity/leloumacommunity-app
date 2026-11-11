@@ -1,5 +1,7 @@
 // web/app/(protected)/system-admin/profile/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -28,15 +30,15 @@ const CSS = `
 
   :root {
     --bg: var(--bg-f8fafc, #F8FAFC);
-    --surface: #FFFFFF;
-    --surface-2: #F1F5F9;
+    --surface: var(--bg-ffffff, #FFFFFF);
+    --surface-2: var(--bg-f1f5f9, #F1F5F9);
     --border: rgba(15, 23, 42, 0.08);
     --border-hover: rgba(139, 92, 246, 0.4);
     --accent: #8B5CF6;
     --accent-glow: rgba(139, 92, 246, 0.15);
-    --text-1: #0F172A;
-    --text-2: #334155;
-    --text-3: #64748B;
+    --text-1: var(--fg-0f172a, #0F172A);
+    --text-2: var(--fg-334155, #334155);
+    --text-3: var(--fg-64748b, #64748B);
     --green: #059669;
     --red: #DC2626;
     
@@ -188,7 +190,7 @@ const CSS = `
   .prof-system-id span { font-family: monospace; background: var(--surface-2); padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 600; color: var(--text-2); }
 
   .prof-security-banner {
-    margin-top: 1.5rem; border-radius: 16px; background: linear-gradient(to right, var(--surface), #FDFBFF); 
+    margin-top: 1.5rem; border-radius: 16px; background: linear-gradient(to right, var(--surface), var(--bg-fdfbff, #FDFBFF)); 
     padding: 1.25rem; border: 1px dashed var(--border-hover);
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
   }

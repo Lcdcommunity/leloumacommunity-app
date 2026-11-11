@@ -1,5 +1,7 @@
 //web/components/layout/AppShell.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.5 — 🌍 LANGUES : useLanguageSync() aligne la langue de l'interface et celle du compte
 //   (nouvel appareil → langue du compte ; choix local → compte mis à jour, emails inclus).
 //
@@ -59,9 +61,9 @@ export function AppShell({
           min-height: 100vh;
           background: linear-gradient(
             150deg,
-            #EEF2F8 0%,
-            #F0F4FC 50%,
-            #E4ECF7 100%
+            var(--bg-eef2f8, #EEF2F8) 0%,
+            var(--bg-f0f4fc, #F0F4FC) 50%,
+            var(--bg-e4ecf7, #E4ECF7) 100%
           );
         }
 

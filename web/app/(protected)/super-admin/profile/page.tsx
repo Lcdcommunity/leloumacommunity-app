@@ -1,5 +1,7 @@
 //web/app/(protected)/super-admin/profile/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -403,7 +405,7 @@ export default function SuperAdminProfilePage() {
         .saprf-textarea:focus { border-color: rgba(220,38,38,0.55); box-shadow: 0 0 0 3px rgba(220,38,38,0.10); }
         .saprf-textarea:disabled { background: var(--bg-ffffff, #ffffff); color: var(--fg-000000, #000000); cursor: default; border-color: rgba(220,38,38,0.10); }
 
-        .saprf-footer { padding: 1.25rem 1.75rem; border-top: 1px solid rgba(220,38,38,0.07); display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; background: rgba(254,242,242,0.35); }
+        .saprf-footer { padding: 1.25rem 1.75rem; border-top: 1px solid rgba(220,38,38,0.07); display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; background: rgb(var(--bgc-254-242-242, 254 242 242) / 0.35); }
         .saprf-btn-primary { height: 46px; padding: 0 1.5rem; background: linear-gradient(135deg, #991B1B, #DC2626); border: none; border-radius: 11px; color: white; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; box-shadow: 0 4px 16px rgba(220,38,38,0.28); transition: transform 0.15s, box-shadow 0.2s; white-space: nowrap; }
         .saprf-btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(220,38,38,0.38); }
         .saprf-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }

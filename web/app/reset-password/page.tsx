@@ -1,5 +1,7 @@
 // web/app/reset-password/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -102,8 +104,8 @@ function ResetPasswordContent() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        :root { --blue: #2563EB; --blue-light: #3B82F6; --blue-pale: #DBEAFE; --blue-faint: #EFF6FF; --bg: var(--bg-eef2f8, #EEF2F8); --surface: rgba(253,253,255,0.88); --text: var(--fg-111827, #111827); --mist: #6B7280; --error-c: #B91C1C; }
-        .sp-root { font-family: 'DM Sans', sans-serif; min-height: 100svh; background: linear-gradient(150deg, #E8EEF8 0%, #F0F4FC 40%, #E4ECF7 100%); display: flex; align-items: flex-start; justify-content: center; position: relative; overflow: hidden; padding: 2rem 1.25rem; }
+        :root { --blue: #2563EB; --blue-light: #3B82F6; --blue-pale: var(--bg-dbeafe, #DBEAFE); --blue-faint: var(--bg-eff6ff, #EFF6FF); --bg: var(--bg-eef2f8, #EEF2F8); --surface: rgba(253,253,255,0.88); --text: var(--fg-111827, #111827); --mist: var(--fg-6b7280, #6B7280); --error-c: #B91C1C; }
+        .sp-root { font-family: 'DM Sans', sans-serif; min-height: 100svh; background: linear-gradient(150deg, var(--bg-e8eef8, #E8EEF8) 0%, var(--bg-f0f4fc, #F0F4FC) 40%, var(--bg-e4ecf7, #E4ECF7) 100%); display: flex; align-items: flex-start; justify-content: center; position: relative; overflow: hidden; padding: 2rem 1.25rem; }
         .sp-orb { position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; }
         .sp-orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(37,99,235,0.14) 0%, transparent 70%); top: -150px; right: -100px; animation: oa 16s ease-in-out infinite alternate; }
         .sp-orb-2 { width: 360px; height: 360px; background: radial-gradient(circle, rgba(100,180,255,0.10) 0%, transparent 70%); bottom: -80px; left: -80px; animation: ob 20s ease-in-out infinite alternate; }

@@ -1,5 +1,7 @@
 // web/components/member/VirtualCardWidget.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -750,7 +752,7 @@ useEffect(() => {
         .vcw-back-sep {
           width: 100%;
           height: 1px;
-          background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+          background: linear-gradient(90deg, transparent, var(--bg-e2e8f0, #e2e8f0), transparent);
         }
 
         .vcw-back-title {
@@ -810,7 +812,7 @@ useEffect(() => {
         .vcw-locked-bg {
           position: absolute;
           inset: 0;
-          background: linear-gradient(135deg, #F1F5F9 0%, #E2E8F0 100%);
+          background: linear-gradient(135deg, var(--bg-f1f5f9, #F1F5F9) 0%, var(--bg-e2e8f0, #E2E8F0) 100%);
         }
 
         .vcw-locked-overlay {

@@ -1,5 +1,7 @@
 // web/app/(protected)/super-admin/contributions/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -338,7 +340,7 @@ export default function SuperAdminContributionsPage() {
         .sc-title span { background: linear-gradient(135deg, #991B1B, #EF4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 
         .sc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin-bottom: 1.4rem; opacity: 0; transform: translateY(10px); animation: scin 0.5s 0.08s cubic-bezier(.22,1,.36,1) forwards; }
-        .stat-card { background: rgba(253,253,255,.93); border-radius: 14px; border: 1px solid rgba(220,38,38,.09); box-shadow: 0 2px 8px rgba(220,38,38,.04); padding: 0.8rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+        .stat-card { background: rgb(var(--bgc-253-253-255, 253 253 255) / .93); border-radius: 14px; border: 1px solid rgba(220,38,38,.09); box-shadow: 0 2px 8px rgba(220,38,38,.04); padding: 0.8rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
         .stat-val { font-family: 'Cormorant Garamond',serif; font-size: 1.55rem; font-weight: 700; line-height: 1; margin-bottom: 0.3rem; }
         .stat-lbl { font-size: 0.64rem; font-weight: 900; color: var(--fg-6b7280, #6B7280); text-transform: uppercase; letter-spacing: 0.07em; line-height: 1.2; }
         .stat-ico { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -358,7 +360,7 @@ export default function SuperAdminContributionsPage() {
         .sc-urgent-text strong { font-size: .85rem; font-weight: 800; color: var(--fg-111827, #111827); }
         .sc-urgent-text span { font-size: .75rem; font-weight: 600; color: var(--fg-6b7280, #6B7280); }
 
-        .sc-panel { background: rgba(253,253,255,.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(220,38,38,.09); box-shadow: 0 2px 18px rgba(220,38,38,.06), 0 0 0 1px rgba(255,255,255,.9) inset; overflow: hidden; opacity: 0; transform: translateY(10px); animation: scin .5s .16s cubic-bezier(.22,1,.36,1) forwards; }
+        .sc-panel { background: rgb(var(--bgc-253-253-255, 253 253 255) / .94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(220,38,38,.09); box-shadow: 0 2px 18px rgba(220,38,38,.06), 0 0 0 1px rgba(255,255,255,.9) inset; overflow: hidden; opacity: 0; transform: translateY(10px); animation: scin .5s .16s cubic-bezier(.22,1,.36,1) forwards; }
         .sc-panel-head { padding: 1rem 1.4rem; border-bottom: 1px solid rgba(220,38,38,.07); display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: nowrap; overflow: hidden; }
         .sc-panel-titlerow { display: flex; align-items: center; gap: .55rem; min-width: 0; }
         .sc-panel-ico { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg,#991B1B,#DC2626); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(220,38,38,.3); }
@@ -390,7 +392,7 @@ export default function SuperAdminContributionsPage() {
             .sc-filter-btn { padding: 0 0.8rem; font-size: 0.75rem; }
         }
 
-        .sc-status-chips { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: clamp(0.2rem, 1.5vw, 0.6rem); padding: 0.75rem clamp(0.3rem, 2vw, 1.4rem); border-bottom: 1px solid rgba(220,38,38,.06); background: rgba(254,242,242,.18); width: 100%; overflow: hidden; }
+        .sc-status-chips { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: clamp(0.2rem, 1.5vw, 0.6rem); padding: 0.75rem clamp(0.3rem, 2vw, 1.4rem); border-bottom: 1px solid rgba(220,38,38,.06); background: rgb(var(--bgc-254-242-242, 254 242 242) / .18); width: 100%; overflow: hidden; }
         .sc-chip { display: inline-flex; align-items: center; gap: 0.15rem; font-size: clamp(0.5rem, 2.5vw, 0.68rem); font-weight: 800; border-radius: 99px; padding: 0.15rem clamp(0.25rem, 1.5vw, 0.6rem); border: 1px solid; cursor: pointer; transition: all 0.15s; white-space: nowrap; flex-shrink: 1; min-width: 0; }
         .sc-chip span:last-child { font-family: 'DM Mono', monospace; font-size: clamp(0.5rem, 2.5vw, 0.68rem); margin-left: 0.1rem; }
 
@@ -406,7 +408,7 @@ export default function SuperAdminContributionsPage() {
 
         .sct-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
         .sct-table thead tr { border-bottom: 1px solid rgba(220,38,38,.08); }
-        .sct-table thead th { padding: .85rem 1.1rem; text-align: left; font-size: .66rem; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: var(--fg-6b7280, #6B7280); background: rgba(254,242,242,.22); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sct-table thead th { padding: .85rem 1.1rem; text-align: left; font-size: .66rem; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: var(--fg-6b7280, #6B7280); background: rgb(var(--bgc-254-242-242, 254 242 242) / .22); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         
         .sct-row { border-bottom: 1px solid rgba(220,38,38,.06); transition: background .15s ease; cursor: pointer; }
         .sct-row:hover { background: rgba(220,38,38,.03); }
@@ -468,7 +470,7 @@ export default function SuperAdminContributionsPage() {
         
         .modal-body { padding: 1.5rem; }
 
-        .sc-modal-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; background: linear-gradient(to bottom, #ECFDF5, #F0FDF4); border-radius: 16px; border: 1px dashed var(--bd-a7f3d0, #A7F3D0); margin-bottom: 1.5rem; }
+        .sc-modal-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; background: linear-gradient(to bottom, var(--bg-ecfdf5, #ECFDF5), var(--bg-f0fdf4, #F0FDF4)); border-radius: 16px; border: 1px dashed var(--bd-a7f3d0, #A7F3D0); margin-bottom: 1.5rem; }
         .sc-modal-hero-label { font-size: 0.7rem; font-weight: 800; color: var(--fg-059669, #059669); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
         .sc-modal-hero-amount { font-family: 'DM Mono', monospace; font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; color: var(--fg-047857, #047857); line-height: 1; text-align: center; word-break: break-word; }
 

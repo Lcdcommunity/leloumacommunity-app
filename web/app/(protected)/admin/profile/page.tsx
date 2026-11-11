@@ -1,5 +1,7 @@
 //web/app/(protected)/admin/profile/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -459,7 +461,7 @@ export default function AdminProfilePage() {
         .aprf-input {
           width: 100%; height: 46px; padding: 0 1rem;
           border-radius: 11px; border: 1.5px solid rgba(37,99,235,0.13);
-          background: rgba(248,250,252,0.8);
+          background: rgb(var(--bgc-248-250-252, 248 250 252) / 0.8);
           font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
           color: var(--fg-0f172a, #0F172A); font-weight: 500;
           outline: none;
@@ -486,13 +488,13 @@ export default function AdminProfilePage() {
           cursor: default; border-color: rgba(37,99,235,0.06);
         }
         .aprf-input-readonly {
-          background: rgba(241,245,249,0.7) !important;
+          background: rgb(var(--bgc-241-245-249, 241 245 249) / 0.7) !important;
           color: var(--fg-64748b, #64748B) !important;
           border-color: rgba(37,99,235,0.06) !important;
           font-style: italic;
         } /* ── Antenna cards (read-only) ── */
         .aprf-info-card {
-          background: linear-gradient(135deg, #EFF6FF, #F0F9FF);
+          background: linear-gradient(135deg, var(--bg-eff6ff, #EFF6FF), var(--bg-f0f9ff, #F0F9FF));
           border: 1px solid var(--bd-bfdbfe, #BFDBFE); border-radius: 12px;
           padding: 1rem 1.1rem;
           display: flex; flex-direction: column; gap: 0.25rem;
@@ -515,7 +517,7 @@ export default function AdminProfilePage() {
           padding: 1.25rem 1.75rem;
           border-top: 1px solid rgba(37,99,235,0.07);
           display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
-          background: rgba(248,250,252,0.5);
+          background: rgb(var(--bgc-248-250-252, 248 250 252) / 0.5);
         }
         .aprf-btn-primary {
           height: 46px; padding: 0 1.5rem;

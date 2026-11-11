@@ -1,5 +1,7 @@
 // web/app/(protected)/member/profile/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -404,7 +406,7 @@ export default function MemberProfilePage() {
         }
         .mpr-lock-bg {
           position: absolute; inset: 0;
-          background: linear-gradient(135deg, #F1F5F9 0%, #E2E8F0 100%);
+          background: linear-gradient(135deg, var(--bg-f1f5f9, #F1F5F9) 0%, var(--bg-e2e8f0, #E2E8F0) 100%);
           z-index: 0;
         }
         .mpr-lock-overlay {

@@ -1,5 +1,7 @@
 // web/app/(protected)/system-admin/associations/new/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -170,14 +172,14 @@ export default function CreateAssociationPage() {
 
     :root {
       --bg: var(--bg-f8fafc, #F8FAFC);
-      --surface: #FFFFFF;
-      --surface-2: #F1F5F9;
+      --surface: var(--bg-ffffff, #FFFFFF);
+      --surface-2: var(--bg-f1f5f9, #F1F5F9);
       --border: rgba(15, 23, 42, 0.08);
       --accent: #8B5CF6;
       --accent-glow: rgba(139, 92, 246, 0.15);
-      --text-1: #0F172A;
-      --text-2: #334155;
-      --text-3: #64748B;
+      --text-1: var(--fg-0f172a, #0F172A);
+      --text-2: var(--fg-334155, #334155);
+      --text-3: var(--fg-64748b, #64748B);
       --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
       --shadow-md: 0 4px 12px rgba(0,0,0,0.05);
     }

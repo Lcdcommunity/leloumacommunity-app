@@ -1,5 +1,7 @@
 // web/app/(protected)/system-admin/associations/[id]/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -376,7 +378,7 @@ export default function AssociationDetails() {
               <div className="info-row" style={{ border: 'none' }}><span className="info-label">Date de création</span><span className="info-value">{formatDate(asso.createdAt)}</span></div>
             </div>
 
-            <div className="det-card" style={{ background: 'linear-gradient(135deg, #FAF9FF 0%, #FFFFFF 100%)' }}>
+            <div className="det-card" style={{ background: 'linear-gradient(135deg, var(--bg-faf9ff, #FAF9FF) 0%, var(--bg-ffffff, #FFFFFF) 100%)' }}>
               <h3 className="det-card-title">📈 Activité de l&apos;Instance</h3>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div className="stat-box">

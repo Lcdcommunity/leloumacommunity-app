@@ -1,5 +1,7 @@
 // web/app/(protected)/system-admin/hub/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🔥 CORRIGÉ : la carte « Consulter les associations » affiche le logo AssoGlobal (plateforme)
 //   au lieu du logo LCD d'une seule association.
 //
@@ -21,11 +23,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { consoleSsoApi, openTransferConsole } from '../../../../lib/console-sso-api';
 
-const LCD = { main: '#7C3AED', soft: '#F5F3FF', border: '#DDD6FE', dark: '#4C1D95' };
-const DT = { main: '#0B7A5B', soft: '#ECFDF5', border: '#A7F3D0', dark: '#064E3B' };
+const LCD = { main: '#7C3AED', soft: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)', dark: '#4C1D95' };
+const DT = { main: '#0B7A5B', soft: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)', dark: '#064E3B' };
 
 const css = `
-.hub-wrap{min-height:100vh;background:linear-gradient(160deg,#F8FAFC 0%,#EEF2FF 55%,#ECFDF5 100%);padding:clamp(1rem,4vw,2.5rem);box-sizing:border-box;font-family:inherit;color:var(--fg-0f172a, #0F172A)}
+.hub-wrap{min-height:100vh;background:linear-gradient(160deg,var(--bg-f8fafc, #F8FAFC) 0%,var(--bg-eef2ff, #EEF2FF) 55%,var(--bg-ecfdf5, #ECFDF5) 100%);padding:clamp(1rem,4vw,2.5rem);box-sizing:border-box;font-family:inherit;color:var(--fg-0f172a, #0F172A)}
 .hub-inner{max-width:980px;margin:0 auto}
 .hub-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:clamp(1.5rem,5vw,3rem)}
 .hub-title{font-size:clamp(1.35rem,4vw,2rem);font-weight:900;letter-spacing:-.02em;margin:0}

@@ -1,5 +1,7 @@
 // web/app/(protected)/member/late-members/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -92,7 +94,7 @@ export default function MemberLateMembersPage() {
         /* Notice */
         .lm-notice {
           display: flex; gap: 0.65rem; align-items: flex-start;
-          background: rgba(255,251,235,0.9); border: 1px solid var(--bd-fde68a, #FDE68A);
+          background: rgb(var(--bgc-255-251-235, 255 251 235) / 0.9); border: 1px solid var(--bd-fde68a, #FDE68A);
           border-radius: 14px; padding: 0.9rem 1.1rem;
           margin-bottom: 1.5rem;
           opacity: 0; transform: translateY(10px);
@@ -163,7 +165,7 @@ export default function MemberLateMembersPage() {
 
         /* Panel */
         .lm-panel {
-          background: rgba(253,253,255,0.92);
+          background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.92);
           backdrop-filter: blur(12px);
           border-radius: 20px;
           border: 1px solid rgba(220,38,38,0.08);

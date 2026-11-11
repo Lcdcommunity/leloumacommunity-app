@@ -1,5 +1,7 @@
 // web/app/(protected)/super-admin/admins/[id]/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -344,7 +346,7 @@ export default function AdminDetailPage() {
         .sadd-card.d4 { animation: saddin .5s .27s cubic-bezier(.22,1,.36,1) forwards; }
 
         .sadd-card-h, .sadd-edit-head { padding: .95rem 1.4rem; border-bottom: 1px solid rgba(220,38,38,.07); display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
-        .sadd-edit-head { justify-content: space-between; background: rgba(254,242,242,.35); }
+        .sadd-edit-head { justify-content: space-between; background: rgb(var(--bgc-254-242-242, 254 242 242) / .35); }
         .sadd-card-ico { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .sadd-card-title, .sadd-edit-title { font-family: 'Cormorant Garamond', serif; font-size: 1.02rem; font-weight: 600; color: var(--fg-991b1b, #991B1B); letter-spacing: -0.01em; }
         .sadd-section-divider { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(220,38,38,.18), transparent); min-width: 60px; }
@@ -370,7 +372,7 @@ export default function AdminDetailPage() {
 
         /* ── Antenne chips (vue) ── */
         .sadd-antenna-chips { display: flex; flex-wrap: wrap; gap: .5rem; padding: 1.1rem 1.4rem; }
-        .sadd-antenna-chip { display: inline-flex; align-items: center; gap: .45rem; background: rgba(254,242,242,.7); border: 1px solid rgba(220,38,38,.18); border-radius: 10px; padding: .4rem .75rem; font-size: .78rem; font-weight: 700; color: var(--fg-111827, #111827); }
+        .sadd-antenna-chip { display: inline-flex; align-items: center; gap: .45rem; background: rgb(var(--bgc-254-242-242, 254 242 242) / .7); border: 1px solid rgba(220,38,38,.18); border-radius: 10px; padding: .4rem .75rem; font-size: .78rem; font-weight: 700; color: var(--fg-111827, #111827); }
         .sadd-antenna-chip-code { font-family: 'DM Mono', monospace; font-size: .7rem; color: var(--fg-dc2626, #DC2626); background: rgba(220,38,38,.08); padding: .1rem .35rem; border-radius: 5px; }
         .sadd-antenna-chip-currency { font-size: .68rem; color: var(--fg-6b7280, #6B7280); font-weight: 600; }
         .sadd-antenna-empty { padding: 1.1rem 1.4rem; font-size: .82rem; color: #D1D5DB; font-weight: 600; }
@@ -378,16 +380,16 @@ export default function AdminDetailPage() {
         /* ── Antenne cards (édition) ── */
         .sadd-ant-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .6rem; }
         .sadd-ant-card { display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; border-radius: 11px; border: 2px solid; cursor: pointer; transition: all .18s; }
-        .sadd-ant-card.active { border-color: rgba(220,38,38,.6); background: rgba(254,242,242,.6); box-shadow: 0 4px 12px rgba(220,38,38,.08); }
+        .sadd-ant-card.active { border-color: rgba(220,38,38,.6); background: rgb(var(--bgc-254-242-242, 254 242 242) / .6); box-shadow: 0 4px 12px rgba(220,38,38,.08); }
         .sadd-ant-card.idle { border-color: rgba(229,231,235,1); background: var(--bg-ffffff, white); }
-        .sadd-ant-card.disabled { border-color: rgba(229,231,235,.5); background: rgba(243,244,246,.5); opacity: 0.5; cursor: not-allowed; }
+        .sadd-ant-card.disabled { border-color: rgba(229,231,235,.5); background: rgb(var(--bgc-243-244-246, 243 244 246) / .5); opacity: 0.5; cursor: not-allowed; }
         .sadd-ant-card:hover:not(.disabled):not(.active) { border-color: rgba(220,38,38,.3); transform: translateY(-1px); }
         .sadd-ant-chk { width: 18px; height: 18px; border-radius: 6px; border: 2px solid; display: flex; align-items: center; justify-content: center; transition: all .2s; flex-shrink: 0; }
         .sadd-ant-card.active .sadd-ant-chk { background: #DC2626; border-color: #DC2626; color: white; }
         .sadd-ant-card.idle .sadd-ant-chk, .sadd-ant-card.disabled .sadd-ant-chk { border-color: var(--bd-d1d5db, #D1D5DB); }
         .sadd-currency-filter { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-dc2626, #DC2626); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--bd-fecaca, #FECACA); font-size: .6rem; font-weight: 800; }
 
-        .sadd-tech { padding: 1rem 1.4rem; background: rgba(254,242,242,.28); border-top: 1px solid rgba(220,38,38,.06); font-size: .76rem; color: var(--fg-6b7280, #6B7280); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+        .sadd-tech { padding: 1rem 1.4rem; background: rgb(var(--bgc-254-242-242, 254 242 242) / .28); border-top: 1px solid rgba(220,38,38,.06); font-size: .76rem; color: var(--fg-6b7280, #6B7280); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
         .sadd-tech code { color: var(--fg-4b5563, #4B5563); font-weight: 700; font-family: 'DM Sans', sans-serif; background: var(--bg-ffffff, #ffffff); border: 1px solid rgba(220,38,38,.10); padding: .18rem .45rem; border-radius: 8px; }
 
         .sadd-edit-footer { display: flex; gap: .65rem; align-items: center; padding-top: 1rem; border-top: 1px solid rgba(220,38,38,.08); flex-wrap: wrap; margin-top: 1rem; }
@@ -702,7 +704,7 @@ export default function AdminDetailPage() {
         {/* ── CARD : Antennes affiliées ── */}
         <div className="sadd-card d1">
           <div className="sadd-card-h">
-            <div className="sadd-card-ico" style={{ background: 'rgba(254,242,242,.8)', color: 'var(--fg-dc2626, #DC2626)' }}>
+            <div className="sadd-card-ico" style={{ background: 'rgb(var(--bgc-254-242-242, 254 242 242) / .8)', color: 'var(--fg-dc2626, #DC2626)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
               </svg>
@@ -730,7 +732,7 @@ export default function AdminDetailPage() {
         {/* ── CARD : Informations du compte ── */}
         <div className="sadd-card d2">
           <div className="sadd-card-h">
-            <div className="sadd-card-ico" style={{ background: 'rgba(254,242,242,.8)', color: 'var(--fg-dc2626, #DC2626)' }}>
+            <div className="sadd-card-ico" style={{ background: 'rgb(var(--bgc-254-242-242, 254 242 242) / .8)', color: 'var(--fg-dc2626, #DC2626)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
@@ -761,7 +763,7 @@ export default function AdminDetailPage() {
         {/* ── CARD : Localisation, Origine & Poste ── */}
         <div className="sadd-card d3">
           <div className="sadd-card-h">
-            <div className="sadd-card-ico" style={{ background: 'rgba(254,242,242,.8)', color: 'var(--fg-dc2626, #DC2626)' }}>
+            <div className="sadd-card-ico" style={{ background: 'rgb(var(--bgc-254-242-242, 254 242 242) / .8)', color: 'var(--fg-dc2626, #DC2626)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -803,7 +805,7 @@ export default function AdminDetailPage() {
         {/* ── CARD : Informations techniques ── */}
         <div className="sadd-card d4">
           <div className="sadd-card-h">
-            <div className="sadd-card-ico" style={{ background: 'rgba(254,242,242,.8)', color: 'var(--fg-dc2626, #DC2626)' }}>
+            <div className="sadd-card-ico" style={{ background: 'rgb(var(--bgc-254-242-242, 254 242 242) / .8)', color: 'var(--fg-dc2626, #DC2626)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>

@@ -1,5 +1,7 @@
 // web/components/super-admin/AdminUserForm.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -190,9 +192,9 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
         .sauf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
         .sauf-antennas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .75rem; margin-top: .5rem; }
         .sauf-card { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; border-radius: 12px; border: 2px solid; cursor: pointer; transition: all .2s; }
-        .sauf-card.active { border-color: rgba(220,38,38,.6); background: rgba(254,242,242,.6); box-shadow: 0 4px 12px rgba(220,38,38,.08); }
+        .sauf-card.active { border-color: rgba(220,38,38,.6); background: rgb(var(--bgc-254-242-242, 254 242 242) / .6); box-shadow: 0 4px 12px rgba(220,38,38,.08); }
         .sauf-card.idle { border-color: rgba(229,231,235,1); background: var(--bg-ffffff, white); }
-        .sauf-card.disabled { border-color: rgba(229,231,235,.5); background: rgba(243,244,246,.5); opacity: 0.5; cursor: not-allowed; }
+        .sauf-card.disabled { border-color: rgba(229,231,235,.5); background: rgb(var(--bgc-243-244-246, 243 244 246) / .5); opacity: 0.5; cursor: not-allowed; }
         .sauf-card:hover:not(.disabled):not(.active) { border-color: rgba(220,38,38,.3); transform: translateY(-1px); }
         .sauf-chk { width: 18px; height: 18px; border-radius: 6px; border: 2px solid; display: flex; align-items: center; justify-content: center; transition: all .2s; flex-shrink: 0; }
         .active .sauf-chk { background: #DC2626; border-color: #DC2626; color: white; }
@@ -374,7 +376,7 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', padding: '1rem 1.1rem', background: 'rgba(254,242,242,.6)', border: '1px solid rgba(220,38,38,.15)', borderRadius: '12px', marginTop: '.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', padding: '1rem 1.1rem', background: 'rgb(var(--bgc-254-242-242, 254 242 242) / .6)', border: '1px solid rgba(220,38,38,.15)', borderRadius: '12px', marginTop: '.5rem' }}>
           <div>
             <div style={{ fontSize: '.84rem', fontWeight: 800, color: 'var(--fg-111827, #111827)', marginBottom: '.15rem' }}>Envoyer l&apos;email d&apos;invitation</div>
             <div style={{ fontSize: '.72rem', fontWeight: 600, color: 'var(--fg-6b7280, #6B7280)', lineHeight: 1.4 }}>

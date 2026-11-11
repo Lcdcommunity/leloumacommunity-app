@@ -17,7 +17,7 @@ import { formatCurrency } from '../../lib/format';
 import type { TransferStatus } from '../../lib/platform-wallet-api';
 
 export const STATUS: Record<TransferStatus, { label: string; color: string; bg: string; border: string }> = {
-  PENDING_VALIDATION: { label: 'En attente', color: 'var(--fg-b45309, #B45309)', bg: 'var(--bg-fffbeb, #FFFBEB)', border: '#FCD34D' },
+  PENDING_VALIDATION: { label: 'En attente', color: 'var(--fg-b45309, #B45309)', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fcd34d, #FCD34D)' },
   VALIDATED: { label: 'Validé', color: 'var(--fg-065f46, #065F46)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: '#6EE7B7' },
   REJECTED: { label: 'Refusé', color: 'var(--fg-991b1b, #991B1B)', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fca5a5, #FCA5A5)' },
   CANCELLED: { label: 'Annulé', color: 'var(--fg-374151, #374151)', bg: 'var(--bg-f9fafb, #F9FAFB)', border: 'var(--bd-d1d5db, #D1D5DB)' },

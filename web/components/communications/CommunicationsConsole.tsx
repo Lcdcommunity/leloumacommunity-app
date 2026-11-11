@@ -1,5 +1,7 @@
 // web/components/communications/CommunicationsConsole.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -130,7 +132,7 @@ export function CommunicationsConsole({ scope }: { scope: 'admin' | 'super-admin
         .cc-eyebrow-dot { width: 6px; height: 6px; background: var(--cc-accent); border-radius: 50%; }
         .cc-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.5rem, 3vw, 1.9rem); font-weight: 700; color: var(--fg-111827, #111827); letter-spacing: -0.02em; }
 
-        .cc-panel { background: rgba(253,253,255,0.9); backdrop-filter: blur(12px); border-radius: 18px; border: 1px solid var(--cc-dim-border); box-shadow: 0 2px 10px rgba(0,0,0,0.04); padding: 1.4rem; margin-bottom: 1.1rem; opacity: 0; transform: translateY(12px); animation: ccIn 0.5s cubic-bezier(.22,1,.36,1) forwards; }
+        .cc-panel { background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.9); backdrop-filter: blur(12px); border-radius: 18px; border: 1px solid var(--cc-dim-border); box-shadow: 0 2px 10px rgba(0,0,0,0.04); padding: 1.4rem; margin-bottom: 1.1rem; opacity: 0; transform: translateY(12px); animation: ccIn 0.5s cubic-bezier(.22,1,.36,1) forwards; }
         .cc-panel-title { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-6b7280, #6B7280); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
         .cc-panel-title::after { content: ''; flex: 1; height: 1px; background: rgba(0,0,0,0.06); }
 

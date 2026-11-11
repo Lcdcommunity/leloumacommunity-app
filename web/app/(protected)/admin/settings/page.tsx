@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/settings/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.3 — 🌍 LANGUES : sélecteur fr · en · pt · ff (espagnol et arabe retirés, plus de RTL) ;
 //   le choix s'applique via changeAppLanguage() à toute l'application.
 //
@@ -286,7 +288,7 @@ export default function AdminSettingsPage() {
 
           /* Panel */
           .ast-panel {
-            background: rgba(253,253,255,0.93); backdrop-filter: blur(12px); border-radius: 20px;
+            background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.93); backdrop-filter: blur(12px); border-radius: 20px;
             border: 1px solid rgba(37,99,235,0.09); box-shadow: 0 2px 14px rgba(37,99,235,0.05), 0 0 0 1px rgba(255,255,255,0.85) inset;
             overflow: hidden;
             opacity: 0; transform: translateY(10px); animation: astin 0.5s 0.1s cubic-bezier(.22,1,.36,1) forwards;
@@ -304,7 +306,7 @@ export default function AdminSettingsPage() {
           .ast-section-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-9ca3af, #9CA3AF); margin-bottom: 0.85rem; }
           
           /* Toggles */
-          .ast-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid rgba(37,99,235,0.09); background: rgba(249,250,251,0.6); margin-bottom: 0.55rem; gap: 0.75rem; transition: background 0.2s, border-color 0.2s; cursor: pointer; }
+          .ast-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid rgba(37,99,235,0.09); background: rgb(var(--bgc-249-250-251, 249 250 251) / 0.6); margin-bottom: 0.55rem; gap: 0.75rem; transition: background 0.2s, border-color 0.2s; cursor: pointer; }
           .ast-toggle-row:last-child { margin-bottom: 0; }
           .ast-toggle-row:hover { background: var(--bg-eff6ff, #EFF6FF); border-color: rgba(37,99,235,0.18); }
           .ast-toggle-row.active { background: var(--bg-eff6ff, #EFF6FF); border-color: rgba(37,99,235,0.22); }

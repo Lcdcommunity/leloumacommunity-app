@@ -1,5 +1,7 @@
 // web/app/(protected)/member/sponsors/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -24,7 +26,7 @@ interface SponsorExtended extends Sponsor {
 
 const TIER_CONFIG: Record<string, { label: string; color: string; bg: string; border: string; accent: string }> = {
   PLATINUM: { label: '⭐ Platine',  color: 'var(--fg-4c1d95, #4C1D95)', bg: 'var(--bg-ede9fe, #EDE9FE)', border: 'var(--bd-c4b5fd, #C4B5FD)', accent: '#7C3AED' },
-  GOLD:     { label: '🥇 Or',       color: 'var(--fg-92400e, #92400E)', bg: 'var(--bg-fef3c7, #FEF3C7)', border: '#FCD34D', accent: '#D97706' },
+  GOLD:     { label: '🥇 Or',       color: 'var(--fg-92400e, #92400E)', bg: 'var(--bg-fef3c7, #FEF3C7)', border: 'var(--bd-fcd34d, #FCD34D)', accent: '#D97706' },
   SILVER:   { label: '🥈 Argent',   color: 'var(--fg-374151, #374151)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-d1d5db, #D1D5DB)', accent: '#6B7280' },
   STANDARD: { label: '📌 Standard', color: 'var(--fg-065f46, #065F46)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)', accent: '#059669' },
 };
@@ -119,7 +121,7 @@ function SponsorDetailModal({ sponsor, onClose }: { sponsor: SponsorExtended; on
           )}
 
           {/* Message de remerciement */}
-          <div style={{ background: 'linear-gradient(135deg,#F0FDF4,#ECFDF5)', border: '1px solid var(--bd-a7f3d0, #A7F3D0)', borderRadius: 12, padding: '.85rem 1rem', display: 'flex', alignItems: 'center', gap: '.6rem' }}>
+          <div style={{ background: 'linear-gradient(135deg,var(--bg-f0fdf4, #F0FDF4),var(--bg-ecfdf5, #ECFDF5))', border: '1px solid var(--bd-a7f3d0, #A7F3D0)', borderRadius: 12, padding: '.85rem 1rem', display: 'flex', alignItems: 'center', gap: '.6rem' }}>
             <span style={{ fontSize: '1.1rem' }}>🤝</span>
             <p style={{ margin: 0, fontSize: '.78rem', color: 'var(--fg-065f46, #065F46)', fontWeight: 600, lineHeight: 1.5 }}>
               Nous remercions <strong>{sponsor.name}</strong> pour son soutien à notre association.
@@ -188,7 +190,7 @@ export default function MemberSponsorsPage() {
         .ms-subtitle { font-size:.82rem; color:var(--fg-6b7280, #6B7280); margin:0; font-weight:500; }
 
         /* Hero banner */
-        .ms-hero { background:linear-gradient(135deg,#ECFDF5,#F0FDF4); border:1px solid var(--bd-a7f3d0, #A7F3D0); border-radius:20px; padding:1.5rem; margin-bottom:1.75rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap; opacity:0; animation:ms-in .45s .07s cubic-bezier(.22,1,.36,1) forwards; }
+        .ms-hero { background:linear-gradient(135deg,var(--bg-ecfdf5, #ECFDF5),var(--bg-f0fdf4, #F0FDF4)); border:1px solid var(--bd-a7f3d0, #A7F3D0); border-radius:20px; padding:1.5rem; margin-bottom:1.75rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap; opacity:0; animation:ms-in .45s .07s cubic-bezier(.22,1,.36,1) forwards; }
         .ms-hero-ico { width:52px; height:52px; border-radius:15px; background:linear-gradient(135deg,#059669,#10B981); display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 4px 14px rgba(5,150,105,.3); }
         .ms-hero-text h3 { fontFamily:'Cormorant Garamond',serif; font-size:1.1rem; font-weight:700; color:var(--fg-065f46, #065F46); margin:0 0 .2rem; }
         .ms-hero-text p { font-size:.8rem; color:var(--fg-047857, #047857); margin:0; font-weight:500; }

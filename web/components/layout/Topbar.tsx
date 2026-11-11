@@ -1,5 +1,7 @@
 //web/components/layout/Topbar.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
 // v1.2 — 🔥 CORRIGÉ : l'en-tête du Grand Chef (SYSTEM_ADMIN) affiche le logo AssoGlobal au lieu du
@@ -50,10 +52,10 @@ const ROLE_META = {
     accent: '#7C3AED',
     onlineColor: '#8B5CF6',
     gradient: 'linear-gradient(135deg,#7C3AED,#8B5CF6)',
-    topbarBg: 'rgba(250,249,255,0.96)',
+    topbarBg: 'rgb(var(--bgc-250-249-255, 250 249 255) / 0.96)',
     borderColor: 'rgba(124,58,237,0.10)',
     shadow: 'rgba(124,58,237,0.06)',
-    pillBg: '#F5F3FF',
+    pillBg: 'var(--bg-f5f3ff, #F5F3FF)',
     pillText: '#7C3AED',
   },
   SUPER_ADMIN: {
@@ -61,10 +63,10 @@ const ROLE_META = {
     accent: '#C0392B',
     onlineColor: '#E74C3C',
     gradient: 'linear-gradient(135deg,#C0392B,#E74C3C)',
-    topbarBg: 'rgba(255,249,248,0.96)',
+    topbarBg: 'rgb(var(--bgc-255-249-248, 255 249 248) / 0.96)',
     borderColor: 'rgba(192,57,43,0.10)',
     shadow: 'rgba(192,57,43,0.06)',
-    pillBg: '#FDF3F2',
+    pillBg: 'var(--bg-fdf3f2, #FDF3F2)',
     pillText: '#C0392B',
   },
   ANTENNA_ADMIN: {
@@ -72,10 +74,10 @@ const ROLE_META = {
     accent: '#2980B9',
     onlineColor: '#3498DB',
     gradient: 'linear-gradient(135deg,#2980B9,#5DADE2)',
-    topbarBg: 'rgba(240,249,255,0.96)',
+    topbarBg: 'rgb(var(--bgc-240-249-255, 240 249 255) / 0.96)',
     borderColor: 'rgba(41,128,185,0.10)',
     shadow: 'rgba(41,128,185,0.06)',
-    pillBg: '#E8F6FD',
+    pillBg: 'var(--bg-e8f6fd, #E8F6FD)',
     pillText: '#2980B9',
   },
   MEMBER: {
@@ -83,10 +85,10 @@ const ROLE_META = {
     accent: '#27AE60',
     onlineColor: '#2ECC71',
     gradient: 'linear-gradient(135deg,#27AE60,#52D48A)',
-    topbarBg: 'rgba(240,253,246,0.96)',
+    topbarBg: 'rgb(var(--bgc-240-253-246, 240 253 246) / 0.96)',
     borderColor: 'rgba(39,174,96,0.10)',
     shadow: 'rgba(39,174,96,0.06)',
-    pillBg: '#E8F8EF',
+    pillBg: 'var(--bg-e8f8ef, #E8F8EF)',
     pillText: '#27AE60',
   },
 } as const;

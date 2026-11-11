@@ -1,5 +1,7 @@
 //web/app/(protected)/super-admin/approvals/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -91,7 +93,7 @@ function RejectModal({
         <div style={{ display: 'flex', gap: '.6rem', justifyContent: 'center' }}>
           <button
             onClick={onCancel} disabled={busy}
-            style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid rgba(220,38,38,.18)', background: 'rgba(249,250,251,.95)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: 'var(--fg-374151, #374151)', cursor: 'pointer' }}
+            style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid rgba(220,38,38,.18)', background: 'rgb(var(--bgc-249-250-251, 249 250 251) / .95)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: 'var(--fg-374151, #374151)', cursor: 'pointer' }}
           >
             Annuler
           </button>
@@ -168,7 +170,7 @@ export default function SuperAdminApprovalsPage() {
 
         /* Stats - MAINTEANT SUR UNE LIGNE FIXE */
         .sp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1.4rem;opacity:0;transform:translateY(10px);animation:spin .5s .08s cubic-bezier(.22,1,.36,1) forwards;width:100%}
-        .sp-stat{background:rgba(253,253,255,.93);border-radius:14px;border:1px solid rgba(220,38,38,.09);border-top:3px solid;box-shadow:0 2px 8px rgba(220,38,38,.04);padding:.8rem 1rem;display:flex;flex-direction:column;justify-content:center}
+        .sp-stat{background:rgb(var(--bgc-253-253-255, 253 253 255) / .93);border-radius:14px;border:1px solid rgba(220,38,38,.09);border-top:3px solid;box-shadow:0 2px 8px rgba(220,38,38,.04);padding:.8rem 1rem;display:flex;flex-direction:column;justify-content:center}
         .sp-stat-val{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;line-height:1;margin-bottom:.2rem}
         .sp-stat-lbl{font-size:.65rem;font-weight:800;color:var(--fg-6b7280, #6B7280);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -179,7 +181,7 @@ export default function SuperAdminApprovalsPage() {
         .sp-urgent-text span{font-size:.75rem;font-weight:600;color:var(--fg-6b7280, #6B7280)}
 
         /* Panel */
-        .sp-panel{background:rgba(253,253,255,.94);backdrop-filter:blur(14px);border-radius:22px;border:1px solid rgba(220,38,38,.09);box-shadow:0 2px 18px rgba(220,38,38,.06),0 0 0 1px rgba(255,255,255,.9) inset;overflow:hidden;opacity:0;transform:translateY(10px);animation:spin .5s .14s cubic-bezier(.22,1,.36,1) forwards}
+        .sp-panel{background:rgb(var(--bgc-253-253-255, 253 253 255) / .94);backdrop-filter:blur(14px);border-radius:22px;border:1px solid rgba(220,38,38,.09);box-shadow:0 2px 18px rgba(220,38,38,.06),0 0 0 1px rgba(255,255,255,.9) inset;overflow:hidden;opacity:0;transform:translateY(10px);animation:spin .5s .14s cubic-bezier(.22,1,.36,1) forwards}
         
         /* Panel Head - FORCÉ SUR UNE LIGNE */
         .sp-panel-head{padding:1rem 1.4rem;border-bottom:1px solid rgba(220,38,38,.07);display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:.5rem}
@@ -189,7 +191,7 @@ export default function SuperAdminApprovalsPage() {
         .sp-count-chip{font-size:.68rem;font-weight:900;padding:.2rem .6rem;border-radius:99px;background:var(--bg-fef2f2, #FEF2F2);color:var(--fg-b91c1c, #B91C1C);border:1px solid var(--bd-fecaca, #FECACA);flex-shrink:0}
 
         /* Reload btn */
-        .sp-reload-btn{flex-shrink:0;height:34px;padding:0 .9rem;border-radius:9px;background:rgba(254,242,242,.7);border:1.5px solid rgba(220,38,38,.18);color:var(--fg-b91c1c, #B91C1C);font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:.35rem;transition:all .18s;white-space:nowrap}
+        .sp-reload-btn{flex-shrink:0;height:34px;padding:0 .9rem;border-radius:9px;background:rgb(var(--bgc-254-242-242, 254 242 242) / .7);border:1.5px solid rgba(220,38,38,.18);color:var(--fg-b91c1c, #B91C1C);font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:.35rem;transition:all .18s;white-space:nowrap}
         .sp-reload-btn:hover{background:var(--bg-fee2e2, #FEE2E2);border-color:rgba(220,38,38,.4);transform:translateY(-1px)}
 
         /* Error */

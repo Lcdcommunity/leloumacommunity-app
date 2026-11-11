@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/project-proposals/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -148,7 +150,7 @@ export default function AdminProjectProposalsPage() {
         .pp-title { font-family:'Cormorant Garamond',serif; font-size:clamp(1.4rem,3vw,1.85rem); font-weight:700; color:var(--fg-111827, #111827); letter-spacing:-.02em; line-height:1.15; margin:0; }
         .pp-title span { background:linear-gradient(135deg,#991B1B,#DC2626); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
 
-        .pp-panel { background:rgba(253,253,255,.94); backdrop-filter:blur(14px); border-radius:22px; border:1px solid rgba(220,38,38,.09); box-shadow:0 2px 16px rgba(220,38,38,.06),0 0 0 1px rgba(255,255,255,.9) inset; overflow:hidden; opacity:0; transform:translateY(10px); animation:ppin .5s .09s cubic-bezier(.22,1,.36,1) forwards; }
+        .pp-panel { background:rgb(var(--bgc-253-253-255, 253 253 255) / .94); backdrop-filter:blur(14px); border-radius:22px; border:1px solid rgba(220,38,38,.09); box-shadow:0 2px 16px rgba(220,38,38,.06),0 0 0 1px rgba(255,255,255,.9) inset; overflow:hidden; opacity:0; transform:translateY(10px); animation:ppin .5s .09s cubic-bezier(.22,1,.36,1) forwards; }
         .pp-panel-head { padding:.9rem 1.3rem; border-bottom:1px solid rgba(0,0,0,.03); display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
         .pp-panel-ico { width:27px; height:27px; border-radius:7px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
         .pp-panel-title { font-size:.73rem; font-weight:900; letter-spacing:.09em; text-transform:uppercase; color:var(--fg-1f2937, #1F2937); }
@@ -167,15 +169,15 @@ export default function AdminProjectProposalsPage() {
         .pp-finput { height:38px; border-radius:9px; border:1px solid rgba(220,38,38,.14); padding:0 .8rem; font-family:'DM Sans',sans-serif; font-size:.8rem; font-weight:600; color:var(--fg-111827, #111827); outline:none; flex:1 1 200px; min-width:150px; background:var(--bgw-88, rgba(255,255,255,.88)); transition:border-color .2s,box-shadow .2s; }
         .pp-finput:focus { border-color:rgba(220,38,38,.4); box-shadow:0 0 0 3px rgba(220,38,38,.08); }
         .pp-fselect { height:38px; border-radius:9px; border:1px solid rgba(220,38,38,.14); background:var(--bg-ffffff, white); padding:0 1.8rem 0 .7rem; font-family:'DM Sans',sans-serif; font-size:.8rem; font-weight:700; color:var(--fg-111827, #111827); outline:none; appearance:none; cursor:pointer; flex:0 1 auto; background-image:url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .55rem center; }
-        .pp-reload-btn { height:38px; padding:0 .85rem; background:rgba(254,242,242,.8); border:1.5px solid rgba(220,38,38,.18); border-radius:9px; cursor:pointer; color:var(--fg-991b1b, #991B1B); font-family:'DM Sans',sans-serif; font-size:.76rem; font-weight:800; display:flex; align-items:center; gap:.32rem; flex:0 0 auto; transition:all .18s; }
-        .pp-reload-btn:hover { background:rgba(254,226,226,.8); }
+        .pp-reload-btn { height:38px; padding:0 .85rem; background:rgb(var(--bgc-254-242-242, 254 242 242) / .8); border:1.5px solid rgba(220,38,38,.18); border-radius:9px; cursor:pointer; color:var(--fg-991b1b, #991B1B); font-family:'DM Sans',sans-serif; font-size:.76rem; font-weight:800; display:flex; align-items:center; gap:.32rem; flex:0 0 auto; transition:all .18s; }
+        .pp-reload-btn:hover { background:rgb(var(--bgc-254-226-226, 254 226 226) / .8); }
 
         /* Liste cartes */
         .pp-list { padding:1.25rem; display:flex; flex-direction:column; gap:1rem; background:var(--bg-fafafa, #FAFAFA); }
-        .pp-card { background:rgba(255,241,242,.35); border:1px solid rgba(254,202,202,.8); border-left:4px solid #EF4444; border-radius:18px; padding:1.25rem; cursor:pointer; display:flex; flex-direction:column; gap:.9rem; transition:all .22s; }
-        .pp-card:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgba(220,38,38,.08); background:rgba(255,241,242,.6); }
-        .pp-card.approved { border-left-color:#10B981; background:rgba(236,253,245,.35); border-color:rgba(167,243,208,.8); }
-        .pp-card.rejected { border-left-color:#6B7280; background:rgba(249,250,251,.35); border-color:rgba(229,231,235,.8); opacity:.75; }
+        .pp-card { background:rgb(var(--bgc-255-241-242, 255 241 242) / .35); border:1px solid rgba(254,202,202,.8); border-left:4px solid #EF4444; border-radius:18px; padding:1.25rem; cursor:pointer; display:flex; flex-direction:column; gap:.9rem; transition:all .22s; }
+        .pp-card:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgba(220,38,38,.08); background:rgb(var(--bgc-255-241-242, 255 241 242) / .6); }
+        .pp-card.approved { border-left-color:#10B981; background:rgb(var(--bgc-236-253-245, 236 253 245) / .35); border-color:rgba(167,243,208,.8); }
+        .pp-card.rejected { border-left-color:#6B7280; background:rgb(var(--bgc-249-250-251, 249 250 251) / .35); border-color:rgba(229,231,235,.8); opacity:.75; }
         .pp-card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:.75rem; }
         .pp-card-title { font-family:'Cormorant Garamond',serif; font-size:1.4rem; font-weight:700; color:var(--fg-0f172a, #0F172A); line-height:1.2; flex:1; margin:0; }
         .pp-card-date { font-size:.72rem; color:var(--fg-94a3b8, #94A3B8); font-weight:700; display:flex; align-items:center; gap:.35rem; margin-bottom:.25rem; }

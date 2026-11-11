@@ -1,5 +1,7 @@
 //web/components/member/ContributionCreateForm.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -308,7 +310,7 @@ function getCelebrationConfig(purpose: string): CelebrationConfig {
         title: 'Retard rattrapé !',
         message: 'Félicitations ! Vous avez régularisé votre situation. Chaque pas vers la ponctualité renforce notre communauté. Encourageons-nous mutuellement à rester à jour — ensemble, Lelouma grandit !',
         colors: ['#F59E0B', '#EF4444', '#10B981', '#3B82F6', '#8B5CF6', '#F97316'],
-        gradient: 'linear-gradient(135deg, #FFFBEB, #FEF3C7)',
+        gradient: 'linear-gradient(135deg, var(--bg-fffbeb, var(--bg-fffbeb, #FFFBEB)), var(--bg-fef3c7, var(--bg-fef3c7, #FEF3C7)))',
         titleColor: '#D97706',
       };
     case 'DONATION':
@@ -317,7 +319,7 @@ function getCelebrationConfig(purpose: string): CelebrationConfig {
         title: 'Don reçu avec gratitude !',
         message: "Votre geste témoigne d'une générosité rare et d'une volonté sincère d'œuvrer pour le développement de nos localités. Vous êtes la preuve vivante que l'amour de la patrie se manifeste par des actes. Merci du fond du cœur !",
         colors: ['#EC4899', '#F43F5E', '#10B981', '#8B5CF6', '#F97316', '#3B82F6'],
-        gradient: 'linear-gradient(135deg, #FFF0F6, #FCE7F3)',
+        gradient: 'linear-gradient(135deg, var(--bg-fff0f6, var(--bg-fff0f6, #FFF0F6)), var(--bg-fce7f3, var(--bg-fce7f3, #FCE7F3)))',
         titleColor: '#DB2777',
       };
     case 'MEMBERSHIP_CARD':
@@ -326,7 +328,7 @@ function getCelebrationConfig(purpose: string): CelebrationConfig {
         title: 'Carte membre activée !',
         message: 'Votre carte membre est en cours de validation. Elle symbolise votre appartenance officielle à la famille Lelouma. Portez-la avec fierté — vous êtes désormais un membre à part entière de notre belle communauté !',
         colors: ['#2563EB', '#7C3AED', '#059669', '#F59E0B', '#EC4899', '#14B8A6'],
-        gradient: 'linear-gradient(135deg, #EFF6FF, #E0E7FF)',
+        gradient: 'linear-gradient(135deg, var(--bg-eff6ff, var(--bg-eff6ff, #EFF6FF)), var(--bg-e0e7ff, var(--bg-e0e7ff, #E0E7FF)))',
         titleColor: '#1D4ED8',
       };
     default:
@@ -335,7 +337,7 @@ function getCelebrationConfig(purpose: string): CelebrationConfig {
         title: 'Cotisation enregistrée !',
         message: 'Excellent ! Votre cotisation du mois a bien été enregistrée. Votre régularité est un exemple pour tous. En contribuant chaque mois, vous participez activement au développement de Lelouma. Continuez ainsi !',
         colors: ['#10B981', '#059669', '#3B82F6', '#F59E0B', '#8B5CF6', '#F97316'],
-        gradient: 'linear-gradient(135deg, #ECFDF5, #D1FAE5)',
+        gradient: 'linear-gradient(135deg, var(--bg-ecfdf5, var(--bg-ecfdf5, #ECFDF5)), var(--bg-d1fae5, var(--bg-d1fae5, #D1FAE5)))',
         titleColor: '#047857',
       };
   }

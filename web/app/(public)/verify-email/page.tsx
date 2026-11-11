@@ -1,5 +1,7 @@
 // web/app/(public)/verify-email/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -379,7 +381,7 @@ export default function VerifyEmailPage() {
 
         .ve-page {
           min-height: 100vh;
-          background: linear-gradient(150deg, #EEF2F8 0%, #F0F4FC 50%, #E4ECF7 100%);
+          background: linear-gradient(150deg, var(--bg-eef2f8, #EEF2F8) 0%, var(--bg-f0f4fc, #F0F4FC) 50%, var(--bg-e4ecf7, #E4ECF7) 100%);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -397,7 +399,7 @@ export default function VerifyEmailPage() {
         }
 
         .ve-card {
-          background: rgba(253,253,255,0.92);
+          background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.92);
           backdrop-filter: blur(18px);
           border-radius: 24px;
           border: 1px solid ${theme.primary}22;

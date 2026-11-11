@@ -44,11 +44,11 @@ function FileTypeBadge({ mimeType, fileName }: { mimeType?: string | null; fileN
   const ext = fileName?.split('.').pop()?.toUpperCase() ?? '—';
   const mime = mimeType ?? '';
 
-  let color = '#6B7280', bg = '#F3F4F6', border = '#E5E7EB';
-  if (mime.includes('pdf'))   { color = '#DC2626'; bg = '#FEF2F2'; border = '#FECACA'; }
-  else if (mime.includes('image')) { color = '#7C3AED'; bg = '#F5F3FF'; border = '#DDD6FE'; }
-  else if (mime.includes('word') || mime.includes('document')) { color = '#2563EB'; bg = '#EFF6FF'; border = '#BFDBFE'; }
-  else if (mime.includes('sheet') || mime.includes('excel'))   { color = '#059669'; bg = '#ECFDF5'; border = '#A7F3D0'; }
+  let color = '#6B7280', bg = 'var(--bg-f3f4f6, #F3F4F6)', border = 'var(--bd-e5e7eb, #E5E7EB)';
+  if (mime.includes('pdf'))   { color = '#DC2626'; bg = 'var(--bg-fef2f2, #FEF2F2)'; border = 'var(--bd-fecaca, #FECACA)'; }
+  else if (mime.includes('image')) { color = '#7C3AED'; bg = 'var(--bg-f5f3ff, #F5F3FF)'; border = 'var(--bd-ddd6fe, #DDD6FE)'; }
+  else if (mime.includes('word') || mime.includes('document')) { color = '#2563EB'; bg = 'var(--bg-eff6ff, #EFF6FF)'; border = 'var(--bd-bfdbfe, #BFDBFE)'; }
+  else if (mime.includes('sheet') || mime.includes('excel'))   { color = '#059669'; bg = 'var(--bg-ecfdf5, #ECFDF5)'; border = 'var(--bd-a7f3d0, #A7F3D0)'; }
 
   return (
     <span style={{ display:'inline-flex', alignItems:'center', gap:'0.22rem', fontSize:'0.65rem', fontWeight:800, letterSpacing:'0.05em', color, background:bg, border:`1px solid ${border}`, borderRadius:6, padding:'0.15rem 0.45rem' }}>

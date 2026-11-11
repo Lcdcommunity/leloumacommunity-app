@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/projects/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v3.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -280,7 +282,7 @@ function GalleryPlaceholder({ compact = false }: { compact?: boolean }) {
         justifyContent: 'center',
         gap: compact ? '.15rem' : '.35rem',
         color: '#CBD5E1',
-        background: 'linear-gradient(135deg, #F8FAFC, #F1F5F9)',
+        background: 'linear-gradient(135deg, var(--bg-f8fafc, #F8FAFC), var(--bg-f1f5f9, #F1F5F9))',
       }}
     >
       <svg width={compact ? '14' : '20'} height={compact ? '14' : '20'} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
@@ -447,7 +449,7 @@ function ProjectModal({
           style={{
             width: '100%',
             maxWidth: 680,
-            background: 'rgba(253,253,255,.98)',
+            background: 'rgb(var(--bgc-253-253-255, 253 253 255) / .98)',
             borderRadius: 22,
             maxHeight: '90vh',
             boxShadow: '0 25px 50px rgba(15,23,42,.2)',
@@ -580,7 +582,7 @@ function ProjectModal({
                     borderRadius: 16,
                     overflow: 'hidden',
                     border: '1px solid rgba(37,99,235,.1)',
-                    background: 'linear-gradient(135deg,#F8FAFC,#F1F5F9)',
+                    background: 'linear-gradient(135deg,var(--bg-f8fafc, #F8FAFC),var(--bg-f1f5f9, #F1F5F9))',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -600,7 +602,7 @@ function ProjectModal({
                         objectFit: mainImageFit as 'contain',
                         display: 'block',
                         padding: '.65rem',
-                        background: 'linear-gradient(135deg,#F8FAFC,#F1F5F9)',
+                        background: 'linear-gradient(135deg,var(--bg-f8fafc, #F8FAFC),var(--bg-f1f5f9, #F1F5F9))',
                       }}
                     />
                   ) : (
@@ -816,7 +818,7 @@ function UploadSlot({ photo, onRemove, onAdd, disabled }: { photo?: PhotoItem; o
   }
 
   return (
-    <button type="button" onClick={disabled ? undefined : onAdd} disabled={disabled} style={{ aspectRatio: '1 / 1', borderRadius: 12, border: '2px dashed rgba(37,99,235,.18)', background: 'rgba(239,246,255,.45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: disabled ? 'not-allowed' : 'pointer', gap: '.28rem', color: '#93C5FD', opacity: disabled ? 0.55 : 1, transition: 'all .18s ease' }}>
+    <button type="button" onClick={disabled ? undefined : onAdd} disabled={disabled} style={{ aspectRatio: '1 / 1', borderRadius: 12, border: '2px dashed rgba(37,99,235,.18)', background: 'rgb(var(--bgc-239-246-255, 239 246 255) / .45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: disabled ? 'not-allowed' : 'pointer', gap: '.28rem', color: '#93C5FD', opacity: disabled ? 0.55 : 1, transition: 'all .18s ease' }}>
       <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" d="M12 4v16m8-8H4" /></svg>
       <span style={{ fontSize: '.6rem', fontWeight: 800 }}>{disabled ? 'Plein' : 'Ajouter'}</span>
     </button>
@@ -881,7 +883,7 @@ function PhotoDropZone({ photos, onChange }: { photos: PhotoItem[]; onChange: (p
       </div>
 
       {!full && (
-        <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop} onClick={() => inputRef.current?.click()} style={{ border: `2px dashed ${drag ? '#2563EB' : 'rgba(37,99,235,.22)'}`, borderRadius: 14, padding: '1.4rem 1rem', textAlign: 'center', cursor: 'pointer', background: drag ? 'rgba(239,246,255,.7)' : 'rgba(239,246,255,.3)', transition: 'all .18s', marginBottom: '.75rem', userSelect: 'none' }}>
+        <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop} onClick={() => inputRef.current?.click()} style={{ border: `2px dashed ${drag ? '#2563EB' : 'rgba(37,99,235,.22)'}`, borderRadius: 14, padding: '1.4rem 1rem', textAlign: 'center', cursor: 'pointer', background: drag ? 'rgb(var(--bgc-239-246-255, 239 246 255) / .7)' : 'rgb(var(--bgc-239-246-255, 239 246 255) / .3)', transition: 'all .18s', marginBottom: '.75rem', userSelect: 'none' }}>
           <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(37,99,235,.09)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto .7rem', border: '1px solid rgba(37,99,235,.14)' }}>
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="var(--fg-2563eb, #2563EB)" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
           </div>
@@ -1016,7 +1018,7 @@ function ProjectForm({ initial, initialPhotos, onSave, onCancel, submitting, sub
         <PhotoDropZone photos={photos} onChange={setPhotos} />
 
         {uploadProgress && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '.55rem', padding: '.65rem .9rem', background: 'rgba(239,246,255,.8)', border: '1px solid rgba(37,99,235,.18)', borderRadius: 10, fontSize: '.78rem', fontWeight: 700, color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '.55rem', padding: '.65rem .9rem', background: 'rgb(var(--bgc-239-246-255, 239 246 255) / .8)', border: '1px solid rgba(37,99,235,.18)', borderRadius: 10, fontSize: '.78rem', fontWeight: 700, color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
             <div style={{ width: 14, height: 14, border: '2px solid rgba(37,99,235,.2)', borderTopColor: '#2563EB', borderRadius: '50%', animation: 'ppspin .7s linear infinite', flexShrink: 0 }} />
             {uploadProgress}
           </div>
@@ -1205,7 +1207,7 @@ export default function AdminProjectsPage() {
           .pp-new-btn { padding: 0 0.6rem !important; height: 32px !important; font-size: 0.7rem !important; }
         }
 
-        .pp-panel{background:rgba(253,253,255,.94);backdrop-filter:blur(14px);border-radius:22px;border:1px solid rgba(37,99,235,.09);box-shadow:0 2px 16px rgba(37,99,235,.06),0 0 0 1px rgba(255,255,255,.9) inset;overflow:hidden;opacity:0;transform:translateY(10px);animation:ppin .5s .09s cubic-bezier(.22,1,.36,1) forwards}
+        .pp-panel{background:rgb(var(--bgc-253-253-255, 253 253 255) / .94);backdrop-filter:blur(14px);border-radius:22px;border:1px solid rgba(37,99,235,.09);box-shadow:0 2px 16px rgba(37,99,235,.06),0 0 0 1px rgba(255,255,255,.9) inset;overflow:hidden;opacity:0;transform:translateY(10px);animation:ppin .5s .09s cubic-bezier(.22,1,.36,1) forwards}
         .pp-panel-head{padding:.9rem 1.3rem;border-bottom:1px solid rgba(0,0,0,0.03);display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
         .pp-panel-titlerow{display:flex;align-items:center;gap:.5rem}
         .pp-panel-ico{width:27px;height:27px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -1226,7 +1228,7 @@ export default function AdminProjectsPage() {
 
         .pp-form-panel{overflow:hidden;transition:max-height .35s cubic-bezier(.22,1,.36,1),opacity .25s ease;max-height:0;opacity:0}
         .pp-form-panel.open{max-height:3000px;opacity:1}
-        .pp-form-inner{padding:1.5rem 1.2rem;border-bottom:1px solid rgba(37,99,235,.07);background:rgba(239,246,255,.18)}
+        .pp-form-inner{padding:1.5rem 1.2rem;border-bottom:1px solid rgba(37,99,235,.07);background:rgb(var(--bgc-239-246-255, 239 246 255) / .18)}
 
         .pp-form-section { background: var(--bgw-60, rgba(255,255,255,.6)); border: 1px solid rgba(37,99,235,.1); padding: 1.2rem; border-radius: 14px; margin-bottom: 1rem; }
         .pp-form-section-title { margin: 0 0 1rem; font-size: .8rem; font-weight: 800; color: var(--fg-1d4ed8, #1D4ED8); text-transform: uppercase; letter-spacing: .05em; display: flex; align-items: center; gap: .4rem; border-bottom: 1px dashed rgba(37,99,235,.15); padding-bottom: .6rem; }
@@ -1237,7 +1239,7 @@ export default function AdminProjectsPage() {
         .pp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
         @media (max-width: 480px) { .pp-grid2 { grid-template-columns: 1fr; } }
 
-        .pp-edit-banner{display:flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:800;color:var(--fg-2563eb, #2563EB);margin-bottom:.7rem;padding:.5rem .75rem;background:rgba(239,246,255,.9);border:1px solid rgba(37,99,235,.2);border-radius:9px}
+        .pp-edit-banner{display:flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:800;color:var(--fg-2563eb, #2563EB);margin-bottom:.7rem;padding:.5rem .75rem;background:rgb(var(--bgc-239-246-255, 239 246 255) / .9);border:1px solid rgba(37,99,235,.2);border-radius:9px}
         .pp-save-err{display:flex;align-items:center;gap:.5rem;padding:.65rem .85rem;background:var(--bg-fef2f2, #FEF2F2);border:1px solid var(--bd-fecaca, #FECACA);border-radius:9px;color:var(--fg-b91c1c, #B91C1C);font-size:.78rem;font-weight:800;margin-bottom:.7rem}
 
         /* FILTRES RESPONSIVE MOBILE FIX */
@@ -1245,7 +1247,7 @@ export default function AdminProjectsPage() {
         .pp-finput{height:38px;border-radius:9px;border:1px solid rgba(37,99,235,.14);padding:0 .8rem;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;color:var(--fg-111827, #111827);outline:none;flex:1 1 200px;min-width:150px;background:var(--bgw-88, rgba(255,255,255,.88));transition:border-color .2s,box-shadow .2s}
         .pp-finput:focus{border-color:rgba(37,99,235,.4);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
         .pp-fselect{height:38px;border-radius:9px;border:1px solid rgba(37,99,235,.14);background:var(--bg-ffffff, white);padding:0 1.8rem 0 .7rem;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:700;color:var(--fg-111827, #111827);outline:none;appearance:none;cursor:pointer;flex:0 1 auto;background-image:url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .55rem center}
-        .pp-reload-btn{height:38px;padding:0 .85rem;background:rgba(239,246,255,.8);border:1.5px solid rgba(37,99,235,.18);border-radius:9px;cursor:pointer;color:var(--fg-1d4ed8, #1D4ED8);font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:800;display:flex;align-items:center;gap:.32rem;flex:0 0 auto;transition:all .18s;white-space:nowrap}
+        .pp-reload-btn{height:38px;padding:0 .85rem;background:rgb(var(--bgc-239-246-255, 239 246 255) / .8);border:1.5px solid rgba(37,99,235,.18);border-radius:9px;cursor:pointer;color:var(--fg-1d4ed8, #1D4ED8);font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:800;display:flex;align-items:center;gap:.32rem;flex:0 0 auto;transition:all .18s;white-space:nowrap}
         
         @media(max-width:550px){
           .pp-filter-row { padding: .8rem; gap: .5rem; }
@@ -1258,7 +1260,7 @@ export default function AdminProjectsPage() {
         /* NEW PROJECT CARD DESIGN */
         .pp-list-container { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; background: var(--bg-fafafa, #FAFAFA); }
         .pp-project-card { 
-          background: rgba(240, 247, 255, 0.5); 
+          background: rgb(var(--bgc-240-247-255, 240 247 255) / 0.5); 
           border: 1px solid rgba(37, 99, 235, 0.12); 
           border-left: 4px solid var(--bd-d1d5db, #D1D5DB);
           border-radius: 18px; 

@@ -1,5 +1,7 @@
 // web/app/(protected)/member/projects/propose/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -112,7 +114,7 @@ function UploadSlot({ photo, onRemove, onAdd, disabled }: { photo?: PhotoFile; o
     );
   }
   return (
-    <button type="button" onClick={disabled ? undefined : onAdd} disabled={disabled} style={{ aspectRatio: '1/1', borderRadius: 12, border: '2px dashed rgba(37,99,235,.18)', background: 'rgba(239,246,255,.45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: disabled ? 'not-allowed' : 'pointer', gap: '.28rem', color: '#93C5FD', opacity: disabled ? 0.55 : 1 }}>
+    <button type="button" onClick={disabled ? undefined : onAdd} disabled={disabled} style={{ aspectRatio: '1/1', borderRadius: 12, border: '2px dashed rgba(37,99,235,.18)', background: 'rgb(var(--bgc-239-246-255, 239 246 255) / .45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: disabled ? 'not-allowed' : 'pointer', gap: '.28rem', color: '#93C5FD', opacity: disabled ? 0.55 : 1 }}>
       <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" d="M12 4v16m8-8H4" /></svg>
       <span style={{ fontSize: '.6rem', fontWeight: 800 }}>{disabled ? 'Plein' : 'Ajouter'}</span>
     </button>
@@ -165,7 +167,7 @@ function PhotoDropZone({ photos, onChange }: { photos: PhotoFile[]; onChange: (p
           onDragLeave={() => setDrag(false)}
           onDrop={e => { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files); }}
           onClick={() => inputRef.current?.click()}
-          style={{ border: `2px dashed ${drag ? '#2563EB' : 'rgba(37,99,235,.22)'}`, borderRadius: 14, padding: '1.4rem 1rem', textAlign: 'center', cursor: 'pointer', background: drag ? 'rgba(239,246,255,.7)' : 'rgba(239,246,255,.3)', transition: 'all .18s', marginBottom: '.75rem' }}
+          style={{ border: `2px dashed ${drag ? '#2563EB' : 'rgba(37,99,235,.22)'}`, borderRadius: 14, padding: '1.4rem 1rem', textAlign: 'center', cursor: 'pointer', background: drag ? 'rgb(var(--bgc-239-246-255, 239 246 255) / .7)' : 'rgb(var(--bgc-239-246-255, 239 246 255) / .3)', transition: 'all .18s', marginBottom: '.75rem' }}
         >
           <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(37,99,235,.09)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto .7rem', border: '1px solid rgba(37,99,235,.14)' }}>
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="var(--fg-2563eb, #2563EB)" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
@@ -335,7 +337,7 @@ function ProposalForm({
 
         {/* Progress upload */}
         {uploadProgress && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '.55rem', padding: '.65rem .9rem', background: 'rgba(239,246,255,.8)', border: '1px solid rgba(37,99,235,.18)', borderRadius: 10, fontSize: '.78rem', fontWeight: 700, color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '.55rem', padding: '.65rem .9rem', background: 'rgb(var(--bgc-239-246-255, 239 246 255) / .8)', border: '1px solid rgba(37,99,235,.18)', borderRadius: 10, fontSize: '.78rem', fontWeight: 700, color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
             <div style={{ width: 14, height: 14, border: '2px solid rgba(37,99,235,.2)', borderTopColor: '#2563EB', borderRadius: '50%', animation: 'ppspin .7s linear infinite', flexShrink: 0 }} />
             {uploadProgress}
           </div>
@@ -549,7 +551,7 @@ export default function MemberProjectProposePage() {
         .pp-panel { background:var(--bg-ffffff, white); border-radius:24px; border:1px solid rgba(37,99,235,.09); box-shadow:0 10px 30px -10px rgba(0,0,0,.05); overflow:hidden; opacity:0; transform:translateY(10px); animation:ppin .5s .09s cubic-bezier(.22,1,.36,1) forwards; }
 
         /* Bandeau d'édition */
-        .pp-edit-banner { display:flex; align-items:center; gap:.4rem; font-size:.72rem; font-weight:800; color:var(--fg-2563eb, #2563EB); padding:.5rem .75rem; background:rgba(239,246,255,.9); border:1px solid rgba(37,99,235,.2); border-radius:9px; margin-bottom:.7rem; }
+        .pp-edit-banner { display:flex; align-items:center; gap:.4rem; font-size:.72rem; font-weight:800; color:var(--fg-2563eb, #2563EB); padding:.5rem .75rem; background:rgb(var(--bgc-239-246-255, 239 246 255) / .9); border:1px solid rgba(37,99,235,.2); border-radius:9px; margin-bottom:.7rem; }
         .pp-save-err { display:flex; align-items:center; gap:.5rem; padding:.65rem .85rem; background:var(--bg-fef2f2, #FEF2F2); border:1px solid var(--bd-fecaca, #FECACA); border-radius:9px; color:var(--fg-b91c1c, #B91C1C); font-size:.78rem; font-weight:800; margin-bottom:.7rem; }
         .pp-save-ok { display:flex; align-items:center; gap:.5rem; padding:.65rem .85rem; background:var(--bg-ecfdf5, #ECFDF5); border:1px solid var(--bd-a7f3d0, #A7F3D0); border-radius:9px; color:var(--fg-065f46, #065F46); font-size:.78rem; font-weight:800; margin-bottom:.7rem; }
 
@@ -575,9 +577,9 @@ export default function MemberProjectProposePage() {
 
         /* Liste */
         .pp-list-container { padding:1.5rem; display:flex; flex-direction:column; gap:1rem; background:var(--bg-fafafa, #FAFAFA); }
-        .pp-item-card { background:rgba(239,246,255,.5); border:1px solid rgba(191,219,254,.8); border-radius:16px; padding:1.25rem 1.5rem; cursor:pointer; display:flex; flex-direction:column; gap:.8rem; transition:all .2s; }
-        .pp-item-card:hover { transform:translateY(-3px); box-shadow:0 12px 24px rgba(37,99,235,.08); background:rgba(239,246,255,.9); border-color:var(--bd-93c5fd, #93C5FD); }
-        .pp-item-card.draft { background:rgba(243,244,246,.5); border-color:rgba(209,213,219,.8); }
+        .pp-item-card { background:rgb(var(--bgc-239-246-255, 239 246 255) / .5); border:1px solid rgba(191,219,254,.8); border-radius:16px; padding:1.25rem 1.5rem; cursor:pointer; display:flex; flex-direction:column; gap:.8rem; transition:all .2s; }
+        .pp-item-card:hover { transform:translateY(-3px); box-shadow:0 12px 24px rgba(37,99,235,.08); background:rgb(var(--bgc-239-246-255, 239 246 255) / .9); border-color:var(--bd-93c5fd, #93C5FD); }
+        .pp-item-card.draft { background:rgb(var(--bgc-243-244-246, 243 244 246) / .5); border-color:rgba(209,213,219,.8); }
         .pp-item-card.draft:hover { border-color:var(--bd-d1d5db, #D1D5DB); }
         .pp-item-header { display:flex; justify-content:space-between; align-items:center; }
         .pp-item-date { font-size:.75rem; color:var(--fg-6b7280, #6B7280); font-weight:600; display:flex; align-items:center; gap:.4rem; }

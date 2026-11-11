@@ -1,5 +1,7 @@
 //web/components/admin/ProjectionForm.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -197,7 +199,7 @@ export function ProjectionForm() {
         .pf-slider {
           -webkit-appearance: none; appearance: none; width: 100%;
           height: 6px; border-radius: 5px; outline: none; cursor: pointer;
-          background: linear-gradient(to right, #0F766E var(--pct,65%), #E2E8F0 var(--pct,65%));
+          background: linear-gradient(to right, #0F766E var(--pct,65%), var(--bg-e2e8f0, #E2E8F0) var(--pct,65%));
           display: block; margin: 0.5rem 0; /* Ajout d'une marge pour aérer */
         }
         .pf-slider::-webkit-slider-thumb {
@@ -257,7 +259,7 @@ export function ProjectionForm() {
 
         /* ── Divider ── */
         .pf-divider {
-          height: 1px; background: linear-gradient(90deg, transparent, #E2E8F0 30%, #E2E8F0 70%, transparent);
+          height: 1px; background: linear-gradient(90deg, transparent, var(--bg-e2e8f0, #E2E8F0) 30%, var(--bg-e2e8f0, #E2E8F0) 70%, transparent);
           margin: .2rem 0;
         }
 

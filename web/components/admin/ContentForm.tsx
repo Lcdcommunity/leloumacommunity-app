@@ -1,5 +1,7 @@
 // web/components/admin/ContentForm.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -150,9 +152,9 @@ export function ContentForm({
   return (
     <form onSubmit={handleSubmit}>
       <style>{`
-        .cf-dropzone { border: 2px dashed rgba(37,99,235,0.2); border-radius: 12px; padding: 1.5rem 1rem; text-align: center; cursor: pointer; transition: all 0.2s ease; background: rgba(239,246,255,0.3); position: relative; overflow: hidden; }
-        .cf-dropzone.drag { background: rgba(239,246,255,0.8); border-color: #2563EB; }
-        .cf-dropzone:hover { background: rgba(239,246,255,0.6); }
+        .cf-dropzone { border: 2px dashed rgba(37,99,235,0.2); border-radius: 12px; padding: 1.5rem 1rem; text-align: center; cursor: pointer; transition: all 0.2s ease; background: rgb(var(--bgc-239-246-255, 239 246 255) / 0.3); position: relative; overflow: hidden; }
+        .cf-dropzone.drag { background: rgb(var(--bgc-239-246-255, 239 246 255) / 0.8); border-color: #2563EB; }
+        .cf-dropzone:hover { background: rgb(var(--bgc-239-246-255, 239 246 255) / 0.6); }
         .cf-icon-wrap { width: 42px; height: 42px; border-radius: 10px; background: var(--bg-ffffff, white); border: 1px solid rgba(37,99,235,0.15); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.8rem; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
         .cf-images-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.75rem; margin-bottom: 0.5rem; }
         .cf-preview-container { position: relative; width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }

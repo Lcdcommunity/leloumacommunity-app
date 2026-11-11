@@ -1,5 +1,7 @@
 // web/app/(protected)/member/contents/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -62,7 +64,7 @@ function ContentDetailModal({ content, onClose }: { content: ContentPost; onClos
 
         <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
           {imageUrl && (
-            <div style={{ marginBottom: '1.5rem', borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(0,0,0,0.05)', background: 'linear-gradient(135deg, #F8FAFC, #F1F5F9)' }}>
+            <div style={{ marginBottom: '1.5rem', borderRadius: 16, overflow: 'hidden', border: '1px solid rgba(0,0,0,0.05)', background: 'linear-gradient(135deg, var(--bg-f8fafc, #F8FAFC), var(--bg-f1f5f9, #F1F5F9))' }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={imageUrl} alt={content.title} style={{ width: '100%', maxHeight: 350, objectFit: 'contain', display: 'block' }} />
             </div>
@@ -82,7 +84,7 @@ function ContentDetailModal({ content, onClose }: { content: ContentPost; onClos
               target="_blank"
               rel="noreferrer"
               download
-              style={{ height: 40, padding: '0 1.25rem', borderRadius: 10, border: '1px solid rgba(37,99,235,0.15)', background: 'rgba(239,246,255,0.8)', color: 'var(--fg-1d4ed8, #1D4ED8)', fontFamily: "'DM Sans',sans-serif", fontSize: '0.82rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none', transition: 'all .2s', boxShadow: '0 2px 4px rgba(37,99,235,0.05)' }}
+              style={{ height: 40, padding: '0 1.25rem', borderRadius: 10, border: '1px solid rgba(37,99,235,0.15)', background: 'rgb(var(--bgc-239-246-255, 239 246 255) / 0.8)', color: 'var(--fg-1d4ed8, #1D4ED8)', fontFamily: "'DM Sans',sans-serif", fontSize: '0.82rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none', transition: 'all .2s', boxShadow: '0 2px 4px rgba(37,99,235,0.05)' }}
             >
               <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4-4m0 0l-4-4m4 4V4"/></svg>
               Télécharger le document
@@ -288,7 +290,7 @@ export default function MemberContentsPage() {
           opacity: 0; animation: mcin 0.5s 0.16s cubic-bezier(.22,1,.36,1) forwards;
         }
         .mc-article {
-          background: rgba(253,253,255,0.92);
+          background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.92);
           backdrop-filter: blur(10px);
           border-radius: 18px;
           border: 1px solid rgba(37,99,235,0.09);

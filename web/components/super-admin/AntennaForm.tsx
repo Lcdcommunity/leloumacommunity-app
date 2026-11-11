@@ -1,5 +1,7 @@
 // web/components/super-admin/AntennaForm.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -78,7 +80,7 @@ function Field({
           borderRadius: 11,
           boxSizing: 'border-box',
           border: '1.5px solid rgba(37,99,235,.18)',
-          background: readOnly ? 'rgba(243,244,246,.5)' : 'var(--bgw-88, rgba(255,255,255,.88))',
+          background: readOnly ? 'rgb(var(--bgc-243-244-246, 243 244 246) / .5)' : 'var(--bgw-88, rgba(255,255,255,.88))',
           padding: '0 .95rem',
           fontFamily: "'DM Sans',sans-serif",
           fontSize: '.86rem',
@@ -133,7 +135,7 @@ export function AntennaForm({
     borderRadius: 11,
     boxSizing: 'border-box' as const,
     border: '1.5px solid rgba(37,99,235,.18)',
-    background: readOnly ? 'rgba(243,244,246,.5)' : 'var(--bgw-88, rgba(255,255,255,.88))',
+    background: readOnly ? 'rgb(var(--bgc-243-244-246, 243 244 246) / .5)' : 'var(--bgw-88, rgba(255,255,255,.88))',
     padding: '0 .95rem',
     fontFamily: "'DM Sans',sans-serif",
     fontSize: '.86rem',
@@ -146,7 +148,7 @@ export function AntennaForm({
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      <div style={{ padding: 'clamp(1rem, 3vw, 1.5rem)', borderRadius: 16, border: '1px solid rgba(37,99,235,.12)', background: 'rgba(239,246,255,.35)' }}>
+      <div style={{ padding: 'clamp(1rem, 3vw, 1.5rem)', borderRadius: 16, border: '1px solid rgba(37,99,235,.12)', background: 'rgb(var(--bgc-239-246-255, 239 246 255) / .35)' }}>
         <div style={{ fontSize: '.86rem', fontWeight: 900, color: 'var(--fg-1f2937, #1F2937)', marginBottom: '1rem' }}>Informations de l&apos;antenne</div>
 
         <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap' }}>

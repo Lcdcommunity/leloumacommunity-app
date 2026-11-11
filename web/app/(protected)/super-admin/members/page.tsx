@@ -226,11 +226,11 @@ function MemberModal({
               </div>
             ) : (
               <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
-                <IconBtn onClick={onEdit} title="Modifier" color="#2563EB" bg="#EFF6FF" border="#BFDBFE" hoverBg="#DBEAFE"><IconEdit /></IconBtn>
-                <IconBtn onClick={onViewCard} title="Voir la carte" color="#7C3AED" bg="#F5F3FF" border="#DDD6FE" hoverBg="#EDE9FE"><IconEye /></IconBtn>
-                {canApprove && <IconBtn onClick={onApprove} title="Approuver" color="#059669" bg="#ECFDF5" border="#A7F3D0" hoverBg="#D1FAE5"><IconApprove /></IconBtn>}
-                <IconBtn onClick={onToggleSuspend} title={user.status === 'SUSPENDED' ? 'Réactiver' : 'Suspendre'} color="#D97706" bg="#FFFBEB" border="#FDE68A" hoverBg="#FEF3C7">{user.status === 'SUSPENDED' ? <IconReactivate /> : <IconSuspend />}</IconBtn>
-                <IconBtn onClick={onDelete} title="Supprimer" color="#DC2626" bg="#FEF2F2" border="#FECACA" hoverBg="#FEE2E2"><IconDelete /></IconBtn>
+                <IconBtn onClick={onEdit} title="Modifier" color="#2563EB" bg="var(--bg-eff6ff, #EFF6FF)" border="var(--bd-bfdbfe, #BFDBFE)" hoverBg="var(--bg-dbeafe, #DBEAFE)"><IconEdit /></IconBtn>
+                <IconBtn onClick={onViewCard} title="Voir la carte" color="#7C3AED" bg="var(--bg-f5f3ff, #F5F3FF)" border="var(--bd-ddd6fe, #DDD6FE)" hoverBg="var(--bg-ede9fe, #EDE9FE)"><IconEye /></IconBtn>
+                {canApprove && <IconBtn onClick={onApprove} title="Approuver" color="#059669" bg="var(--bg-ecfdf5, #ECFDF5)" border="var(--bd-a7f3d0, #A7F3D0)" hoverBg="var(--bg-d1fae5, #D1FAE5)"><IconApprove /></IconBtn>}
+                <IconBtn onClick={onToggleSuspend} title={user.status === 'SUSPENDED' ? 'Réactiver' : 'Suspendre'} color="#D97706" bg="var(--bg-fffbeb, #FFFBEB)" border="var(--bd-fde68a, #FDE68A)" hoverBg="var(--bg-fef3c7, #FEF3C7)">{user.status === 'SUSPENDED' ? <IconReactivate /> : <IconSuspend />}</IconBtn>
+                <IconBtn onClick={onDelete} title="Supprimer" color="#DC2626" bg="var(--bg-fef2f2, #FEF2F2)" border="var(--bd-fecaca, #FECACA)" hoverBg="var(--bg-fee2e2, #FEE2E2)"><IconDelete /></IconBtn>
               </div>
             )}
           </div>

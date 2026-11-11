@@ -1,5 +1,7 @@
 // web/app/(protected)/super-admin/contents/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -70,7 +72,7 @@ function DeleteModal({ title, onConfirm, onCancel }: { title: string; onConfirm:
           <strong style={{ color:'var(--fg-111827, #111827)' }}>&laquo;&nbsp;{title}&nbsp;&raquo;</strong> sera supprimé définitivement.
         </p>
         <div style={{ display:'flex', gap:'0.6rem', justifyContent:'center' }}>
-          <button onClick={onCancel} style={{ height:40, padding:'0 1.2rem', borderRadius:10, border:'1px solid rgba(37,99,235,0.15)', background:'rgba(249,250,251,0.9)', fontFamily:"'DM Sans',sans-serif", fontSize:'0.8rem', fontWeight:600, color:'var(--fg-374151, #374151)', cursor:'pointer' }}>Annuler</button>
+          <button onClick={onCancel} style={{ height:40, padding:'0 1.2rem', borderRadius:10, border:'1px solid rgba(37,99,235,0.15)', background:'rgb(var(--bgc-249-250-251, 249 250 251) / 0.9)', fontFamily:"'DM Sans',sans-serif", fontSize:'0.8rem', fontWeight:600, color:'var(--fg-374151, #374151)', cursor:'pointer' }}>Annuler</button>
           <button onClick={onConfirm} style={{ height:40, padding:'0 1.2rem', borderRadius:10, border:'none', background:'linear-gradient(135deg,#B91C1C,#DC2626)', fontFamily:"'DM Sans',sans-serif", fontSize:'0.8rem', fontWeight:700, color:'white', cursor:'pointer', boxShadow:'0 4px 12px rgba(220,38,38,0.3)' }}>Supprimer</button>
         </div>
       </div>
@@ -104,7 +106,7 @@ function DetailModal({
   return (
     <>
       <div style={{ position:'fixed', inset:0, background:'rgba(15,23,42,0.5)', backdropFilter:'blur(5px)', zIndex:300 }} onClick={onClose} />
-      <div style={{ position:'fixed', top:'50%', left:'50%', transform:'translate(-50%,-50%)', zIndex:301, background:'rgba(253,253,255,0.98)', borderRadius:22, width:'100%', maxWidth:680, maxHeight:'90vh', display:'flex', flexDirection:'column', boxShadow:'0 25px 50px rgba(15,23,42,0.2)', animation:'modalPop .3s cubic-bezier(.22,1,.36,1)' }}>
+      <div style={{ position:'fixed', top:'50%', left:'50%', transform:'translate(-50%,-50%)', zIndex:301, background:'rgb(var(--bgc-253-253-255, 253 253 255) / 0.98)', borderRadius:22, width:'100%', maxWidth:680, maxHeight:'90vh', display:'flex', flexDirection:'column', boxShadow:'0 25px 50px rgba(15,23,42,0.2)', animation:'modalPop .3s cubic-bezier(.22,1,.36,1)' }}>
 
         <div style={{ padding:'1.5rem', borderBottom:'1px solid rgba(37,99,235,0.09)', display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:'1rem', background:'var(--bg-f8fafc, #F8FAFC)', borderRadius:'22px 22px 0 0' }}>
           <div>
@@ -127,7 +129,7 @@ function DetailModal({
           {allImages.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem' }}>
               {allImages.map((imgUrl, index) => (
-                <div key={index} style={{ width:'100%', borderRadius:14, overflow:'hidden', background:'linear-gradient(135deg, #F1F5F9, #E2E8F0)', border:'1px solid rgba(0,0,0,0.05)' }}>
+                <div key={index} style={{ width:'100%', borderRadius:14, overflow:'hidden', background:'linear-gradient(135deg, var(--bg-f1f5f9, #F1F5F9), var(--bg-e2e8f0, #E2E8F0))', border:'1px solid rgba(0,0,0,0.05)' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img 
                     src={imgUrl} 
@@ -149,7 +151,7 @@ function DetailModal({
           <button 
             disabled={busy} 
             onClick={onDelete} 
-            style={{ flex: '1 1 auto', minWidth: '100px', height:38, padding:'0 0.75rem', borderRadius:8, border:'1.5px solid rgba(220,38,38,.2)', background:'rgba(254,242,242,.6)', color:'var(--fg-dc2626, #DC2626)', fontFamily:"'DM Sans',sans-serif", fontSize:'.78rem', fontWeight:700, cursor:'pointer', display:'flex', alignItems:'center', justifyContent: 'center', gap:'.35rem', transition:'all .18s' }}
+            style={{ flex: '1 1 auto', minWidth: '100px', height:38, padding:'0 0.75rem', borderRadius:8, border:'1.5px solid rgba(220,38,38,.2)', background:'rgb(var(--bgc-254-242-242, 254 242 242) / .6)', color:'var(--fg-dc2626, #DC2626)', fontFamily:"'DM Sans',sans-serif", fontSize:'.78rem', fontWeight:700, cursor:'pointer', display:'flex', alignItems:'center', justifyContent: 'center', gap:'.35rem', transition:'all .18s' }}
           >
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             Supprimer
@@ -161,7 +163,7 @@ function DetailModal({
               target="_blank"
               rel="noreferrer"
               download
-              style={{ flex: '1 1 auto', minWidth: '110px', height:38, padding:'0 0.75rem', borderRadius:8, border:'1px solid rgba(37,99,235,0.18)', background:'rgba(239,246,255,0.7)', color:'var(--fg-1d4ed8, #1D4ED8)', fontFamily:"'DM Sans',sans-serif", fontSize:'.78rem', fontWeight:700, cursor:'pointer', display:'flex', alignItems:'center', justifyContent: 'center', gap:'.35rem', textDecoration:'none', transition:'all .18s' }}
+              style={{ flex: '1 1 auto', minWidth: '110px', height:38, padding:'0 0.75rem', borderRadius:8, border:'1px solid rgba(37,99,235,0.18)', background:'rgb(var(--bgc-239-246-255, 239 246 255) / 0.7)', color:'var(--fg-1d4ed8, #1D4ED8)', fontFamily:"'DM Sans',sans-serif", fontSize:'.78rem', fontWeight:700, cursor:'pointer', display:'flex', alignItems:'center', justifyContent: 'center', gap:'.35rem', textDecoration:'none', transition:'all .18s' }}
             >
               <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4-4m0 0l-4-4m4 4V4"/></svg>
               Télécharger
@@ -259,7 +261,7 @@ export default function AdminContentsPage() {
         }
         @media(max-width:1024px){.ac-layout{grid-template-columns:1fr}}
 
-        .ac-panel{background:rgba(253,253,255,.93);backdrop-filter:blur(12px);border-radius:20px;border:1px solid rgba(37,99,235,.09);box-shadow:0 2px 14px rgba(37,99,235,.05),0 0 0 1px rgba(255,255,255,.85) inset;overflow:hidden}
+        .ac-panel{background:rgb(var(--bgc-253-253-255, 253 253 255) / .93);backdrop-filter:blur(12px);border-radius:20px;border:1px solid rgba(37,99,235,.09);box-shadow:0 2px 14px rgba(37,99,235,.05),0 0 0 1px rgba(255,255,255,.85) inset;overflow:hidden}
         .ac-panel-left{opacity:0;transform:translateY(10px);animation:acin .5s .10s cubic-bezier(.22,1,.36,1) forwards}
         .ac-panel-right{opacity:0;transform:translateY(10px);animation:acin .5s .16s cubic-bezier(.22,1,.36,1) forwards}
         .ac-panel-head{padding:1rem 1.3rem;border-bottom:1px solid rgba(37,99,235,.07);display:flex;align-items:center;justify-content:space-between;gap:.75rem}
@@ -345,7 +347,7 @@ export default function AdminContentsPage() {
 
         <div className={`ac-layout ${formOpen ? 'form-open' : 'form-closed'}`}>
           <div className="ac-panel ac-panel-left">
-            <div className="ac-panel-head" onClick={() => setFormOpen(!formOpen)} style={{ cursor: 'pointer', background: formOpen ? 'rgba(239,246,255,0.4)' : 'transparent' }}>
+            <div className="ac-panel-head" onClick={() => setFormOpen(!formOpen)} style={{ cursor: 'pointer', background: formOpen ? 'rgb(var(--bgc-239-246-255, 239 246 255) / 0.4)' : 'transparent' }}>
               <div className="ac-panel-title">
                 <div className="ac-panel-ico">
                   <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">

@@ -1,5 +1,7 @@
 // web/components/layout/Sidebar.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.5 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -176,10 +178,10 @@ const ROLE_COLORS: Record<string, {
   label: string;
   hoverBg: string;
 }> = {
-  SYSTEM_ADMIN:  { accent: '#7C3AED', dim: 'rgba(124,58,237,0.08)',  pillBg: '#F5F3FF', pillText: '#7C3AED', label: 'Grand Chef',    hoverBg: 'rgba(124,58,237,0.05)' },
-  SUPER_ADMIN:   { accent: '#DC2626', dim: 'rgba(220,38,38,0.08)',   pillBg: '#FEF2F2', pillText: '#B91C1C', label: 'Super Admin',   hoverBg: 'rgba(220,38,38,0.05)'  },
-  ANTENNA_ADMIN: { accent: '#2563EB', dim: 'rgba(37,99,235,0.10)',   pillBg: '#EFF6FF', pillText: '#1D4ED8', label: 'Admin antenne', hoverBg: 'rgba(37,99,235,0.05)'  },
-  MEMBER:        { accent: '#059669', dim: 'rgba(5,150,105,0.10)',   pillBg: '#ECFDF5', pillText: '#047857', label: 'Membre',        hoverBg: 'rgba(5,150,105,0.05)'  },
+  SYSTEM_ADMIN:  { accent: '#7C3AED', dim: 'rgba(124,58,237,0.08)',  pillBg: 'var(--bg-f5f3ff, #F5F3FF)', pillText: '#7C3AED', label: 'Grand Chef',    hoverBg: 'rgba(124,58,237,0.05)' },
+  SUPER_ADMIN:   { accent: '#DC2626', dim: 'rgba(220,38,38,0.08)',   pillBg: 'var(--bg-fef2f2, #FEF2F2)', pillText: '#B91C1C', label: 'Super Admin',   hoverBg: 'rgba(220,38,38,0.05)'  },
+  ANTENNA_ADMIN: { accent: '#2563EB', dim: 'rgba(37,99,235,0.10)',   pillBg: 'var(--bg-eff6ff, #EFF6FF)', pillText: '#1D4ED8', label: 'Admin antenne', hoverBg: 'rgba(37,99,235,0.05)'  },
+  MEMBER:        { accent: '#059669', dim: 'rgba(5,150,105,0.10)',   pillBg: 'var(--bg-ecfdf5, #ECFDF5)', pillText: '#047857', label: 'Membre',        hoverBg: 'rgba(5,150,105,0.05)'  },
 };
 
 export function Sidebar() {

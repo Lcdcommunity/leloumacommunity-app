@@ -1,5 +1,7 @@
 //web/app/(protected)/member/contributions/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -50,7 +52,7 @@ export default function MemberContributionsIndexPage() {
         @media (max-width: 500px) { .ci-cards { grid-template-columns: 1fr; } }
 
         .ci-card {
-          background: rgba(253,253,255,0.9);
+          background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.9);
           backdrop-filter: blur(12px);
           border-radius: 18px;
           border: 1px solid rgba(37,99,235,0.10);

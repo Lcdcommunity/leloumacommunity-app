@@ -1,5 +1,7 @@
 // web/app/logout/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -125,7 +127,7 @@ export default function LogoutPage() {
 
         :root {
           --primary: #059669;
-          --secondary: #064E3B;
+          --secondary: var(--fg-064e3b, #064E3B);
           --gold-accent: #D4AF37;
         }
 

@@ -36,14 +36,14 @@ interface AuditItem {
 
 function ActionBadge({ action }: { action: string }) {
   const upper = action.toUpperCase();
-  let color = '#2563EB', bg = '#EFF6FF', border = '#BFDBFE';
+  let color = '#2563EB', bg = 'var(--bg-eff6ff, #EFF6FF)', border = 'var(--bd-bfdbfe, #BFDBFE)';
 
   if (upper.includes('DELETE') || upper.includes('REJECT') || upper.includes('SUSPEND') || upper.includes('CANCEL')) {
-    color = '#DC2626'; bg = '#FEF2F2'; border = '#FECACA';
+    color = '#DC2626'; bg = 'var(--bg-fef2f2, #FEF2F2)'; border = 'var(--bd-fecaca, #FECACA)';
   } else if (upper.includes('CREATE') || upper.includes('APPROVE') || upper.includes('VALIDATE') || upper.includes('SUBMIT')) {
-    color = '#059669'; bg = '#ECFDF5'; border = '#A7F3D0';
+    color = '#059669'; bg = 'var(--bg-ecfdf5, #ECFDF5)'; border = 'var(--bd-a7f3d0, #A7F3D0)';
   } else if (upper.includes('UPDATE') || upper.includes('EDIT')) {
-    color = '#D97706'; bg = '#FFFBEB'; border = '#FDE68A';
+    color = '#D97706'; bg = 'var(--bg-fffbeb, #FFFBEB)'; border = 'var(--bd-fde68a, #FDE68A)';
   }
 
   const displayAction = action.replace(/_/g, ' ');

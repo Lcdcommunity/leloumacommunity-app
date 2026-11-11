@@ -1,5 +1,7 @@
 //web/app/(protected)/member/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
 // v1.2 — 🔥 CORRIGÉ : le pop-up « Solde de l'association » affiche un solde PAR DEVISE (plus de
@@ -866,7 +868,7 @@ export default function MemberHomePage() {
 
         .mb-stat {
           display: flex; flex-direction: column; align-items: center; text-align: center;
-          background: rgba(253,253,255,0.9); backdrop-filter: blur(12px);
+          background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.9); backdrop-filter: blur(12px);
           border-radius: 18px; padding: 1.2rem 1.25rem;
           border: 1px solid rgba(37,99,235,0.12);
           box-shadow: 0 4px 12px rgba(37,99,235,0.04), 0 0 0 1px rgba(255,255,255,0.8) inset;
@@ -911,7 +913,7 @@ export default function MemberHomePage() {
         @media (max-width: 860px) { .mb-grid2 { grid-template-columns: 1fr; } }
 
         .mb-panel {
-          background: rgba(253,253,255,0.9); backdrop-filter: blur(12px);
+          background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.9); backdrop-filter: blur(12px);
           border-radius: 20px; border: 1px solid rgba(37,99,235,0.12);
           box-shadow: 0 4px 15px rgba(37,99,235,0.03), 0 0 0 1px rgba(255,255,255,0.8) inset;
           overflow: hidden; max-width: 100%;
@@ -989,8 +991,8 @@ export default function MemberHomePage() {
           cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
         }
         .mb-true-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
-        .mb-tc-proj { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); border-color: var(--bd-bfdbfe, #BFDBFE); }
-        .mb-tc-news { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border-color: var(--bd-a7f3d0, #A7F3D0); }
+        .mb-tc-proj { background: linear-gradient(135deg, var(--bg-eff6ff, #EFF6FF) 0%, var(--bg-dbeafe, #DBEAFE) 100%); border-color: var(--bd-bfdbfe, #BFDBFE); }
+        .mb-tc-news { background: linear-gradient(135deg, var(--bg-ecfdf5, #ECFDF5) 0%, var(--bg-d1fae5, #D1FAE5) 100%); border-color: var(--bd-a7f3d0, #A7F3D0); }
         .mb-tc-title { font-size: 0.95rem; font-weight: 800; color: var(--fg-111827, #111827); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
         .mb-tc-meta { font-size: 0.72rem; color: var(--fg-4b5563, #4B5563); font-weight: 500; display: flex; align-items: center; gap: 0.4rem; margin-top: auto; }
         .mb-tc-btn { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 0.4rem; }

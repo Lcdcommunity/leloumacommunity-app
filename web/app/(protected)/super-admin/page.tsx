@@ -1,5 +1,7 @@
 /////// web/app/(protected)/super-admin/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
 // v2.4 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -242,7 +244,7 @@ function StatusBadge({ status }: { status: string }) {
 function BalancesModal({ currency, balances, onClose }: { currency: string; balances?: AntennaBalance[]; onClose: () => void; }) {
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', background: 'rgba(15,23,42,.45)', backdropFilter: 'blur(4px)', animation: 'sain 0.2s ease' }} onClick={onClose}>
-      <div style={{ width: '100%', maxWidth: 480, background: 'rgba(253,253,255,.98)', backdropFilter: 'blur(18px)', borderRadius: 22, padding: '1.5rem', border: '1px solid rgba(37,99,235,.15)', boxShadow: '0 24px 60px rgba(37,99,235,.12)', maxHeight: '85vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
+      <div style={{ width: '100%', maxWidth: 480, background: 'rgb(var(--bgc-253-253-255, 253 253 255) / .98)', backdropFilter: 'blur(18px)', borderRadius: 22, padding: '1.5rem', border: '1px solid rgba(37,99,235,.15)', boxShadow: '0 24px 60px rgba(37,99,235,.12)', maxHeight: '85vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
           <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.4rem', fontWeight: 700, color: 'var(--fg-111827, #111827)', margin: 0 }}>
             {`Soldes — ${currency}`}
@@ -284,7 +286,7 @@ function LateMembersModal({
 }) {
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', background: 'rgba(15,23,42,.45)', backdropFilter: 'blur(4px)', animation: 'sain 0.2s ease' }} onClick={onClose}>
-      <div style={{ width: '100%', maxWidth: 520, background: 'rgba(253,253,255,.98)', backdropFilter: 'blur(18px)', borderRadius: 22, padding: '1.5rem', border: '1px solid rgba(220,38,38,.15)', boxShadow: '0 24px 60px rgba(220,38,38,.12)', maxHeight: '85vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
+      <div style={{ width: '100%', maxWidth: 520, background: 'rgb(var(--bgc-253-253-255, 253 253 255) / .98)', backdropFilter: 'blur(18px)', borderRadius: 22, padding: '1.5rem', border: '1px solid rgba(220,38,38,.15)', boxShadow: '0 24px 60px rgba(220,38,38,.12)', maxHeight: '85vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
           <div>
             <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.4rem', fontWeight: 700, color: 'var(--fg-111827, #111827)', margin: 0 }}>Retardataires</h2>
@@ -414,7 +416,7 @@ function AdminContributionDetailModal({ item, onClose }: { item: Contribution; o
         .modal-title { font-family: 'Cormorant Garamond',serif; font-size: 1.4rem; font-weight: 700; color: var(--fg-111827, #111827); display: flex; align-items: center; gap: 0.5rem; margin: 0; }
         .modal-close { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--bd-e2e8f0, #e2e8f0); display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--bg-ffffff, white); color: var(--fg-64748b, #64748b); transition: background 0.2s; }
         .modal-body { padding: 1.25rem; }
-        .sc-modal-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem 1.5rem; background: linear-gradient(to bottom, #ECFDF5, #F0FDF4); border-radius: 16px; border: 1px dashed var(--bd-a7f3d0, #A7F3D0); margin-bottom: 1.5rem; }
+        .sc-modal-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem 1.5rem; background: linear-gradient(to bottom, var(--bg-ecfdf5, #ECFDF5), var(--bg-f0fdf4, #F0FDF4)); border-radius: 16px; border: 1px dashed var(--bd-a7f3d0, #A7F3D0); margin-bottom: 1.5rem; }
         .sc-modal-hero-label { font-size: 0.65rem; font-weight: 800; color: var(--fg-059669, #059669); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.2rem; }
         .sc-modal-hero-amount { font-family: 'DM Mono', monospace; font-size: clamp(1.8rem, 6vw, 2.4rem); font-weight: 800; color: var(--fg-047857, #047857); line-height: 1; text-align: center; word-break: break-word; }
         .sm-section-divider { font-size: 0.7rem; font-weight: 800; color: var(--fg-dc2626, #DC2626); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--bd-fecaca, #FECACA); padding-bottom: 0.4rem; margin: 0 0 0.75rem 0; }
@@ -861,10 +863,10 @@ export default function SuperAdminDashboardPage() {
         @media (max-width: 520px)  { .sa-stats-base { grid-template-columns: repeat(3, 1fr); gap: 0.4rem; } }
         .sa-stats-currency { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
         @media (max-width: 520px) { .sa-stats-currency { grid-template-columns: repeat(2, 1fr); gap: 0.4rem; } }
-        .sa-stat { display: flex; flex-direction: column; align-items: center; text-align: center; background: rgba(253,253,255,0.9); backdrop-filter: blur(12px); border-radius: 18px; padding: 1.1rem 1.15rem; border: 1px solid rgba(37,99,235,0.08); box-shadow: 0 2px 10px rgba(37,99,235,0.05), 0 0 0 1px rgba(255,255,255,0.8) inset; position: relative; overflow: hidden; opacity: 0; transform: translateY(14px); animation: sain 0.5s cubic-bezier(.22,1,.36,1) forwards; transition: transform 0.2s, box-shadow 0.2s; }
+        .sa-stat { display: flex; flex-direction: column; align-items: center; text-align: center; background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.9); backdrop-filter: blur(12px); border-radius: 18px; padding: 1.1rem 1.15rem; border: 1px solid rgba(37,99,235,0.08); box-shadow: 0 2px 10px rgba(37,99,235,0.05), 0 0 0 1px rgba(255,255,255,0.8) inset; position: relative; overflow: hidden; opacity: 0; transform: translateY(14px); animation: sain 0.5s cubic-bezier(.22,1,.36,1) forwards; transition: transform 0.2s, box-shadow 0.2s; }
         .sa-stat-clickable { cursor: pointer; }
         .sa-stat-clickable:hover { transform: translateY(-3px) scale(1.01); box-shadow: 0 12px 24px rgba(5,150,105,0.14), 0 0 0 1px rgba(255,255,255,0.9) inset; }
-        .sa-stat-currency { border-color: rgba(5,150,105,0.15); background: linear-gradient(135deg, rgba(240,253,244,0.9), rgba(253,253,255,0.9)); }
+        .sa-stat-currency { border-color: rgba(5,150,105,0.15); background: linear-gradient(135deg, rgb(var(--bgc-240-253-244, 240 253 244) / 0.9), rgb(var(--bgc-253-253-255, 253 253 255) / 0.9)); }
         .sa-stat-urgent::after { content: ''; position: absolute; inset: 0; border-radius: 18px; border: 1.5px solid currentColor; pointer-events: none; animation: saurgentborder 2s ease-in-out infinite; color: inherit; }
         @keyframes saurgentborder { 0%,100%{opacity:.35} 50%{opacity:.9} }
         @media (max-width: 520px) { .sa-stat { padding: 0.6rem 0.5rem; border-radius: 12px; } .sa-stat-value { font-size: 1.05rem !important; word-break: break-word; } .sa-stat-label { font-size: 0.5rem !important; } .sa-stat-icon { width: 24px !important; height: 24px !important; border-radius: 6px !important; } .sa-stat-icon svg { width: 12px; height: 12px; } .sa-stat-top { flex-direction: column-reverse; gap: 0.2rem; margin-bottom: 0.4rem; } }
@@ -876,7 +878,7 @@ export default function SuperAdminDashboardPage() {
         .sa-stat-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 18px 18px 0 0; }
         .sa-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
         @media (max-width: 780px) { .sa-grid2 { grid-template-columns: 1fr; } }
-        .sa-panel { background: rgba(253,253,255,0.9); backdrop-filter: blur(12px); border-radius: 18px; border: 1px solid rgba(37,99,235,0.08); box-shadow: 0 2px 10px rgba(37,99,235,0.05), 0 0 0 1px rgba(255,255,255,0.8) inset; overflow: hidden; opacity: 0; animation: sain 0.5s cubic-bezier(.22,1,.36,1) forwards; }
+        .sa-panel { background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.9); backdrop-filter: blur(12px); border-radius: 18px; border: 1px solid rgba(37,99,235,0.08); box-shadow: 0 2px 10px rgba(37,99,235,0.05), 0 0 0 1px rgba(255,255,255,0.8) inset; overflow: hidden; opacity: 0; animation: sain 0.5s cubic-bezier(.22,1,.36,1) forwards; }
         .sa-panel-full { grid-column: span 2; }
         @media (max-width: 780px) { .sa-panel-full { grid-column: span 1; } }
         .sa-panel-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.3rem; border-bottom: 1px solid rgba(37,99,235,0.07); }
@@ -910,8 +912,8 @@ export default function SuperAdminDashboardPage() {
         @media (min-width: 1024px) { .sa-cards-track { animation: none; flex-wrap: wrap; width: 100%; } }
         .sa-true-card { min-width: 230px; max-width: 260px; flex: 0 0 auto; min-height: 170px; border-radius: 16px; padding: 1rem 1.15rem; display: flex; flex-direction: column; gap: 0.6rem; border: 1px solid rgba(255,255,255,0.6); box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: relative; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
         .sa-true-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
-        .sa-tc-news { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border-color: var(--bd-a7f3d0, #A7F3D0); }
-        .sa-tc-proj { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); border-color: var(--bd-bfdbfe, #BFDBFE); }
+        .sa-tc-news { background: linear-gradient(135deg, var(--bg-ecfdf5, #ECFDF5) 0%, var(--bg-d1fae5, #D1FAE5) 100%); border-color: var(--bd-a7f3d0, #A7F3D0); }
+        .sa-tc-proj { background: linear-gradient(135deg, var(--bg-eff6ff, #EFF6FF) 0%, var(--bg-dbeafe, #DBEAFE) 100%); border-color: var(--bd-bfdbfe, #BFDBFE); }
         .sa-tc-title { font-size: 0.92rem; font-weight: 800; color: var(--fg-111827, #111827); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
         .sa-tc-meta { font-size: 0.7rem; color: var(--fg-4b5563, #4B5563); font-weight: 500; display: flex; align-items: center; gap: 0.4rem; margin-top: auto; }
         .sa-tc-btn { font-size: 0.63rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 0.35rem; }

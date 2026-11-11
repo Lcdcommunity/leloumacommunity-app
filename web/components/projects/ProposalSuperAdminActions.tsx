@@ -1,5 +1,7 @@
 // web/components/projects/ProposalSuperAdminActions.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -122,7 +124,7 @@ export function ProposalSuperAdminActions({
         <button
           type="button"
           onClick={() => { setError(null); setMode('deleting'); }}
-          style={{ ...BTN_BASE, background: 'rgba(254,242,242,.8)', border: '1.5px solid rgba(220,38,38,.2)', color: 'var(--fg-dc2626, #DC2626)' }}
+          style={{ ...BTN_BASE, background: 'rgb(var(--bgc-254-242-242, 254 242 242) / .8)', border: '1.5px solid rgba(220,38,38,.2)', color: 'var(--fg-dc2626, #DC2626)' }}
         >
           <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
             <path strokeLinecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

@@ -43,17 +43,17 @@ function getConfig(status: string): StatusConfig {
   const map: Record<string, StatusConfig> = {
     // FIX: EMAIL_UNVERIFIED remplace PENDING_EMAIL_VERIFICATION
     EMAIL_UNVERIFIED: {
-      color: 'var(--fg-92400e, #92400E)', bg: 'var(--bg-fffbeb, #FFFBEB)', border: '#FDE68A',
+      color: 'var(--fg-92400e, #92400E)', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)',
       icon: icons.warning, label: 'Email non vérifié',
       message: 'Vérifiez votre boîte mail et cliquez sur le lien d\'activation pour continuer.',
     },
     PENDING_APPROVAL: {
-      color: 'var(--fg-1e40af, #1E40AF)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: '#BFDBFE',
+      color: 'var(--fg-1e40af, #1E40AF)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)',
       icon: icons.info, label: 'En attente de validation',
       message: 'Votre email est confirmé. Votre compte attend la validation par l\'administrateur de votre antenne.',
     },
     ACTIVE: {
-      color: 'var(--fg-065f46, #065F46)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: '#A7F3D0',
+      color: 'var(--fg-065f46, #065F46)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)',
       icon: icons.success, label: 'Compte actif',
       message: 'Votre compte est actif. Toutes les fonctionnalités membres sont disponibles.',
     },
@@ -63,14 +63,14 @@ function getConfig(status: string): StatusConfig {
       message: 'Votre compte est temporairement suspendu. Contactez l\'administrateur de votre antenne.',
     },
     REJECTED: {
-      color: 'var(--fg-991b1b, #991B1B)', bg: 'var(--bg-fef2f2, #FEF2F2)', border: '#FECACA',
+      color: 'var(--fg-991b1b, #991B1B)', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)',
       icon: icons.danger, label: 'Demande rejetée',
       message: 'Votre demande d\'adhésion a été rejetée. Contactez l\'administrateur de votre antenne pour plus d\'informations.',
     },
   };
 
   return map[status] ?? {
-    color: 'var(--fg-374151, #374151)', bg: 'var(--bg-f9fafb, #F9FAFB)', border: '#E5E7EB',
+    color: 'var(--fg-374151, #374151)', bg: 'var(--bg-f9fafb, #F9FAFB)', border: 'var(--bd-e5e7eb, #E5E7EB)',
     icon: icons.info, label: status,
     message: 'Statut de votre compte en cours de traitement.',
   };

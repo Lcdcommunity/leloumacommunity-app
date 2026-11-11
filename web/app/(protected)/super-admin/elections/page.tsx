@@ -1,5 +1,7 @@
 // web/app/(protected)/super-admin/elections/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -236,24 +238,24 @@ export default function SuperAdminElectionsPage() {
 
         /* ── VARIABLES ── */
         :root {
-          --ink: #0A0F1E;
-          --ink-2: #1E293B;
-          --ink-3: #334155;
-          --slate: #64748B;
+          --ink: var(--fg-0a0f1e, #0A0F1E);
+          --ink-2: var(--fg-1e293b, #1E293B);
+          --ink-3: var(--fg-334155, #334155);
+          --slate: var(--fg-64748b, #64748B);
           --muted: #94A3B8;
           --border: var(--bd-e2e8f0, #E2E8F0);
-          --surface: #F8FAFC;
-          --white: #FFFFFF;
+          --surface: var(--bg-f8fafc, #F8FAFC);
+          --white: var(--bg-ffffff, #FFFFFF);
           --blue: #2563EB;
           --blue-dark: #1D4ED8;
-          --blue-light: #EFF6FF;
-          --blue-mid: #BFDBFE;
+          --blue-light: var(--bg-eff6ff, #EFF6FF);
+          --blue-mid: var(--bg-bfdbfe, #BFDBFE);
           --green: #059669;
-          --green-light: #ECFDF5;
+          --green-light: var(--bg-ecfdf5, #ECFDF5);
           --red: #DC2626;
-          --red-light: #FEF2F2;
+          --red-light: var(--bg-fef2f2, #FEF2F2);
           --amber: #D97706;
-          --amber-light: #FFFBEB;
+          --amber-light: var(--bg-fffbeb, #FFFBEB);
           --r-card: 20px;
           --r-btn: 12px;
           --r-input: 12px;

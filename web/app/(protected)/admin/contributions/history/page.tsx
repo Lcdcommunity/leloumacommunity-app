@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/contributions/history/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -516,7 +518,7 @@ export default function AdminContributionsHistoryPage() {
         .ach-card:hover { border-color: var(--bd-93c5fd, #93C5FD); transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(37,99,235,0.15); }
         
         .ach-card-inner { display: flex; gap: 1rem; align-items: center; }
-        .ach-avatar { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #DBEAFE, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0; border: 1px solid var(--bd-bfdbfe, #BFDBFE); }
+        .ach-avatar { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--bg-dbeafe, #DBEAFE), var(--bg-eff6ff, #EFF6FF)); color: var(--fg-1d4ed8, #1D4ED8); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0; border: 1px solid var(--bd-bfdbfe, #BFDBFE); }
         
         .ach-card-content { flex: 1; min-width: 0; }
         .ach-card-name { font-weight: 700; font-size: 1.05rem; color: var(--fg-0f172a, #0F172A); margin-bottom: 3px; letter-spacing: -0.01em; line-height: 1.25; overflow-wrap: break-word; }

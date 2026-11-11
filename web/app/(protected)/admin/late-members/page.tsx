@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/late-members/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -85,13 +87,13 @@ export default function AdminLateMembersPage() {
         /* Stats */
         .alm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1.5rem;opacity:0;transform:translateY(10px);animation:almin .5s .08s cubic-bezier(.22,1,.36,1) forwards}
         @media(max-width:540px){.alm-stats{grid-template-columns:repeat(3,1fr)}}
-        .alm-stat{background:rgba(253,253,255,.92);backdrop-filter:blur(10px);border-radius:14px;border:1px solid;box-shadow:0 2px 10px rgba(0,0,0,.04);padding:.9rem 1rem;border-top:3px solid}
+        .alm-stat{background:rgb(var(--bgc-253-253-255, 253 253 255) / .92);backdrop-filter:blur(10px);border-radius:14px;border:1px solid;box-shadow:0 2px 10px rgba(0,0,0,.04);padding:.9rem 1rem;border-top:3px solid}
         .alm-stat-val{font-family:'Cormorant Garamond',serif;font-size:1.65rem;font-weight:600;line-height:1;margin-bottom:.25rem}
         .alm-stat-lbl{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-6b7280, #6B7280)}
 
         /* Panel */
-        .alm-panel{background:rgba(253,253,255,.93);backdrop-filter:blur(12px);border-radius:20px;border:1px solid rgba(220,38,38,.1);box-shadow:0 2px 14px rgba(220,38,38,.05),0 0 0 1px rgba(255,255,255,.85) inset;overflow:hidden;opacity:0;transform:translateY(10px);animation:almin .5s .14s cubic-bezier(.22,1,.36,1) forwards}
-        .alm-panel-head{padding:1rem 1.3rem;border-bottom:1px solid rgba(220,38,38,.07);display:flex;align-items:center;justify-content:space-between;gap:.75rem;background:rgba(254,242,242,.3)}
+        .alm-panel{background:rgb(var(--bgc-253-253-255, 253 253 255) / .93);backdrop-filter:blur(12px);border-radius:20px;border:1px solid rgba(220,38,38,.1);box-shadow:0 2px 14px rgba(220,38,38,.05),0 0 0 1px rgba(255,255,255,.85) inset;overflow:hidden;opacity:0;transform:translateY(10px);animation:almin .5s .14s cubic-bezier(.22,1,.36,1) forwards}
+        .alm-panel-head{padding:1rem 1.3rem;border-bottom:1px solid rgba(220,38,38,.07);display:flex;align-items:center;justify-content:space-between;gap:.75rem;background:rgb(var(--bgc-254-242-242, 254 242 242) / .3)}
         .alm-panel-title{font-size:.73rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-991b1b, #991B1B);display:flex;align-items:center;gap:.5rem}
         .alm-panel-ico{width:26px;height:26px;border-radius:7px;background:var(--bg-fee2e2, #FEE2E2);color:var(--fg-dc2626, #DC2626);display:flex;align-items:center;justify-content:center;flex-shrink:0}
         .alm-count-chip{font-size:.68rem;font-weight:800;padding:.18rem .55rem;border-radius:99px;background:var(--bg-fef2f2, #FEF2F2);color:var(--fg-dc2626, #DC2626);border:1px solid var(--bd-fecaca, #FECACA)}
@@ -100,7 +102,7 @@ export default function AdminLateMembersPage() {
         .alm-tw{overflow-x:auto}
         .alm-table{width:100%;border-collapse:collapse;min-width:560px}
         .alm-table thead tr{border-bottom:1px solid rgba(220,38,38,.09)}
-        .alm-table thead th{padding:.8rem 1.2rem;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-374151, #374151);text-align:left;background:rgba(254,242,242,.2);white-space:nowrap}
+        .alm-table thead th{padding:.8rem 1.2rem;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-374151, #374151);text-align:left;background:rgb(var(--bgc-254-242-242, 254 242 242) / .2);white-space:nowrap}
         .alm-table tbody tr{border-bottom:1px solid rgba(220,38,38,.055);transition:background .15s;animation:almin .4s cubic-bezier(.22,1,.36,1) both}
         .alm-table tbody tr:last-child{border-bottom:none}
         .alm-table tbody tr:hover{background:rgba(220,38,38,.025)}

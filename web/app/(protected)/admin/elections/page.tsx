@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/elections/page.tsx
 //
+// 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -64,7 +66,7 @@ export default function AdminElectionsPage() {
         .el-badge.CLOSED, .el-badge.ARCHIVED { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-dc2626, #DC2626); border: 1px solid var(--bd-fecaca, #FECACA); }
         .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
 
-        .el-live-panel { background: rgba(253,253,255,0.9); backdrop-filter: blur(12px); border-radius: 24px; padding: 2rem; border: 1px solid rgba(37,99,235,0.1); box-shadow: 0 4px 25px rgba(37,99,235,0.05); opacity: 0; animation: fadein 0.5s 0.2s forwards; }
+        .el-live-panel { background: rgb(var(--bgc-253-253-255, 253 253 255) / 0.9); backdrop-filter: blur(12px); border-radius: 24px; padding: 2rem; border: 1px solid rgba(37,99,235,0.1); box-shadow: 0 4px 25px rgba(37,99,235,0.05); opacity: 0; animation: fadein 0.5s 0.2s forwards; }
         .el-live-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--bd-e2e8f0, #E2E8F0); padding-bottom: 1rem; }
         .el-live-title { font-size: 1rem; font-weight: 800; color: var(--fg-1e3a8a, #1E3A8A); text-transform: uppercase; letter-spacing: 0.05em; margin: 0; display: flex; align-items: center; gap: 0.5rem; }
         .el-live-icon { width: 32px; height: 32px; background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-2563eb, #2563EB); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
