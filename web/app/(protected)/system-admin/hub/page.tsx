@@ -1,5 +1,8 @@
 // web/app/(protected)/system-admin/hub/page.tsx
 //
+// v1.2 — 🔥 CORRIGÉ : la carte « Consulter les associations » affiche le logo AssoGlobal (plateforme)
+//   au lieu du logo LCD d'une seule association.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -96,7 +99,7 @@ export default function SystemAdminHubPage() {
             style={{ ['--hub-main' as string]: LCD.main, borderColor: LCD.border }}
           >
             <span className="hub-logo" style={{ background: LCD.soft }}>
-              <Image src="/assets/images/logolcd.jpg" alt="Logo associations" width={76} height={76} style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
+              <Image src="/assets/images/assoglobal-icon-192.png" alt="Logo AssoGlobal" width={76} height={76} style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
             </span>
             <h2 className="hub-name" style={{ color: LCD.dark }}>Consulter les associations</h2>
             <p className="hub-desc">Associations clientes, antennes, membres, cotisations et le wallet des commissions du Grand Chef.</p>

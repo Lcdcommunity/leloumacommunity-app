@@ -1,4 +1,8 @@
 // backend/src/modules/system-admin/system-admin.service.ts
+//
+// v1.1 — 🔥 getSystemDashboard() renvoie aussi logoFile.url de chaque association (logos affichés
+//   dans la console Grand Chef). Aucun autre changement.
+//
 import { Injectable, ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
 import { randomBytes, createHash } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -228,6 +232,7 @@ export class SystemAdminService {
           isActive: true,
           domainName: true,
           createdAt: true,
+          logoFile: { select: { url: true } },
           _count: {
             select: { users: true, antennas: true }
           }

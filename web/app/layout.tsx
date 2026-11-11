@@ -1,4 +1,8 @@
 // web/app/layout.tsx
+// v2.4.0 — 🔥 CORRIGÉ (logos) : onglet / écran d'accueil — AssoGlobal (dkmoney.store) utilise
+//          son propre logo (lib/brand.ts) au lieu du logo LCD codé en dur pour tous ; chaque
+//          association cliente utilise le sien (logoFile) et garde l'icône historique sans logo.
+//
 // v2.3.0 — 🌍 LANGUES (fr · en · pt · ff) : import de app/i18n.css et petit script inline
 //          qui masque la page (au plus 2 s) quand la langue mémorisée n'est pas le français,
 //          le temps que DomTranslator applique la traduction → pas d'éclair de français.
@@ -55,6 +59,7 @@ import { I18nProvider } from '../components/i18n-provider';
 import StructuredData from '../components/StructuredData';
 import { env } from '../lib/env';
 import { ASSOGLOBAL_LOGO_FULL_URL } from '../components/AssoGlobalHome';
+import { ASSOGLOBAL_BRAND } from '../lib/brand';
 
 // Domaine officiel de la plateforme Grand Chef elle-même (hors association) —
 // même valeur que PLATFORM_CANONICAL_HOST dans app/page.tsx.
@@ -152,7 +157,12 @@ export async function generateMetadata(): Promise<Metadata> {
           'Chaque association crée sa propre plateforme numérique pour ses membres, cotisations, projets et événements.',
         images: [ASSOGLOBAL_LOGO_FULL_URL],
       },
-      icons: { icon: [{ url: '/favicon.ico', type: 'image/x-icon' }] },
+      // Identité visuelle de la plateforme (et non plus le logo LCD).
+      icons: {
+        icon: [{ url: ASSOGLOBAL_BRAND.favicon48, sizes: '48x48', type: 'image/png' }, { url: ASSOGLOBAL_BRAND.icon192, sizes: '192x192', type: 'image/png' }],
+        apple: [{ url: ASSOGLOBAL_BRAND.apple180, sizes: '180x180', type: 'image/png' }],
+        shortcut: ASSOGLOBAL_BRAND.favicon48,
+      },
       appleWebApp: { capable: true, statusBarStyle: 'default', title: 'AssoGlobal' },
     };
   }
@@ -195,7 +205,10 @@ export async function generateMetadata(): Promise<Metadata> {
       description: shortDescription,
       images: image ? [image] : undefined,
     },
-    icons: { icon: [{ url: '/favicon.ico', type: 'image/x-icon' }] },
+    // Chaque association utilise SON logo (onglet, écran d'accueil) ; sans logo : icône historique.
+    icons: org.logoUrl
+      ? { icon: [{ url: org.logoUrl }], apple: [{ url: org.logoUrl }], shortcut: org.logoUrl }
+      : { icon: [{ url: '/favicon.ico', type: 'image/x-icon' }] },
     appleWebApp: { capable: true, statusBarStyle: 'default', title: org.code || org.name },
   };
 }

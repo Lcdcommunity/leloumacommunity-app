@@ -2,6 +2,9 @@
 //
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
+// v1.2 — 🔥 CORRIGÉ : le pop-up « Solde de l'association » affiche un solde PAR DEVISE (plus de
+//   mélange GNF/EUR/XOF additionné en euros) et la vraie date de dernière mise à jour.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -98,6 +101,7 @@ type BalanceSummary = {
   totalValidatedContributionsAmount: number;
   currency: string;
   lastUpdatedAt?: string | null;
+  currencies?: Array<{ currency: string; contributions: number; expenses: number; balance: number }>;
 };
 
 // monthReference et yearReference sont exposés pour la détection correcte des états
@@ -302,7 +306,7 @@ function CurrencyBalancesModal({
 function BalanceModal({ summary, onClose }: { summary: BalanceSummary | null; onClose: () => void }) {
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.25rem', animation: 'mbin2 0.2s ease' }} onClick={onClose}>
-      <div style={{ width: '100%', maxWidth: 420, background: 'var(--bg-ffffff, #fff)', borderRadius: 22, padding: '1.5rem', boxShadow: '0 24px 60px rgba(0,0,0,0.18)', animation: 'mbscale2 0.28s cubic-bezier(.22,1,.36,1)' }} onClick={e => e.stopPropagation()}>
+      <div style={{ width: '100%', maxWidth: 420, maxHeight: '90vh', overflowY: 'auto', background: 'var(--bg-ffffff, #fff)', borderRadius: 22, padding: '1.5rem', boxShadow: '0 24px 60px rgba(0,0,0,0.18)', animation: 'mbscale2 0.28s cubic-bezier(.22,1,.36,1)' }} onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
           <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.4rem', fontWeight: 600, color: 'var(--fg-111827, #111827)', margin: 0 }}>Solde de l&apos;association</h2>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--fg-9ca3af, #9CA3AF)' }}>
@@ -313,11 +317,17 @@ function BalanceModal({ summary, onClose }: { summary: BalanceSummary | null; on
           <div style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--fg-9ca3af, #9CA3AF)', fontSize: '0.85rem' }}>Données non disponibles</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-            <div style={{ background: 'var(--bg-f0fdf4, #F0FDF4)', border: '1px solid var(--bd-bbf7d0, #BBF7D0)', borderRadius: 16, padding: '1.25rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-              <span style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--fg-059669, #059669)' }}>Total validé</span>
-              <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '2rem', fontWeight: 700, color: 'var(--fg-111827, #111827)' }}>{formatCurrency(summary.totalValidatedContributionsAmount, summary.currency)}</span>
-              <span style={{ fontSize: '0.74rem', color: 'var(--fg-6b7280, #6B7280)' }}>{summary.associationName}</span>
-            </div>
+            {(summary.currencies && summary.currencies.length > 0
+              ? summary.currencies
+              : [{ currency: summary.currency, contributions: summary.totalValidatedContributionsAmount, expenses: 0, balance: summary.totalValidatedContributionsAmount }]
+            ).map((c) => (
+              <div key={c.currency} style={{ background: 'var(--bg-f0fdf4, #F0FDF4)', border: '1px solid var(--bd-bbf7d0, #BBF7D0)', borderRadius: 16, padding: '1.25rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                <span style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--fg-059669, #059669)' }}>Solde disponible · {c.currency}</span>
+                <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '2rem', fontWeight: 700, color: c.balance < 0 ? '#DC2626' : 'var(--fg-111827, #111827)', wordBreak: 'break-word' }}>{formatCurrency(c.balance, c.currency)}</span>
+                <span style={{ fontSize: '0.74rem', color: 'var(--fg-6b7280, #6B7280)' }}>Cotisations validées : {formatCurrency(c.contributions, c.currency)} · Dépenses : {formatCurrency(c.expenses, c.currency)}</span>
+              </div>
+            ))}
+            <span style={{ fontSize: '0.74rem', color: 'var(--fg-6b7280, #6B7280)', textAlign: 'center' }}>{summary.associationName}</span>
             {summary.lastUpdatedAt && (
               <p style={{ fontSize: '0.72rem', color: 'var(--fg-9ca3af, #9CA3AF)', textAlign: 'center', margin: 0 }}>Dernière mise à jour : {formatDate(summary.lastUpdatedAt)}</p>
             )}

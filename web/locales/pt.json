@@ -2240,5 +2240,11 @@
   "🗳️ Élections": "🗳️ Eleições",
   "🤝 Convertir en don": "🤝 Converter em donativo",
   "🥇 Or": "🥇 Ouro",
-  "🥈 Argent": "🥈 Prata"
+  "🥈 Argent": "🥈 Prata",
+  "Cotisations validées": "Cotizações validadas",
+  "Solde disponible": "Saldo disponível",
+  "Aucune donnée financière pour le moment.": "Ainda não há dados financeiros.",
+  "Les montants sont affichés dans leur devise d’origine, sans conversion.": "Os valores são apresentados na moeda de origem, sem conversão.",
+  "Solde disponible · {{0}}": "Saldo disponível · {{0}}",
+  "Cotisations validées : {{0}} · Dépenses : {{1}}": "Cotizações validadas: {{0}} · Despesas: {{1}}"
 }

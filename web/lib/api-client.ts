@@ -1,5 +1,10 @@
 //web/lib/api-client.ts
 //
+// v1.6 — 🔥 getSystemDashboard() : chaque association expose `logoFile` (logo affiché dans le Grand Chef).
+//
+// v1.5 — 🔥 CORRIGÉ (vue d'ensemble) : getAssociationBalanceSummary() renvoie aussi `currencies`
+//   (cotisations validées, dépenses et solde PAR DEVISE) ; champs historiques conservés.
+//
 // v1.4 — 🌍 LANGUES : type de `language` des préférences limité à fr / en / pt / ff (es et ar retirés).
 //
 // v1.3 — 🔒 TransferSenderInfo : champs facultatifs balance / pendingOut /
@@ -762,6 +767,7 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
       totalValidatedContributionsAmount: number;
       currency: string;
       lastUpdatedAt?: string | null;
+      currencies?: Array<{ currency: string; contributions: number; expenses: number; balance: number }>;
     }>('/member/association-balance'),
 
   // ==========================================
@@ -1459,6 +1465,7 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
         domainName: string | null;
         isActive?: boolean;
         createdAt: string;
+        logoFile?: { url: string } | null;
         _count: { users: number; antennas: number };
       }>;
     }>('/system-admin/dashboard'),

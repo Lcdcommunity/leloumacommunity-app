@@ -2176,5 +2176,11 @@
   "🗳️ Élections": "🗳️ Elections",
   "🤝 Convertir en don": "🤝 Convert to donation",
   "🥇 Or": "🥇 Gold",
-  "🥈 Argent": "🥈 Silver"
+  "🥈 Argent": "🥈 Silver",
+  "Cotisations validées": "Validated contributions",
+  "Solde disponible": "Available balance",
+  "Aucune donnée financière pour le moment.": "No financial data yet.",
+  "Les montants sont affichés dans leur devise d’origine, sans conversion.": "Amounts are shown in their original currency, without conversion.",
+  "Solde disponible · {{0}}": "Available balance · {{0}}",
+  "Cotisations validées : {{0}} · Dépenses : {{1}}": "Validated contributions: {{0}} · Expenses: {{1}}"
 }

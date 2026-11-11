@@ -2,12 +2,16 @@
 //
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
+// v1.2 — 🔥 CORRIGÉ : l'en-tête du Grand Chef (SYSTEM_ADMIN) affiche le logo AssoGlobal au lieu du
+//   logo LCD codé en dur pour tous les rôles (les autres rôles sont inchangés).
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
 'use client';
 
 import { appLocale } from '../../lib/languages';
+import { ASSOGLOBAL_BRAND } from '../../lib/brand';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
@@ -386,11 +390,11 @@ export function Topbar({ title }: { title: string }) {
 
       {/* ── Desktop ── */}
       <header className="topbar">
-        {/* Logo LCD */}
-        <div className="tb-logo-wrap" title="Lélouma CD">
+        {/* Logo : AssoGlobal pour le Grand Chef, LCD pour les autres rôles */}
+        <div className="tb-logo-wrap" title={role === 'SYSTEM_ADMIN' ? 'AssoGlobal' : 'Lélouma CD'}>
           <Image
-            src="/assets/images/logolcd.jpg"
-            alt="Lélouma CD"
+            src={role === 'SYSTEM_ADMIN' ? ASSOGLOBAL_BRAND.icon192 : '/assets/images/logolcd.jpg'}
+            alt={role === 'SYSTEM_ADMIN' ? 'AssoGlobal' : 'Lélouma CD'}
             width={34}
             height={34}
             className="tb-logo-img"

@@ -1,5 +1,14 @@
 //backend/src/modules/member/member.service.ts
 //
+// v2.2 — 🔥 CORRIGÉ (« Vue d'ensemble » / solde global) : getAssociationBalanceSummary()
+//   additionnait TOUTES les cotisations validées sans tenir compte de la devise (GNF,
+//   XOF, EUR… mélangés puis affichés en euros), ignorait dépenses et virements, et
+//   renvoyait l'heure courante comme « dernière mise à jour ». Désormais : totaux
+//   PAR DEVISE (cotisations validées, dépenses, solde du ledger — même source de vérité que
+//   les tableaux de bord) dans `currencies`, et date réelle du dernier mouvement.
+//   Rétrocompatible : totalValidatedContributionsAmount / currency / lastUpdatedAt gardent
+//   leur nom (montant dans la devise principale uniquement, jamais un mélange).
+//
 // v2.1 — 🔥 CORRIGÉ (concurrence / cohérence argent) : updateMyContribution et
 //   deleteMyContribution lisaient le statut PENDING hors transaction puis
 //   écrivaient sans condition. Si un admin validait la cotisation entre-temps
@@ -51,6 +60,7 @@ import {
   ContributionPurpose,
   NotificationType,
   CurrencyCode,
+  LedgerEntryType,
 } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { memberMapper } from './member.mapper';
@@ -948,25 +958,79 @@ export class MemberService {
   async getAssociationBalanceSummary(userId: string) {
     const me = await this.getMeOrThrow(userId);
 
-    const association = await this.prisma.association.findUnique({
-      where: { id: me.associationId },
-      select: { id: true, name: true, defaultCurrency: true },
+    const [association, contribByCurrency, expenseRows, balances, lastContribution, lastLedger] =
+      await Promise.all([
+        this.prisma.association.findUnique({
+          where: { id: me.associationId },
+          select: { id: true, name: true, defaultCurrency: true },
+        }),
+        this.prisma.contribution.groupBy({
+          by: ['currency'],
+          where: { associationId: me.associationId, status: ContributionStatus.VALIDATED },
+          _sum: { amount: true },
+        }),
+        this.prisma.ledgerEntry.groupBy({
+          by: ['currency'],
+          where: {
+            associationId: me.associationId,
+            type: {
+              in: [
+                LedgerEntryType.ANTENNA_EXPENSE_OUT,
+                LedgerEntryType.PROJECT_EXPENSE_OUT,
+                LedgerEntryType.OPERATING_EXPENSE_OUT,
+              ],
+            },
+          },
+          _sum: { amount: true },
+        }),
+        this.ledger.getBalances(me.associationId),
+        this.prisma.contribution.aggregate({
+          where: { associationId: me.associationId, status: ContributionStatus.VALIDATED },
+          _max: { validatedAt: true },
+        }),
+        this.prisma.ledgerEntry.aggregate({
+          where: { associationId: me.associationId },
+          _max: { updatedAt: true },
+        }),
+      ]);
+
+    const defaultCurrency = association?.defaultCurrency ?? 'EUR';
+
+    // Une ligne par devise réellement utilisée : jamais de mélange entre devises.
+    const map = new Map<string, { currency: string; contributions: number; expenses: number; balance: number }>();
+    const row = (cur: string) => {
+      let r = map.get(cur);
+      if (!r) {
+        r = { currency: cur, contributions: 0, expenses: 0, balance: 0 };
+        map.set(cur, r);
+      }
+      return r;
+    };
+    for (const c of contribByCurrency) row(c.currency).contributions = Number(c._sum.amount ?? 0);
+    for (const e of expenseRows) row(e.currency).expenses = Number(e._sum.amount ?? 0);
+    for (const [cur, amount] of Object.entries(balances.totalByCurrency)) row(cur).balance = amount;
+
+    const currencies = [...map.values()].sort((a, b) => {
+      if (a.currency === defaultCurrency) return -1;
+      if (b.currency === defaultCurrency) return 1;
+      return b.contributions - a.contributions;
     });
 
-    const agg = await this.prisma.contribution.aggregate({
-      where: {
-        associationId: me.associationId,
-        status: ContributionStatus.VALIDATED,
-      },
-      _sum: { amount: true },
-    });
+    const primary = currencies.find((c) => c.currency === defaultCurrency) ?? currencies[0];
+
+    const dates = [lastContribution._max.validatedAt, lastLedger._max.updatedAt]
+      .filter((d): d is Date => !!d)
+      .map((d) => d.getTime());
 
     return {
       associationId: me.associationId,
       associationName: association?.name ?? 'Association',
-      totalValidatedContributionsAmount: Number(agg._sum.amount ?? 0),
-      currency: association?.defaultCurrency ?? 'EUR',
-      lastUpdatedAt: new Date().toISOString(),
+      // Champs historiques (rétrocompatibles) : devise principale uniquement.
+      totalValidatedContributionsAmount: primary?.contributions ?? 0,
+      currency: primary?.currency ?? defaultCurrency,
+      lastUpdatedAt: dates.length ? new Date(Math.max(...dates)).toISOString() : null,
+      // Nouveau : détail par devise.
+      currencies,
     };
   }
 

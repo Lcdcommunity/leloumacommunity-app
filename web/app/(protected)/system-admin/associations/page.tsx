@@ -1,5 +1,7 @@
 // web/app/(protected)/system-admin/associations/page.tsx
 //
+// v1.2 — 🔥 CORRIGÉ : chaque carte d'association affiche son logo (logoFile), initiales en repli.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -10,6 +12,7 @@ import { AppShell } from '../../../../components/layout/AppShell';
 import { api } from '../../../../lib/api-client';
 import { formatDate } from '../../../../lib/format';
 import Link from 'next/link';
+import { AssociationLogo } from '../../../../components/system-admin/AssociationLogo';
 
 // Interface stricte pour la sécurité du typage
 interface AssociationSummary {
@@ -18,6 +21,7 @@ interface AssociationSummary {
   code: string;
   isActive: boolean;
   createdAt: string;
+  logoFile?: { url: string } | null;
   _count: {
     users: number;
     antennas: number;
@@ -66,6 +70,7 @@ export default function ManageAssociations() {
         .badge-active { background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-059669, #059669); }
         .badge-inactive { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-dc2626, #DC2626); }
 
+        .asso-logo { width: 52px; height: 52px; border-radius: 14px; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #7C3AED, #A855F7); color: #fff; font-weight: 800; font-size: 1.05rem; box-shadow: 0 4px 12px rgba(124,58,237,0.18); }
         .asso-name { font-size: 1.25rem; font-weight: 800; color: var(--fg-111827, #111827); margin-bottom: 0.35rem; padding-right: 4.5rem; }
         .asso-code { font-family: monospace; font-size: 0.75rem; color: var(--fg-7c3aed, #7C3AED); font-weight: 700; background: var(--bg-f5f3ff, #F5F3FF); padding: 0.2rem 0.5rem; border-radius: 6px; width: fit-content; }
 
@@ -114,6 +119,7 @@ export default function ManageAssociations() {
                 <span className={`asso-badge ${asso.isActive ? 'badge-active' : 'badge-inactive'}`}>
                   {asso.isActive ? 'Opérationnel' : 'Suspendu'}
                 </span>
+                <AssociationLogo className="asso-logo" name={asso.name} logoUrl={asso.logoFile?.url} />
                 <div className="asso-name">{asso.name}</div>
                 <span className="asso-code">{asso.code}</span>
                 

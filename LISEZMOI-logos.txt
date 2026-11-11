@@ -1,0 +1,8 @@
+CORRECTIF LOGOS (AssoGlobal / Grand Chef / associations)
+
+1. Décompresse à la racine de dev/LCD (écraser).
+2. SUPPRIME à la main l'ancien fichier mal nommé : web/app/manifest.ts␣␣ts   (nom exact : "manifest.ts  ts", avec deux espaces)
+   Le bon fichier web/app/manifest.ts est dans ce zip.
+3. Pas de migration. Redéploie backend + front.
+4. Sur le téléphone : supprime l'ancien raccourci « AssoGlobal » de l'écran d'accueil et ré-ajoute-le
+   (Chrome garde l'ancienne icône tant que le raccourci n'est pas recréé). Vider le cache pour le favicon.

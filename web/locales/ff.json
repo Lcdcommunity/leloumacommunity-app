@@ -2227,5 +2227,11 @@
   "🗳️ Élections": "🗳️ Suɓtugol",
   "🤝 Convertir en don": "🤝 Wayl ɗum jonnde",
   "🥇 Or": "🥇 Wuro (Or)",
-  "🥈 Argent": "🥈 Ceede (Argent)"
+  "🥈 Argent": "🥈 Ceede (Argent)",
+  "Cotisations validées": "Cotisaaji tabbitaaɗi",
+  "Solde disponible": "Kaalis ngoodaaɗum",
+  "Aucune donnée financière pour le moment.": "Walaa anndal kaalis jooni.",
+  "Les montants sont affichés dans leur devise d’origine, sans conversion.": "Limle mbiyaa e ɗemngal kaalis maɓɓe jeyaaɗum, bannde sanjugol.",
+  "Solde disponible · {{0}}": "Kaalis ngoodaaɗum · {{0}}",
+  "Cotisations validées : {{0}} · Dépenses : {{1}}": "Cotisaaji tabbitaaɗi: {{0}} · Cuuɗi: {{1}}"
 }

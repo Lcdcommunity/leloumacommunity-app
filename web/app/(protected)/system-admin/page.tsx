@@ -1,5 +1,8 @@
 // web/app/(protected)/system-admin/page.tsx
 //
+// v1.2 — 🔥 CORRIGÉ : le « Parc des Associations » affiche le logo de chaque association
+//   (logoFile) au lieu des seules initiales ; repli sur les initiales sans logo.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -10,6 +13,7 @@ import { useRouter } from 'next/navigation';
 import { AppShell } from '../../../components/layout/AppShell';
 import { api } from '../../../lib/api-client';
 import { formatDate } from '../../../lib/format';
+import { AssociationLogo } from '../../../components/system-admin/AssociationLogo';
 
 // ── TYPES ──────────────────────────────────────────────────
 type AssociationItem = {
@@ -19,6 +23,7 @@ type AssociationItem = {
   isActive?: boolean;
   domainName: string | null;
   createdAt: string;
+  logoFile?: { url: string } | null;
   _count: { users: number; antennas: number };
 };
 
@@ -612,10 +617,6 @@ export default function SystemAdminDashboard() {
     }
   `;
 
-  const getInitials = (name: string) => {
-    return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  };
-
   return (
     <AppShell title="Console Grand Chef">
       <style>{CSS}</style>
@@ -706,7 +707,7 @@ export default function SystemAdminDashboard() {
                   style={{ animationDelay: `${i * 0.05}s` }}
                   onClick={() => setSelectedAsso(asso)}
                 >
-                  <div className="gc-asso-avatar">{getInitials(asso.name)}</div>
+                  <AssociationLogo className="gc-asso-avatar" name={asso.name} logoUrl={asso.logoFile?.url} />
 
                   <div className="gc-asso-body">
                     <div className="gc-asso-name">{asso.name}</div>
@@ -768,7 +769,7 @@ export default function SystemAdminDashboard() {
             <div className="gc-modal-banner">
               <button className="gc-modal-close" onClick={() => setSelectedAsso(null)}>✕</button>
               <div className="gc-modal-banner-text">
-                <div className="gc-modal-avatar">{getInitials(selectedAsso.name)}</div>
+                <AssociationLogo className="gc-modal-avatar" name={selectedAsso.name} logoUrl={selectedAsso.logoFile?.url} />
               </div>
             </div>
 
