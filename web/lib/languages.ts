@@ -1,5 +1,7 @@
 // web/lib/languages.ts
 //
+// v1.1 — 🆕 isFrenchOnlyPath() : /contrat (page publique de signature du contrat) reste en français.
+//
 // v1.0 — 🆕 NOUVEAU : source unique des langues de l'application.
 //   Langues gérées : français (défaut), anglais, portugais, pular (ff).
 //   L'espagnol et l'arabe sont retirés ; toute valeur inconnue (ancien
@@ -74,12 +76,13 @@ export function getActiveLang(): LangCode {
   return activeLang;
 }
 
-/** Zones laissées en français : console Grand Chef et textes légaux. */
+/** Zones laissées en français : console Grand Chef, textes légaux et contrat (document juridique rédigé en français). */
 export function isFrenchOnlyPath(pathname: string): boolean {
   return (
     pathname.startsWith('/system-admin') ||
     pathname.startsWith('/mentions-legales') ||
-    pathname.startsWith('/confidentialite')
+    pathname.startsWith('/confidentialite') ||
+    pathname.startsWith('/contrat')
   );
 }
 

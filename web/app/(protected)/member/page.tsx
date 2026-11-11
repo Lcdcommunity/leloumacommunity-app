@@ -1,5 +1,11 @@
 //web/app/(protected)/member/page.tsx
 //
+// v1.3 — 🔧 CORRIGÉ (mobile) : « Mes cotisations récentes » était coupé à droite (colonne Statut tronquée : « Val… »).
+//   Cause : le panneau masque tout débordement (overflow-x:hidden) et le tableau, trop large (badge motif en
+//   nowrap + montant + statut), dépassait. Correctif : tableau à colonnes fixes sur mobile (Motif 42 % / Montant 27 % /
+//   Statut 31 %), badge motif tronqué avec « … » si trop long, marges et tailles resserrées, et défilement horizontal
+//   de secours (overflow-x:auto) sur les panneaux. Mode clair/sombre et affichage ordinateur inchangés.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
@@ -937,7 +943,7 @@ export default function MemberHomePage() {
           font-size: 0.7rem; font-weight: 800; padding: 0.2rem 0.6rem;
           border-radius: 99px; background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8); border: 1px solid var(--bd-bfdbfe, #BFDBFE);
         }
-        .mb-panel-body { overflow-x: hidden; width: 100%; }
+        .mb-panel-body { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; }
         .mb-table { width: 100%; border-collapse: collapse; }
         .mb-table thead tr { border-bottom: 1px solid rgba(37,99,235,0.1); }
         .mb-table thead th {
@@ -1065,9 +1071,9 @@ export default function MemberHomePage() {
 
         .mb-status-badge { display: inline-flex; align-items: center; gap: 0.28rem; font-size: 0.7rem; font-weight: 800; border-radius: 99px; padding: 0.18rem 0.6rem; white-space: nowrap; }
         .mb-status-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
-        .mb-motif-badge { display: inline-flex; align-items: center; gap: 0.28rem; font-size: 0.68rem; font-weight: 600; border-radius: 99px; padding: 0.18rem 0.55rem; white-space: nowrap; max-width: 100%; }
+        .mb-motif-badge { display: inline-flex; align-items: center; gap: 0.28rem; font-size: 0.68rem; font-weight: 600; border-radius: 99px; padding: 0.18rem 0.55rem; white-space: nowrap; max-width: 100%; min-width: 0; vertical-align: middle; }
         .mb-motif-icon { flex-shrink: 0; }
-        .mb-motif-text { overflow: hidden; text-overflow: ellipsis; }
+        .mb-motif-text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
         .truncate-cell { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         @media (max-width: 768px) {
@@ -1082,6 +1088,19 @@ export default function MemberHomePage() {
           .mb-stat-top    { gap: 0.25rem !important; margin-bottom: 0.4rem !important; }
           .mb-panel-head  { padding: 1rem; }
           .mb-table th, .mb-table td { padding: 0.6rem 0.8rem; font-size: 0.72rem; }
+          /* Cotisations récentes : 3 colonnes visibles (Date masquée) qui tiennent TOUJOURS dans le panneau */
+          .mb-table-contrib { table-layout: fixed; }
+          .mb-table-contrib th, .mb-table-contrib td { padding: 0.6rem 0.4rem; overflow: hidden; }
+          .mb-table-contrib th:first-child, .mb-table-contrib td:first-child { padding-left: 0.8rem; }
+          .mb-table-contrib th:last-child, .mb-table-contrib td:last-child { padding-right: 0.8rem; }
+          .mb-table-contrib th { font-size: 0.6rem; letter-spacing: 0.05em; }
+          .mb-table-contrib th:nth-child(1) { width: 42%; }
+          .mb-table-contrib th:nth-child(3) { width: 27%; }
+          .mb-table-contrib th:nth-child(4) { width: 31%; }
+          .mb-table-contrib td.mono { font-size: 0.95rem; white-space: nowrap; }
+          .mb-table-contrib .mb-motif-badge { display: flex; width: fit-content; max-width: 100%; box-sizing: border-box; }
+          .mb-table-contrib .mb-status-badge { font-size: 0.64rem; padding: 0.16rem 0.45rem; max-width: 100%; }
+          .mb-table-contrib .mb-status-dot { width: 4px; height: 4px; }
           .mb-fab span { display: none; }
           .mb-fab { padding: 0.85rem; border-radius: 50%; }
         }
@@ -1168,7 +1187,7 @@ export default function MemberHomePage() {
                 {recentContribs.length > 0 && <span className="mb-count-chip">{recentContribs.length}</span>}
               </div>
               <div className="mb-panel-body">
-                <table className="mb-table">
+                <table className="mb-table mb-table-contrib">
                   <thead>
                     <tr>
                       <th>Motif</th>

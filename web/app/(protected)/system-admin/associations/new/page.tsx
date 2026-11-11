@@ -1,5 +1,11 @@
 // web/app/(protected)/system-admin/associations/new/page.tsx
 //
+// v1.2 — 🆕 CONTRAT : nouvelle carte « Contrat & Tarification » (achat ou location, montant, devise,
+//   périodicité, durée, reconduction, préavis, acompte / dépôt de garantie, paiement, taxes, pénalités,
+//   commission, clauses particulières), bouton « Aperçu du contrat » et envoi du bloc `contract` au
+//   backend, qui envoie au gérant UN SEUL e-mail (accès + contrat à signer). Interrupteur pour déployer
+//   sans contrat. Reste du formulaire inchangé.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -13,6 +19,9 @@ import Image from 'next/image';
 import { AppShell } from '../../../../../components/layout/AppShell';
 import { http } from '../../../../../lib/http';
 import { api } from '../../../../../lib/api-client';
+import { adminContractApi, defaultContractForm, toContractPayload, type ContractDocument, type ContractForm, type SummaryRow } from '../../../../../lib/contract-api';
+import { ContractTermsFields } from '../../../../../components/contract/ContractTermsFields';
+import { ContractPreviewModal } from '../../../../../components/contract/ContractPreviewModal';
 
 interface FONT_OPTION {
   name: string;
@@ -35,6 +44,7 @@ const PLATFORM_BASE_DOMAIN = 'lcd.com';
 const IconDesign = () => <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" /></svg>;
 const IconLegal = () => <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>;
 const IconLocation = () => <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>;
+const IconContract = () => <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>;
 const IconAdmin = () => <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>;
 
 export default function CreateAssociationPage() {
@@ -67,6 +77,46 @@ export default function CreateAssociationPage() {
   const [adminLastName, setAdminLastName] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPhone, setAdminPhone] = useState('');
+
+  // 🆕 Contrat
+  const [contract, setContract] = useState<ContractForm>(() => defaultContractForm());
+  const [createdContractMsg, setCreatedContractMsg] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<ContractDocument | null>(null);
+  const [previewSummary, setPreviewSummary] = useState<SummaryRow[]>([]);
+
+  const openPreview = async () => {
+    setPreviewOpen(true);
+    setPreviewLoading(true);
+    setPreviewError(null);
+    setPreviewDoc(null);
+    try {
+      const r = await adminContractApi.preview({
+        client: {
+          associationName: assoName,
+          associationCode: assoCode,
+          registrationNumber,
+          addressLine1: address,
+          postalCode,
+          city,
+          country,
+          representativeFirstName: adminFirstName,
+          representativeLastName: adminLastName,
+          representativeEmail: adminEmail,
+          representativePhone: adminPhone,
+        },
+        contract: toContractPayload(contract),
+      });
+      setPreviewDoc(r.document);
+      setPreviewSummary(r.summary);
+    } catch (e) {
+      setPreviewError(e instanceof Error ? e.message : "Impossible de générer l'aperçu (vérifiez le montant).");
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -113,6 +163,8 @@ export default function CreateAssociationPage() {
         adminLastName,
         adminEmail,
         adminPhone,
+        // 🆕 Contrat (absent = déploiement sans contrat, comportement historique)
+        contract: contract.enabled ? toContractPayload(contract) : undefined,
       };
 
       // 🔥 CORRECTION : le backend renvoie { message, associationId } — pas
@@ -120,10 +172,17 @@ export default function CreateAssociationPage() {
       // provisioning : createdAssociation.id valait toujours undefined, donc
       // provisionDomainSystemAdmin recevait associationId: undefined, et
       // Prisma refusait le where sans identifiant valide.
-      const createdAssociation = await http<{ message: string; associationId: string }>(
+      const createdAssociation = await http<{ message: string; associationId: string; contract?: { reference: string; emailed: boolean } | null }>(
         '/system-admin/associations',
         { method: 'POST', body: payload },
       );
+
+      const contractInfo = createdAssociation.contract
+        ? createdAssociation.contract.emailed
+          ? `Le contrat ${createdAssociation.contract.reference} a été envoyé au gérant avec ses accès.`
+          : `Le contrat ${createdAssociation.contract.reference} est créé mais n'a pas pu être envoyé avec les accès : utilisez « Renvoyer » sur la fiche de l'association.`
+        : null;
+      setCreatedContractMsg(contractInfo);
 
       // Un domaine "custom" = pas exactement PLATFORM_BASE_DOMAIN, et pas non plus
       // un sous-domaine (délimité par un vrai point). "unlcd.com" ne matche pas
@@ -157,7 +216,7 @@ export default function CreateAssociationPage() {
       // Cas simple (pas de domaine custom) : on redirige tout de suite.
       // Sinon on reste sur la page pour afficher les nameservers / l'avertissement.
       if (!isCustomDomain) {
-        alert('Instance déployée avec succès !');
+        alert(`Instance déployée avec succès !${contractInfo ? `\n${contractInfo}` : ''}`);
         router.push('/system-admin/associations');
       }
     } catch (err: unknown) {
@@ -165,7 +224,7 @@ export default function CreateAssociationPage() {
       setError(message);
       setSaving(false);
     }
-  }, [assoName, assoCode, assoDomain, registrationNumber, address, city, postalCode, country, logoFile, fontFamily, primaryColor, secondaryColor, adminFirstName, adminLastName, adminEmail, adminPhone, router]);
+  }, [assoName, assoCode, assoDomain, registrationNumber, address, city, postalCode, country, logoFile, fontFamily, primaryColor, secondaryColor, adminFirstName, adminLastName, adminEmail, adminPhone, contract, router]);
 
   const CSS = `
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
@@ -316,6 +375,7 @@ export default function CreateAssociationPage() {
             <h2 className="section-title" style={{ justifyContent: 'center', border: 'none' }}>
               {domainNameServers ? '✅ Instance déployée' : '⚠️ Instance déployée, domaine à réessayer'}
             </h2>
+            {createdContractMsg && <p style={{ color: 'var(--text-2)', marginBottom: '1rem', fontSize: '0.85rem', fontWeight: 600 }}>📄 {createdContractMsg}</p>}
             {domainNameServers ? (
               <>
                 <p style={{ color: 'var(--text-2)', marginBottom: '1rem', fontSize: '0.9rem' }}>
@@ -419,6 +479,11 @@ export default function CreateAssociationPage() {
                     </div>
                   </div>
                 </div>
+
+                <div className="card-glass">
+                  <h2 className="section-title"><span className="section-icon"><IconContract /></span> Contrat &amp; Tarification</h2>
+                  <ContractTermsFields value={contract} onChange={setContract} countryHint={country} />
+                </div>
               </div>
 
               <div className="col-right">
@@ -481,6 +546,11 @@ export default function CreateAssociationPage() {
                   </div>
                 </div>
 
+                {contract.enabled && (
+                  <button type="button" className="btn-main" style={{ background: 'var(--surface-2)', color: 'var(--text-1)', boxShadow: 'none', marginTop: 0, marginBottom: '0.5rem' }} onClick={openPreview} disabled={saving}>
+                    📄 Aperçu du contrat
+                  </button>
+                )}
                 <button type="submit" className="btn-main" disabled={saving}>
                   {saving ? 'Création de l\'instance...' : 'DÉPLOYER L\'INSTANCE'}
                 </button>
@@ -489,6 +559,15 @@ export default function CreateAssociationPage() {
           </form>
         )}
       </div>
+
+      <ContractPreviewModal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        loading={previewLoading}
+        error={previewError}
+        document={previewDoc}
+        summary={previewSummary}
+      />
     </AppShell>
   );
 }

@@ -1,5 +1,8 @@
 // web/app/(protected)/system-admin/associations/[id]/page.tsx
 //
+// v1.2 — 🆕 CONTRAT : carte « Contrat » (statut de signature, PDF, renvoi, annulation, nouveau contrat) sous
+//   l'activité de l'instance. Aucune autre modification.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -13,6 +16,7 @@ import Image from 'next/image';
 import { AppShell } from '../../../../../components/layout/AppShell';
 import { api } from '../../../../../lib/api-client';
 import { formatDate } from '../../../../../lib/format';
+import { AssociationContractCard } from '../../../../../components/system-admin/AssociationContractCard';
 
 interface AssociationDetail {
   id: string;
@@ -390,6 +394,11 @@ export default function AssociationDetails() {
                   <span className="stat-label">Antennes actives</span>
                 </div>
               </div>
+            </div>
+
+            <div className="det-card">
+              <h3 className="det-card-title">📄 Contrat</h3>
+              <AssociationContractCard associationId={asso.id} defaultCurrency={asso.defaultCurrency} country={asso.country} />
             </div>
           </div>
 

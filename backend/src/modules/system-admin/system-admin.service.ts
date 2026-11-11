@@ -1,5 +1,13 @@
 // backend/src/modules/system-admin/system-admin.service.ts
 //
+// v1.2 — 🆕 CONTRAT : createAssociationWithSuperAdmin() accepte un bloc facultatif `contract`
+//   (type achat/location, montant, devise, périodicité, durée…). Si présent : conditions validées AVANT
+//   toute écriture, contrat figé et enregistré dans la MÊME transaction que l'association, puis UN SEUL
+//   e-mail au gérant (identifiant + lien mot de passe + lien de connexion + contrat à signer + PDF).
+//   Sans `contract`, ou si l'envoi groupé échoue, l'ancien e-mail de bienvenue part comme avant
+//   (le contrat reste à renvoyer depuis la fiche de l'association). Table pays → devise déplacée dans
+//   common/utils/default-currency.util.ts (code identique).
+//
 // v1.1 — 🔥 getSystemDashboard() renvoie aussi logoFile.url de chaque association (logos affichés
 //   dans la console Grand Chef). Aucun autre changement.
 //
@@ -12,6 +20,9 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { normalizeDomain } from '../../common/utils/domain.util';
 import * as bcrypt from 'bcryptjs';
 import { UserRole, UserStatus, CurrencyCode, NotificationType } from '@prisma/client';
+import { resolveDefaultCurrencyForCountry } from '../../common/utils/default-currency.util';
+import { ContractsService, PreparedContract } from '../contracts/contracts.service';
+import type { ContractTermsInput } from '../contracts/contract.types';
 
 export interface CreateAssociationPayload {
   associationName: string;
@@ -29,6 +40,8 @@ export interface CreateAssociationPayload {
   adminPhone: string;
   country?: string;
   city?: string;
+  /** 🆕 Contrat Grand Chef ⇄ association (achat / location). Facultatif : absent = comportement historique. */
+  contract?: ContractTermsInput | null;
 }
 
 export interface UpdatePlatformSettingsPayload {
@@ -45,66 +58,8 @@ const PLATFORM_SETTINGS_ID = 'singleton';
 // réception.
 const WELCOME_SET_PASSWORD_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-const COUNTRY_TO_CURRENCY: Record<string, CurrencyCode> = {
-  guinee: CurrencyCode.GNF,
-  guinea: CurrencyCode.GNF,
-  'republique de guinee': CurrencyCode.GNF,
+// (table pays → devise déplacée dans common/utils/default-currency.util.ts)
 
-  senegal: CurrencyCode.XOF,
-  mali: CurrencyCode.XOF,
-  "cote d'ivoire": CurrencyCode.XOF,
-  'cote divoire': CurrencyCode.XOF,
-  'ivory coast': CurrencyCode.XOF,
-  'burkina faso': CurrencyCode.XOF,
-  niger: CurrencyCode.XOF,
-  togo: CurrencyCode.XOF,
-  benin: CurrencyCode.XOF,
-  'guinee bissau': CurrencyCode.XOF,
-  'guinee-bissau': CurrencyCode.XOF,
-
-  france: CurrencyCode.EUR,
-  belgique: CurrencyCode.EUR,
-  belgium: CurrencyCode.EUR,
-  allemagne: CurrencyCode.EUR,
-  germany: CurrencyCode.EUR,
-  espagne: CurrencyCode.EUR,
-  spain: CurrencyCode.EUR,
-  italie: CurrencyCode.EUR,
-  italy: CurrencyCode.EUR,
-  portugal: CurrencyCode.EUR,
-  'pays-bas': CurrencyCode.EUR,
-  'pays bas': CurrencyCode.EUR,
-  netherlands: CurrencyCode.EUR,
-  luxembourg: CurrencyCode.EUR,
-  irlande: CurrencyCode.EUR,
-  ireland: CurrencyCode.EUR,
-
-  'royaume-uni': CurrencyCode.GBP,
-  'royaume uni': CurrencyCode.GBP,
-  uk: CurrencyCode.GBP,
-  'united kingdom': CurrencyCode.GBP,
-  angleterre: CurrencyCode.GBP,
-
-  suisse: CurrencyCode.CHF,
-  switzerland: CurrencyCode.CHF,
-
-  canada: CurrencyCode.CAD,
-
-  'etats-unis': CurrencyCode.USD,
-  'etats unis': CurrencyCode.USD,
-  usa: CurrencyCode.USD,
-  'united states': CurrencyCode.USD,
-};
-
-function resolveDefaultCurrencyForCountry(country?: string | null): CurrencyCode {
-  if (!country) return CurrencyCode.EUR;
-  const normalized = country
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase();
-  return COUNTRY_TO_CURRENCY[normalized] ?? CurrencyCode.EUR;
-}
 
 @Injectable()
 export class SystemAdminService {
@@ -113,6 +68,7 @@ export class SystemAdminService {
     private authMailer: AuthMailerService,
     private vercel: VercelProvider,
     private notifications: NotificationsService,
+    private contracts: ContractsService,
   ) {}
 
   // 🔥 AJOUT : construit l'URL de définition de mot de passe sur le domaine
@@ -127,6 +83,14 @@ export class SystemAdminService {
     return `${base}/reset-password?token=${encodeURIComponent(token)}&welcome=1`;
   }
 
+  // 🆕 Lien de connexion (même base que le lien de définition du mot de passe).
+  private buildLoginUrl(associationDomain: string | null | undefined): string {
+    const base = associationDomain
+      ? `https://${associationDomain.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`
+      : (process.env.FRONTEND_URL || process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
+    return `${base}/login`;
+  }
+
   async createAssociationWithSuperAdmin(data: CreateAssociationPayload) {
     const existingAsso = await this.prisma.association.findUnique({ where: { code: data.code } });
     if (existingAsso) throw new ConflictException("Ce code d'association est déjà pris.");
@@ -138,6 +102,29 @@ export class SystemAdminService {
     if (domainName) {
       const existingDomain = await this.prisma.association.findUnique({ where: { domainName } });
       if (existingDomain) throw new ConflictException('Ce domaine est déjà utilisé par une autre instance.');
+    }
+
+    // 🆕 Contrat : conditions validées et texte figé AVANT toute écriture (une saisie invalide
+    // renvoie une erreur 400 sans rien créer).
+    let preparedContract: PreparedContract | null = null;
+    if (data.contract) {
+      preparedContract = await this.contracts.prepare(
+        {
+          associationName: data.associationName,
+          associationCode: data.code,
+          registrationNumber: data.registrationNumber,
+          addressLine1: data.addressLine1,
+          postalCode: data.postalCode,
+          city: data.city,
+          country: data.country,
+          representativeFirstName: data.adminFirstName,
+          representativeLastName: data.adminLastName,
+          representativeEmail: data.adminEmail,
+          representativePhone: data.adminPhone,
+        },
+        data.contract,
+        1,
+      );
     }
 
     // 🔥 CORRECTION : ce mot de passe n'est plus jamais communiqué à
@@ -195,27 +182,67 @@ export class SystemAdminService {
         },
       });
 
-      return { association, superAdmin, rawToken };
+      // 🆕 Contrat enregistré dans la même transaction (tout ou rien).
+      const contract = preparedContract
+        ? await this.contracts.persist(tx, preparedContract, {
+            associationId: association.id,
+            associationName: association.name,
+            signatoryName: `${superAdmin.firstName} ${superAdmin.lastName}`.trim(),
+            signatoryEmail: superAdmin.email,
+          })
+        : null;
+
+      return { association, superAdmin, rawToken, contract };
     });
 
-    try {
-      await this.authMailer.sendWelcomeSetPasswordEmail({
-        to: result.superAdmin.email,
-        firstName: result.superAdmin.firstName,
-        associationName: result.association.name,
-        setPasswordUrl: this.buildSetPasswordUrl(result.association.domainName, result.rawToken),
-      });
-    } catch (mailErr) {
-      console.error(`Échec de l'envoi de l'email de bienvenue à ${result.superAdmin.email}`, mailErr);
-      await this.notifications.notifySystemAdmins(
-        `Échec de l'envoi de l'email de bienvenue pour "${result.association.name}" (${result.superAdmin.email}) : ${mailErr instanceof Error ? mailErr.message : 'erreur inconnue'}`,
-        NotificationType.SYSTEM_ALERT,
-      );
+    const setPasswordUrl = this.buildSetPasswordUrl(result.association.domainName, result.rawToken);
+
+    // 🆕 Envoi groupé : accès + contrat dans UN SEUL e-mail.
+    let contractEmailed = false;
+    if (result.contract && preparedContract) {
+      try {
+        await this.contracts.sendWelcomeBundle({
+          contractId: result.contract.id,
+          rawToken: preparedContract.rawToken,
+          firstName: result.superAdmin.firstName,
+          associationName: result.association.name,
+          loginUrl: this.buildLoginUrl(result.association.domainName),
+          setPasswordUrl,
+        });
+        contractEmailed = true;
+      } catch (bundleErr) {
+        console.error(`Échec de l'envoi groupé accès + contrat à ${result.superAdmin.email}`, bundleErr);
+        await this.notifications.notifySystemAdmins(
+          `Le contrat ${result.contract.reference} de "${result.association.name}" n'a pas pu être envoyé avec les accès (${bundleErr instanceof Error ? bundleErr.message : 'erreur inconnue'}). Les accès partent seuls ; renvoyez le contrat depuis la fiche de l'association.`,
+          NotificationType.SYSTEM_ALERT,
+        );
+      }
+    }
+
+    if (!contractEmailed) {
+      try {
+        await this.authMailer.sendWelcomeSetPasswordEmail({
+          to: result.superAdmin.email,
+          firstName: result.superAdmin.firstName,
+          associationName: result.association.name,
+          setPasswordUrl,
+        });
+      } catch (mailErr) {
+        console.error(`Échec de l'envoi de l'email de bienvenue à ${result.superAdmin.email}`, mailErr);
+        await this.notifications.notifySystemAdmins(
+          `Échec de l'envoi de l'email de bienvenue pour "${result.association.name}" (${result.superAdmin.email}) : ${mailErr instanceof Error ? mailErr.message : 'erreur inconnue'}`,
+          NotificationType.SYSTEM_ALERT,
+        );
+      }
     }
 
     return {
       message: 'Association et Super Admin créés avec succès.',
-      associationId: result.association.id
+      associationId: result.association.id,
+      // 🆕 (champ supplémentaire : les anciens clients l'ignorent)
+      contract: result.contract
+        ? { id: result.contract.id, reference: result.contract.reference, status: result.contract.status, emailed: contractEmailed }
+        : null,
     };
   }
 

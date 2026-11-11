@@ -2033,3 +2033,84 @@ model PlatformWalletEntry {
   @@index([associationId, effectiveDate])
   @@map("platform_wallet_entries")
 }
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Contrat Grand Chef ⇄ association (achat ou location de l'instance).
+// Généré à la création d'une association, envoyé au gérant avec ses accès, puis signé
+// électroniquement (lien privé + code à 4 chiffres reçu par e-mail).
+// Pas de clé étrangère vers Association : la preuve de signature doit survivre à la
+// suppression d'une instance (même principe que PlatformTransfer) ; le nom est donc figé ici.
+// ─────────────────────────────────────────────────────────────────────────────
+enum ContractType {
+  PURCHASE
+  RENTAL
+}
+
+enum ContractStatus {
+  PENDING_SIGNATURE
+  SIGNED
+  CANCELLED
+}
+
+enum ContractBillingPeriod {
+  ONE_TIME
+  MONTHLY
+  QUARTERLY
+  SEMIANNUAL
+  ANNUAL
+}
+
+model AssociationContract {
+  id                    String                @id @default(cuid())
+  reference             String                @unique
+  associationId         String
+  associationName       String
+  type                  ContractType
+  status                ContractStatus        @default(PENDING_SIGNATURE)
+  amount                Decimal               @db.Decimal(14, 2)
+  currency              CurrencyCode
+  billingPeriod         ContractBillingPeriod @default(ONE_TIME)
+  durationMonths        Int?
+  startDate             DateTime
+  autoRenew             Boolean               @default(false)
+  noticeDays            Int                   @default(30)
+
+  // Toutes les autres conditions (acompte, délai de paiement, pénalités, commission, support,
+  // clauses particulières, identité légale du client…) + le texte intégral figé du contrat.
+  terms                 Json
+  documentText          String
+  documentHash          String
+
+  signatoryName         String
+  signatoryEmail        String
+
+  // Accès public : seul le hash SHA-256 du jeton est conservé.
+  accessTokenHash       String                @unique
+  sentAt                DateTime?
+  sendCount             Int                   @default(0)
+
+  // Code de signature à 4 chiffres (HMAC, jamais en clair) — validité courte, tentatives limitées.
+  codeHash              String?
+  codeExpiresAt         DateTime?
+  codeAttempts          Int                   @default(0)
+  codeLastSentAt        DateTime?
+  codeWindowStartedAt   DateTime?
+  codeWindowCount       Int                   @default(0)
+
+  // Dossier de preuve
+  signedAt              DateTime?
+  signedName            String?
+  signedIp              String?
+  signedUserAgent       String?
+  signatureHash         String?
+  cancelledAt           DateTime?
+
+  createdByUserId       String?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  @@index([associationId, createdAt])
+  @@index([status, createdAt])
+  @@map("association_contracts")
+}

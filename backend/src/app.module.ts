@@ -1,5 +1,7 @@
 // backend/src/app.module.ts
 //
+// v+ — 🆕 CONTRAT : ContractsModule (contrat Grand Chef ⇄ association, signature par code e-mail).
+//
 // Wallet plateforme — 🆕 AJOUT : PlatformWalletModule (wallet du Grand Chef + virements de commission des
 //   antennes) et ConsoleSsoModule (connexion unique vers Direct Transf'air). Modules isolés, aucun autre module modifié.
 //
@@ -45,6 +47,7 @@ import { SystemAdminModule } from './modules/system-admin/system-admin.module';
 import { PlatformWalletModule } from './modules/platform-wallet/platform-wallet.module';
 import { ConsoleSsoModule } from './modules/console-sso/console-sso.module';
 import { PublicModule } from './modules/public/public.module';
+import { ContractsModule } from './modules/contracts/contracts.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { MemberModule } from './modules/member/member.module';
 import { SuperAdminModule } from './modules/super-admin/super-admin.module';
@@ -115,6 +118,7 @@ import { MemberActivityModule } from './modules/member-activity/member-activity.
     TransfersModule,
     SuperAdminTransfersModule, // 🔥 NOUVEAU
     SystemAdminModule,
+    ContractsModule, // 🆕 contrats Grand Chef ⇄ association (signature par code e-mail)
     PlatformWalletModule, // 🆕 wallet du Grand Chef + virements de commission
     ConsoleSsoModule, // 🆕 connexion unique vers Direct Transf'air
     PublicModule,

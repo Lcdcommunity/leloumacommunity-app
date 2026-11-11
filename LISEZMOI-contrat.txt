@@ -1,0 +1,52 @@
+CONTRAT GRAND CHEF ⇄ ASSOCIATION — signature électronique par code à 4 chiffres
+================================================================================
+
+1) INSTALLATION
+   - Dézippe ce fichier À LA RACINE de C:\dev\LCD (les chemins sont relatifs : backend/..., web/...).
+   - Backend :   cd backend
+                 npx prisma migrate deploy      (migration 100 % additive : 3 enums + table association_contracts)
+                 npx prisma generate
+   - Redémarre le backend, puis le web.
+   - Aucune nouvelle dépendance npm (pdfkit et nodemailer sont déjà dans le projet).
+
+2) VARIABLES D'ENVIRONNEMENT (backend) — identité du prestataire inscrite dans le contrat
+   PLATFORM_BRAND_NAME            (défaut : AssoGlobal)
+   PLATFORM_LEGAL_NAME            raison sociale complète
+   PLATFORM_LEGAL_FORM            ex. SAS, SARL, SA
+   PLATFORM_REGISTRATION_NUMBER   RCCM / SIRET / n° d'immatriculation
+   PLATFORM_ADDRESS               siège social
+   PLATFORM_COUNTRY
+   PLATFORM_REPRESENTATIVE_NAME   signataire côté prestataire
+   PLATFORM_REPRESENTATIVE_TITLE  ex. Gérant, Directeur général
+   PLATFORM_CONTACT_EMAIL         (repli : contactEmail des PlatformSetting)
+   PLATFORM_CONTACT_PHONE
+   PLATFORM_WEBSITE
+   CONTRACT_GOVERNING_LAW         (défaut : le droit français)
+   CONTRACT_JURISDICTION          clause de juridiction
+   CONTRACT_OTP_SECRET            clé HMAC des codes (repli : JWT_ACCESS_SECRET)
+   FRONTEND_URL                   déjà utilisé : sert à fabriquer le lien /contrat/<jeton>
+   (SMTP : mêmes variables que les autres e-mails de la plateforme)
+
+3) FONCTIONNEMENT
+   - Création d'association : nouvelle carte « Contrat & Tarification » (Achat / Location, montant, devise,
+     périodicité, durée, reconduction, préavis, maintenance, acompte, commission, pénalités, clauses
+     particulières) + bouton « Aperçu du contrat ».
+   - Après déploiement : UN SEUL e-mail au gérant = identifiant + lien pour définir son mot de passe
+     (valable 7 jours) + lien de connexion + lien personnel du contrat + PDF en pièce jointe.
+     (Le mot de passe n'est jamais envoyé en clair.)
+   - Le gérant ouvre /contrat/<jeton>, lit, clique « Signer le contrat », reçoit un code à 4 chiffres par e-mail
+     (15 min, 5 essais, 60 s entre deux envois), saisit nom complet + code → contrat signé,
+     PDF avec certificat de signature envoyé au signataire et au prestataire, alerte aux SYSTEM_ADMIN.
+   - Fiche association (SYSTEM_ADMIN) : carte « Contrat » (statut, preuves, PDF, renvoyer le lien, annuler,
+     créer un contrat pour une association déjà existante).
+
+4) FICHIERS À SUPPRIMER (restes de livraisons précédentes, si pas déjà fait)
+   web/locales/es.json, web/locales/ar.json, « web/app/manifest.ts  ts » (nom avec double espace)
+
+5) TESTS
+   backend/src/modules/contracts/contracts.spec.ts : 33 tests (montants en lettres, validation, texte figé,
+   signature/code/verrouillage). NB : ton package.json a le script "test": "jest" mais ni jest ni ts-jest
+   ne sont installés / configurés ; pour lancer ce spec : npm i -D jest ts-jest @types/jest + config ts-jest.
+
+⚠ Le modèle de contrat est un document type complet mais ne remplace pas un conseil juridique : fais-le relire
+  par un juriste (droit applicable, juridiction, taux de pénalités, mentions légales du prestataire).
