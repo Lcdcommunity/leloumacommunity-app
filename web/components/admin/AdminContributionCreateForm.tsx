@@ -1,6 +1,8 @@
 // v3.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 'use client';
 // web/components/admin/AdminContributionCreateForm.tsx
 //
@@ -15,6 +17,7 @@
 // renvoyé par searchTargetMembersAdmin) — empêche de sélectionner ce motif
 // pour un membre déjà couvert, en plus du blocage serveur.
 
+import { appLocale } from '../../lib/languages';
 import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/api-client';
 
@@ -188,7 +191,7 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
   const isCardAmountTooLow = isMembershipCard && cardPrice > 0 && amountNum > 0 && amountNum < cardPrice;
   const cardBlocked = !!member?.hasValidMembershipCard;
   const cardExpiryLabel = member?.membershipCardExpiresAt
-    ? new Date(member.membershipCardExpiresAt).toLocaleDateString('fr-FR')
+    ? new Date(member.membershipCardExpiresAt).toLocaleDateString(appLocale())
     : null;
 
   const years = Array.from({ length: 5 }, (_, i) => now.getFullYear() - 2 + i);
@@ -542,11 +545,11 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
             </div>
             {isCardPriceLocked && !cardBlocked && (
               <span style={{ fontSize: '0.65rem', color: 'var(--fg-059669, #059669)' }}>
-                Prix fixé par l&apos;administrateur : {cardPrice.toLocaleString('fr-FR')} {currency}
+                Prix fixé par l&apos;administrateur : {cardPrice.toLocaleString(appLocale())} {currency}
               </span>
             )}
             {isCardAmountTooLow && (
-              <span className="acf-warning">Le montant minimum pour la carte membre est {cardPrice.toLocaleString('fr-FR')} {currency}.</span>
+              <span className="acf-warning">Le montant minimum pour la carte membre est {cardPrice.toLocaleString(appLocale())} {currency}.</span>
             )}
           </div>
 

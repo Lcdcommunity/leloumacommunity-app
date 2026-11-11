@@ -1,10 +1,13 @@
 //web/components/layout/Topbar.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
 'use client';
 
+import { appLocale } from '../../lib/languages';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
@@ -477,7 +480,7 @@ export function Topbar({ title }: { title: string }) {
           <div className="mtb-context">
             <div className="mtb-greeting">Bonjour, <strong>{firstName}</strong> 👋</div>
             <div className="mtb-date-chip">
-              {new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}
+              {new Date().toLocaleDateString(appLocale(), { weekday: 'short', day: 'numeric', month: 'short' })}
             </div>
           </div>
         )}

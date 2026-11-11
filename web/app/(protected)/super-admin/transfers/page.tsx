@@ -1,10 +1,13 @@
 // web/app/(protected)/super-admin/transfers/page.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
 'use client';
 
+import { appLocale } from '../../../../lib/languages';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, type SuperAdminTransferItem } from '@/lib/api-client';
@@ -27,13 +30,13 @@ const STATUS_OPTIONS: { value: string; label: string }[] = [
 const DELETE_KEYWORD = 'SUPPRIMER';
 
 const fmt = (n: number, c: string) =>
-  new Intl.NumberFormat('fr-FR', {
+  new Intl.NumberFormat(appLocale(), {
     style: 'currency', currency: c,
     minimumFractionDigits: 0, maximumFractionDigits: 2,
   }).format(n);
 
 const fmtDateTime = (iso: string) =>
-  new Date(iso).toLocaleDateString('fr-FR', {
+  new Date(iso).toLocaleDateString(appLocale(), {
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
   });
 

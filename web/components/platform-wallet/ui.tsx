@@ -1,5 +1,7 @@
 // web/components/platform-wallet/ui.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -9,6 +11,7 @@
 //
 'use client';
 
+import { appLocale } from '../../lib/languages';
 import type { CSSProperties, ReactNode } from 'react';
 import { formatCurrency } from '../../lib/format';
 import type { TransferStatus } from '../../lib/platform-wallet-api';
@@ -25,7 +28,7 @@ export const CUR_FLAG: Record<string, string> = { EUR: '🇪🇺', USD: '🇺�
 export const money = (amount: string | number, currency: string) => formatCurrency(Number(amount), currency);
 
 export const dateFr = (iso?: string | null) =>
-  iso ? new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+  iso ? new Date(iso).toLocaleString(appLocale(), { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
 
 export const card: CSSProperties = {
   background: 'var(--bg-ffffff, #fff)',

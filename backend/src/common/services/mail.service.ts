@@ -1,5 +1,13 @@
 // backend/src/common/services/mail.service.ts
 //
+// v1.3 — 🌍 LANGUES : sendEventInvitation() et sendEventNotice() acceptent un
+//   paramètre facultatif `language` (fr · en · pt · ff — UserPreference.language
+//   du destinataire) et écrivent objet, texte, date et fuseau dans cette langue
+//   (textes : common/i18n/event-mail-texts.ts). Sans `language` ou langue
+//   inconnue : français, rendu strictement identique à v1.2 — sauf l'article
+//   des rappels (« la assemblée générale » → « l'assemblée générale »).
+//   Les autres emails (invitation d'admin, bienvenue super-admin) sont inchangés.
+//
 // v1.2 — 🆕 sendEventInvitation() joint désormais un fichier calendrier (.ics,
 //   paramètre optionnel `icsContent`, heures en UTC → converties par l'agenda du
 //   membre dans son fuseau). Nouvelle méthode sendEventNotice() : emails
@@ -20,6 +28,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { DEFAULT_TIMEZONE, formatDateTimeInZone } from '../utils/timezone.util';
+import { eventMailTexts, intlLocaleFor, normalizeMailLang, type EventTypeKey } from '../i18n/event-mail-texts';
 
 type SendAdminInvitationParams = {
   to: string;
@@ -59,6 +68,7 @@ type SendEventInvitationParams = {
   logoUrl?: string | null;
   associationDomain?: string | null;
   icsContent?: string | null; // fichier calendrier (.ics) joint à l'email
+  language?: string | null; // 🌍 langue du destinataire (fr · en · pt · ff) ; défaut fr
 };
 
 // 🆕 email « événement modifié » / « rappel »
@@ -80,6 +90,7 @@ type SendEventNoticeParams = {
   logoUrl?: string | null;
   associationDomain?: string | null;
   icsContent?: string | null;
+  language?: string | null; // 🌍 langue du destinataire (fr · en · pt · ff) ; défaut fr
 };
 
 const escapeHtml = (value: string): string =>
@@ -152,8 +163,15 @@ export class MailService {
 
   // 🔥 CORRIGÉ : formatage de date/heure en français DANS LE FUSEAU DU DESTINATAIRE
   // (et non celui du serveur), avec rappel du fuseau dans le libellé.
-  private formatEventDateTime(date: Date | string, timeZone?: string | null): string {
-    return formatDateTimeInZone(date, timeZone || DEFAULT_TIMEZONE, { withZoneLabel: true });
+  private formatEventDateTime(date: Date | string, timeZone?: string | null, language?: string | null): string {
+    const lang = normalizeMailLang(language);
+    const T = eventMailTexts(lang);
+    return formatDateTimeInZone(date, timeZone || DEFAULT_TIMEZONE, {
+      withZoneLabel: true,
+      locale: intlLocaleFor(lang),
+      joiner: T.dateJoiner,
+      zoneLabel: T.zoneLabel,
+    });
   }
 
   // 🔥 AJOUT : construit la formule d'introduction avec le bon article selon
@@ -161,55 +179,46 @@ export class MailService {
   // collecte de fonds", "à un événement"). Le titre n'est ajouté entre
   // guillemets que s'il apporte une information en plus du type — sinon
   // "vous convie à une réunion : « Réunion »" sonnerait redondant.
-  private buildEventIntroPhrase(eventType: string, eventTitle: string): string {
-    const TYPE_BASE_LABEL: Record<string, string> = {
-      GENERAL_ASSEMBLY: 'assemblée générale',
-      ANTENNA_MEETING: 'réunion',
-      FUNDRAISER: 'collecte de fonds',
-      OTHER: 'événement',
-    };
-    const TYPE_ARTICLE: Record<string, string> = {
-      GENERAL_ASSEMBLY: 'à une',
-      ANTENNA_MEETING: 'à une',
-      FUNDRAISER: 'à une',
-      OTHER: 'à un',
-    };
-
-    const baseLabel = TYPE_BASE_LABEL[eventType] || 'événement';
-    const article = TYPE_ARTICLE[eventType] || 'à un';
+  private buildEventIntroPhrase(eventType: string, eventTitle: string, language?: string | null): string {
+    const T = eventMailTexts(language);
+    const key: EventTypeKey = (eventType in T.typeLabel ? eventType : 'OTHER') as EventTypeKey;
+    const baseLabel = T.typeLabel[key];
+    const article = T.typeArticle[key];
     const normalizedTitle = eventTitle.trim().toLowerCase();
 
     if (normalizedTitle === baseLabel.toLowerCase()) {
       return `${article} ${baseLabel}`;
     }
-    return `${article} ${baseLabel} : « ${eventTitle} »`;
+    return `${article} ${baseLabel}${T.colon} ${T.quotes[0]}${eventTitle}${T.quotes[1]}`;
   }
 
   // 🔥 AJOUT : rendu de l'ordre du jour. Si le texte saisi contient plusieurs
   // lignes (un sujet par ligne dans le formulaire), chacune devient un point
   // de liste distinct — sans ça, le HTML écrase les retours à la ligne et
   // colle tous les sujets ensemble dans un même paragraphe.
-  private formatAgendaHtml(description?: string | null): string {
+  private formatAgendaHtml(description?: string | null, language?: string | null): string {
+    const { agenda: label, colon } = eventMailTexts(language);
     if (!description || !description.trim()) return '';
     const lines = description.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
     if (lines.length <= 1) {
-      return `<p style="margin:0 0 14px 0;"><strong>Ordre du jour :</strong> ${description.trim()}</p>`;
+      return `<p style="margin:0 0 14px 0;"><strong>${label}${colon}</strong> ${description.trim()}</p>`;
     }
 
     const items = lines.map(l => `<li style="margin-bottom:4px;">${l}</li>`).join('');
-    return `<p style="margin:0 0 8px 0;"><strong>Ordre du jour :</strong></p><ul style="margin:0 0 14px 0;padding-left:20px;">${items}</ul>`;
+    return `<p style="margin:0 0 8px 0;"><strong>${label}${colon}</strong></p><ul style="margin:0 0 14px 0;padding-left:20px;">${items}</ul>`;
   }
 
-  private formatAgendaText(description?: string | null): string {
+  private formatAgendaText(description?: string | null, language?: string | null): string {
+    const { agenda: label, colon } = eventMailTexts(language);
     if (!description || !description.trim()) return '';
     const lines = description.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
     if (lines.length <= 1) {
-      return `Ordre du jour : ${description.trim()}`;
+      return `${label}${colon} ${description.trim()}`;
     }
 
-    return ['Ordre du jour :', ...lines.map(l => `- ${l}`)].join('\n');
+    return [`${label}${colon}`, ...lines.map(l => `- ${l}`)].join('\n');
   }
 
   async sendAntennaAdminInvitation(
@@ -352,6 +361,7 @@ export class MailService {
   // 🔥 AJOUT : email de convocation/invitation à un événement.
   // 100% dynamique par association (nom, logo, domaine de connexion) pour
   // fonctionner correctement dans un contexte multi-tenant.
+  // 🌍 Rédigé dans la langue du destinataire (`language`, défaut fr).
   async sendEventInvitation(params: SendEventInvitationParams): Promise<void> {
     const transporter = this.getTransporter();
 
@@ -362,21 +372,22 @@ export class MailService {
       return;
     }
 
-    const subject = `Invitation : ${params.eventTitle}`;
-    const dateLabel = this.formatEventDateTime(params.startsAt, params.timeZone);
+    const T = eventMailTexts(params.language);
+    const subject = T.invitation.subject(params.eventTitle);
+    const dateLabel = this.formatEventDateTime(params.startsAt, params.timeZone, params.language);
     const loginUrl = this.getLoginUrl(params.associationDomain);
-    const introPhrase = this.buildEventIntroPhrase(params.eventType, params.eventTitle);
+    const introPhrase = this.buildEventIntroPhrase(params.eventType, params.eventTitle, params.language);
 
     const modalityHtml = params.isOnline
-      ? `en ligne${params.meetingLink ? ` (<a href="${params.meetingLink}" style="color:#1D4ED8;">${params.meetingLink}</a>)` : ''}`
-      : `en présentiel${params.locationText ? ` (${params.locationText})` : ''}`;
+      ? `${T.online}${params.meetingLink ? ` (<a href="${params.meetingLink}" style="color:#1D4ED8;">${params.meetingLink}</a>)` : ''}`
+      : `${T.inPerson}${params.locationText ? ` (${params.locationText})` : ''}`;
 
     const modalityText = params.isOnline
-      ? `en ligne${params.meetingLink ? ` (${params.meetingLink})` : ''}`
-      : `en présentiel${params.locationText ? ` (${params.locationText})` : ''}`;
+      ? `${T.online}${params.meetingLink ? ` (${params.meetingLink})` : ''}`
+      : `${T.inPerson}${params.locationText ? ` (${params.locationText})` : ''}`;
 
-    const agendaHtml = this.formatAgendaHtml(params.eventDescription);
-    const agendaText = this.formatAgendaText(params.eventDescription);
+    const agendaHtml = this.formatAgendaHtml(params.eventDescription, params.language);
+    const agendaText = this.formatAgendaText(params.eventDescription, params.language);
 
     const logoHtml = params.logoUrl
       ? `<div style="text-align:center; margin-bottom: 24px;">
@@ -384,49 +395,57 @@ export class MailService {
          </div>`
       : '';
 
+    const fullName = `${params.firstName} ${params.lastName}`;
+    const introHtml = T.invitation.intro(
+      `<strong>${params.associationName}</strong>`,
+      introPhrase,
+      modalityHtml,
+      `<strong>${dateLabel}</strong>`,
+    );
+
     const html = `
       <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#ffffff;color:#111827; border: 1px solid #E5E7EB; border-radius: 12px;">
         ${logoHtml}
-        <h2 style="margin:0 0 16px 0;color:#1D4ED8;">Bonjour ${params.firstName} ${params.lastName},</h2>
+        <h2 style="margin:0 0 16px 0;color:#1D4ED8;">${T.hello(fullName)}</h2>
         <p style="margin:0 0 14px 0;">
-          Le bureau de la coordination de <strong>${params.associationName}</strong> a le plaisir de vous convier ${introPhrase}, ${modalityHtml}, le <strong>${dateLabel}</strong>.
+          ${introHtml}
         </p>
         ${agendaHtml}
         <p style="margin:0 0 14px 0;">
-          Votre présence compte plus que vous ne l'imaginez. C'est ensemble, autour d'échanges comme celui-ci, que nous faisons avancer les projets qui nous tiennent à cœur et que notre communauté continue de grandir.
+          ${T.invitation.p1}
         </p>
-        <p style="margin:0 0 14px 0;">Compte tenu de l'importance de l'ordre du jour, votre participation est vivement souhaitée.</p>
-        <p style="margin:0 0 20px 0;">Nous vous remercions du fond du cœur pour tout le sacrifice et le dévouement que vous accordez, jour après jour, à notre communauté.</p>
+        <p style="margin:0 0 14px 0;">${T.invitation.p2}</p>
+        <p style="margin:0 0 20px 0;">${T.invitation.p3}</p>
         <p style="margin:0 0 8px 0;font-size:14px;color:#4B5563;">
-          Veuillez confirmer votre participation en vous connectant à votre espace membre (onglet « Événements »).
+          ${T.invitation.confirmNote}
         </p>
         <p style="margin:8px 0 20px 0;">
           <a href="${loginUrl}" style="display:inline-block;background:#1D4ED8;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px; font-weight: bold;">
-            Confirmer ma participation
+            ${T.invitation.button}
           </a>
         </p>
-        <p style="margin:0;">Bien cordialement,<br/>Le bureau de la coordination de ${params.associationName}</p>
+        <p style="margin:0;">${T.signOff}<br/>${T.boardOf(params.associationName)}</p>
       </div>
     `;
 
     const text = [
-      `Bonjour ${params.firstName} ${params.lastName},`,
+      T.hello(fullName),
       '',
-      `Le bureau de la coordination de ${params.associationName} a le plaisir de vous convier ${introPhrase}, ${modalityText}, le ${dateLabel}.`,
+      T.invitation.intro(params.associationName, introPhrase, modalityText, dateLabel),
       '',
       agendaText,
       '',
-      "Votre présence compte plus que vous ne l'imaginez. C'est ensemble, autour d'échanges comme celui-ci, que nous faisons avancer les projets qui nous tiennent à cœur et que notre communauté continue de grandir.",
+      T.invitation.p1,
       '',
-      "Compte tenu de l'importance de l'ordre du jour, votre participation est vivement souhaitée.",
-      'Nous vous remercions du fond du cœur pour tout le sacrifice et le dévouement que vous accordez, jour après jour, à notre communauté.',
+      T.invitation.p2,
+      T.invitation.p3,
       '',
-      'Veuillez confirmer votre participation en vous connectant à votre espace membre (onglet « Événements »).',
+      T.invitation.confirmNote,
       '',
-      `Confirmer ma participation : ${loginUrl}`,
+      `${T.invitation.button}${T.colon} ${loginUrl}`,
       '',
-      'Bien cordialement,',
-      `Le bureau de la coordination de ${params.associationName}`,
+      T.signOff,
+      T.boardOf(params.associationName),
     ]
       .filter(Boolean)
       .join('\n');
@@ -443,20 +462,10 @@ export class MailService {
     });
   }
 
-  // 🆕 Libellé du type d'événement (« réunion », « assemblée générale »…).
-  private eventTypeLabel(eventType: string): string {
-    const labels: Record<string, string> = {
-      GENERAL_ASSEMBLY: 'assemblée générale',
-      ANTENNA_MEETING: 'réunion',
-      FUNDRAISER: 'collecte de fonds',
-      OTHER: 'événement',
-    };
-    return labels[eventType] || 'événement';
-  }
-
   // 🆕 Email « événement modifié » (horaire / lieu) ou « rappel » (24 h, 1 h avant).
   // Heures affichées dans le fuseau du destinataire ; .ics joint pour mettre
   // son agenda à jour (même UID que la convocation, SEQUENCE croissante).
+  // 🌍 Rédigé dans la langue du destinataire (`language`, défaut fr).
   async sendEventNotice(params: SendEventNoticeParams): Promise<void> {
     const transporter = this.getTransporter();
 
@@ -467,44 +476,45 @@ export class MailService {
       return;
     }
 
+    const lang = normalizeMailLang(params.language);
+    const T = eventMailTexts(lang);
     const tz = params.timeZone || DEFAULT_TIMEZONE;
-    const dateLabel = this.formatEventDateTime(params.startsAt, tz);
+    const dateLabel = this.formatEventDateTime(params.startsAt, tz, lang);
     const previousLabel = params.previousStartsAt
-      ? this.formatEventDateTime(params.previousStartsAt, tz)
+      ? this.formatEventDateTime(params.previousStartsAt, tz, lang)
       : null;
-    const typeLabel = this.eventTypeLabel(params.eventType);
+    const typeKey: EventTypeKey = (params.eventType in T.typeDef ? params.eventType : 'OTHER') as EventTypeKey;
+    const typeLabel = T.typeDef[typeKey];
     const loginUrl = this.getLoginUrl(params.associationDomain);
 
-    const safeTitle = escapeHtml(params.eventTitle);
     const safeAssociation = escapeHtml(params.associationName);
-    const fullName = escapeHtml(`${params.firstName} ${params.lastName}`.trim());
+    const fullName = `${params.firstName} ${params.lastName}`.trim();
 
     const subject =
       params.kind === 'reminder'
-        ? `Rappel ${params.reminderLabel ?? ''} : ${params.eventTitle}`.replace(/\s+:/, ' :')
-        : `Mise à jour : ${params.eventTitle}`;
+        ? T.notice
+            .subjectReminder(params.reminderLabel ?? '', params.eventTitle)
+            .replace(/\s+:/, lang === 'fr' ? ' :' : ':')
+        : T.notice.subjectUpdate(params.eventTitle);
 
     const intro =
       params.kind === 'reminder'
-        ? `Nous vous rappelons que la ${typeLabel} « ${params.eventTitle} » de ${params.associationName} a lieu ${params.reminderLabel ?? 'bientôt'}.`
-        : `Le bureau de la coordination de ${params.associationName} vous informe d'une modification concernant la ${typeLabel} « ${params.eventTitle} ».`;
+        ? T.notice.introReminder(typeLabel, params.eventTitle, params.associationName, params.reminderLabel ?? T.notice.soon)
+        : T.notice.introUpdate(params.associationName, typeLabel, params.eventTitle);
 
     const placeLine = params.isOnline
-      ? `En ligne${params.meetingLink ? ` : ${params.meetingLink}` : ''}`
-      : `En présentiel${params.locationText ? ` : ${params.locationText}` : ''}`;
+      ? T.notice.onlineLine(params.meetingLink)
+      : T.notice.inPersonLine(params.locationText);
 
-    const previousHtml =
-      params.kind === 'update' && previousLabel && previousLabel !== dateLabel
-        ? `<p style="margin:0 0 6px 0;font-size:13px;color:#6B7280;">Ancien horaire : <s>${escapeHtml(previousLabel)}</s></p>`
-        : '';
-    const previousText =
-      params.kind === 'update' && previousLabel && previousLabel !== dateLabel
-        ? `Ancien horaire : ${previousLabel}`
-        : '';
+    const showPrevious = params.kind === 'update' && previousLabel && previousLabel !== dateLabel;
+    const previousHtml = showPrevious
+      ? `<p style="margin:0 0 6px 0;font-size:13px;color:#6B7280;">${T.notice.previous}${T.colon} <s>${escapeHtml(previousLabel as string)}</s></p>`
+      : '';
+    const previousText = showPrevious ? `${T.notice.previous}${T.colon} ${previousLabel}` : '';
 
     const placeHtml =
       params.isOnline && params.meetingLink
-        ? `En ligne : <a href="${escapeHtml(params.meetingLink)}" style="color:#1D4ED8;">${escapeHtml(params.meetingLink)}</a>`
+        ? `${escapeHtml(T.notice.onlineLine(null))}${T.colon} <a href="${escapeHtml(params.meetingLink)}" style="color:#1D4ED8;">${escapeHtml(params.meetingLink)}</a>`
         : escapeHtml(placeLine);
 
     const logoHtml = params.logoUrl
@@ -513,46 +523,46 @@ export class MailService {
          </div>`
       : '';
 
-    const heading = params.kind === 'reminder' ? '⏰ Rappel' : '🔔 Événement modifié';
+    const heading = params.kind === 'reminder' ? T.notice.headingReminder : T.notice.headingUpdate;
 
     const html = `
       <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#ffffff;color:#111827; border: 1px solid #E5E7EB; border-radius: 12px;">
         ${logoHtml}
-        <h2 style="margin:0 0 16px 0;color:#1D4ED8;">Bonjour ${fullName},</h2>
+        <h2 style="margin:0 0 16px 0;color:#1D4ED8;">${escapeHtml(T.hello(fullName))}</h2>
         <p style="margin:0 0 6px 0;font-size:13px;font-weight:bold;color:#1D4ED8;">${heading}</p>
         <p style="margin:0 0 14px 0;">${escapeHtml(intro)}</p>
         <div style="margin:0 0 18px 0;padding:14px 16px;background:#F3F4F6;border-radius:10px;">
           ${previousHtml}
-          <p style="margin:0 0 6px 0;"><strong>Date :</strong> ${escapeHtml(dateLabel)}</p>
-          <p style="margin:0;"><strong>Lieu :</strong> ${placeHtml}</p>
+          <p style="margin:0 0 6px 0;"><strong>${T.notice.date}${T.colon}</strong> ${escapeHtml(dateLabel)}</p>
+          <p style="margin:0;"><strong>${T.notice.place}${T.colon}</strong> ${placeHtml}</p>
         </div>
         <p style="margin:0 0 8px 0;font-size:14px;color:#4B5563;">
-          Un fichier calendrier est joint à cet email : ouvrez-le pour ajouter ou mettre à jour l'événement dans votre agenda, à votre heure locale.
+          ${T.notice.calendarNote}
         </p>
         <p style="margin:8px 0 20px 0;">
           <a href="${escapeHtml(loginUrl)}" style="display:inline-block;background:#1D4ED8;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px; font-weight: bold;">
-            Voir l'événement
+            ${T.notice.button}
           </a>
         </p>
-        <p style="margin:0;">Bien cordialement,<br/>Le bureau de la coordination de ${safeAssociation}</p>
+        <p style="margin:0;">${T.signOff}<br/>${T.boardOf(safeAssociation)}</p>
       </div>
     `;
 
     const text = [
-      `Bonjour ${params.firstName} ${params.lastName},`,
+      T.hello(fullName),
       '',
       intro,
       '',
       previousText,
-      `Date : ${dateLabel}`,
-      `Lieu : ${placeLine}`,
+      `${T.notice.date}${T.colon} ${dateLabel}`,
+      `${T.notice.place}${T.colon} ${placeLine}`,
       '',
-      "Un fichier calendrier est joint à cet email : ouvrez-le pour ajouter ou mettre à jour l'événement dans votre agenda, à votre heure locale.",
+      T.notice.calendarNote,
       '',
-      `Voir l'événement : ${loginUrl}`,
+      `${T.notice.button}${T.colon} ${loginUrl}`,
       '',
-      'Bien cordialement,',
-      `Le bureau de la coordination de ${params.associationName}`,
+      T.signOff,
+      T.boardOf(params.associationName),
     ]
       .filter((line, i, arr) => line !== '' || arr[i - 1] !== '')
       .join('\n');

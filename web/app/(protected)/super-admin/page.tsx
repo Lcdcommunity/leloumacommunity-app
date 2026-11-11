@@ -1,5 +1,7 @@
 /////// web/app/(protected)/super-admin/page.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v2.4 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -33,6 +35,7 @@
 //    vert, inchangée). "Cotisations récentes" non modifié.
 'use client';
 
+import { appLocale } from '../../../lib/languages';
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '../../../components/layout/AppShell';
@@ -201,7 +204,7 @@ function timeAgo(dateStr: string) {
   if (days === 0) return "Aujourd'hui";
   if (days === 1) return "Hier";
   if (days < 7) return `Il y a ${days} jours`;
-  return new Date(dateStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  return new Date(dateStr).toLocaleDateString(appLocale(), { day: 'numeric', month: 'short' });
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -948,7 +951,7 @@ export default function SuperAdminDashboardPage() {
             </div>
             <div className="sa-chip">
               <div className="sa-chip-dot" />
-              {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+              {new Date().toLocaleDateString(appLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
             </div>
           </div>
 

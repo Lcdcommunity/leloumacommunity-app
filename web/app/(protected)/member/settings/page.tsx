@@ -1,5 +1,8 @@
 // web/app/(protected)/member/settings/page.tsx
 //
+// v1.4 — 🌍 LANGUES : sélecteur fr · en · pt · ff (espagnol et arabe retirés, plus de RTL) ;
+//   le choix s'applique via changeAppLanguage() à toute l'application.
+//
 // v1.3 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -22,6 +25,8 @@ import { AppShell } from '../../../../components/layout/AppShell';
 import { api } from '../../../../lib/api-client';
 import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
+import { changeAppLanguage } from '../../../../lib/i18n';
+import { LANGUAGES } from '../../../../lib/languages';
 import { usePushNotifications } from '../../../../hooks/usePushNotifications';
 import { PushTestButton } from '../../../../components/settings/PushTestButton';
 
@@ -101,7 +106,7 @@ export default function MemberSettingsPage() {
   const { t, i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const isRTL = i18n.language === 'ar';
+  const isRTL = false; // 🌍 RTL retiré avec l'arabe (langues : fr · en · pt · ff)
 
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [smsNotifications, setSmsNotifications] = useState(false);
@@ -446,16 +451,15 @@ export default function MemberSettingsPage() {
                         <label className="ms-label">{t('settings.interfaceLanguage', 'Langue de l\'interface')}</label>
                         <div className="ms-select-wrap">
                           <select
-                            className="ms-select"
+                            translate="no" className="ms-select"
                             value={i18n.language}
-                            onChange={(e: ChangeEvent<HTMLSelectElement>) => i18n.changeLanguage(e.target.value)}
+                            onChange={(e: ChangeEvent<HTMLSelectElement>) => { void changeAppLanguage(e.target.value, { byUser: true }); }}
                           >
-                            <option value="fr">Fran&ccedil;ais</option>
-                            <option value="en">English</option>
-                            <option value="es">Espa&ntilde;ol</option>
-                            <option value="pt">Portugu&ecirc;s</option>
-                            <option value="ff">Peulh (Pulaar)</option>
-                            <option value="ar">&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577; (Arabe)</option>
+                            {LANGUAGES.map((l) => (
+
+                              <option key={l.code} value={l.code}>{l.label}</option>
+
+                            ))}
                           </select>
                           <span className="ms-select-chevron">
                             <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">

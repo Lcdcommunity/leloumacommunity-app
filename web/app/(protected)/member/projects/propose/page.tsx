@@ -1,5 +1,7 @@
 // web/app/(protected)/member/projects/propose/page.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -12,6 +14,7 @@
 //
 'use client';
 
+import { appLocale } from '../../../../../lib/languages';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { AppShell } from '../../../../../components/layout/AppShell';
 import { api } from '../../../../../lib/api-client';
@@ -56,7 +59,7 @@ const STATUS_META: Record<string, { label: string; color: string; bg: string; bo
 
 function fmt(d?: string | Date) {
   if (!d) return '—';
-  return new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+  return new Date(d).toLocaleDateString(appLocale(), { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 // ── Styles globaux partagés avec le formulaire admin ─────────────────────────
@@ -769,7 +772,7 @@ export default function MemberProjectProposePage() {
                           <div>
                             <div style={{ fontSize: '.65rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--fg-6b7280, #6B7280)', marginBottom: '.3rem' }}>Budget estimé</div>
                             <div style={{ fontFamily: "'DM Mono',monospace", fontSize: '1.05rem', fontWeight: 700, color: isDraft ? 'var(--fg-6b7280, #6B7280)' : 'var(--fg-2563eb, #2563EB)', background: 'var(--bg-ffffff, white)', display: 'inline-block', padding: '.2rem .5rem', borderRadius: 6, border: `1px solid ${isDraft ? 'var(--bd-e5e7eb, #E5E7EB)' : 'var(--bd-e0e7ff, #E0E7FF)'}` }}>
-                              {item.expectedBudget != null ? `${Number(item.expectedBudget).toLocaleString('fr-FR')} ${item.currency ?? ''}` : 'Non défini'}
+                              {item.expectedBudget != null ? `${Number(item.expectedBudget).toLocaleString(appLocale())} ${item.currency ?? ''}` : 'Non défini'}
                             </div>
                           </div>
                           {canEdit && (
@@ -842,7 +845,7 @@ export default function MemberProjectProposePage() {
                 <div className="pp-detail-block" style={{ flex: 1 }}>
                   <div className="pp-detail-lbl">Budget demandé</div>
                   <div style={{ fontFamily: "'DM Mono',monospace", fontSize: '1.2rem', fontWeight: 700, color: 'var(--fg-2563eb, #2563EB)' }}>
-                    {selectedProposal.expectedBudget != null ? `${Number(selectedProposal.expectedBudget).toLocaleString('fr-FR')} ${selectedProposal.currency ?? ''}` : 'Non défini'}
+                    {selectedProposal.expectedBudget != null ? `${Number(selectedProposal.expectedBudget).toLocaleString(appLocale())} ${selectedProposal.currency ?? ''}` : 'Non défini'}
                   </div>
                 </div>
                 <div className="pp-detail-block" style={{ flex: 1 }}>

@@ -1,10 +1,13 @@
 // web/app/(protected)/admin/transfers/page.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
 'use client';
 
+import { appLocale } from '../../../../lib/languages';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api, type MyTransferAntenna } from '@/lib/api-client';
@@ -33,7 +36,7 @@ const STATUS: Record<string, { label: string; color: string; bg: string; border:
 };
 
 const fmt = (n: number, c: string) =>
-  new Intl.NumberFormat('fr-FR', {
+  new Intl.NumberFormat(appLocale(), {
     style: 'currency', currency: c,
     minimumFractionDigits: 0, maximumFractionDigits: 2,
   }).format(n);
@@ -161,7 +164,7 @@ function TransferDetailModal({
             </div>
           )}
           <p style={{ fontSize: '.75rem', color: 'var(--fg-94a3b8, #94A3B8)', margin: '0 0 1.25rem' }}>
-            Créé le {new Date(transfer.createdAt).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })}
+            Créé le {new Date(transfer.createdAt).toLocaleDateString(appLocale(), { day: '2-digit', month: 'long', year: 'numeric' })}
           </p>
 
           {error && (
@@ -577,7 +580,7 @@ export default function TransfersPage() {
                           </p>
                         )}
                         <p style={{ fontSize: '.7rem', color: '#CBD5E1', margin: '4px 0 0' }}>
-                          {new Date(t.createdAt).toLocaleDateString('fr-FR', {
+                          {new Date(t.createdAt).toLocaleDateString(appLocale(), {
                             day: '2-digit', month: 'short', year: 'numeric',
                           })}
                         </p>

@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/page.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v3.6 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -52,6 +54,7 @@
 
 'use client';
 
+import { appLocale } from '../../../lib/languages';
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '../../../components/layout/AppShell';
@@ -175,7 +178,7 @@ function timeAgo(dateStr: string) {
   if (days === 0) return "Aujourd'hui";
   if (days === 1) return "Hier";
   if (days < 7) return `Il y a ${days} jours`;
-  return new Date(dateStr).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  return new Date(dateStr).toLocaleDateString(appLocale(), { day: "numeric", month: "short" });
 }
 
 // 🔥 AJOUT : même mapping motif que côté membre (getPurposeConfig), pour la
@@ -327,7 +330,7 @@ function AccountDetailModal({ user, onClose }: { user: PendingAccount; onClose: 
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.75rem', borderBottom: '1px solid var(--bd-f3f4f6, #F3F4F6)' }}>
             <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase' }}>Date d&apos;inscription</span>
-            <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--fg-374151, #374151)' }}>{new Date(user.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--fg-374151, #374151)' }}>{new Date(user.createdAt).toLocaleDateString(appLocale(), { day: 'numeric', month: 'long', year: 'numeric' })}</span>
           </div>
         </div>
       </div>
@@ -988,7 +991,7 @@ export default function AntennaAdminDashboard() {
               <h1 className="ad-page-title">Tableau de bord · <span>{data.antennaName}</span></h1>
             </div>
             <div className="ad-date">
-              {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+              {new Date().toLocaleDateString(appLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
             </div>
           </div>
 

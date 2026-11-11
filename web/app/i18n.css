@@ -1,0 +1,7 @@
+/* web/app/i18n.css — v1.0 🆕 : masque brièvement la page tant que la langue choisie n'est pas
+   appliquée (évite l'éclair de français pour un membre anglophone / lusophone / pulaarophone).
+   L'attribut est posé par le script de app/layout.tsx uniquement si la langue mémorisée n'est
+   pas le français, et retiré par DomTranslator (ou au bout de 2 s au plus). */
+html[data-i18n-pending] body {
+  visibility: hidden;
+}

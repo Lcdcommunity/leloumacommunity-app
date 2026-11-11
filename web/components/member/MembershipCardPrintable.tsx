@@ -1,6 +1,8 @@
 // web/components/member/MembershipCardPrintable.tsx
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 'use client';
 
+import { appLocale } from '../../lib/languages';
 import { RefObject } from 'react';
 import QRCode from 'react-qr-code';
 import type { VirtualCardData } from '../../lib/api-client';
@@ -22,7 +24,7 @@ export function MembershipCardPrintable({ card, frontRef, backRef }: MembershipC
     : 'https://lelouma.com/verify-card/pending';
 
   const expiryFormatted = card.expiresAt
-    ? new Date(card.expiresAt).toLocaleDateString('fr-FR', { month: '2-digit', year: '2-digit' })
+    ? new Date(card.expiresAt).toLocaleDateString(appLocale(), { month: '2-digit', year: '2-digit' })
     : 'N/A';
 
   const birthYear = card.user.birthDate

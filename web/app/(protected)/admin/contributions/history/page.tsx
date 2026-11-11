@@ -1,11 +1,14 @@
 // web/app/(protected)/admin/contributions/history/page.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
 // v1.1 - Fix: nom du membre non tronqué (liste) + email non tronqué (modal détails)
 'use client';
 
+import { appLocale } from '../../../../../lib/languages';
 import { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '../../../../../components/layout/AppShell';
 import { api } from '../../../../../lib/api-client';
@@ -209,7 +212,7 @@ function ContributionDetailModal({
             <div className="ach-grid-2">
               <div className="ach-info-box ach-box-highlight">
                 <label>Montant</label>
-                <span className="ach-amt-big">{Number(c.amount).toLocaleString('fr-FR')} {c.currency || 'EUR'}</span>
+                <span className="ach-amt-big">{Number(c.amount).toLocaleString(appLocale())} {c.currency || 'EUR'}</span>
               </div>
               <div className="ach-info-box">
                 <label>Méthode de paiement</label>
@@ -656,7 +659,7 @@ export default function AdminContributionsHistoryPage() {
 
         <div className="ach-stats">
           {([
-            { label: 'Total reçu', value: `${total.toLocaleString('fr-FR')} ${mainCurrency}`, color: '#2563EB' },
+            { label: 'Total reçu', value: `${total.toLocaleString(appLocale())} ${mainCurrency}`, color: '#2563EB' },
             { label: 'Validées', value: validated, color: '#059669' },
             { label: 'En attente', value: pending, color: '#D97706' },
             { label: 'Rejetées', value: rejected, color: '#DC2626' },
@@ -721,7 +724,7 @@ export default function AdminContributionsHistoryPage() {
                   </div>
                 </div>
                 <div className="ach-card-right">
-                  <div className="ach-card-amount">{Number(c.amount).toLocaleString('fr-FR')} {c.currency || 'EUR'}</div>
+                  <div className="ach-card-amount">{Number(c.amount).toLocaleString(appLocale())} {c.currency || 'EUR'}</div>
                   <StatusBadge status={c.status} />
                 </div>
               </div>

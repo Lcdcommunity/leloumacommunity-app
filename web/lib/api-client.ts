@@ -1,5 +1,7 @@
 //web/lib/api-client.ts
 //
+// v1.4 — 🌍 LANGUES : type de `language` des préférences limité à fr / en / pt / ff (es et ar retirés).
+//
 // v1.3 — 🔒 TransferSenderInfo : champs facultatifs balance / pendingOut /
 //   availableBalance / balanceCheckEnabled (plafond de solde des virements).
 //
@@ -549,7 +551,7 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
     emailNotifications?: boolean;
     smsNotifications?: boolean;
     pushNotifications?: boolean;
-    language?: 'fr' | 'en' | 'es' | 'pt' | 'ar' | 'ff' | string;
+    language?: 'fr' | 'en' | 'pt' | 'ff' | string;
     theme?: 'light' | 'dark' | 'system' | string;
   }) => {
     const normalizedBody = {

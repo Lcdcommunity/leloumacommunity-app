@@ -1,5 +1,8 @@
 // web/app/(protected)/super-admin/settings/page.tsx
 //
+// v1.3 — 🌍 LANGUES : sélecteur fr · en · pt · ff (espagnol et arabe retirés, plus de RTL) ;
+//   le choix s'applique via changeAppLanguage() à toute l'application.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -43,6 +46,8 @@ import { formatDate } from '../../../../lib/format';
 import type { Association } from '../../../../types/association';
 import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
+import { changeAppLanguage } from '../../../../lib/i18n';
+import { LANGUAGES } from '../../../../lib/languages';
 import { usePushNotifications } from '../../../../hooks/usePushNotifications';
 import { PushTestButton } from '../../../../components/settings/PushTestButton';
 
@@ -140,7 +145,7 @@ export default function SuperAdminSettingsPage() {
   const { t, i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const isRTL = i18n.language === 'ar';
+  const isRTL = false; // 🌍 RTL retiré avec l'arabe (langues : fr · en · pt · ff)
 
   const [association, setAssociation] = useState<Association | null>(null);
 
@@ -797,16 +802,15 @@ export default function SuperAdminSettingsPage() {
                       <label className="ss-field-label">{t('settings.interfaceLanguage', "Langue de l'interface")}</label>
                       <div className="ss-select-wrap">
                         <select
-                          className="ss-select"
+                          translate="no" className="ss-select"
                           value={i18n.language}
-                          onChange={(e: ChangeEvent<HTMLSelectElement>) => i18n.changeLanguage(e.target.value)}
+                          onChange={(e: ChangeEvent<HTMLSelectElement>) => { void changeAppLanguage(e.target.value, { byUser: true }); }}
                         >
-                          <option value="fr">Fran&ccedil;ais</option>
-                          <option value="en">English</option>
-                          <option value="es">Espa&ntilde;ol</option>
-                          <option value="pt">Portugu&ecirc;s</option>
-                          <option value="ff">Peulh (Pulaar)</option>
-                          <option value="ar">&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577; (Arabe)</option>
+                          {LANGUAGES.map((l) => (
+
+                            <option key={l.code} value={l.code}>{l.label}</option>
+
+                          ))}
                         </select>
                         <span className="ss-select-chevron">
                           <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">

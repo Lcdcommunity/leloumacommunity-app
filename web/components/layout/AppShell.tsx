@@ -1,5 +1,8 @@
 //web/components/layout/AppShell.tsx
 //
+// v1.5 — 🌍 LANGUES : useLanguageSync() aligne la langue de l'interface et celle du compte
+//   (nouvel appareil → langue du compte ; choix local → compte mis à jour, emails inclus).
+//
 // v1.4 — 🔥 CORRIGÉ (thèmes) : useThemeSync() applique le thème enregistré sur le compte
 //   (Clair / Auto / Sombre) dès l'ouverture de l'appli, y compris sur un nouvel appareil.
 //
@@ -28,6 +31,7 @@ import { IdleLogoutGuard } from '../auth/IdleLogoutGuard';
 import { useTimezoneSync } from '../../hooks/useTimezoneSync';
 import { usePushAutoSync } from '../../hooks/usePushAutoSync';
 import { useThemeSync } from '../../hooks/useThemeSync';
+import { useLanguageSync } from '../../hooks/useLanguageSync';
 
 type AppShellProps = {
   title: string;
@@ -41,6 +45,7 @@ export function AppShell({
   useTimezoneSync();
   usePushAutoSync();
   useThemeSync();
+  useLanguageSync();
 
   return (
     <>

@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/transfers/new/page.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -10,6 +12,7 @@
 //
 'use client';
 
+import { appLocale } from '../../../../../lib/languages';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, type MyTransferAntenna, type TransferSenderInfo } from '@/lib/api-client';
@@ -238,9 +241,9 @@ export default function NewTransferPage() {
                 <p style={{ margin: '6px 0 0', fontSize: '.75rem', fontWeight: 600,
                             color: overBalance ? 'var(--fg-dc2626, #DC2626)' : 'var(--fg-64748b, #64748B)' }}>
                   {overBalance ? 'Dépasse le solde disponible : ' : 'Solde disponible : '}
-                  {available.toLocaleString('fr-FR')} {SYM[sender.defaultCurrency] ?? sender.defaultCurrency}
+                  {available.toLocaleString(appLocale())} {SYM[sender.defaultCurrency] ?? sender.defaultCurrency}
                   {!!senderInfo?.pendingOut && senderInfo.pendingOut > 0
-                    ? ` (dont ${senderInfo.pendingOut.toLocaleString('fr-FR')} déjà en attente)`
+                    ? ` (dont ${senderInfo.pendingOut.toLocaleString(appLocale())} déjà en attente)`
                     : ''}
                 </p>
               )}
@@ -332,11 +335,11 @@ export default function NewTransferPage() {
               <p style={{ margin: 0, fontSize: '.875rem', color: 'var(--fg-374151, #374151)', lineHeight: 1.6 }}>
                 <strong>{sender.name}</strong> enverra{' '}
                 <strong style={{ color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
-                  {(+sendAmt).toLocaleString('fr-FR')} {sender.defaultCurrency}
+                  {(+sendAmt).toLocaleString(appLocale())} {sender.defaultCurrency}
                 </strong>
                 {' '}→ <strong>{dest.name}</strong> recevra{' '}
                 <strong style={{ color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
-                  {(+recvAmt).toLocaleString('fr-FR')} {dest.defaultCurrency}
+                  {(+recvAmt).toLocaleString(appLocale())} {dest.defaultCurrency}
                 </strong>
               </p>
               <p style={{ margin: '6px 0 0', fontSize: '.78rem', color: 'var(--fg-64748b, #64748B)' }}>

@@ -1,5 +1,7 @@
 // web/app/(protected)/super-admin/project-proposals/page.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -23,6 +25,7 @@
 // prépare le fix.
 'use client';
 
+import { appLocale } from '../../../../lib/languages';
 import { useEffect, useState, useCallback } from 'react';
 import { AppShell } from '../../../../components/layout/AppShell';
 import { api } from '../../../../lib/api-client';
@@ -343,7 +346,7 @@ export default function SuperAdminProjectProposalsPage() {
                         <div style={{ fontSize: '.65rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--fg-6b7280, #6B7280)', marginBottom: '.25rem' }}>Budget estimé</div>
                         <div style={{ fontFamily: "'DM Mono',monospace", fontSize: '1.05rem', fontWeight: 700, color: 'var(--fg-1d4ed8, #1D4ED8)', background: 'var(--bg-ffffff, white)', display: 'inline-block', padding: '.2rem .5rem', borderRadius: 6, border: '1px solid var(--bd-e0e7ff, #E0E7FF)' }}>
                           {(p.estimatedBudget ?? p.expectedBudget) != null
-                            ? `${Number(p.estimatedBudget ?? p.expectedBudget).toLocaleString('fr-FR')} ${p.currency ?? ''}`
+                            ? `${Number(p.estimatedBudget ?? p.expectedBudget).toLocaleString(appLocale())} ${p.currency ?? ''}`
                             : 'Non défini'}
                         </div>
                       </div>
@@ -408,7 +411,7 @@ export default function SuperAdminProjectProposalsPage() {
                   <div className="pp-detail-lbl">Budget estimé</div>
                   <div style={{ fontFamily: "'DM Mono',monospace", fontSize: '1.15rem', fontWeight: 700, color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
                     {(selectedProposal.estimatedBudget ?? selectedProposal.expectedBudget) != null
-                      ? `${Number(selectedProposal.estimatedBudget ?? selectedProposal.expectedBudget).toLocaleString('fr-FR')} ${selectedProposal.currency ?? ''}`
+                      ? `${Number(selectedProposal.estimatedBudget ?? selectedProposal.expectedBudget).toLocaleString(appLocale())} ${selectedProposal.currency ?? ''}`
                       : 'Non défini'}
                   </div>
                 </div>

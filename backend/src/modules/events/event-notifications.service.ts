@@ -1,5 +1,10 @@
 // backend/src/modules/events/event-notifications.service.ts
 //
+// v1.1 — 🌍 LANGUES : les notifications (in-app + push) et les emails
+//   « événement modifié » / « rappel » sont rédigés dans la langue du membre
+//   (UserPreference.language : fr · en · pt · ff ; défaut fr). Le .ics (lieu,
+//   « Lien de la réunion ») suit aussi la langue. Aucune migration.
+//
 // v1.0 — 🆕 NOUVEAU (fichier isolé, pour ne pas toucher à l'existant en prod) :
 //   1. notifyEventUpdated() : quand l'HORAIRE ou le LIEU d'un événement déjà
 //      publié change, prévient les membres (notification in-app + push + email
@@ -28,6 +33,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { MailService } from '../../common/services/mail.service';
 import { buildEventIcs } from '../../common/utils/ics.util';
 import { resolveUserTimezone } from '../../common/utils/timezone.util';
+import { eventMailTexts, normalizeMailLang, type MailLang } from '../../common/i18n/event-mail-texts';
 import {
   EventChanges,
   EventLike,
@@ -50,6 +56,7 @@ type Recipient = {
   lastName: string;
   country: string | null;
   timezone: string | null;
+  language: MailLang; // 🌍 UserPreference.language normalisée
 };
 
 const BATCH_SIZE = 15;
@@ -110,9 +117,19 @@ export class EventNotificationsService {
     if (userIds.length === 0) return [];
     const users = await this.prisma.user.findMany({
       where: { id: { in: userIds }, associationId, status: 'ACTIVE' },
-      select: { id: true, email: true, firstName: true, lastName: true, country: true, timezone: true },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        country: true,
+        timezone: true,
+        preferences: { select: { language: true } },
+      },
     });
-    return users.filter((u) => !!u.email);
+    return users
+      .filter((u) => !!u.email)
+      .map(({ preferences, ...u }) => ({ ...u, language: normalizeMailLang(preferences?.language) }));
   }
 
   private async inBatches<T>(items: T[], worker: (item: T) => Promise<void>): Promise<void> {
@@ -144,20 +161,30 @@ export class EventNotificationsService {
     const recipients = await this.loadRecipients(associationId, userIds);
     if (recipients.length === 0) return;
 
-    const what = changes.timeChanged && changes.placeChanged ? "L'horaire et le lieu" : changes.timeChanged ? "L'horaire" : 'Le lieu';
-    const icsContent = buildEventIcs(eventToIcsInput(updated, branding.associationDomain));
+    // 🌍 .ics une seule fois par langue (4 au maximum)
+    const icsByLang = new Map<MailLang, string>();
+    const icsFor = (lang: MailLang): string => {
+      let ics = icsByLang.get(lang);
+      if (!ics) {
+        ics = buildEventIcs(eventToIcsInput(updated, branding.associationDomain, lang));
+        icsByLang.set(lang, ics);
+      }
+      return ics;
+    };
 
     await this.inBatches(recipients, async (u) => {
+      const N = eventMailTexts(u.language).notif;
+      const what = changes.timeChanged && changes.placeChanged ? N.whatBoth : changes.timeChanged ? N.whatTime : N.whatPlace;
       await this.notifications
         .createForUserWithPush({
           associationId,
           userId: u.id,
           type: NotificationType.SYSTEM_ALERT,
-          title: 'Événement modifié',
-          message: `${what} de l'événement « ${updated.title} » a changé. Consultez les nouvelles informations dans votre espace.`,
+          title: N.updatedTitle,
+          message: N.updatedMessage(what, updated.title),
           metadata: { kind: 'event', eventId: updated.id, change: 'updated' },
-          pushTitle: '🔔 Événement modifié',
-          pushBody: `${updated.title} — ${what.toLowerCase()} a changé.`,
+          pushTitle: N.updatedPushTitle,
+          pushBody: N.updatedPushBody(updated.title, what.toLowerCase()),
         })
         .catch((err) => this.logger.error(`Échec notif modification (user ${u.id}) : ${(err as Error).message}`));
 
@@ -178,7 +205,8 @@ export class EventNotificationsService {
           locationText: updated.locationText,
           logoUrl: branding.logoUrl,
           associationDomain: branding.associationDomain,
-          icsContent,
+          icsContent: icsFor(u.language),
+          language: u.language,
         })
         .catch((err) => this.logger.error(`Échec email modification (user ${u.id}) : ${(err as Error).message}`));
     });
@@ -316,22 +344,31 @@ export class EventNotificationsService {
       userIds.filter((id) => !declined.has(id)),
     );
 
-    const label = reminderLabel(windowHours);
-    const icsContent = buildEventIcs(eventToIcsInput(event, branding.associationDomain));
+    const icsByLang = new Map<MailLang, string>();
+    const icsFor = (lang: MailLang): string => {
+      let ics = icsByLang.get(lang);
+      if (!ics) {
+        ics = buildEventIcs(eventToIcsInput(event, branding.associationDomain, lang));
+        icsByLang.set(lang, ics);
+      }
+      return ics;
+    };
     let success = 0;
     let failed = 0;
 
     await this.inBatches(recipients, async (u) => {
       try {
+        const label = reminderLabel(windowHours, u.language); // 🌍 « dans 24 h » / « in 24 h »…
+        const N = eventMailTexts(u.language).notif;
         await this.notifications.createForUserWithPush({
           associationId: event.associationId,
           userId: u.id,
           type: NotificationType.EVENT_REMINDER,
-          title: 'Rappel d\'événement',
-          message: `« ${event.title} » a lieu ${label}. Pensez à confirmer votre présence.`,
+          title: N.reminderTitle,
+          message: N.reminderMessage(event.title, label),
           metadata: { kind: 'event', eventId: event.id, windowHours },
-          pushTitle: '⏰ Rappel d\'événement',
-          pushBody: `${event.title} — ${label}.`,
+          pushTitle: N.reminderPushTitle,
+          pushBody: N.reminderPushBody(event.title, label),
         });
 
         await this.mailService.sendEventNotice({
@@ -350,7 +387,8 @@ export class EventNotificationsService {
           locationText: event.locationText,
           logoUrl: branding.logoUrl,
           associationDomain: branding.associationDomain,
-          icsContent,
+          icsContent: icsFor(u.language),
+          language: u.language,
         });
         success += 1;
       } catch (err) {

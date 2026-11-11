@@ -1,5 +1,8 @@
 // backend/src/modules/events/event-notifications.util.ts
 //
+// v1.1 — 🌍 LANGUES : reminderLabel(windowHours, lang?) et le libellé du lieu
+//   « En ligne » du .ics suivent la langue du membre (défaut fr = inchangé).
+//
 // v1.0 — 🆕 NOUVEAU : fonctions PURES (sans base de données) utilisées par
 //   EventNotificationsService, isolées pour rester testables :
 //   • detectEventChanges   : l'horaire / le lieu a-t-il changé ?
@@ -9,6 +12,7 @@
 //   • eventToIcsInput      : événement → entrée du générateur .ics
 //
 import type { IcsEventInput } from '../../common/utils/ics.util';
+import { eventMailTexts } from '../../common/i18n/event-mail-texts';
 
 export type EventLike = {
   id: string;
@@ -74,23 +78,24 @@ export function dueReminderWindows(
   });
 }
 
-/** 1 → « dans 1 h » ; 24 → « dans 24 h » ; 48 → « dans 2 jours ». */
-export function reminderLabel(windowHours: number): string {
+/** 1 → « dans 1 h » ; 24 → « dans 24 h » ; 48 → « dans 2 jours » (selon la langue du membre). */
+export function reminderLabel(windowHours: number, lang?: string | null): string {
+  const t = eventMailTexts(lang).reminderLabel;
   if (windowHours > 24 && windowHours % 24 === 0) {
-    const days = windowHours / 24;
-    return `dans ${days} jours`;
+    return t.days(windowHours / 24);
   }
-  return `dans ${windowHours} h`;
+  return t.hours(windowHours);
 }
 
 /** Événement → entrée .ics (UTC) ; lieu = lien si en ligne, sinon le lieu saisi. */
-export function eventToIcsInput(event: EventLike, associationDomain?: string | null): IcsEventInput {
+export function eventToIcsInput(event: EventLike, associationDomain?: string | null, lang?: string | null): IcsEventInput {
+  const ics = eventMailTexts(lang).ics;
   const online = Boolean(event.isOnline);
   const link = norm(event.meetingLink) || null;
   const place = norm(event.locationText) || null;
 
   const descriptionParts = [norm(event.description)];
-  if (online && link) descriptionParts.push(`Lien de la réunion : ${link}`);
+  if (online && link) descriptionParts.push(`${ics.meetingLink} : ${link}`);
 
   return {
     uid: `event-${event.id}@${associationDomain ? associationDomain.replace(/^https?:\/\//, '').replace(/\/+$/, '') : 'assograndchef'}`,
@@ -98,7 +103,7 @@ export function eventToIcsInput(event: EventLike, associationDomain?: string | n
     description: descriptionParts.filter(Boolean).join('\n\n') || null,
     startsAt: event.startsAt,
     endsAt: event.endsAt ?? null,
-    location: online ? (link ?? 'En ligne') : place,
+    location: online ? (link ?? ics.online) : place,
     url: online ? link : null,
     // Augmente à chaque modification (updatedAt est mis à jour par Prisma) :
     // le calendrier du membre remplace l'ancienne version au lieu d'en créer une seconde.

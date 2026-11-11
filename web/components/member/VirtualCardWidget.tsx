@@ -1,10 +1,13 @@
 // web/components/member/VirtualCardWidget.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
 'use client';
 
+import { appLocale } from '../../lib/languages';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import QRCode from 'react-qr-code';
 import Image from 'next/image';
@@ -201,7 +204,7 @@ useEffect(() => {
     : 'https://lelouma.com/verify-card/pending';
 
   const expiryFormatted = card?.expiresAt
-    ? new Date(card.expiresAt).toLocaleDateString('fr-FR', {
+    ? new Date(card.expiresAt).toLocaleDateString(appLocale(), {
         month: '2-digit',
         year: '2-digit',
       })

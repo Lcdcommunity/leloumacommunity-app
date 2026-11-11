@@ -1,5 +1,9 @@
 //backend/src/modules/events/events.service.ts
 //
+// v1.5 — 🌍 LANGUES : la notification de publication (in-app + push) et l'email
+//   de convocation sont rédigés dans la langue du membre (UserPreference.language :
+//   fr · en · pt · ff ; défaut fr = texte inchangé). Le .ics suit la langue.
+//
 // v1.4 — 🆕 (1) updateEvent() prévient les membres quand l'HORAIRE ou le LIEU d'un
 //   événement déjà publié change (EventNotificationsService.notifyEventUpdated :
 //   notification + email, ancien horaire barré, .ics mis à jour). Une retouche de
@@ -44,6 +48,7 @@ import { CreateEventDto, UpdateEventDto, RegisterAttendanceDto } from './dto/eve
 import { EventStatus, UserRole, Prisma, EventType, AttendanceStatus, NotificationType } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { MailService } from '../../common/services/mail.service';
+import { eventMailTexts, normalizeMailLang, type MailLang } from '../../common/i18n/event-mail-texts';
 import { resolveUserTimezone } from '../../common/utils/timezone.util';
 import { buildEventIcs } from '../../common/utils/ics.util';
 import { EventNotificationsService } from './event-notifications.service';
@@ -450,18 +455,26 @@ export class EventsService {
       users.forEach(u => targetUserIds.add(u.id));
     }
 
-    const notifyPromises = Array.from(targetUserIds).map(userId => 
-      this.notifications.createForUserWithPush({
+    // 🌍 Langue de chaque destinataire (UserPreference.language, défaut fr)
+    const prefs = await this.prisma.userPreference.findMany({
+      where: { userId: { in: Array.from(targetUserIds) } },
+      select: { userId: true, language: true },
+    });
+    const langByUser = new Map<string, MailLang>(prefs.map(p => [p.userId, normalizeMailLang(p.language)]));
+
+    const notifyPromises = Array.from(targetUserIds).map(userId => {
+      const N = eventMailTexts(langByUser.get(userId)).notif;
+      return this.notifications.createForUserWithPush({
         associationId,
         userId,
         type: NotificationType.EVENT_PUBLISHED,
-        title: 'Nouvel événement publié',
-        message: `L'événement "${event.title}" a été publié. Vous pouvez dès à présent confirmer votre présence !`,
+        title: N.publishedTitle,
+        message: N.publishedMessage(event.title),
         metadata: { kind: 'event', eventId: event.id }, // 🆕 permet aux rappels de retrouver les destinataires
-        pushTitle: '📅 Nouvel événement',
-        pushBody: `${event.title} - Vérifiez votre espace pour confirmer votre présence.`,
-      }).catch(err => console.error(`[EventsService] Échec notif pour user ${userId}:`, err))
-    );
+        pushTitle: N.publishedPushTitle,
+        pushBody: N.publishedPushBody(event.title),
+      }).catch(err => console.error(`[EventsService] Échec notif pour user ${userId}:`, err));
+    });
 
     await Promise.all([
       Promise.all(notifyPromises),
@@ -485,7 +498,10 @@ export class EventsService {
       }),
       this.prisma.user.findMany({
         where: { id: { in: targetUserIds } },
-        select: { id: true, email: true, firstName: true, lastName: true, country: true, timezone: true }
+        select: {
+          id: true, email: true, firstName: true, lastName: true, country: true, timezone: true,
+          preferences: { select: { language: true } }, // 🌍 langue du membre
+        }
       })
     ]);
 
@@ -497,12 +513,22 @@ export class EventsService {
       ? event.title.replace(/^\[.*?\]\s*/, '')
       : event.title;
 
-    const icsContent = buildEventIcs(eventToIcsInput(event, associationDomain)); // 🆕 .ics (UTC) commun à tous
+    // 🆕 .ics (UTC), une fois par langue (le fuseau est géré par l'agenda du membre)
+    const icsByLang = new Map<MailLang, string>();
+    const icsFor = (lang: MailLang): string => {
+      let ics = icsByLang.get(lang);
+      if (!ics) {
+        ics = buildEventIcs(eventToIcsInput(event, associationDomain, lang));
+        icsByLang.set(lang, ics);
+      }
+      return ics;
+    };
 
     const emailPromises = users
       .filter(u => !!u.email)
-      .map(u =>
-        this.mailService.sendEventInvitation({
+      .map(u => {
+        const language = normalizeMailLang(u.preferences?.language);
+        return this.mailService.sendEventInvitation({
           to: u.email,
           firstName: u.firstName,
           lastName: u.lastName,
@@ -517,9 +543,10 @@ export class EventsService {
           locationText: event.locationText,
           logoUrl,
           associationDomain,
-          icsContent,
-        }).catch(err => console.error(`[EventsService] Échec email d'invitation pour user ${u.id}:`, err))
-      );
+          icsContent: icsFor(language),
+          language,
+        }).catch(err => console.error(`[EventsService] Échec email d'invitation pour user ${u.id}:`, err));
+      });
 
     await Promise.all(emailPromises);
   }

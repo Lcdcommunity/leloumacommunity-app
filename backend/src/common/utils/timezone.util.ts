@@ -1,5 +1,10 @@
 // backend/src/common/utils/timezone.util.ts
 //
+// v1.1 — 🌍 LANGUES : formatDateTimeInZone() accepte deux options facultatives
+//   (`joiner` : mot entre la date et l'heure, `zoneLabel` : fabrique du libellé
+//   de fuseau) pour écrire « 11/11/2026 at 11:58 (Conakry time, UTC) » en
+//   anglais, etc. Sans ces options : sortie strictement identique à v1.0.
+//
 // v1.0 — 🆕 NOUVEAU : utilitaires de fuseaux horaires (IANA), sans dépendance.
 //   Problème corrigé : les emails d'événements formataient l'heure avec le
 //   fuseau du SERVEUR (UTC chez l'hébergeur) alors que l'application affiche
@@ -131,7 +136,12 @@ export function timezoneCityLabel(tz: string): string {
 export function formatDateTimeInZone(
   date: Date | string,
   timeZone: string = DEFAULT_TIMEZONE,
-  options: { withZoneLabel?: boolean; locale?: string } = {},
+  options: {
+    withZoneLabel?: boolean;
+    locale?: string;
+    joiner?: string; // défaut ' à '
+    zoneLabel?: (city: string, offset: string) => string; // défaut « (heure de X, UTC) »
+  } = {},
 ): string {
   const d = typeof date === 'string' ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return '';
@@ -153,7 +163,7 @@ export function formatDateTimeInZone(
     hourCycle: 'h23',
   }).format(d);
 
-  let result = `${datePart} à ${timePart}`;
+  let result = `${datePart}${options.joiner ?? ' à '}${timePart}`;
 
   if (options.withZoneLabel) {
     let offset = '';
@@ -165,7 +175,8 @@ export function formatDateTimeInZone(
     } catch {
       offset = '';
     }
-    result += ` (heure de ${timezoneCityLabel(tz)}${offset ? `, ${offset}` : ''})`;
+    const city = timezoneCityLabel(tz);
+    result += ` ${options.zoneLabel ? options.zoneLabel(city, offset) : `(heure de ${city}${offset ? `, ${offset}` : ''})`}`;
   }
 
   return result;

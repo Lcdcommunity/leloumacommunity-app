@@ -1,10 +1,13 @@
 // web/app/(protected)/admin/contributions/page.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
 'use client';
 
+import { appLocale } from '../../../../lib/languages';
 import { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '../../../../components/layout/AppShell';
 import { api } from '../../../../lib/api-client';
@@ -145,7 +148,7 @@ function ContributionDetailModal({
             <div className="acv-detail-grid">
               <div className="acv-info-box">
                 <label>Montant</label>
-                <span className="acv-amt-big">{Number(c.amount).toLocaleString('fr-FR')} {c.currency || 'EUR'}</span>
+                <span className="acv-amt-big">{Number(c.amount).toLocaleString(appLocale())} {c.currency || 'EUR'}</span>
               </div>
               <div className="acv-info-box">
                 <label>Méthode de paiement</label>
@@ -449,7 +452,7 @@ export default function AdminContributionsPage() {
                     <div className="acv-card-purpose">{PURPOSE_MAP[c.purpose] || c.purpose || '—'}</div>
                   </div>
                   <div className="acv-card-right">
-                    <div className="acv-card-amount">{Number(c.amount).toLocaleString('fr-FR')} {c.currency || 'EUR'}</div>
+                    <div className="acv-card-amount">{Number(c.amount).toLocaleString(appLocale())} {c.currency || 'EUR'}</div>
                     <StatusBadge status={c.status} />
                   </div>
                 </div>

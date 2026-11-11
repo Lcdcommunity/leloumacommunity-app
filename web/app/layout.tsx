@@ -1,4 +1,9 @@
 // web/app/layout.tsx
+// v2.3.0 — 🌍 LANGUES (fr · en · pt · ff) : import de app/i18n.css et petit script inline
+//          qui masque la page (au plus 2 s) quand la langue mémorisée n'est pas le français,
+//          le temps que DomTranslator applique la traduction → pas d'éclair de français.
+//          `<html lang>` continue de lire le cookie `i18next` (valeurs inconnues → fr).
+//
 // v2.2.0 — 🌙 THÈMES : import de app/theme-dark.css (palette du mode Sombre de toute
 //          l'application, Lelouma Community + Grand Chef). Aucun autre changement.
 //
@@ -42,6 +47,7 @@
 
 import './globals.css';
 import './theme-dark.css';
+import './i18n.css';
 import type { Metadata, Viewport } from 'next';
 import { headers, cookies } from 'next/headers';
 import { ThemeProvider } from '../components/theme-provider';
@@ -58,6 +64,11 @@ const PLATFORM_HOST = 'www.dkmoney.store';
 // instance (Grand Chef et chaque association cliente), quel que soit le
 // domaine résolu.
 const DEVELOPER_AUTHOR = { name: 'Thierno Doniko' };
+
+// 🌍 Posé avant l'hydratation : si la langue mémorisée (localStorage, sinon cookie) est
+// en / pt / ff — et la page n'est pas une zone laissée en français — on masque brièvement
+// la page ; DomTranslator retire l'attribut dès que la traduction est appliquée.
+const I18N_PENDING_SCRIPT = `(function(){try{var l=localStorage.getItem('i18nextLng')||((document.cookie.match(/(?:^|; )i18next=([^;]*)/)||[])[1])||'fr';l=String(l).toLowerCase().split(/[-_]/)[0];var p=location.pathname;if(['en','pt','ff'].indexOf(l)>-1&&p.indexOf('/system-admin')!==0&&p.indexOf('/mentions-legales')!==0&&p.indexOf('/confidentialite')!==0){var d=document.documentElement;d.setAttribute('data-i18n-pending','1');setTimeout(function(){d.removeAttribute('data-i18n-pending')},2000)}}catch(e){}})();`;
 
 type OrgTheme = {
   name: string;
@@ -230,7 +241,8 @@ export default async function RootLayout({
    */
   const cookieStore = await cookies();
 
-  const lang = cookieStore.get('i18next')?.value || 'fr';
+  const rawLang = (cookieStore.get('i18next')?.value || 'fr').toLowerCase().split(/[-_]/)[0];
+  const lang = ['fr', 'en', 'pt', 'ff'].includes(rawLang) ? rawLang : 'fr';
 
   return (
     <html lang={lang} suppressHydrationWarning>
@@ -238,6 +250,9 @@ export default async function RootLayout({
         suppressHydrationWarning={true}
         className="antialiased"
       >
+        {/* 🌍 Masque la page (≤ 2 s) tant que la langue choisie n'est pas appliquée */}
+        <script dangerouslySetInnerHTML={{ __html: I18N_PENDING_SCRIPT }} />
+
         {/* Données structurées Schema.org — déjà dynamiques par domaine */}
         <StructuredData />
 

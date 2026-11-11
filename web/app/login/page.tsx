@@ -1,5 +1,9 @@
 // web/app/login/page.tsx
 //
+// v1.3 — 🌍 LANGUES : fr · en · pt · ff (espagnol et arabe retirés, plus de mode RTL). Le choix
+//   passe par changeAppLanguage() (mémorisé sur l'appareil, appliqué à toute l'application,
+//   saisies conservées) ; liste des langues centralisée dans lib/languages.ts.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -18,18 +22,11 @@ import PageHero from '../../components/PageHero';
 import { login } from '../../lib/auth';
 import { api } from '../../lib/api-client';
 import { useTranslation } from 'react-i18next';
-import i18n from '../../lib/i18n';
+import i18n, { changeAppLanguage } from '../../lib/i18n';
+import { LANGUAGES } from '../../lib/languages';
 
 export const dynamic = 'force-dynamic';
 
-const LANGUAGES = [
-  { code: 'fr', flag: '🇫🇷', label: 'Français' },
-  { code: 'en', flag: '🇬🇧', label: 'English' },
-  { code: 'es', flag: '🇪🇸', label: 'Español' },
-  { code: 'pt', flag: '🇵🇹', label: 'Português' },
-  { code: 'ff', flag: '🇬🇳', label: 'Pulaar' },
-  { code: 'ar', flag: '🇸🇦', label: 'العربية' },
-];
 
 const FOLDS_TOTAL = 14;
 
@@ -57,7 +54,7 @@ export default function LoginPage() {
   const timerRef = useRef<number | null>(null);
 
   const [currentLang, setCurrentLang] = useState<string>('fr');
-  const isRTL = currentLang === 'ar';
+  const isRTL = false; // 🌍 RTL retiré avec l'arabe (langues : fr · en · pt · ff)
 
   const [theme, setTheme] = useState<{
     name: string; legalName: string | null; code: string | null; logoUrl: string | null;
@@ -95,7 +92,7 @@ export default function LoginPage() {
   const handleLanguageChanged = useCallback((lng: string) => {
     setCurrentLang(lng);
     document.documentElement.lang = lng;
-    document.documentElement.dir = lng === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = 'ltr';
   }, []);
 
   useEffect(() => {
@@ -151,10 +148,8 @@ export default function LoginPage() {
   }, [currentLang, isRTL, mounted]);
 
   const handleLanguageChange = async (lang: string) => {
-    if (!i18n || typeof i18n.changeLanguage !== 'function') return;
     try {
-      await i18n.changeLanguage(lang);
-      localStorage.setItem('i18nextLng', lang);
+      await changeAppLanguage(lang, { byUser: true });
     } catch (err) { console.error('Erreur changement langue:', err); }
   };
 
@@ -529,7 +524,7 @@ export default function LoginPage() {
         <div className={`lp-card ${mounted ? 'visible' : ''}`}>
 
           <div className="lp-lang-corner">
-            <select className="lp-lang-select" value={currentLang} onChange={(e) => handleLanguageChange(e.target.value)}>
+            <select translate="no" className="lp-lang-select" value={currentLang} onChange={(e) => handleLanguageChange(e.target.value)}>
               {LANGUAGES.map((lang) => (
                 <option key={lang.code} value={lang.code}>{lang.flag} {lang.label}</option>
               ))}

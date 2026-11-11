@@ -1,5 +1,8 @@
 // web/app/(public)/signup/page.tsx
 //
+// v3.2 — 🌍 LANGUES : fr · en · pt · ff (plus de mode RTL, arabe retiré) ; sélecteur de langue
+//   ajouté en haut de la page (lib/languages.ts) pour qui arrive directement sur l'inscription.
+//
 // v3.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -22,7 +25,8 @@ import { AdaptiveLogo } from '../../../components/AdaptiveLogo';
 import PageHero from '../../../components/PageHero';
 import { api } from '../../../lib/api-client';
 import { useTranslation } from 'react-i18next';
-import i18n from '../../../lib/i18n';
+import i18n, { changeAppLanguage } from '../../../lib/i18n';
+import { LANGUAGES } from '../../../lib/languages';
 
 type PublicAntenna = {
   id: string;
@@ -102,7 +106,7 @@ export default function MemberSignupPage() {
   const { t } = useTranslation();
 
   const [currentLang, setCurrentLang] = useState('fr');
-  const isRTL = currentLang === 'ar';
+  const isRTL = false; // 🌍 RTL retiré avec l'arabe (langues : fr · en · pt · ff)
 
   const [antennas, setAntennas] = useState<PublicAntenna[]>([]);
   const [loadingAntennas, setLoadingAntennas] = useState(true);
@@ -146,7 +150,7 @@ export default function MemberSignupPage() {
   const handleLanguageChanged = useCallback((lng: string) => {
     setCurrentLang(lng);
     document.documentElement.lang = lng;
-    document.documentElement.dir = lng === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = 'ltr';
   }, []);
 
   // Résolution domain/code centralisée — réutilisée pour le thème ET les
@@ -570,6 +574,23 @@ export default function MemberSignupPage() {
         <div className={`sp-card ${mounted ? 'visible' : ''}`}>
 
           <div className="sp-header">
+            {/* 🌍 Choix de la langue (fr · en · pt · ff) pour qui arrive directement ici */}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '.5rem' }}>
+              <select
+                translate="no"
+                aria-label="Langue"
+                value={currentLang}
+                onChange={(e) => { void changeAppLanguage(e.target.value, { byUser: true }); }}
+                style={{
+                  height: 34, padding: '0 .6rem', borderRadius: 9, cursor: 'pointer', fontSize: '.8rem', fontWeight: 600,
+                  border: '1.5px solid var(--bd-e2e8f0, #E2E8F0)', background: 'var(--bg-ffffff, #FFFFFF)', color: 'var(--fg-334155, #334155)',
+                }}
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>{l.flag} {l.label}</option>
+                ))}
+              </select>
+            </div>
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
               <AdaptiveLogo src={theme.logoUrl} alt={`Logo ${theme.name}`} size={60} />
             </div>

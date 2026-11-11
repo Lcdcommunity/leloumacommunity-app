@@ -1,11 +1,14 @@
 // web/app/(protected)/admin/members/page.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
 // v1.1 - Fix: nom/email non tronqués (colonne Membre + colonne Email) + badge de statut non tronqué
 'use client';
 
+import { appLocale } from '../../../../lib/languages';
 import { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '../../../../components/layout/AppShell';
 import { api, type MyTransferAntenna } from '../../../../lib/api-client';
@@ -389,7 +392,7 @@ export default function AdminMembersDirectoryPage() {
       function: isStandardFunction ? (selectedUser.function || '') : 'Autre',
       customFunction: isStandardFunction ? '' : (selectedUser.function || ''),
 
-      birthDate: selectedUser.birthDate ? new Date(selectedUser.birthDate).toLocaleDateString('fr-FR') : '',
+      birthDate: selectedUser.birthDate ? new Date(selectedUser.birthDate).toLocaleDateString(appLocale()) : '',
       placeOfBirth: selectedUser.placeOfBirth || '', 
 
       birthCountry: isStandardBirthCountry ? (selectedUser.birthCountry || '') : 'Autre',
@@ -1194,7 +1197,7 @@ export default function AdminMembersDirectoryPage() {
 
                     <div className="aa-info-item">
                       <span className="aa-info-label">Date de naissance</span>
-                      <span className="aa-info-value">{selectedUser.birthDate ? new Date(selectedUser.birthDate).toLocaleDateString('fr-FR') : renderInfoValue(null)}</span>
+                      <span className="aa-info-value">{selectedUser.birthDate ? new Date(selectedUser.birthDate).toLocaleDateString(appLocale()) : renderInfoValue(null)}</span>
                     </div>
                     <div className="aa-info-item">
                       <span className="aa-info-label">Lieu de naissance</span>

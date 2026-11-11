@@ -1,5 +1,7 @@
 // web/app/(public)/verify-card/[token]/page.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -17,6 +19,7 @@
 //
 'use client';
 
+import { appLocale } from '../../../../lib/languages';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useParams } from 'next/navigation';
@@ -284,7 +287,7 @@ export default function VerifyCardPage() {
             <div style={{ background: C.soft, border: `1px solid ${C.border}`, borderRadius: '0.6rem', padding: '0.75rem' }}>
               <span style={{ display: 'block', color: C.muted, fontSize: '0.75rem', marginBottom: '0.25rem' }}>Expiration</span>
               <span style={{ fontWeight: 700, color: C.text }}>
-                {card.expiresAt ? new Date(card.expiresAt).toLocaleDateString('fr-FR') : 'N/A'}
+                {card.expiresAt ? new Date(card.expiresAt).toLocaleDateString(appLocale()) : 'N/A'}
               </span>
             </div>
           </div>

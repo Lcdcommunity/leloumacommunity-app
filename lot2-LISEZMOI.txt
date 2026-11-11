@@ -1,0 +1,7 @@
+LOT 2 — LANGUES (fr + en + pt + ff ; arabe et espagnol retirés)
+
+1. Décompresse ce zip À LA RACINE de dev/LCD (les chemins sont relatifs au dépôt) en acceptant l'écrasement.
+2. SUPPRIME à la main : web/locales/es.json et web/locales/ar.json
+3. Pas de migration Prisma. Optionnel (comptes ayant choisi es/ar) :
+   UPDATE user_preferences SET language='fr' WHERE language IN ('es','ar');
+4. Redémarre backend + front.

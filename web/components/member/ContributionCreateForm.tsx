@@ -1,10 +1,13 @@
 //web/components/member/ContributionCreateForm.tsx
 //
+// 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
 'use client';
 
+import { appLocale } from '../../lib/languages';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { api } from '../../lib/api-client';
 
@@ -771,7 +774,7 @@ export function ContributionCreateForm({
             <span>
               Le prix de la carte membre est fixé à{' '}
               <strong style={{ color: 'var(--fg-059669, #059669)', fontSize: '1rem' }}>
-                {cardPriceLocal.toLocaleString('fr-FR')} {selectedCurrency}
+                {cardPriceLocal.toLocaleString(appLocale())} {selectedCurrency}
               </strong>{' '}
               par l&apos;administrateur. Ce montant sera automatiquement appliqué.
             </span>
@@ -851,7 +854,7 @@ export function ContributionCreateForm({
         body: (
           <span>
             Le montant minimum pour la carte membre est{' '}
-            <strong>{cardPrice.toLocaleString('fr-FR')} {selectedCurrency}</strong>.
+            <strong>{cardPrice.toLocaleString(appLocale())} {selectedCurrency}</strong>.
           </span>
         ),
         confirmLabel: 'Corriger',
@@ -884,11 +887,11 @@ export function ContributionCreateForm({
         title: 'Cotisation annuelle dépassée',
         body: (
           <span>
-            Votre versement de <strong>{amountNum.toLocaleString('fr-FR')} {selectedCurrency}</strong> dépasse
+            Votre versement de <strong>{amountNum.toLocaleString(appLocale())} {selectedCurrency}</strong> dépasse
             la cotisation annuelle configurée{' '}
-            (<strong>{annualQuota.toLocaleString('fr-FR')} {selectedCurrency}</strong> pour 12 mois).<br /><br />
+            (<strong>{annualQuota.toLocaleString(appLocale())} {selectedCurrency}</strong> pour 12 mois).<br /><br />
             L&apos;excédent représente <strong>{excessMonths} mois</strong>{' '}
-            · <strong>{excessAmount.toLocaleString('fr-FR')} {selectedCurrency}</strong>.<br /><br />
+            · <strong>{excessAmount.toLocaleString(appLocale())} {selectedCurrency}</strong>.<br /><br />
             Souhaitez-vous anticiper ces mois pour l&apos;année suivante, ou
             convertir l&apos;excédent en <strong>don</strong> ?
           </span>
@@ -1301,7 +1304,7 @@ export function ContributionCreateForm({
                 </div>
                 <div>
                   <div style={{ fontSize: '1rem', fontFamily: "'Cormorant Garamond', serif", fontWeight: 700, color: 'var(--fg-065f46, #065F46)' }}>
-                    {cardPrice.toLocaleString('fr-FR')} {selectedCurrency}
+                    {cardPrice.toLocaleString(appLocale())} {selectedCurrency}
                   </div>
                   <div style={{ fontSize: '0.65rem', color: 'var(--fg-059669, #059669)', marginTop: '0.1rem' }}>
                     Montant fixé par l&apos;administrateur
@@ -1367,9 +1370,9 @@ export function ContributionCreateForm({
               💡 Paiement anticipé détecté — {monthsCovered} mois couverts
             </div>
             <div style={{ marginBottom: '0.5rem' }}>
-              Votre paiement de <strong>{amountNum.toLocaleString('fr-FR')} {selectedCurrency}</strong> sera
+              Votre paiement de <strong>{amountNum.toLocaleString(appLocale())} {selectedCurrency}</strong> sera
               automatiquement réparti sur <strong>{monthsCovered} mois</strong> à raison de{' '}
-              <strong>{monthlyPrice.toLocaleString('fr-FR')} {selectedCurrency}</strong>/mois :
+              <strong>{monthlyPrice.toLocaleString(appLocale())} {selectedCurrency}</strong>/mois :
             </div>
             <div className="ccf-anticipation-months">
               {anticipatedMonths.map((m) => (
@@ -1377,7 +1380,7 @@ export function ContributionCreateForm({
               ))}
               {amountNum % monthlyPrice !== 0 && (
                 <span className="ccf-month-pill" style={{ background: 'var(--bg-fef3c7, #FEF3C7)', borderColor: 'var(--bd-fde68a, #FDE68A)', color: 'var(--fg-b45309, #B45309)' }}>
-                  + reste de {(amountNum % monthlyPrice).toLocaleString('fr-FR')} {selectedCurrency}
+                  + reste de {(amountNum % monthlyPrice).toLocaleString(appLocale())} {selectedCurrency}
                 </span>
               )}
             </div>
