@@ -1,5 +1,9 @@
 //web/components/layout/AppShell.tsx
 //
+// v1.2 — 🆕 useTimezoneSync() : synchronise en silence le fuseau horaire de
+//   l'appareil du membre avec son compte, pour que les emails (convocations
+//   d'événements…) soient reçus à son heure locale. Mise en page inchangée.
+//
 // v1.1 — 🔒 REFACTOR (déconnexion automatique) : la logique d'inactivité était
 //   copiée ici en dur (15 min, un setTimeout recréé à chaque mousemove, activité
 //   non partagée entre onglets). Elle vit maintenant dans hooks/useIdleTimeout.ts
@@ -14,6 +18,7 @@ import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { MobileNav } from './MobileNav';
 import { IdleLogoutGuard } from '../auth/IdleLogoutGuard';
+import { useTimezoneSync } from '../../hooks/useTimezoneSync';
 
 type AppShellProps = {
   title: string;
@@ -24,6 +29,8 @@ export function AppShell({
   title,
   children,
 }: AppShellProps) {
+  useTimezoneSync();
+
   return (
     <>
       <style>{`

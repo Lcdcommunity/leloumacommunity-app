@@ -1,5 +1,21 @@
 //backend/src/modules/events/events.service.ts
 //
+// v1.4 — 🆕 (1) updateEvent() prévient les membres quand l'HORAIRE ou le LIEU d'un
+//   événement déjà publié change (EventNotificationsService.notifyEventUpdated :
+//   notification + email, ancien horaire barré, .ics mis à jour). Une retouche de
+//   description n'envoie rien. (2) L'email de convocation joint un fichier
+//   calendrier (.ics, heures UTC → heure locale dans l'agenda du membre). (3) Les
+//   notifications de publication portent désormais { kind:'event', eventId } pour
+//   que les rappels automatiques retrouvent exactement les destinataires de la
+//   convocation. Aucune autre logique modifiée.
+//
+// v1.3 — 🔥 CORRIGÉ (horaires des emails de convocation) : l'email affichait
+//   l'heure du fuseau du serveur (UTC) alors que l'appli affiche l'heure
+//   locale du membre. sendEventInvitationEmails() lit maintenant `country` et
+//   `timezone` de chaque destinataire et transmet son fuseau (resolveUserTimezone)
+//   à MailService.sendEventInvitation : chacun reçoit l'heure de SA position
+//   (ex. 12h58 à Paris = 11h58 à Conakry). Aucune donnée d'événement modifiée.
+//
 // v1.2 — 🔥 CORRIGÉ (cloisonnement multi-tenant) : createEvent / updateEvent
 //   rattachaient `antennaIds` (super admin), `memberIds` (invités) et
 //   `coverImageId` tels que reçus, sans vérifier qu'ils appartiennent à
@@ -28,6 +44,10 @@ import { CreateEventDto, UpdateEventDto, RegisterAttendanceDto } from './dto/eve
 import { EventStatus, UserRole, Prisma, EventType, AttendanceStatus, NotificationType } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { MailService } from '../../common/services/mail.service';
+import { resolveUserTimezone } from '../../common/utils/timezone.util';
+import { buildEventIcs } from '../../common/utils/ics.util';
+import { EventNotificationsService } from './event-notifications.service';
+import { detectEventChanges, eventToIcsInput } from './event-notifications.util';
 
 @Injectable()
 export class EventsService {
@@ -35,6 +55,7 @@ export class EventsService {
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
     private readonly mailService: MailService,
+    private readonly eventNotifications: EventNotificationsService,
   ) {}
 
   /**
@@ -331,6 +352,25 @@ export class EventsService {
         inviteAll, 
         targetAntennaIds
       );
+    } else if (event.status === EventStatus.PUBLISHED && updatedEvent.status === EventStatus.PUBLISHED) {
+      // 🆕 Événement déjà publié : avis aux membres si l'horaire ou le lieu a changé.
+      const changes = detectEventChanges(event, updatedEvent);
+      if (changes.timeChanged || changes.placeChanged) {
+        try {
+          await this.eventNotifications.notifyEventUpdated({
+            associationId,
+            previous: event,
+            updated: updatedEvent,
+            changes,
+            inviteAll,
+            specificMemberIds,
+            antennaIds: targetAntennaIds,
+          });
+        } catch (err) {
+          // Ne jamais faire échouer la modification elle-même à cause d'un avis.
+          console.error(`[EventsService] Échec de l'avis de modification pour l'événement ${eventId}:`, err);
+        }
+      }
     }
 
     return updatedEvent;
@@ -417,6 +457,7 @@ export class EventsService {
         type: NotificationType.EVENT_PUBLISHED,
         title: 'Nouvel événement publié',
         message: `L'événement "${event.title}" a été publié. Vous pouvez dès à présent confirmer votre présence !`,
+        metadata: { kind: 'event', eventId: event.id }, // 🆕 permet aux rappels de retrouver les destinataires
         pushTitle: '📅 Nouvel événement',
         pushBody: `${event.title} - Vérifiez votre espace pour confirmer votre présence.`,
       }).catch(err => console.error(`[EventsService] Échec notif pour user ${userId}:`, err))
@@ -444,7 +485,7 @@ export class EventsService {
       }),
       this.prisma.user.findMany({
         where: { id: { in: targetUserIds } },
-        select: { id: true, email: true, firstName: true, lastName: true }
+        select: { id: true, email: true, firstName: true, lastName: true, country: true, timezone: true }
       })
     ]);
 
@@ -455,6 +496,8 @@ export class EventsService {
     const displayTitle = typeof event.title === 'string'
       ? event.title.replace(/^\[.*?\]\s*/, '')
       : event.title;
+
+    const icsContent = buildEventIcs(eventToIcsInput(event, associationDomain)); // 🆕 .ics (UTC) commun à tous
 
     const emailPromises = users
       .filter(u => !!u.email)
@@ -468,11 +511,13 @@ export class EventsService {
           eventType: event.type, // 🔥 AJOUT : nécessaire pour construire "à une réunion" / "à une assemblée générale" / etc.
           eventDescription: event.description,
           startsAt: event.startsAt,
+          timeZone: resolveUserTimezone(u), // 🔥 heure affichée selon la position du membre
           isOnline: event.isOnline,
           meetingLink: event.meetingLink,
           locationText: event.locationText,
           logoUrl,
           associationDomain,
+          icsContent,
         }).catch(err => console.error(`[EventsService] Échec email d'invitation pour user ${u.id}:`, err))
       );
 

@@ -1,8 +1,21 @@
 // web/app/(protected)/super-admin/events/page.tsx
+//
+// v1.2 — 🆕 la fiche affiche « (heure de Conakry, UTC+0) » à côté de l'heure et le champ
+//   « Date et heure » rappelle le fuseau dans lequel l'heure saisie sera enregistrée.
+//
+// v1.1 — 🔥 CORRIGÉ (horaires d'événements) : le champ « Date et heure » de la
+//   modification était pré-rempli avec new Date(...).toISOString().slice(0, 16),
+//   donc en heure UTC, alors qu'il est relu en heure locale à l'enregistrement :
+//   chaque modification décalait l'événement de l'écart UTC de l'appareil
+//   (ex. -1 h à Paris) et la fiche affichait une heure différente de l'email.
+//   Pré-remplissage désormais en heure locale (lib/datetime.ts) ; l'affichage des
+//   dates passe par le même module. Aucun changement visuel.
+//
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '../../../../components/layout/AppShell';
+import { formatEventDateTime, formatEventDateTimeWithZone, getBrowserTimeZoneLabel, toDatetimeLocalValue } from '../../../../lib/datetime';
 import { api, type EventItem } from '../../../../lib/api-client';
 import type { Antenna } from '../../../../types/antenna';
 
@@ -35,8 +48,7 @@ const STATUS_MAP: Record<string, { label: string, color: string, bg: string, bor
 };
 
 function formatDateTime(dateString: string) {
-  const d = new Date(dateString);
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return formatEventDateTime(dateString);
 }
 
 // ----------------------------------------------------------------------
@@ -62,7 +74,7 @@ function EventModal({ selectedEvent, onClose, onSuccess }: { selectedEvent?: Eve
   const [description, setDescription] = useState(selectedEvent?.description || '');
   const [type, setType] = useState(initialType);
   const [status, setStatus] = useState(selectedEvent?.status || 'DRAFT');
-  const [startsAt, setStartsAt] = useState(selectedEvent ? new Date(selectedEvent.startsAt).toISOString().slice(0, 16) : '');
+  const [startsAt, setStartsAt] = useState(selectedEvent ? toDatetimeLocalValue(selectedEvent.startsAt) : '');
   const [locationText, setLocationText] = useState(selectedEvent?.locationText || '');
   const [isOnline, setIsOnline] = useState(selectedEvent?.isOnline || false);
   const [meetingLink, setMeetingLink] = useState(selectedEvent?.meetingLink || '');
@@ -253,7 +265,7 @@ function EventModal({ selectedEvent, onClose, onSuccess }: { selectedEvent?: Eve
 
               <div className="lux-ro-item">
                 <label>Date et Heure</label>
-                <p className="lux-strong">{formatDateTime(selectedEvent.startsAt)}</p>
+                <p className="lux-strong">{formatEventDateTimeWithZone(selectedEvent.startsAt)}</p>
               </div>
 
               <div className="lux-ro-item">
@@ -330,7 +342,7 @@ function EventModal({ selectedEvent, onClose, onSuccess }: { selectedEvent?: Eve
               )}
 
               <div className="lux-field" style={{ gridColumn: '1 / -1' }}>
-                <label>Date et heure <span>*</span></label>
+                <label>Date et heure <span>*</span><small style={{ fontWeight: 400, color: '#6B7280' }}> — {getBrowserTimeZoneLabel()}</small></label>
                 <input type="datetime-local" className="lux-input" value={startsAt} onChange={e => setStartsAt(e.target.value)} required />
               </div>
             </div>

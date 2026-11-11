@@ -1,5 +1,11 @@
 // web/app/(protected)/member/events/page.tsx
 //
+// v1.3 — 🆕 la fiche affiche « (heure de Conakry, UTC+0) » à côté de l'heure.
+//
+// v1.2 — 🔥 CORRIGÉ (horaires d'événements) : l'affichage des dates passe par
+//   lib/datetime.ts (fuseau de l'appareil, même heure que l'email du membre).
+//   Aucun changement visuel.
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -10,6 +16,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '../../../../components/layout/AppShell';
+import { formatEventDateTime, formatEventDateTimeWithZone } from '../../../../lib/datetime';
 import { api, type EventItem } from '../../../../lib/api-client';
 
 // On étend localement l'interface pour inclure la réponse retournée par le backend
@@ -18,8 +25,7 @@ interface MemberEventItem extends EventItem {
 }
 
 function formatDateTime(dateString: string) {
-  const d = new Date(dateString);
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return formatEventDateTime(dateString);
 }
 
 const TYPE_MAP: Record<string, string> = { 
@@ -65,7 +71,7 @@ function MemberEventModal({ event, onClose, onSuccess }: { event: MemberEventIte
             {event.title}
           </h2>
           <div style={{ fontSize: '0.85rem', color: '#6B7280', marginTop: 6, fontWeight: 500 }}>
-            {formatDateTime(event.startsAt)}
+            {formatEventDateTimeWithZone(event.startsAt)}
           </div>
         </div>
 

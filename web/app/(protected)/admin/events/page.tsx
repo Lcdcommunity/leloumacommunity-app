@@ -1,8 +1,21 @@
 // web/app/(protected)/admin/events/page.tsx
+//
+// v1.2 — 🆕 la fiche affiche « (heure de Conakry, UTC+0) » à côté de l'heure et le champ
+//   « Date et heure » rappelle le fuseau dans lequel l'heure saisie sera enregistrée.
+//
+// v1.1 — 🔥 CORRIGÉ (horaires d'événements) : le champ « Date et heure » de la
+//   modification était pré-rempli avec new Date(...).toISOString().slice(0, 16),
+//   donc en heure UTC, alors qu'il est relu en heure locale à l'enregistrement :
+//   chaque modification décalait l'événement de l'écart UTC de l'appareil
+//   (ex. -1 h à Paris) et la fiche affichait une heure différente de l'email.
+//   Pré-remplissage désormais en heure locale (lib/datetime.ts) ; l'affichage des
+//   dates passe par le même module. Aucun changement visuel.
+//
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '../../../../components/layout/AppShell';
+import { formatEventDateTime, formatEventDateTimeWithZone, getBrowserTimeZoneLabel, toDatetimeLocalValue } from '../../../../lib/datetime';
 import { api, type EventItem } from '../../../../lib/api-client';
 
 interface AttendanceItem {
@@ -34,8 +47,7 @@ const STATUS_MAP: Record<string, { label: string, color: string, bg: string }> =
 };
 
 function formatDateTime(dateString: string) {
-  const d = new Date(dateString);
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return formatEventDateTime(dateString);
 }
 
 // ----------------------------------------------------------------------
@@ -48,7 +60,7 @@ function EventModal({ event, onClose, onSuccess }: { event?: EventItem | null; o
   const [description, setDescription] = useState(event?.description || '');
   const [type, setType] = useState(event?.type || 'ANTENNA_MEETING');
   const [status, setStatus] = useState(event?.status || 'DRAFT');
-  const [startsAt, setStartsAt] = useState(event ? new Date(event.startsAt).toISOString().slice(0, 16) : '');
+  const [startsAt, setStartsAt] = useState(event ? toDatetimeLocalValue(event.startsAt) : '');
   const [locationText, setLocationText] = useState(event?.locationText || '');
   const [isOnline, setIsOnline] = useState(event?.isOnline || false);
   const [meetingLink, setMeetingLink] = useState(event?.meetingLink || '');
@@ -186,7 +198,7 @@ function EventModal({ event, onClose, onSuccess }: { event?: EventItem | null; o
             <div className="aev-grid-2">
               <div className="aev-info-box">
                 <span className="aev-info-lbl">Date et Heure</span>
-                <span className="aev-info-val">{formatDateTime(event.startsAt)}</span>
+                <span className="aev-info-val">{formatEventDateTimeWithZone(event.startsAt)}</span>
               </div>
               <div className="aev-info-box">
                 <span className="aev-info-lbl">Type</span>
@@ -229,7 +241,7 @@ function EventModal({ event, onClose, onSuccess }: { event?: EventItem | null; o
             <div className="aev-grid-2">
               <div className="aev-field"><label>Type</label><select className="aev-select" value={type} onChange={e => setType(e.target.value)}>{Object.entries(TYPE_MAP).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
               <div className="aev-field"><label>Statut</label><select className="aev-select" value={status} onChange={e => setStatus(e.target.value)}>{Object.entries(STATUS_MAP).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></div>
-              <div className="aev-field" style={{ gridColumn: '1 / -1' }}><label>Date et heure <span>*</span></label><input type="datetime-local" className="aev-input" value={startsAt} onChange={e => setStartsAt(e.target.value)} required /></div>
+              <div className="aev-field" style={{ gridColumn: '1 / -1' }}><label>Date et heure <span>*</span><small style={{ fontWeight: 400, color: '#6B7280' }}> — {getBrowserTimeZoneLabel()}</small></label><input type="datetime-local" className="aev-input" value={startsAt} onChange={e => setStartsAt(e.target.value)} required /></div>
             </div>
 
             <div style={{ marginTop: '1rem', background: '#F8FAFC', padding: '1rem', borderRadius: 12, border: '1px solid #E2E8F0' }}>

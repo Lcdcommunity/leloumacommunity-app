@@ -1,6 +1,25 @@
 // backend/src/common/services/mail.service.ts
+//
+// v1.2 — 🆕 sendEventInvitation() joint désormais un fichier calendrier (.ics,
+//   paramètre optionnel `icsContent`, heures en UTC → converties par l'agenda du
+//   membre dans son fuseau). Nouvelle méthode sendEventNotice() : emails
+//   « événement modifié » (horaire / lieu) et « rappel » (24 h, 1 h avant), avec
+//   l'heure dans le fuseau du destinataire et le même .ics. Les textes saisis
+//   par les admins y sont échappés (HTML). Emails existants inchangés.
+//
+// v1.1 — 🔥 CORRIGÉ (horaires des emails d'événements) : formatEventDateTime()
+//   utilisait toLocaleTimeString() sans fuseau, donc le fuseau du SERVEUR
+//   (UTC chez l'hébergeur) : l'email affichait une autre heure que l'appli
+//   (qui affiche l'heure locale de l'appareil du membre). L'heure est
+//   désormais formatée dans le fuseau du DESTINATAIRE (nouveau paramètre
+//   `timeZone` de sendEventInvitation, déduit de sa position par
+//   resolveUserTimezone) et accompagnée de « (heure de Conakry, UTC) » pour
+//   lever toute ambiguïté. Sans `timeZone`, repli déterministe sur
+//   Europe/Paris (plus jamais le fuseau du serveur). Aucun autre email modifié.
+//
 import { Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
+import { DEFAULT_TIMEZONE, formatDateTimeInZone } from '../utils/timezone.util';
 
 type SendAdminInvitationParams = {
   to: string;
@@ -33,12 +52,43 @@ type SendEventInvitationParams = {
   eventType: string; // enum EventType côté Prisma, passé en string pour ne pas coupler ce service au client Prisma
   eventDescription?: string | null;
   startsAt: Date | string;
+  timeZone?: string | null; // fuseau IANA du destinataire (ex. "Africa/Conakry") ; repli Europe/Paris
   isOnline: boolean;
   meetingLink?: string | null;
   locationText?: string | null;
   logoUrl?: string | null;
   associationDomain?: string | null;
+  icsContent?: string | null; // fichier calendrier (.ics) joint à l'email
 };
+
+// 🆕 email « événement modifié » / « rappel »
+type SendEventNoticeParams = {
+  to: string;
+  firstName: string;
+  lastName: string;
+  associationName: string;
+  eventTitle: string;
+  eventType: string;
+  kind: 'update' | 'reminder';
+  reminderLabel?: string; // ex. « dans 24 h » (kind = reminder)
+  startsAt: Date | string;
+  previousStartsAt?: Date | string | null; // ancienne date (kind = update, si l'horaire a changé)
+  timeZone?: string | null;
+  isOnline: boolean;
+  meetingLink?: string | null;
+  locationText?: string | null;
+  logoUrl?: string | null;
+  associationDomain?: string | null;
+  icsContent?: string | null;
+};
+
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 @Injectable()
 export class MailService {
@@ -100,12 +150,10 @@ export class MailService {
     return `${this.getFrontendBaseUrl()}/login`;
   }
 
-  // 🔥 AJOUT : formatage de date/heure en français, sans dépendance externe.
-  private formatEventDateTime(date: Date | string): string {
-    const d = typeof date === 'string' ? new Date(date) : date;
-    const datePart = d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    const timePart = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    return `${datePart} à ${timePart}`;
+  // 🔥 CORRIGÉ : formatage de date/heure en français DANS LE FUSEAU DU DESTINATAIRE
+  // (et non celui du serveur), avec rappel du fuseau dans le libellé.
+  private formatEventDateTime(date: Date | string, timeZone?: string | null): string {
+    return formatDateTimeInZone(date, timeZone || DEFAULT_TIMEZONE, { withZoneLabel: true });
   }
 
   // 🔥 AJOUT : construit la formule d'introduction avec le bon article selon
@@ -315,7 +363,7 @@ export class MailService {
     }
 
     const subject = `Invitation : ${params.eventTitle}`;
-    const dateLabel = this.formatEventDateTime(params.startsAt);
+    const dateLabel = this.formatEventDateTime(params.startsAt, params.timeZone);
     const loginUrl = this.getLoginUrl(params.associationDomain);
     const introPhrase = this.buildEventIntroPhrase(params.eventType, params.eventTitle);
 
@@ -389,6 +437,135 @@ export class MailService {
       subject,
       text,
       html,
+      ...(params.icsContent
+        ? { icalEvent: { method: 'PUBLISH', filename: 'evenement.ics', content: params.icsContent } }
+        : {}),
+    });
+  }
+
+  // 🆕 Libellé du type d'événement (« réunion », « assemblée générale »…).
+  private eventTypeLabel(eventType: string): string {
+    const labels: Record<string, string> = {
+      GENERAL_ASSEMBLY: 'assemblée générale',
+      ANTENNA_MEETING: 'réunion',
+      FUNDRAISER: 'collecte de fonds',
+      OTHER: 'événement',
+    };
+    return labels[eventType] || 'événement';
+  }
+
+  // 🆕 Email « événement modifié » (horaire / lieu) ou « rappel » (24 h, 1 h avant).
+  // Heures affichées dans le fuseau du destinataire ; .ics joint pour mettre
+  // son agenda à jour (même UID que la convocation, SEQUENCE croissante).
+  async sendEventNotice(params: SendEventNoticeParams): Promise<void> {
+    const transporter = this.getTransporter();
+
+    if (!transporter) {
+      this.logger.warn(
+        `SMTP non configuré. Email "${params.kind}" non envoyé à ${params.to} pour l'événement "${params.eventTitle}".`,
+      );
+      return;
+    }
+
+    const tz = params.timeZone || DEFAULT_TIMEZONE;
+    const dateLabel = this.formatEventDateTime(params.startsAt, tz);
+    const previousLabel = params.previousStartsAt
+      ? this.formatEventDateTime(params.previousStartsAt, tz)
+      : null;
+    const typeLabel = this.eventTypeLabel(params.eventType);
+    const loginUrl = this.getLoginUrl(params.associationDomain);
+
+    const safeTitle = escapeHtml(params.eventTitle);
+    const safeAssociation = escapeHtml(params.associationName);
+    const fullName = escapeHtml(`${params.firstName} ${params.lastName}`.trim());
+
+    const subject =
+      params.kind === 'reminder'
+        ? `Rappel ${params.reminderLabel ?? ''} : ${params.eventTitle}`.replace(/\s+:/, ' :')
+        : `Mise à jour : ${params.eventTitle}`;
+
+    const intro =
+      params.kind === 'reminder'
+        ? `Nous vous rappelons que la ${typeLabel} « ${params.eventTitle} » de ${params.associationName} a lieu ${params.reminderLabel ?? 'bientôt'}.`
+        : `Le bureau de la coordination de ${params.associationName} vous informe d'une modification concernant la ${typeLabel} « ${params.eventTitle} ».`;
+
+    const placeLine = params.isOnline
+      ? `En ligne${params.meetingLink ? ` : ${params.meetingLink}` : ''}`
+      : `En présentiel${params.locationText ? ` : ${params.locationText}` : ''}`;
+
+    const previousHtml =
+      params.kind === 'update' && previousLabel && previousLabel !== dateLabel
+        ? `<p style="margin:0 0 6px 0;font-size:13px;color:#6B7280;">Ancien horaire : <s>${escapeHtml(previousLabel)}</s></p>`
+        : '';
+    const previousText =
+      params.kind === 'update' && previousLabel && previousLabel !== dateLabel
+        ? `Ancien horaire : ${previousLabel}`
+        : '';
+
+    const placeHtml =
+      params.isOnline && params.meetingLink
+        ? `En ligne : <a href="${escapeHtml(params.meetingLink)}" style="color:#1D4ED8;">${escapeHtml(params.meetingLink)}</a>`
+        : escapeHtml(placeLine);
+
+    const logoHtml = params.logoUrl
+      ? `<div style="text-align:center; margin-bottom: 24px;">
+           <img src="${escapeHtml(params.logoUrl)}" alt="${safeAssociation}" style="max-height: 80px; width: auto; border-radius: 8px;" />
+         </div>`
+      : '';
+
+    const heading = params.kind === 'reminder' ? '⏰ Rappel' : '🔔 Événement modifié';
+
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:24px;background:#ffffff;color:#111827; border: 1px solid #E5E7EB; border-radius: 12px;">
+        ${logoHtml}
+        <h2 style="margin:0 0 16px 0;color:#1D4ED8;">Bonjour ${fullName},</h2>
+        <p style="margin:0 0 6px 0;font-size:13px;font-weight:bold;color:#1D4ED8;">${heading}</p>
+        <p style="margin:0 0 14px 0;">${escapeHtml(intro)}</p>
+        <div style="margin:0 0 18px 0;padding:14px 16px;background:#F3F4F6;border-radius:10px;">
+          ${previousHtml}
+          <p style="margin:0 0 6px 0;"><strong>Date :</strong> ${escapeHtml(dateLabel)}</p>
+          <p style="margin:0;"><strong>Lieu :</strong> ${placeHtml}</p>
+        </div>
+        <p style="margin:0 0 8px 0;font-size:14px;color:#4B5563;">
+          Un fichier calendrier est joint à cet email : ouvrez-le pour ajouter ou mettre à jour l'événement dans votre agenda, à votre heure locale.
+        </p>
+        <p style="margin:8px 0 20px 0;">
+          <a href="${escapeHtml(loginUrl)}" style="display:inline-block;background:#1D4ED8;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px; font-weight: bold;">
+            Voir l'événement
+          </a>
+        </p>
+        <p style="margin:0;">Bien cordialement,<br/>Le bureau de la coordination de ${safeAssociation}</p>
+      </div>
+    `;
+
+    const text = [
+      `Bonjour ${params.firstName} ${params.lastName},`,
+      '',
+      intro,
+      '',
+      previousText,
+      `Date : ${dateLabel}`,
+      `Lieu : ${placeLine}`,
+      '',
+      "Un fichier calendrier est joint à cet email : ouvrez-le pour ajouter ou mettre à jour l'événement dans votre agenda, à votre heure locale.",
+      '',
+      `Voir l'événement : ${loginUrl}`,
+      '',
+      'Bien cordialement,',
+      `Le bureau de la coordination de ${params.associationName}`,
+    ]
+      .filter((line, i, arr) => line !== '' || arr[i - 1] !== '')
+      .join('\n');
+
+    await transporter.sendMail({
+      from: this.getFromAddress(),
+      to: params.to,
+      subject,
+      text,
+      html,
+      ...(params.icsContent
+        ? { icalEvent: { method: 'PUBLISH', filename: 'evenement.ics', content: params.icsContent } }
+        : {}),
     });
   }
 }
