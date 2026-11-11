@@ -1,4 +1,8 @@
 //web/app/(protected)/admin/profile/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
@@ -249,7 +253,7 @@ export default function AdminProfilePage() {
   if (loading) {
     return (
       <AppShell title="Mon profil admin">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4rem', color: '#6B7280', fontFamily: "'DM Sans', sans-serif" }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4rem', color: 'var(--fg-6b7280, #6B7280)', fontFamily: "'DM Sans', sans-serif" }}>
           Chargement du profil…
         </div>
       </AppShell>
@@ -276,7 +280,7 @@ export default function AdminProfilePage() {
         }
         .aprf-eyebrow {
           font-size: 0.67rem; font-weight: 700; letter-spacing: 0.13em;
-          text-transform: uppercase; color: #2563EB; margin-bottom: 0.4rem;
+          text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: 0.4rem;
           display: flex; align-items: center; gap: 0.45rem;
         }
         .aprf-eyebrow-dot {
@@ -287,7 +291,7 @@ export default function AdminProfilePage() {
         .aprf-title {
           font-family: 'Cormorant Garamond', serif;
           font-size: clamp(1.6rem, 3.5vw, 2.1rem);
-          font-weight: 600; color: #0F172A;
+          font-weight: 600; color: var(--fg-0f172a, #0F172A);
           letter-spacing: -0.025em; line-height: 1.1;
         }
         .aprf-title span {
@@ -299,7 +303,7 @@ export default function AdminProfilePage() {
         /* ── Hero card ── */
         .aprf-hero {
           display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
-          background: rgba(255,255,255,0.95);
+          background: var(--bgw-95, rgba(255,255,255,0.95));
           backdrop-filter: blur(16px);
           border-radius: 22px;
           border: 1px solid rgba(37,99,235,0.10);
@@ -354,40 +358,40 @@ export default function AdminProfilePage() {
           animation: aprfspin 0.7s linear infinite;
         }
         .aprf-avatar-hint {
-          font-size: 0.6rem; color: #94A3B8; font-weight: 500;
+          font-size: 0.6rem; color: var(--fg-94a3b8, #94A3B8); font-weight: 500;
           margin-top: 0.4rem; text-align: center; line-height: 1.45;
         }
 
         .aprf-hero-info { flex: 1; min-width: 0; }
         .aprf-hero-name {
           font-family: 'Cormorant Garamond', serif;
-          font-size: 1.75rem; font-weight: 700; color: #0F172A;
+          font-size: 1.75rem; font-weight: 700; color: var(--fg-0f172a, #0F172A);
           margin-bottom: 0.45rem; letter-spacing: -0.02em;
         }
         .aprf-hero-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
         .aprf-role-tag {
           display: inline-flex; align-items: center; gap: 0.35rem;
           font-size: 0.63rem; font-weight: 800;
-          background: #EFF6FF; color: #1D4ED8;
+          background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8);
           padding: 0.28rem 0.7rem; border-radius: 99px;
-          border: 1px solid #BFDBFE; letter-spacing: 0.05em; text-transform: uppercase;
+          border: 1px solid var(--bd-bfdbfe, #BFDBFE); letter-spacing: 0.05em; text-transform: uppercase;
         }        .aprf-role-dot { width: 5px; height: 5px; background: #3B82F6; border-radius: 50%; }
         .aprf-antenna-tag {
           display: inline-flex; align-items: center; gap: 0.35rem;
           font-size: 0.63rem; font-weight: 700;
-          background: #F8FAFC; color: #475569;
+          background: var(--bg-f8fafc, #F8FAFC); color: var(--fg-475569, #475569);
           padding: 0.28rem 0.7rem; border-radius: 99px;
-          border: 1px solid #E2E8F0; letter-spacing: 0.03em; text-transform: uppercase;
+          border: 1px solid var(--bd-e2e8f0, #E2E8F0); letter-spacing: 0.03em; text-transform: uppercase;
         }
         .aprf-hero-email {
           margin-top: 0.5rem;
-          font-size: 0.8rem; color: #64748B; font-weight: 500;
+          font-size: 0.8rem; color: var(--fg-64748b, #64748B); font-weight: 500;
           display: flex; align-items: center; gap: 0.4rem;
         }
 
         /* ── Panel ── */
         .aprf-panel {
-          background: rgba(255,255,255,0.95);
+          background: var(--bgw-95, rgba(255,255,255,0.95));
           backdrop-filter: blur(16px); border-radius: 22px;
           border: 1px solid rgba(37,99,235,0.09);
           box-shadow: 0 4px 24px rgba(37,99,235,0.06), 0 1px 2px rgba(0,0,0,0.03);
@@ -415,7 +419,7 @@ export default function AdminProfilePage() {
         .aprf-section-title {
           font-family: 'Cormorant Garamond', serif;
           font-size: 1.05rem; font-weight: 600;
-          color: #1D4ED8;
+          color: var(--fg-1d4ed8, #1D4ED8);
           letter-spacing: -0.01em;
         }
         .aprf-section-divider {
@@ -445,11 +449,11 @@ export default function AdminProfilePage() {
         .aprf-field { display: flex; flex-direction: column; gap: 0.38rem; }
         .aprf-label {
           font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
-          text-transform: uppercase; color: #475569;
+          text-transform: uppercase; color: var(--fg-475569, #475569);
           display: flex; justify-content: space-between; align-items: center;
         }
         .aprf-label .opt {
-          font-weight: 500; color: #94A3B8; text-transform: none;
+          font-weight: 500; color: var(--fg-94a3b8, #94A3B8); text-transform: none;
           letter-spacing: 0; font-size: 0.63rem;
         }
         .aprf-input {
@@ -457,7 +461,7 @@ export default function AdminProfilePage() {
           border-radius: 11px; border: 1.5px solid rgba(37,99,235,0.13);
           background: rgba(248,250,252,0.8);
           font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
-          color: #0F172A; font-weight: 500;
+          color: var(--fg-0f172a, #0F172A); font-weight: 500;
           outline: none;
           transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
           box-sizing: border-box;
@@ -469,36 +473,36 @@ export default function AdminProfilePage() {
         .aprf-input.mono {
           font-family: 'DM Mono', monospace; font-size: 0.875rem;
           font-weight: 600; letter-spacing: 0.04em;
-          color: #1D4ED8;
+          color: var(--fg-1d4ed8, #1D4ED8);
         }
         .aprf-input:focus {
           border-color: rgba(37,99,235,0.5);
           box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
-          background: white;
+          background: var(--bg-ffffff, white);
         }
-        .aprf-input:not(:disabled):not(:focus) { background: white; }
+        .aprf-input:not(:disabled):not(:focus) { background: var(--bg-ffffff, white); }
         .aprf-input:disabled {
-          background: #F8FAFC; color: #64748B;
+          background: var(--bg-f8fafc, #F8FAFC); color: var(--fg-64748b, #64748B);
           cursor: default; border-color: rgba(37,99,235,0.06);
         }
         .aprf-input-readonly {
           background: rgba(241,245,249,0.7) !important;
-          color: #64748B !important;
+          color: var(--fg-64748b, #64748B) !important;
           border-color: rgba(37,99,235,0.06) !important;
           font-style: italic;
         } /* ── Antenna cards (read-only) ── */
         .aprf-info-card {
           background: linear-gradient(135deg, #EFF6FF, #F0F9FF);
-          border: 1px solid #BFDBFE; border-radius: 12px;
+          border: 1px solid var(--bd-bfdbfe, #BFDBFE); border-radius: 12px;
           padding: 1rem 1.1rem;
           display: flex; flex-direction: column; gap: 0.25rem;
         }
         .aprf-info-card-label {
           font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em;
-          text-transform: uppercase; color: #3B82F6;
+          text-transform: uppercase; color: var(--fg-3b82f6, #3B82F6);
         }
         .aprf-info-card-value {
-          font-size: 0.9rem; font-weight: 600; color: #1E3A8A;
+          font-size: 0.9rem; font-weight: 600; color: var(--fg-1e3a8a, #1E3A8A);
           font-family: 'DM Sans', sans-serif;
         }
         .aprf-info-card-value.mono {
@@ -530,14 +534,14 @@ export default function AdminProfilePage() {
         .aprf-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
         .aprf-btn-secondary {
           height: 46px; padding: 0 1.25rem;
-          background: white; border: 1.5px solid rgba(37,99,235,0.2);
-          border-radius: 11px; color: #1D4ED8;
+          background: var(--bg-ffffff, white); border: 1.5px solid rgba(37,99,235,0.2);
+          border-radius: 11px; color: var(--fg-1d4ed8, #1D4ED8);
           font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 700;
           cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem;
           transition: background 0.15s, border-color 0.15s; white-space: nowrap;
         }
         .aprf-btn-secondary:hover:not(:disabled) {
-          background: #EFF6FF; border-color: rgba(37,99,235,0.35);
+          background: var(--bg-eff6ff, #EFF6FF); border-color: rgba(37,99,235,0.35);
         }
         .aprf-spinner-btn {
           width: 15px; height: 15px;
@@ -553,8 +557,8 @@ export default function AdminProfilePage() {
           font-size: 0.8rem; font-weight: 700; border: 1px solid;
           animation: aprfin 0.3s cubic-bezier(.22,1,.36,1);
         }
-        .aprf-toast.ok  { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
-        .aprf-toast.err { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+        .aprf-toast.ok  { background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-065f46, #065F46); border-color: var(--bd-a7f3d0, #A7F3D0); }
+        .aprf-toast.err { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-b91c1c, #B91C1C); border-color: var(--bd-fecaca, #FECACA); }
 
         @keyframes aprfin  { to { opacity: 1; transform: translateY(0); } }
         @keyframes aprfspin { to { transform: rotate(360deg); } }
@@ -651,8 +655,8 @@ export default function AdminProfilePage() {
             {/* ── Identité & Contact ── */}
             <div className="aprf-section">
               <div className="aprf-section-head">
-                <div className="aprf-section-ico" style={{ background: '#EFF6FF' }}>
-                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#2563EB" strokeWidth="2.2">
+                <div className="aprf-section-ico" style={{ background: 'var(--bg-eff6ff, #EFF6FF)' }}>
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--fg-2563eb, #2563EB)" strokeWidth="2.2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                   </svg>
                 </div>
@@ -709,8 +713,8 @@ export default function AdminProfilePage() {
             {/* ── Adresse ── */}
             <div className="aprf-section">
               <div className="aprf-section-head">
-                <div className="aprf-section-ico" style={{ background: '#F0FDFA' }}>
-                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#0D9488" strokeWidth="2.2">
+                <div className="aprf-section-ico" style={{ background: 'var(--bg-f0fdfa, #F0FDFA)' }}>
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--fg-0d9488, #0D9488)" strokeWidth="2.2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                   </svg>
                 </div>
@@ -756,8 +760,8 @@ export default function AdminProfilePage() {
             {/* ── Origine communautaire ── */}
             <div className="aprf-section">
               <div className="aprf-section-head">
-                <div className="aprf-section-ico" style={{ background: '#FFFBEB' }}>
-                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#D97706" strokeWidth="2.2">
+                <div className="aprf-section-ico" style={{ background: 'var(--bg-fffbeb, #FFFBEB)' }}>
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--fg-d97706, #D97706)" strokeWidth="2.2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                   </svg>
                 </div>
@@ -785,8 +789,8 @@ export default function AdminProfilePage() {
             {/* ── Informations de l'antenne ── */}
             <div className="aprf-section">
               <div className="aprf-section-head">
-                <div className="aprf-section-ico" style={{ background: '#F1F5F9' }}>
-                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#475569" strokeWidth="2.2">
+                <div className="aprf-section-ico" style={{ background: 'var(--bg-f1f5f9, #F1F5F9)' }}>
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--fg-475569, #475569)" strokeWidth="2.2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                   </svg>
                 </div>

@@ -1,4 +1,8 @@
 // web/app/(protected)/admin/page.tsx
+//
+// v3.6 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 // v3.5 — CHANGELOG :
 // ── AJOUTÉ : carte "Virements à valider" dans le bandeau "Actions requises"
 //    — même logique que approvals/contributions/proposals. Utilise
@@ -178,41 +182,41 @@ function timeAgo(dateStr: string) {
 // nouvelle table "Cotisations récentes".
 function getPurposeConfig(purpose?: string | null) {
   const map: Record<string, { label: string; icon: string; color: string; bg: string }> = {
-    REGULAR_QUOTA:   { label: 'Cotisation',   icon: '📅', color: '#059669', bg: '#ECFDF5' },
-    LATE_QUOTA:      { label: 'Retard',       icon: '⏰', color: '#DC2626', bg: '#FEF2F2' },
-    MEMBERSHIP_CARD: { label: 'Carte membre', icon: '💳', color: '#2563EB', bg: '#EFF6FF' },
-    DONATION:        { label: 'Don libre',    icon: '🤝', color: '#D97706', bg: '#FFFBEB' },
+    REGULAR_QUOTA:   { label: 'Cotisation',   icon: '📅', color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)' },
+    LATE_QUOTA:      { label: 'Retard',       icon: '⏰', color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)' },
+    MEMBERSHIP_CARD: { label: 'Carte membre', icon: '💳', color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)' },
+    DONATION:        { label: 'Don libre',    icon: '🤝', color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)' },
   };
   return purpose ? (map[purpose] ?? null) : null;
 }
 
 // 4 devises fixes — toujours affichées même si solde = 0
 const FIXED_CURRENCIES = [
-  { cur: "GNF", label: "Solde antennes (GNF)",    color: "#D97706", bg: "#FFFBEB", border: "#FDE68A" },
-  { cur: "EUR", label: "Solde antennes (Euro)",    color: "#2563EB", bg: "#EFF6FF", border: "#BFDBFE" },
-  { cur: "USD", label: "Solde antennes (Dollar)",  color: "#059669", bg: "#ECFDF5", border: "#A7F3D0" },
-  { cur: "XOF", label: "Solde antennes (XOF)",     color: "#7C3AED", bg: "#F5F3FF", border: "#DDD6FE" },
+  { cur: "GNF", label: "Solde antennes (GNF)",    color: "#D97706", bg: "var(--bg-fffbeb, #FFFBEB)", border: "var(--bd-fde68a, #FDE68A)" },
+  { cur: "EUR", label: "Solde antennes (Euro)",    color: "#2563EB", bg: "var(--bg-eff6ff, #EFF6FF)", border: "var(--bd-bfdbfe, #BFDBFE)" },
+  { cur: "USD", label: "Solde antennes (Dollar)",  color: "#059669", bg: "var(--bg-ecfdf5, #ECFDF5)", border: "var(--bd-a7f3d0, #A7F3D0)" },
+  { cur: "XOF", label: "Solde antennes (XOF)",     color: "#7C3AED", bg: "var(--bg-f5f3ff, #F5F3FF)", border: "var(--bd-ddd6fe, #DDD6FE)" },
 ];
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { label: string; color: string; bg: string; border: string }> = {
-    PENDING:            { label: 'En attente', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-    PENDING_VALIDATION: { label: 'En attente', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-    VALIDATED:          { label: 'Validée',    color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-    IN_PROGRESS:        { label: 'En cours',   color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE' },
-    APPROVED:           { label: 'Approuvé',   color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-    COMPLETED:          { label: 'Terminé',    color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE' },
-    SUSPENDED:          { label: 'Suspendu',   color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-    CANCELLED:          { label: 'Annulé',     color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
-    PROPOSED:           { label: 'Proposé',    color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
-    DRAFT:              { label: 'Brouillon',  color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
-    PUBLISHED:          { label: 'Publié',     color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-    ARCHIVED:           { label: 'Archivé',    color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-    REJECTED:           { label: 'Rejetée',    color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
+    PENDING:            { label: 'En attente', color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+    PENDING_VALIDATION: { label: 'En attente', color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+    VALIDATED:          { label: 'Validée',    color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+    IN_PROGRESS:        { label: 'En cours',   color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
+    APPROVED:           { label: 'Approuvé',   color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+    COMPLETED:          { label: 'Terminé',    color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)' },
+    SUSPENDED:          { label: 'Suspendu',   color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+    CANCELLED:          { label: 'Annulé',     color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
+    PROPOSED:           { label: 'Proposé',    color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+    DRAFT:              { label: 'Brouillon',  color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+    PUBLISHED:          { label: 'Publié',     color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+    ARCHIVED:           { label: 'Archivé',    color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+    REJECTED:           { label: 'Rejetée',    color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
   };
-  const s = map[status] ?? { label: status, color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' };
+  const s = map[status] ?? { label: status, color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' };
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
@@ -230,7 +234,7 @@ function StatusBadge({ status }: { status: string }) {
 function EmptyRow({ cols, label }: { cols: number; label: string }) {
   return (
     <tr>
-      <td colSpan={cols} style={{ textAlign: 'center', padding: '2rem 1rem', color: '#9CA3AF', fontSize: '0.78rem' }}>
+      <td colSpan={cols} style={{ textAlign: 'center', padding: '2rem 1rem', color: 'var(--fg-9ca3af, #9CA3AF)', fontSize: '0.78rem' }}>
         {label}
       </td>
     </tr>
@@ -265,10 +269,10 @@ function BalancesModal({
         maxHeight: "85vh", overflowY: "auto"
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: "1.4rem", fontWeight: 700, color: "#111827", margin: 0 }}>
+          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: "1.4rem", fontWeight: 700, color: "var(--fg-111827, #111827)", margin: 0 }}>
             {label}
           </h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "#9CA3AF" }}>
+          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--fg-9ca3af, #9CA3AF)" }}>
             <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -276,7 +280,7 @@ function BalancesModal({
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
           {!balances || balances.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "2rem", color: "#9CA3AF", fontSize: "0.85rem" }}>
+            <div style={{ textAlign: "center", padding: "2rem", color: "var(--fg-9ca3af, #9CA3AF)", fontSize: "0.85rem" }}>
               <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🏦</div>
               Aucune antenne n&apos;utilise cette devise pour le moment.
             </div>
@@ -284,11 +288,11 @@ function BalancesModal({
             balances.map((b) => (
               <div key={b.id} style={{
                 display: "flex", justifyContent: "space-between", alignItems: "center",
-                padding: "0.9rem 1.1rem", background: "#F9FAFB", borderRadius: 14,
-                border: "1px solid #F3F4F6"
+                padding: "0.9rem 1.1rem", background: "var(--bg-f9fafb, #F9FAFB)", borderRadius: 14,
+                border: "1px solid var(--bd-f3f4f6, #F3F4F6)"
               }}>
-                <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#374151" }}>{b.name}</div>
-                <div style={{ fontFamily: "'DM Mono', monospace", fontSize: "0.95rem", fontWeight: 800, color: "#1D4ED8" }}>
+                <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--fg-374151, #374151)" }}>{b.name}</div>
+                <div style={{ fontFamily: "'DM Mono', monospace", fontSize: "0.95rem", fontWeight: 800, color: "var(--fg-1d4ed8, #1D4ED8)" }}>
                   {formatCurrency(b.balance, b.currency || currency)}
                 </div>
               </div>
@@ -303,27 +307,27 @@ function BalancesModal({
 function AccountDetailModal({ user, onClose }: { user: PendingAccount; onClose: () => void }) {
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', background: 'rgba(15,23,42,.45)', backdropFilter: 'blur(4px)', animation: 'fadein 0.2s ease' }} onClick={onClose}>
-      <div style={{ width: '100%', maxWidth: 420, background: '#fff', borderRadius: 22, padding: '1.5rem', boxShadow: '0 24px 60px rgba(0,0,0,0.18)' }} onClick={e => e.stopPropagation()}>
+      <div style={{ width: '100%', maxWidth: 420, background: 'var(--bg-ffffff, #fff)', borderRadius: 22, padding: '1.5rem', boxShadow: '0 24px 60px rgba(0,0,0,0.18)' }} onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
           <div className="ad-user-cell" style={{ gap: '1rem' }}>
             <div className="ad-avatar" style={{ width: 48, height: 48, fontSize: '1.1rem' }}>{getInitials(user.firstName, user.lastName)}</div>
             <div>
-              <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: '#111827' }}>{user.firstName} {user.lastName}</h2>
-              <div style={{ fontSize: '0.85rem', color: '#6B7280', marginTop: '0.2rem' }}>{user.email}</div>
+              <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: 'var(--fg-111827, #111827)' }}>{user.firstName} {user.lastName}</h2>
+              <div style={{ fontSize: '0.85rem', color: 'var(--fg-6b7280, #6B7280)', marginTop: '0.2rem' }}>{user.email}</div>
             </div>
           </div>
-          <button onClick={onClose} style={{ background: '#F3F4F6', border: 'none', cursor: 'pointer', color: '#6B7280', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <button onClick={onClose} style={{ background: 'var(--bg-f3f4f6, #F3F4F6)', border: 'none', cursor: 'pointer', color: 'var(--fg-6b7280, #6B7280)', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.75rem', borderBottom: '1px solid #F3F4F6' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase' }}>Statut</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.75rem', borderBottom: '1px solid var(--bd-f3f4f6, #F3F4F6)' }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase' }}>Statut</span>
             <StatusBadge status="PENDING" />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.75rem', borderBottom: '1px solid #F3F4F6' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase' }}>Date d&apos;inscription</span>
-            <span style={{ fontSize: '0.85rem', fontWeight: 500, color: '#374151' }}>{new Date(user.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.75rem', borderBottom: '1px solid var(--bd-f3f4f6, #F3F4F6)' }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase' }}>Date d&apos;inscription</span>
+            <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--fg-374151, #374151)' }}>{new Date(user.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
           </div>
         </div>
       </div>
@@ -357,10 +361,10 @@ function LateMembersModal({
         maxHeight: "85vh", overflowY: "auto"
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: "1.4rem", fontWeight: 700, color: "#111827", margin: 0 }}>
+          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: "1.4rem", fontWeight: 700, color: "var(--fg-111827, #111827)", margin: 0 }}>
             Membres en retard
           </h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "#9CA3AF" }}>
+          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--fg-9ca3af, #9CA3AF)" }}>
             <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -368,7 +372,7 @@ function LateMembersModal({
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
           {members.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "2rem", color: "#9CA3AF", fontSize: "0.85rem" }}>
+            <div style={{ textAlign: "center", padding: "2rem", color: "var(--fg-9ca3af, #9CA3AF)", fontSize: "0.85rem" }}>
               <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🎉</div>
               Aucun retardataire pour le moment.
             </div>
@@ -381,16 +385,16 @@ function LateMembersModal({
               return (
                 <div key={m.id} style={{
                   display: "flex", justifyContent: "space-between", alignItems: "center",
-                  padding: "0.9rem 1.1rem", background: "#FEF2F2", borderRadius: 14,
-                  border: "1px solid #FECACA"
+                  padding: "0.9rem 1.1rem", background: "var(--bg-fef2f2, #FEF2F2)", borderRadius: 14,
+                  border: "1px solid var(--bd-fecaca, #FECACA)"
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
                     <div className="ad-avatar" style={{ background: 'linear-gradient(135deg,#DC2626,#F87171)' }}>{getInitials(m.firstName, m.lastName)}</div>
-                    <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#374151" }}>{m.firstName} {m.lastName}</div>
+                    <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--fg-374151, #374151)" }}>{m.firstName} {m.lastName}</div>
                   </div>
                   <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                    <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#DC2626' }}>{months > 0 ? `${months} mois` : '—'}</div>
-                    <div style={{ fontFamily: "'DM Mono', monospace", fontSize: "0.9rem", fontWeight: 800, color: "#991B1B" }}>
+                    <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--fg-dc2626, #DC2626)' }}>{months > 0 ? `${months} mois` : '—'}</div>
+                    <div style={{ fontFamily: "'DM Mono', monospace", fontSize: "0.9rem", fontWeight: 800, color: "var(--fg-991b1b, #991B1B)" }}>
                       {monthly > 0 ? formatCurrency(montant, currency) : '—'}
                     </div>
                   </div>
@@ -407,13 +411,13 @@ function LateMembersModal({
 // ── AJOUTÉ : détail projet — même comportement que membre/super-admin ──────
 function ProjectDetailModal({ project, onClose }: { project: ExtendedCarouselProject; onClose: () => void }) {
   const STATUS_CFG: Record<string, { label: string; color: string; bg: string; border: string; bar: string }> = {
-    IN_PROGRESS: { label: 'En cours',  color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE', bar: '#3B82F6' },
-    APPROVED:    { label: 'Approuvé',  color: '#059669', bg: '#ECFDF5', border: '#A7F3D0', bar: '#10B981' },
-    COMPLETED:   { label: 'Terminé',   color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE', bar: '#8B5CF6' },
-    SUSPENDED:   { label: 'Suspendu',  color: '#D97706', bg: '#FFFBEB', border: '#FDE68A', bar: '#F59E0B' },
-    CANCELLED:   { label: 'Annulé',    color: '#DC2626', bg: '#FEF2F2', border: '#FECACA', bar: '#EF4444' },
-    DRAFT:       { label: 'Brouillon', color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB', bar: '#9CA3AF' },
-    PROPOSED:    { label: 'Proposé',   color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB', bar: '#9CA3AF' },
+    IN_PROGRESS: { label: 'En cours',  color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)', bar: '#3B82F6' },
+    APPROVED:    { label: 'Approuvé',  color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)', bar: '#10B981' },
+    COMPLETED:   { label: 'Terminé',   color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)', bar: '#8B5CF6' },
+    SUSPENDED:   { label: 'Suspendu',  color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)', bar: '#F59E0B' },
+    CANCELLED:   { label: 'Annulé',    color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)', bar: '#EF4444' },
+    DRAFT:       { label: 'Brouillon', color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)', bar: '#9CA3AF' },
+    PROPOSED:    { label: 'Proposé',   color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)', bar: '#9CA3AF' },
   };
 
   const cfg = STATUS_CFG[project.status || 'DRAFT'] ?? STATUS_CFG['DRAFT'];
@@ -424,48 +428,48 @@ function ProjectDetailModal({ project, onClose }: { project: ExtendedCarouselPro
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 500, background: 'rgba(15,23,42,.45)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.25rem' }} onClick={onClose}>
-      <div style={{ width: '100%', maxWidth: 500, background: '#fff', borderRadius: 24, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 32px 72px rgba(0,0,0,0.18)' }} onClick={e => e.stopPropagation()}>
+      <div style={{ width: '100%', maxWidth: 500, background: 'var(--bg-ffffff, #fff)', borderRadius: 24, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 32px 72px rgba(0,0,0,0.18)' }} onClick={e => e.stopPropagation()}>
         <div style={{ height: 4, background: cfg.bar, borderRadius: '24px 24px 0 0' }} />
-        <div style={{ padding: '1.1rem 1.3rem 0.8rem', borderBottom: '1px solid #F3F4F6', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.7rem' }}>
+        <div style={{ padding: '1.1rem 1.3rem 0.8rem', borderBottom: '1px solid var(--bd-f3f4f6, #F3F4F6)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.7rem' }}>
           <div style={{ flex: 1 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.22rem', fontSize: '0.62rem', fontWeight: 700, color: cfg.color, background: cfg.bg, border: `1px solid ${cfg.border}`, borderRadius: 99, padding: '0.18rem 0.5rem', marginBottom: '0.45rem' }}>
               <span style={{ width: 4, height: 4, borderRadius: '50%', background: cfg.color }} />{cfg.label}
             </span>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.35rem', fontWeight: 600, color: '#111827', margin: 0, lineHeight: 1.25 }}>{project.title}</h2>
+            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.35rem', fontWeight: 600, color: 'var(--fg-111827, #111827)', margin: 0, lineHeight: 1.25 }}>{project.title}</h2>
           </div>
-          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: '50%', background: '#F3F4F6', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6B7280', flexShrink: 0 }}>
+          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--bg-f3f4f6, #F3F4F6)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--fg-6b7280, #6B7280)', flexShrink: 0 }}>
             <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
 
         <div style={{ padding: '0 1.3rem 1.5rem', overflowY: 'auto', maxHeight: 'calc(90vh - 110px)' }}>
           {project.description && (
-            <div style={{ margin: '1rem 0 0', padding: '0.85rem 1rem', background: '#F8FAFC', borderRadius: 12, border: '1px solid #E2E8F0' }}>
-              <div style={{ fontSize: '0.63rem', fontWeight: 800, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.4rem' }}>Description</div>
-              <p style={{ fontSize: '0.83rem', color: '#374151', lineHeight: 1.65, margin: 0 }}>{project.description}</p>
+            <div style={{ margin: '1rem 0 0', padding: '0.85rem 1rem', background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 12, border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
+              <div style={{ fontSize: '0.63rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.4rem' }}>Description</div>
+              <p style={{ fontSize: '0.83rem', color: 'var(--fg-374151, #374151)', lineHeight: 1.65, margin: 0 }}>{project.description}</p>
             </div>
           )}
 
           {planned > 0 && (
-            <div style={{ marginTop: '0.65rem', background: '#F8FAFC', borderRadius: 12, padding: '0.85rem 1rem', border: '1px solid #E2E8F0' }}>
+            <div style={{ marginTop: '0.65rem', background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 12, padding: '0.85rem 1rem', border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.45rem' }}>
-                <span style={{ fontSize: '0.63rem', fontWeight: 800, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Avancement budgétaire</span>
-                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: over ? '#DC2626' : pct > 80 ? '#D97706' : '#059669' }}>{Math.round(pct)}%{over ? ' ⚠' : ''}</span>
+                <span style={{ fontSize: '0.63rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Avancement budgétaire</span>
+                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: over ? 'var(--fg-dc2626, #DC2626)' : pct > 80 ? 'var(--fg-d97706, #D97706)' : 'var(--fg-059669, #059669)' }}>{Math.round(pct)}%{over ? ' ⚠' : ''}</span>
               </div>
-              <div style={{ height: 7, borderRadius: 99, background: '#E5E7EB', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${pct}%`, borderRadius: 99, background: over ? 'linear-gradient(90deg,#F97316,#DC2626)' : pct > 80 ? '#F59E0B' : 'linear-gradient(90deg,#3B82F6,#6366F1)', transition: 'width 0.9s cubic-bezier(.22,1,.36,1)' }} />
+              <div style={{ height: 7, borderRadius: 99, background: 'var(--bg-e5e7eb, #E5E7EB)', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${pct}%`, borderRadius: 99, background: over ? 'linear-gradient(90deg,#F97316,#DC2626)' : pct > 80 ? 'var(--bg-f59e0b, #F59E0B)' : 'linear-gradient(90deg,#3B82F6,#6366F1)', transition: 'width 0.9s cubic-bezier(.22,1,.36,1)' }} />
               </div>
             </div>
           )}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem', marginTop: '0.65rem' }}>
-            <div style={{ background: '#F8FAFC', borderRadius: 12, padding: '0.8rem 0.9rem', border: '1px solid #E2E8F0' }}>
-              <div style={{ fontSize: '0.63rem', fontWeight: 800, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.35rem' }}>Créé le</div>
-              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#374151' }}>{formatDate(project.createdAt as string | Date)}</div>
+            <div style={{ background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 12, padding: '0.8rem 0.9rem', border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
+              <div style={{ fontSize: '0.63rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.35rem' }}>Créé le</div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--fg-374151, #374151)' }}>{formatDate(project.createdAt as string | Date)}</div>
             </div>
-            <div style={{ background: '#F8FAFC', borderRadius: 12, padding: '0.8rem 0.9rem', border: '1px solid #E2E8F0' }}>
-              <div style={{ fontSize: '0.63rem', fontWeight: 800, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.35rem' }}>Mis à jour</div>
-              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#374151' }}>{formatDate((project.updatedAt || project.createdAt) as string | Date)}</div>
+            <div style={{ background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 12, padding: '0.8rem 0.9rem', border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
+              <div style={{ fontSize: '0.63rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.35rem' }}>Mis à jour</div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--fg-374151, #374151)' }}>{formatDate((project.updatedAt || project.createdAt) as string | Date)}</div>
             </div>
           </div>
         </div>
@@ -477,33 +481,33 @@ function ProjectDetailModal({ project, onClose }: { project: ExtendedCarouselPro
 // ── AJOUTÉ : détail actualité — même comportement que membre/super-admin ───
 function ContentDetailModal({ content, onClose }: { content: ContentPost; onClose: () => void }) {
   const STATUS_CFG: Record<string, { label: string; color: string; bg: string; border: string }> = {
-    PUBLISHED: { label: 'Publié',    color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-    DRAFT:     { label: 'Brouillon', color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
-    ARCHIVED:  { label: 'Archivé',   color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
+    PUBLISHED: { label: 'Publié',    color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+    DRAFT:     { label: 'Brouillon', color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+    ARCHIVED:  { label: 'Archivé',   color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
   };
   const cfg = STATUS_CFG[content.status] ?? STATUS_CFG['PUBLISHED'];
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 500, background: 'rgba(15,23,42,.45)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.25rem' }} onClick={onClose}>
-      <div style={{ width: '100%', maxWidth: 520, background: '#fff', borderRadius: 24, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 32px 72px rgba(0,0,0,0.18)' }} onClick={e => e.stopPropagation()}>
+      <div style={{ width: '100%', maxWidth: 520, background: 'var(--bg-ffffff, #fff)', borderRadius: 24, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 32px 72px rgba(0,0,0,0.18)' }} onClick={e => e.stopPropagation()}>
         <div style={{ height: 4, background: 'linear-gradient(90deg,#059669,#10B981)', borderRadius: '24px 24px 0 0' }} />
-        <div style={{ padding: '1.1rem 1.3rem 0.8rem', borderBottom: '1px solid #F3F4F6', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.7rem' }}>
+        <div style={{ padding: '1.1rem 1.3rem 0.8rem', borderBottom: '1px solid var(--bd-f3f4f6, #F3F4F6)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.7rem' }}>
           <div style={{ flex: 1 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.22rem', fontSize: '0.62rem', fontWeight: 700, color: cfg.color, background: cfg.bg, border: `1px solid ${cfg.border}`, borderRadius: 99, padding: '0.18rem 0.5rem', marginBottom: '0.45rem' }}>
               <span style={{ width: 4, height: 4, borderRadius: '50%', background: cfg.color }} />{cfg.label}
             </span>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.35rem', fontWeight: 600, color: '#111827', margin: 0, lineHeight: 1.25 }}>{content.title}</h2>
-            <div style={{ fontSize: '0.72rem', color: '#9CA3AF', fontWeight: 500, marginTop: '0.35rem' }}>Publié le {formatDate(content.createdAt)}</div>
+            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.35rem', fontWeight: 600, color: 'var(--fg-111827, #111827)', margin: 0, lineHeight: 1.25 }}>{content.title}</h2>
+            <div style={{ fontSize: '0.72rem', color: 'var(--fg-9ca3af, #9CA3AF)', fontWeight: 500, marginTop: '0.35rem' }}>Publié le {formatDate(content.createdAt)}</div>
           </div>
-          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: '50%', background: '#F3F4F6', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6B7280', flexShrink: 0 }}>
+          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--bg-f3f4f6, #F3F4F6)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--fg-6b7280, #6B7280)', flexShrink: 0 }}>
             <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
         <div style={{ padding: '1.1rem 1.3rem 1.5rem' }}>
           {content.body ? (
-            <div style={{ fontSize: '0.88rem', color: '#374151', lineHeight: 1.75, whiteSpace: 'pre-wrap', fontFamily: "'DM Sans', sans-serif" }}>{content.body}</div>
+            <div style={{ fontSize: '0.88rem', color: 'var(--fg-374151, #374151)', lineHeight: 1.75, whiteSpace: 'pre-wrap', fontFamily: "'DM Sans', sans-serif" }}>{content.body}</div>
           ) : (
-            <div style={{ textAlign: 'center', padding: '2rem', color: '#9CA3AF', fontSize: '0.85rem' }}><div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📄</div>Aucun contenu disponible pour le moment.</div>
+            <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--fg-9ca3af, #9CA3AF)', fontSize: '0.85rem' }}><div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📄</div>Aucun contenu disponible pour le moment.</div>
           )}
         </div>
       </div>
@@ -667,7 +671,7 @@ export default function AntennaAdminDashboard() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
       ),
-      color: "#2563EB", bg: "#EFF6FF", sub: "Membres actifs", trendUp: true, spanClass: "ad-span-1",
+      color: "#2563EB", bg: "var(--bg-eff6ff, #EFF6FF)", sub: "Membres actifs", trendUp: true, spanClass: "ad-span-1",
     },
     {
       label: "Adhésions en attente",
@@ -677,7 +681,7 @@ export default function AntennaAdminDashboard() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       ),
-      color: "#D97706", bg: "#FFFBEB", sub: "À traiter",
+      color: "#D97706", bg: "var(--bg-fffbeb, #FFFBEB)", sub: "À traiter",
       urgent: data.stats.pendingApprovals > 0, spanClass: "ad-span-1",
     },
     {
@@ -688,7 +692,7 @@ export default function AntennaAdminDashboard() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
         </svg>
       ),
-      color: "#7C3AED", bg: "#F5F3FF", sub: "En attente", spanClass: "ad-span-1",
+      color: "#7C3AED", bg: "var(--bg-f5f3ff, #F5F3FF)", sub: "En attente", spanClass: "ad-span-1",
     },
     ...currencyCards,
     {
@@ -699,7 +703,7 @@ export default function AntennaAdminDashboard() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 012-2h2a2 2 0 012 2" />
         </svg>
       ),
-      color: "#0891B2", bg: "#ECFEFF", sub: "En cours", spanClass: "ad-span-1",
+      color: "#0891B2", bg: "var(--bg-ecfeff, #ECFEFF)", sub: "En cours", spanClass: "ad-span-1",
     },
     {
       label: "Taux de cotisation",
@@ -716,7 +720,7 @@ export default function AntennaAdminDashboard() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
         </svg>
       ),
-      color: "#BE185D", bg: "#FDF2F8", sub: "Membres à jour", spanClass: "ad-span-1",
+      color: "#BE185D", bg: "var(--bg-fdf2f8, #FDF2F8)", sub: "Membres à jour", spanClass: "ad-span-1",
     },
     // ── AJOUTÉ : carte "Retard" cliquable (voir LateMembersModal) ──
     {
@@ -728,7 +732,7 @@ export default function AntennaAdminDashboard() {
         </svg>
       ),
       color: lateMembers.length > 0 ? "#DC2626" : "#059669",
-      bg: lateMembers.length > 0 ? "#FEF2F2" : "#ECFDF5",
+      bg: lateMembers.length > 0 ? "var(--bg-fef2f2, #FEF2F2)" : "var(--bg-ecfdf5, #ECFDF5)",
       sub: lateMembers.length > 0 ? "Retardataires · Clic pour détails" : "Aucun retardataire",
       urgent: lateMembers.length > 0,
       clickable: true,
@@ -751,7 +755,7 @@ export default function AntennaAdminDashboard() {
         id: 'approvals',
         label: data.stats.pendingApprovals > 1 ? 'Adhésions à valider' : 'Adhésion à valider',
         count: data.stats.pendingApprovals,
-        color: '#D97706', bg: '#FFFBEB', border: '#FDE68A',
+        color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)',
         icon: (
           <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
             <path strokeLinecap="round" strokeLinejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
@@ -763,7 +767,7 @@ export default function AntennaAdminDashboard() {
         id: 'contributions',
         label: data.stats.pendingContributions > 1 ? 'Cotisations à valider' : 'Cotisation à valider',
         count: data.stats.pendingContributions,
-        color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE',
+        color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)',
         icon: (
           <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -775,7 +779,7 @@ export default function AntennaAdminDashboard() {
         id: 'proposals',
         label: pendingProposalsCount > 1 ? 'Propositions de projet à examiner' : 'Proposition de projet à examiner',
         count: pendingProposalsCount,
-        color: '#DC2626', bg: '#FEF2F2', border: '#FECACA',
+        color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)',
         icon: (
           <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 21h6M12 3a6 6 0 016 6c0 2.22-1.2 4.16-3 5.2V17a1 1 0 01-1 1H10a1 1 0 01-1-1v-2.8C7.2 13.16 6 11.22 6 9a6 6 0 016-6z" />
@@ -788,7 +792,7 @@ export default function AntennaAdminDashboard() {
         id: 'transfers',
         label: pendingTransfersCount > 1 ? 'Virements à valider' : 'Virement à valider',
         count: pendingTransfersCount,
-        color: '#0E7490', bg: '#ECFEFF', border: '#A5F3FC',
+        color: '#0E7490', bg: 'var(--bg-ecfeff, #ECFEFF)', border: 'var(--bd-a5f3fc, #A5F3FC)',
         icon: (
           <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -805,17 +809,17 @@ export default function AntennaAdminDashboard() {
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700;800&display=swap');
         .ad-wrap{font-family:'DM Sans',sans-serif;padding:clamp(1.25rem,3vw,2rem);max-width:1280px;margin:0 auto}
         .ad-page-header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid rgba(37,99,235,0.10);opacity:0;transform:translateY(12px);animation:fadein .5s .05s cubic-bezier(.22,1,.36,1) forwards}
-        .ad-eyebrow{font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#2563EB;margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
+        .ad-eyebrow{font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-2563eb, #2563EB);margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
         .ad-eyebrow-dot{width:6px;height:6px;background:#3B82F6;border-radius:50%;animation:pulse-dot 2s ease-in-out infinite}
         @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
-        .ad-page-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.55rem,3vw,2rem);font-weight:700;color:#111827;letter-spacing:-.02em;line-height:1.15}
+        .ad-page-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.55rem,3vw,2rem);font-weight:700;color:var(--fg-111827, #111827);letter-spacing:-.02em;line-height:1.15}
         .ad-page-title span{background:linear-gradient(135deg,#1D4ED8,#3B82F6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-        .ad-date{font-size:.78rem;font-weight:600;color:#6B7280;background:rgba(37,99,235,.05);border:1px solid rgba(37,99,235,.12);border-radius:8px;padding:.45rem .85rem;white-space:nowrap}
+        .ad-date{font-size:.78rem;font-weight:600;color:var(--fg-6b7280, #6B7280);background:rgba(37,99,235,.05);border:1px solid rgba(37,99,235,.12);border-radius:8px;padding:.45rem .85rem;white-space:nowrap}
 
         /* ── Stats Grids ── */
         .ad-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; margin-bottom: 1.75rem; }
 
-        .ad-section-label{font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9CA3AF;margin:0 0 .65rem;display:flex;align-items:center;gap:.5rem;width:100%}
+        .ad-section-label{font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-9ca3af, #9CA3AF);margin:0 0 .65rem;display:flex;align-items:center;gap:.5rem;width:100%}
         .ad-section-label::after{content:'';flex:1;height:1px;background:rgba(0,0,0,.06)}
 
         /* CARTES CENTRÉES */
@@ -840,20 +844,20 @@ export default function AntennaAdminDashboard() {
         }
         .ad-stat-label {
             font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
-            color:#6B7280; line-height:1.4; max-width:100%; text-align: center;
+            color:var(--fg-6b7280, #6B7280); line-height:1.4; max-width:100%; text-align: center;
         }
         .ad-stat-icon {
             width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;
             margin-bottom: 0.2rem;
         }
         .ad-stat-value {
-            font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:700; color:#111827;
+            font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:700; color:var(--fg-111827, #111827);
             letter-spacing:-.03em; line-height:1; margin-bottom:.4rem; word-break:break-word; text-align: center;
         }
         .ad-stat-sub {
-            font-size:.7rem; font-weight:600; color:#6B7280; display:flex; align-items:center; justify-content: center; gap:.3rem;
+            font-size:.7rem; font-weight:600; color:var(--fg-6b7280, #6B7280); display:flex; align-items:center; justify-content: center; gap:.3rem;
         }
-        .ad-stat-sub.up{color:#059669}
+        .ad-stat-sub.up{color:var(--fg-059669, #059669)}
 
         @media(max-width:900px){
           .ad-stats-grid { grid-template-columns: repeat(3, 1fr); gap: 0.7rem; }
@@ -878,9 +882,9 @@ export default function AntennaAdminDashboard() {
         @media(max-width:768px){.ad-panel-full{grid-column:span 1}}
         .ad-panel{background:rgba(253,253,255,.9);backdrop-filter:blur(12px);border-radius:20px;border:1px solid rgba(37,99,235,.10);box-shadow:0 2px 12px rgba(37,99,235,.05),0 0 0 1px rgba(255,255,255,.8) inset;overflow:hidden;opacity:0;animation:fadein .5s .3s cubic-bezier(.22,1,.36,1) forwards}
         .ad-panel-header{display:flex;align-items:center;justify-content:space-between;padding:1.15rem 1.4rem;border-bottom:1px solid rgba(37,99,235,.08)}
-        .ad-panel-title{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#374151;display:flex;align-items:center;gap:.5rem}
-        .ad-panel-icon{width:28px;height:28px;background:#EFF6FF;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#2563EB}
-        .ad-panel-badge{font-size:.68rem;font-weight:800;padding:.2rem .6rem;border-radius:99px;background:#FEF3C7;color:#92400E;border:1px solid #FDE68A}
+        .ad-panel-title{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-374151, #374151);display:flex;align-items:center;gap:.5rem}
+        .ad-panel-icon{width:28px;height:28px;background:var(--bg-eff6ff, #EFF6FF);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--fg-2563eb, #2563EB)}
+        .ad-panel-badge{font-size:.68rem;font-weight:800;padding:.2rem .6rem;border-radius:99px;background:var(--bg-fef3c7, #FEF3C7);color:var(--fg-92400e, #92400E);border:1px solid var(--bd-fde68a, #FDE68A)}
         /* 🔥 CORRIGÉ (12/08) : overflow-x:auto — sans ça, .ad-panel (overflow:
            hidden, pour les coins arrondis) tronquait net toute table plus
            large que le panneau sur écran étroit (ex. colonne "Statut" coupée
@@ -892,20 +896,20 @@ export default function AntennaAdminDashboard() {
         /* ── Tables Modernes ── */
         .ad-table { width: 100%; border-collapse: collapse; }
         .ad-table thead tr { border-bottom: 1px solid rgba(37,99,235,0.08); }
-        .ad-table thead th { padding: 0.6rem 1.2rem; font-size: 0.63rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: #9CA3AF; text-align: left; white-space: nowrap; }
+        .ad-table thead th { padding: 0.6rem 1.2rem; font-size: 0.63rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-9ca3af, #9CA3AF); text-align: left; white-space: nowrap; }
         .ad-table tbody tr { border-bottom: 1px solid rgba(37,99,235,0.05); transition: background 0.15s; }
         .ad-table tbody tr:last-child { border-bottom: none; }
         .ad-row-clickable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .ad-row-clickable:hover { background: rgba(37,99,235,0.04) !important; }
         .ad-row-clickable:active { background: rgba(37,99,235,0.08) !important; }
-        .ad-table td { padding: 0.65rem 1.2rem; font-size: 0.79rem; color: #374151; font-weight: 500; vertical-align: middle; }
-        .ad-table td.muted { color: #9CA3AF; font-size: 0.72rem; }
-        .ad-table td.mono { font-family: 'Cormorant Garamond', serif; font-size: 0.98rem; font-weight: 700; color: #111827; }
+        .ad-table td { padding: 0.65rem 1.2rem; font-size: 0.79rem; color: var(--fg-374151, #374151); font-weight: 500; vertical-align: middle; }
+        .ad-table td.muted { color: var(--fg-9ca3af, #9CA3AF); font-size: 0.72rem; }
+        .ad-table td.mono { font-family: 'Cormorant Garamond', serif; font-size: 0.98rem; font-weight: 700; color: var(--fg-111827, #111827); }
         
         .ad-user-cell { display: flex; align-items: center; gap: 0.55rem; }
         .ad-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 800; color: white; flex-shrink: 0; background: linear-gradient(135deg, #2563EB, #3B82F6); }
-        .ad-member-name { font-size: 0.8rem; font-weight: 700; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ad-member-email { font-size: 0.68rem; color: #9CA3AF; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ad-member-name { font-size: 0.8rem; font-weight: 700; color: var(--fg-111827, #111827); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ad-member-email { font-size: 0.68rem; color: var(--fg-9ca3af, #9CA3AF); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* 🔥 AJOUT : badge motif (table "Cotisations récentes"), même pattern que mb-motif-badge côté membre */
         .ad-motif-badge { display: inline-flex; align-items: center; gap: 0.28rem; font-size: 0.68rem; font-weight: 600; border-radius: 99px; padding: 0.18rem 0.55rem; white-space: nowrap; max-width: 100%; }
@@ -920,20 +924,20 @@ export default function AntennaAdminDashboard() {
           .ad-panel-header { padding: 1rem; }
         }
 
-        .ad-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1rem;gap:.6rem;color:#9CA3AF}
-        .ad-empty-icon{width:44px;height:44px;background:#F9FAFB;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:.25rem}
+        .ad-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1rem;gap:.6rem;color:var(--fg-9ca3af, #9CA3AF)}
+        .ad-empty-icon{width:44px;height:44px;background:var(--bg-f9fafb, #F9FAFB);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:.25rem}
         .ad-empty p{font-size:.82rem;font-weight:600}
         .ad-alert-item{display:flex;gap:.85rem;align-items:flex-start;padding:1rem 1.4rem;border-bottom:1px solid rgba(37,99,235,.06);transition:background .18s}
         .ad-alert-item:last-child{border-bottom:none}
         .ad-alert-item:hover{background:rgba(37,99,235,.02)}
         .ad-alert-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
-        .ad-alert-title{font-size:.82rem;font-weight:700;color:#111827;margin-bottom:.2rem}
-        .ad-alert-desc{font-size:.76rem;color:#6B7280;line-height:1.55;font-weight:500}
-        .ad-alert-action{display:inline-flex;align-items:center;gap:.3rem;margin-top:.5rem;font-size:.73rem;font-weight:800;color:#2563EB;cursor:pointer;transition:gap .2s;background:none;border:none;padding:0;font-family:'DM Sans',sans-serif}
+        .ad-alert-title{font-size:.82rem;font-weight:700;color:var(--fg-111827, #111827);margin-bottom:.2rem}
+        .ad-alert-desc{font-size:.76rem;color:var(--fg-6b7280, #6B7280);line-height:1.55;font-weight:500}
+        .ad-alert-action{display:inline-flex;align-items:center;gap:.3rem;margin-top:.5rem;font-size:.73rem;font-weight:800;color:var(--fg-2563eb, #2563EB);cursor:pointer;transition:gap .2s;background:none;border:none;padding:0;font-family:'DM Sans',sans-serif}
         .ad-alert-action:hover{gap:.5rem}
-        .ad-loader{display:flex;flex-direction:column;align-items:center;gap:1rem;color:#6B7280;font-size:.82rem;font-weight:600}
+        .ad-loader{display:flex;flex-direction:column;align-items:center;gap:1rem;color:var(--fg-6b7280, #6B7280);font-size:.82rem;font-weight:600}
         .ad-loader-ring{width:40px;height:40px;border:3px solid rgba(37,99,235,.1);border-top-color:#2563EB;border-radius:50%;animation:spin .8s linear infinite}
-        .ad-error{display:flex;align-items:center;gap:.6rem;padding:1rem 1.25rem;background:rgba(185,28,28,.06);border:1px solid rgba(185,28,28,.18);border-radius:14px;color:#B91C1C;font-size:.82rem;font-weight:700;margin-bottom:1.5rem}
+        .ad-error{display:flex;align-items:center;gap:.6rem;padding:1rem 1.25rem;background:rgba(185,28,28,.06);border:1px solid rgba(185,28,28,.18);border-radius:14px;color:var(--fg-b91c1c, #B91C1C);font-size:.82rem;font-weight:700;margin-bottom:1.5rem}
         @keyframes spin{to{transform:rotate(360deg)}}
         @keyframes fadein{to{opacity:1;transform:translateY(0)}}
 
@@ -949,10 +953,10 @@ export default function AntennaAdminDashboard() {
         @media (min-width: 1024px) { .ad-cards-track { animation: none; flex-wrap: wrap; width: 100%; } }
         .ad-true-card { min-width: 230px; max-width: 260px; flex: 0 0 auto; min-height: 170px; border-radius: 16px; padding: 1rem 1.15rem; display: flex; flex-direction: column; gap: 0.6rem; border: 1px solid rgba(255,255,255,0.6); box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: relative; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
         .ad-true-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
-        .ad-tc-proj { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); border-color: #BFDBFE; }
-        .ad-tc-news { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border-color: #A7F3D0; }
-        .ad-tc-title { font-size: 0.92rem; font-weight: 800; color: #111827; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-        .ad-tc-meta { font-size: 0.7rem; color: #4B5563; font-weight: 500; display: flex; align-items: center; gap: 0.4rem; margin-top: auto; }
+        .ad-tc-proj { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); border-color: var(--bd-bfdbfe, #BFDBFE); }
+        .ad-tc-news { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border-color: var(--bd-a7f3d0, #A7F3D0); }
+        .ad-tc-title { font-size: 0.92rem; font-weight: 800; color: var(--fg-111827, #111827); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .ad-tc-meta { font-size: 0.7rem; color: var(--fg-4b5563, #4B5563); font-weight: 500; display: flex; align-items: center; gap: 0.4rem; margin-top: auto; }
         .ad-tc-btn { font-size: 0.63rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 0.35rem; }
       `}</style>
 
@@ -1010,7 +1014,7 @@ export default function AntennaAdminDashboard() {
                     <div className="ad-stat-icon" style={{ background: s.bg, color: s.color }}>{s.icon}</div>
                     <span className="ad-stat-label">{s.label}</span>
                   </div>
-                  <div className="ad-stat-value" style={{ color: s.urgent || isCurrency ? s.color : "#111827" }}>{s.value}</div>
+                  <div className="ad-stat-value" style={{ color: s.urgent || isCurrency ? s.color : "var(--fg-111827, #111827)" }}>{s.value}</div>
                   <div className={`ad-stat-sub${s.trendUp === true ? " up" : ""}`}>{s.sub}</div>
                 </div>
               );
@@ -1028,13 +1032,13 @@ export default function AntennaAdminDashboard() {
             <div className="ad-panel" style={{ animationDelay: "0.36s" }}>
               <div className="ad-panel-header">
                 <div className="ad-panel-title">
-                  <div className="ad-panel-icon" style={{ background: '#F5F3FF', color: '#7C3AED' }}>
+                  <div className="ad-panel-icon" style={{ background: 'var(--bg-f5f3ff, #F5F3FF)', color: 'var(--fg-7c3aed, #7C3AED)' }}>
                     <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                   </div>
                   Projets en cours
                 </div>
                 {projectsInProgress.length > 0 && (
-                  <span className="ad-panel-badge" style={{ background: '#F5F3FF', color: '#6D28D9', border: '1px solid #DDD6FE' }}>{projectsInProgress.length}</span>
+                  <span className="ad-panel-badge" style={{ background: 'var(--bg-f5f3ff, #F5F3FF)', color: 'var(--fg-6d28d9, #6D28D9)', border: '1px solid var(--bd-ddd6fe, #DDD6FE)' }}>{projectsInProgress.length}</span>
                 )}
               </div>
               <div className="ad-cards-viewport">
@@ -1053,7 +1057,7 @@ export default function AntennaAdminDashboard() {
                           <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                           Mis à jour le {formatDate(p.updatedAt || p.createdAt || null)}
                         </div>
-                        <div className="ad-tc-btn" style={{ color: '#2563EB' }}>Voir le projet ➔</div>
+                        <div className="ad-tc-btn" style={{ color: 'var(--fg-2563eb, #2563EB)' }}>Voir le projet ➔</div>
                       </div>
                     ))}
                   </div>
@@ -1064,7 +1068,7 @@ export default function AntennaAdminDashboard() {
             <div className="ad-panel" style={{ animationDelay: "0.4s" }}>
               <div className="ad-panel-header">
                 <div className="ad-panel-title">
-                  <div className="ad-panel-icon" style={{ background: '#ECFDF5', color: '#059669' }}>
+                  <div className="ad-panel-icon" style={{ background: 'var(--bg-ecfdf5, #ECFDF5)', color: 'var(--fg-059669, #059669)' }}>
                     <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
                   </div>
                   Informations récentes
@@ -1086,7 +1090,7 @@ export default function AntennaAdminDashboard() {
                           <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                           Publié le {formatDate(c.createdAt)}
                         </div>
-                        <div className="ad-tc-btn" style={{ color: '#059669' }}>Lire l&apos;article ➔</div>
+                        <div className="ad-tc-btn" style={{ color: 'var(--fg-059669, #059669)' }}>Lire l&apos;article ➔</div>
                       </div>
                     ))}
                   </div>
@@ -1101,13 +1105,13 @@ export default function AntennaAdminDashboard() {
             <div className="ad-panel ad-panel-full" style={{ animationDelay: "0.44s" }}>
               <div className="ad-panel-header">
                 <div className="ad-panel-title">
-                  <div className="ad-panel-icon" style={{ background: '#ECFDF5', color: '#059669' }}>
+                  <div className="ad-panel-icon" style={{ background: 'var(--bg-ecfdf5, #ECFDF5)', color: 'var(--fg-059669, #059669)' }}>
                     <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                   </div>
                   Cotisations récentes
                 </div>
                 {recentContributions.length > 0 && (
-                  <span className="ad-panel-badge" style={{ background: '#ECFDF5', color: '#065F46', border: '1px solid #A7F3D0' }}>{recentContributions.length}</span>
+                  <span className="ad-panel-badge" style={{ background: 'var(--bg-ecfdf5, #ECFDF5)', color: 'var(--fg-065f46, #065F46)', border: '1px solid var(--bd-a7f3d0, #A7F3D0)' }}>{recentContributions.length}</span>
                 )}
               </div>
               <div className="ad-panel-body">
@@ -1141,7 +1145,7 @@ export default function AntennaAdminDashboard() {
                                   {pc.icon} {pc.label}
                                 </span>
                               ) : (
-                                <span className="ad-motif-badge" style={{ background: '#ECFDF5', color: '#059669' }}>📅 Cotisation</span>
+                                <span className="ad-motif-badge" style={{ background: 'var(--bg-ecfdf5, #ECFDF5)', color: 'var(--fg-059669, #059669)' }}>📅 Cotisation</span>
                               )}
                             </td>
                             <td className="mono">{formatCurrency(c.amount, c.currency || defaultCurrency)}</td>
@@ -1197,7 +1201,7 @@ export default function AntennaAdminDashboard() {
                               </div>
                             </div>
                           </td>
-                          <td className="hide-mobile" style={{ fontSize: '0.8rem', color: '#6B7280' }}>
+                          <td className="hide-mobile" style={{ fontSize: '0.8rem', color: 'var(--fg-6b7280, #6B7280)' }}>
                             {acc.email}
                           </td>
                           <td>
@@ -1217,7 +1221,7 @@ export default function AntennaAdminDashboard() {
             <div className="ad-panel" style={{ animationDelay: "0.35s" }}>
               <div className="ad-panel-header">
                 <div className="ad-panel-title">
-                  <div className="ad-panel-icon" style={{ background: "#FEF3C7", color: "#D97706" }}>
+                  <div className="ad-panel-icon" style={{ background: "var(--bg-fef3c7, #FEF3C7)", color: "var(--fg-d97706, #D97706)" }}>
                     <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                     </svg>
@@ -1228,7 +1232,7 @@ export default function AntennaAdminDashboard() {
               <div>
                 {/* Alerte Retardataires : REDIRECTION */}
                 <div className="ad-alert-item">
-                  <div className="ad-alert-dot" style={{ background: "#F59E0B" }} />
+                  <div className="ad-alert-dot" style={{ background: "var(--bg-f59e0b, #F59E0B)" }} />
                   <div>
                     <div className="ad-alert-title">Membres en retard de cotisation</div>
                     <div className="ad-alert-desc">Certains membres accusent un retard de cotisation — à relancer dès maintenant.</div>
@@ -1250,7 +1254,7 @@ export default function AntennaAdminDashboard() {
                       <div className="ad-alert-desc">Des paiements soumis par les membres attendent votre validation.</div>
                       <button 
                         className="ad-alert-action" 
-                        style={{ color: "#7C3AED" }}
+                        style={{ color: "var(--fg-7c3aed, #7C3AED)" }}
                         onClick={() => router.push('/admin/contributions')}
                       >
                         Valider maintenant <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
@@ -1267,7 +1271,7 @@ export default function AntennaAdminDashboard() {
                     <div className="ad-alert-desc">{data.stats.activeProjects} projet{data.stats.activeProjects !== 1 ? "s" : ""} en cours nécessite{data.stats.activeProjects === 1 ? "" : "nt"} un suivi.</div>
                     <button 
                       className="ad-alert-action" 
-                      style={{ color: "#059669" }}
+                      style={{ color: "var(--fg-059669, #059669)" }}
                       onClick={() => router.push('/admin/projects')}
                     >
                       Suivre les projets <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>

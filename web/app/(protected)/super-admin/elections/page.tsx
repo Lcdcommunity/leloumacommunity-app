@@ -1,5 +1,9 @@
 // web/app/(protected)/super-admin/elections/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -237,7 +241,7 @@ export default function SuperAdminElectionsPage() {
           --ink-3: #334155;
           --slate: #64748B;
           --muted: #94A3B8;
-          --border: #E2E8F0;
+          --border: var(--bd-e2e8f0, #E2E8F0);
           --surface: #F8FAFC;
           --white: #FFFFFF;
           --blue: #2563EB;
@@ -341,7 +345,7 @@ export default function SuperAdminElectionsPage() {
           box-shadow: var(--shadow-sm);
           cursor: default;
         }
-        .el-card:hover { box-shadow: var(--shadow-md); border-color: #CBD5E1; transform: translateY(-1px); }
+        .el-card:hover { box-shadow: var(--shadow-md); border-color: var(--bd-cbd5e1, #CBD5E1); transform: translateY(-1px); }
         .el-card.selected { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1), var(--shadow-md); }
 
         .el-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
@@ -360,8 +364,8 @@ export default function SuperAdminElectionsPage() {
           white-space: nowrap; flex-shrink: 0;
         }
         .el-status.DRAFT { background: var(--surface); color: var(--slate); border: 1px solid var(--border); }
-        .el-status.OPEN { background: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0; }
-        .el-status.CLOSED { background: var(--red-light); color: var(--red); border: 1px solid #FECACA; }
+        .el-status.OPEN { background: var(--bg-dcfce7, #DCFCE7); color: var(--fg-15803d, #15803D); border: 1px solid var(--bd-bbf7d0, #BBF7D0); }
+        .el-status.CLOSED { background: var(--red-light); color: var(--red); border: 1px solid var(--bd-fecaca, #FECACA); }
         .el-status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite; }
 
         /* ── DATES ── */
@@ -391,11 +395,11 @@ export default function SuperAdminElectionsPage() {
           border: 1.5px solid var(--border);
           background: var(--white); color: var(--ink-3);
         }
-        .btn-action:hover:not(:disabled) { background: var(--surface); border-color: #CBD5E1; color: var(--ink); }
+        .btn-action:hover:not(:disabled) { background: var(--surface); border-color: var(--bd-cbd5e1, #CBD5E1); color: var(--ink); }
         .btn-action:disabled { opacity: 0.4; cursor: not-allowed; }
 
         .btn-action.btn-results { background: var(--blue-light); color: var(--blue); border-color: var(--blue-mid); }
-        .btn-action.btn-results:hover:not(:disabled) { background: #DBEAFE; border-color: #93C5FD; }
+        .btn-action.btn-results:hover:not(:disabled) { background: var(--bg-dbeafe, #DBEAFE); border-color: var(--bd-93c5fd, #93C5FD); }
 
         .btn-action.btn-config { background: var(--ink); color: var(--white); border-color: var(--ink); }
         .btn-action.btn-config:hover:not(:disabled) { background: var(--ink-2); }
@@ -403,14 +407,14 @@ export default function SuperAdminElectionsPage() {
         .btn-action.btn-launch { background: linear-gradient(135deg, #059669, #10B981); color: var(--white); border-color: transparent; box-shadow: 0 4px 12px rgba(5,150,105,0.25); }
         .btn-action.btn-launch:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(5,150,105,0.35); transform: translateY(-1px); }
 
-        .btn-action.btn-close { background: var(--red-light); color: var(--red); border-color: #FECACA; }
-        .btn-action.btn-close:hover:not(:disabled) { background: #FEE2E2; }
+        .btn-action.btn-close { background: var(--red-light); color: var(--red); border-color: var(--bd-fecaca, #FECACA); }
+        .btn-action.btn-close:hover:not(:disabled) { background: var(--bg-fee2e2, #FEE2E2); }
 
         .btn-action.btn-delete-icon {
           padding: 0.7rem; border-color: var(--border);
           background: var(--white); color: var(--muted);
         }
-        .btn-action.btn-delete-icon:hover:not(:disabled) { background: var(--red-light); color: var(--red); border-color: #FECACA; }
+        .btn-action.btn-delete-icon:hover:not(:disabled) { background: var(--red-light); color: var(--red); border-color: var(--bd-fecaca, #FECACA); }
 
         /* ── PANNEAU RÉSULTATS ── */
         .el-results-panel {
@@ -510,7 +514,7 @@ export default function SuperAdminElectionsPage() {
           display: flex; align-items: center; justify-content: center;
           flex-shrink: 0; transition: all 0.18s;
         }
-        .m-close:hover { background: var(--red-light); color: var(--red); border-color: #FECACA; }
+        .m-close:hover { background: var(--red-light); color: var(--red); border-color: var(--bd-fecaca, #FECACA); }
 
         .m-body { padding: 1.5rem 1.75rem 1.75rem; }
 
@@ -550,7 +554,7 @@ export default function SuperAdminElectionsPage() {
           font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 700;
           cursor: pointer; transition: all 0.18s;
         }
-        .btn-cancel:hover { background: var(--surface); border-color: #CBD5E1; color: var(--ink); }        .btn-submit {
+        .btn-cancel:hover { background: var(--surface); border-color: var(--bd-cbd5e1, #CBD5E1); color: var(--ink); }        .btn-submit {
           flex: 1.5; padding: 0.875rem;
           background: var(--ink); border: none;
           border-radius: var(--r-btn); color: var(--white);
@@ -612,7 +616,7 @@ export default function SuperAdminElectionsPage() {
           flex-shrink: 0;
         }
         .btn-icon:hover { background: var(--surface); color: var(--ink-3); }
-        .btn-icon.danger:hover { background: var(--red-light); color: var(--red); border-color: #FECACA; }
+        .btn-icon.danger:hover { background: var(--red-light); color: var(--red); border-color: var(--bd-fecaca, #FECACA); }
 
         .btn-add-cand {
           display: inline-flex; align-items: center; gap: 0.35rem;
@@ -622,7 +626,7 @@ export default function SuperAdminElectionsPage() {
           font-family: 'DM Sans', sans-serif; font-size: 0.775rem; font-weight: 700;
           cursor: pointer; transition: all 0.18s;
         }
-        .btn-add-cand:hover { background: #DBEAFE; }
+        .btn-add-cand:hover { background: var(--bg-dbeafe, #DBEAFE); }
 
         .pos-body { padding: 1.25rem; }
 
@@ -643,7 +647,7 @@ export default function SuperAdminElectionsPage() {
           text-align: center; gap: 0.5rem; position: relative;
           transition: all 0.18s;
         }
-        .cand-card:hover { box-shadow: var(--shadow-sm); border-color: #CBD5E1; }
+        .cand-card:hover { box-shadow: var(--shadow-sm); border-color: var(--bd-cbd5e1, #CBD5E1); }
         .cand-avatar {
           width: 44px; height: 44px; border-radius: 50%;
           background: linear-gradient(135deg, var(--blue), #60A5FA);
@@ -662,11 +666,11 @@ export default function SuperAdminElectionsPage() {
           transition: all 0.18s; opacity: 0;
         }
         .cand-card:hover .btn-remove-cand { opacity: 1; }
-        .btn-remove-cand:hover { background: var(--red-light); color: var(--red); border-color: #FECACA; }
+        .btn-remove-cand:hover { background: var(--red-light); color: var(--red); border-color: var(--bd-fecaca, #FECACA); }
 
         /* ── AJOUT CANDIDAT ── */
         .add-cand-zone {
-          background: var(--surface); border: 1.5px dashed #CBD5E1;
+          background: var(--surface); border: 1.5px dashed var(--bd-cbd5e1, #CBD5E1);
           border-radius: 12px; padding: 1.25rem; position: relative;
         }
         
@@ -1231,7 +1235,7 @@ export default function SuperAdminElectionsPage() {
         <div className="m-overlay" onClick={() => setConfirmStatusData(null)}>
           <div className="m-box narrow m-center" onClick={e => e.stopPropagation()}>
             <div className="m-body" style={{ paddingTop: '2rem' }}>
-              <div className="confirm-icon" style={{ background: confirmStatusData.newStatus === 'OPEN' ? '#DCFCE7' : '#FEF2F2' }}>
+              <div className="confirm-icon" style={{ background: confirmStatusData.newStatus === 'OPEN' ? 'var(--bg-dcfce7, #DCFCE7)' : 'var(--bg-fef2f2, #FEF2F2)' }}>
                 {confirmStatusData.newStatus === 'OPEN' ? '🚀' : '🛑'}
               </div>
               <h2 className="m-title" style={{ fontSize: '1.375rem', marginBottom: '0.5rem' }}>

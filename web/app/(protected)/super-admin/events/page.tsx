@@ -1,5 +1,9 @@
 // web/app/(protected)/super-admin/events/page.tsx
 //
+// v1.3 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.2 — 🆕 la fiche affiche « (heure de Conakry, UTC+0) » à côté de l'heure et le champ
 //   « Date et heure » rappelle le fuseau dans lequel l'heure saisie sera enregistrée.
 //
@@ -41,10 +45,10 @@ const TYPE_MAP: Record<string, string> = {
 };
 
 const STATUS_MAP: Record<string, { label: string, color: string, bg: string, border: string }> = {
-  DRAFT: { label: 'Brouillon', color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
-  PUBLISHED: { label: 'Publié', color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE' },
-  COMPLETED: { label: 'Terminé', color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-  CANCELLED: { label: 'Annulé', color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
+  DRAFT: { label: 'Brouillon', color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+  PUBLISHED: { label: 'Publié', color: 'var(--fg-2563eb, #2563EB)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
+  COMPLETED: { label: 'Terminé', color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+  CANCELLED: { label: 'Annulé', color: 'var(--fg-dc2626, #DC2626)', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
 };
 
 function formatDateTime(dateString: string) {
@@ -342,7 +346,7 @@ function EventModal({ selectedEvent, onClose, onSuccess }: { selectedEvent?: Eve
               )}
 
               <div className="lux-field" style={{ gridColumn: '1 / -1' }}>
-                <label>Date et heure <span>*</span><small style={{ fontWeight: 400, color: '#6B7280' }}> — {getBrowserTimeZoneLabel()}</small></label>
+                <label>Date et heure <span>*</span><small style={{ fontWeight: 400, color: 'var(--fg-6b7280, #6B7280)' }}> — {getBrowserTimeZoneLabel()}</small></label>
                 <input type="datetime-local" className="lux-input" value={startsAt} onChange={e => setStartsAt(e.target.value)} required />
               </div>
             </div>
@@ -368,7 +372,7 @@ function EventModal({ selectedEvent, onClose, onSuccess }: { selectedEvent?: Eve
             <div className="lux-field">
               <label>
                 Antennes ciblées{' '}
-                <span style={{ color: '#94A3B8', fontSize: '0.65rem', fontWeight: 700, textTransform: 'none', letterSpacing: 'normal' }}>
+                <span style={{ color: 'var(--fg-94a3b8, #94A3B8)', fontSize: '0.65rem', fontWeight: 700, textTransform: 'none', letterSpacing: 'normal' }}>
                   (optionnel)
                 </span>
               </label>
@@ -489,8 +493,8 @@ function AttendanceModal({ selectedEvent, onClose }: { selectedEvent: EventItem;
           </div>
         </div>
 
-        <div className="lux-modal-body" style={{ background: '#F8FAFC', padding: '1.5rem' }}>
-          {loading ? ( <div className="lux-empty-state">Chargement...</div> ) : attendances.length === 0 ? ( <div className="lux-empty-state" style={{ background: 'white' }}>Aucun membre n&apos;a répondu.</div> ) : (
+        <div className="lux-modal-body" style={{ background: 'var(--bg-f8fafc, #F8FAFC)', padding: '1.5rem' }}>
+          {loading ? ( <div className="lux-empty-state">Chargement...</div> ) : attendances.length === 0 ? ( <div className="lux-empty-state" style={{ background: 'var(--bg-ffffff, white)' }}>Aucun membre n&apos;a répondu.</div> ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               {attendances.map(att => (
                 <div key={att.id} className="lux-attendance-card">
@@ -500,9 +504,9 @@ function AttendanceModal({ selectedEvent, onClose }: { selectedEvent: EventItem;
                   </div>
                   <div className="status">
                     {att.status === 'ATTENDING' ? (
-                      <span className="lux-badge" style={{ background: '#ECFDF5', color: '#059669', borderColor: '#A7F3D0' }}>Présent</span>
+                      <span className="lux-badge" style={{ background: 'var(--bg-ecfdf5, #ECFDF5)', color: 'var(--fg-059669, #059669)', borderColor: 'var(--bd-a7f3d0, #A7F3D0)' }}>Présent</span>
                     ) : (
-                      <span className="lux-badge" style={{ background: '#FEF2F2', color: '#DC2626', borderColor: '#FECACA' }}>Absent</span>
+                      <span className="lux-badge" style={{ background: 'var(--bg-fef2f2, #FEF2F2)', color: 'var(--fg-dc2626, #DC2626)', borderColor: 'var(--bd-fecaca, #FECACA)' }}>Absent</span>
                     )}
                   </div>
                 </div>
@@ -568,137 +572,137 @@ export default function SuperAdminEventsPage() {
           
           .aev-wrap { font-family: 'DM Sans', sans-serif; padding: clamp(1rem, 3vw, 2rem); width: 100%; max-width: 1100px; margin: 0 auto; box-sizing: border-box; }
           .aev-header { margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; }
-          .aev-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 4vw, 2.5rem); font-weight: 700; color: #111827; margin: 0; line-height: 1.1; }
-          .aev-title span { color: #2563EB; }
-          .aev-subtitle { font-size: 0.9rem; color: #6B7280; font-weight: 500; margin-top: 0.5rem; }
+          .aev-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 4vw, 2.5rem); font-weight: 700; color: var(--fg-111827, #111827); margin: 0; line-height: 1.1; }
+          .aev-title span { color: var(--fg-2563eb, #2563EB); }
+          .aev-subtitle { font-size: 0.9rem; color: var(--fg-6b7280, #6B7280); font-weight: 500; margin-top: 0.5rem; }
 
           .lux-btn-new { background: linear-gradient(135deg, #1D4ED8, #3B82F6); color: white; border: none; padding: 0.75rem 1.4rem; border-radius: 12px; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 12px rgba(37,99,235,0.25); transition: all 0.2s; white-space: nowrap; }
           .lux-btn-new:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(37,99,235,0.35); }
 
-          .aev-panel { background: white; border-radius: 20px; border: 1px solid #E5E7EB; box-shadow: 0 4px 20px rgba(0,0,0,0.03); width: 100%; overflow: hidden; }
+          .aev-panel { background: var(--bg-ffffff, white); border-radius: 20px; border: 1px solid var(--bd-e5e7eb, #E5E7EB); box-shadow: 0 4px 20px rgba(0,0,0,0.03); width: 100%; overflow: hidden; }
           
           .aev-table-container { width: 100%; overflow: hidden; }
           .aev-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-          .aev-table th { padding: 1rem 1.5rem; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #6B7280; text-align: left; border-bottom: 1px solid #E5E7EB; background: #F8FAFC; }
-          .aev-row { border-bottom: 1px solid #F3F4F6; cursor: pointer; transition: background 0.15s; } 
-          .aev-row:hover { background: #F8FAFC; }
-          .aev-table td { padding: 1.25rem 1.5rem; font-size: 0.85rem; font-weight: 600; color: #111827; vertical-align: middle; }
+          .aev-table th { padding: 1rem 1.5rem; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-6b7280, #6B7280); text-align: left; border-bottom: 1px solid var(--bd-e5e7eb, #E5E7EB); background: var(--bg-f8fafc, #F8FAFC); }
+          .aev-row { border-bottom: 1px solid var(--bd-f3f4f6, #F3F4F6); cursor: pointer; transition: background 0.15s; } 
+          .aev-row:hover { background: var(--bg-f8fafc, #F8FAFC); }
+          .aev-table td { padding: 1.25rem 1.5rem; font-size: 0.85rem; font-weight: 600; color: var(--fg-111827, #111827); vertical-align: middle; }
           
           .lux-status-badge { padding: 0.25rem 0.6rem; border-radius: 99px; font-size: 0.65rem; font-weight: 800; display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.05em; }
           
-          .lux-action-btn { background: white; border: 1px solid #D1D5DB; color: #374151; padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; white-space: nowrap; }
-          .lux-action-btn:hover { background: #F3F4F6; border-color: #9CA3AF; }
-          .lux-action-btn.primary { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
-          .lux-action-btn.primary:hover { background: #DBEAFE; }
+          .lux-action-btn { background: var(--bg-ffffff, white); border: 1px solid var(--bd-d1d5db, #D1D5DB); color: var(--fg-374151, #374151); padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; white-space: nowrap; }
+          .lux-action-btn:hover { background: var(--bg-f3f4f6, #F3F4F6); border-color: #9CA3AF; }
+          .lux-action-btn.primary { background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8); border-color: var(--bd-bfdbfe, #BFDBFE); }
+          .lux-action-btn.primary:hover { background: var(--bg-dbeafe, #DBEAFE); }
 
           /* ========================================================= */
           /* NOUVEAU DESIGN LUXUEUX MODALE                             */
           /* ========================================================= */
           .lux-modal-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(15,23,42,0.6); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 1rem; animation: luxFadeIn 0.25s ease-out; }
-          .lux-modal { background: white; width: 100%; max-width: 580px; border-radius: 24px; display: flex; flex-direction: column; max-height: 90vh; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); animation: luxSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden; position: relative; }
+          .lux-modal { background: var(--bg-ffffff, white); width: 100%; max-width: 580px; border-radius: 24px; display: flex; flex-direction: column; max-height: 90vh; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); animation: luxSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden; position: relative; }
           
-          .lux-modal-header { padding: 1.5rem 1.75rem; border-bottom: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: center; background: white; z-index: 10; }
-          .lux-modal-title { font-size: 0.85rem; font-weight: 800; color: #1D4ED8; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
-          .lux-modal-close { background: #F3F4F6; border: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #6B7280; transition: all 0.2s; }
-          .lux-modal-close:hover { background: #E5E7EB; color: #111827; transform: rotate(90deg); }
+          .lux-modal-header { padding: 1.5rem 1.75rem; border-bottom: 1px solid var(--bd-e5e7eb, #E5E7EB); display: flex; justify-content: space-between; align-items: center; background: var(--bg-ffffff, white); z-index: 10; }
+          .lux-modal-title { font-size: 0.85rem; font-weight: 800; color: var(--fg-1d4ed8, #1D4ED8); text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
+          .lux-modal-close { background: var(--bg-f3f4f6, #F3F4F6); border: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--fg-6b7280, #6B7280); transition: all 0.2s; }
+          .lux-modal-close:hover { background: var(--bg-e5e7eb, #E5E7EB); color: var(--fg-111827, #111827); transform: rotate(90deg); }
           
           .lux-modal-body { padding: 1.75rem; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 1.25rem; }
           
           /* LECTURE SEULE */
           .lux-read-only .lux-ro-hero { margin-bottom: 1.5rem; text-align: center; }
-          .lux-read-only .lux-ro-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; color: #111827; margin: 0 0 1rem 0; line-height: 1.1; }
+          .lux-read-only .lux-ro-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; color: var(--fg-111827, #111827); margin: 0 0 1rem 0; line-height: 1.1; }
           .lux-read-only .lux-ro-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
           .lux-badge { padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.7rem; font-weight: 800; display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid; text-transform: uppercase; letter-spacing: 0.05em; }
-          .lux-badge.neutral { background: #F8FAFC; color: #475569; border-color: #E2E8F0; }
+          .lux-badge.neutral { background: var(--bg-f8fafc, #F8FAFC); color: var(--fg-475569, #475569); border-color: var(--bd-e2e8f0, #E2E8F0); }
           .lux-dot { width: 6px; height: 6px; border-radius: 50%; }
 
-          .lux-ro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; background: #F8FAFC; padding: 1.5rem; border-radius: 16px; border: 1px solid #E2E8F0; }
+          .lux-ro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; background: var(--bg-f8fafc, #F8FAFC); padding: 1.5rem; border-radius: 16px; border: 1px solid var(--bd-e2e8f0, #E2E8F0); }
           .lux-ro-item { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
           .lux-ro-item.full { grid-column: 1 / -1; }
-          .lux-ro-item label { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #64748B; }
-          .lux-ro-item p { margin: 0; font-size: 0.9rem; color: #334155; line-height: 1.5; overflow-wrap: anywhere; word-break: break-word; }
-          .lux-ro-item p.lux-strong { font-weight: 700; color: #0F172A; }
-          .lux-muted { color: #94A3B8; font-style: italic; }
-          .lux-link { color: #2563EB; font-weight: 600; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; overflow-wrap: anywhere; word-break: break-word; }
+          .lux-ro-item label { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-64748b, #64748B); }
+          .lux-ro-item p { margin: 0; font-size: 0.9rem; color: var(--fg-334155, #334155); line-height: 1.5; overflow-wrap: anywhere; word-break: break-word; }
+          .lux-ro-item p.lux-strong { font-weight: 700; color: var(--fg-0f172a, #0F172A); }
+          .lux-muted { color: var(--fg-94a3b8, #94A3B8); font-style: italic; }
+          .lux-link { color: var(--fg-2563eb, #2563EB); font-weight: 600; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; overflow-wrap: anywhere; word-break: break-word; }
           .lux-link:hover { border-color: #2563EB; }
           
           .lux-tag-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-          .lux-tag { font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.7rem; background: white; border: 1px solid #CBD5E1; border-radius: 8px; color: #334155; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+          .lux-tag { font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.7rem; background: var(--bg-ffffff, white); border: 1px solid var(--bd-cbd5e1, #CBD5E1); border-radius: 8px; color: var(--fg-334155, #334155); box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
 
           /* FORMULAIRE */
           .lux-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
           .lux-field { display: flex; flex-direction: column; gap: 0.4rem; }
-          .lux-field label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #1E293B; }
-          .lux-field label span { color: #DC2626; }
-          .lux-input, .lux-select, .lux-textarea { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid #D1D5DB; padding: 0 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; outline: none; background: #F9FAFB; transition: all 0.2s; }
+          .lux-field label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-1e293b, #1E293B); }
+          .lux-field label span { color: var(--fg-dc2626, #DC2626); }
+          .lux-input, .lux-select, .lux-textarea { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--bd-d1d5db, #D1D5DB); padding: 0 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; outline: none; background: var(--bg-f9fafb, #F9FAFB); transition: all 0.2s; }
           .lux-input, .lux-select { height: 46px; }
           .lux-textarea { padding: 1rem; min-height: 90px; resize: vertical; }
-          .lux-input:focus, .lux-select:focus, .lux-textarea:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); background: white; }
+          .lux-input:focus, .lux-select:focus, .lux-textarea:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); background: var(--bg-ffffff, white); }
           .lux-input.search { height: 40px; margin-bottom: 0.75rem; font-size: 0.85rem; }
 
-          .lux-highlight-box { background: #F8FAFC; padding: 1.25rem; border-radius: 16px; border: 1px solid #E2E8F0; }
-          .lux-highlight-box.blue { background: #EFF6FF; border-color: #BFDBFE; }
+          .lux-highlight-box { background: var(--bg-f8fafc, #F8FAFC); padding: 1.25rem; border-radius: 16px; border: 1px solid var(--bd-e2e8f0, #E2E8F0); }
+          .lux-highlight-box.blue { background: var(--bg-eff6ff, #EFF6FF); border-color: var(--bd-bfdbfe, #BFDBFE); }
           
           .lux-checkbox-group { display: flex; alignItems: center; gap: 0.6rem; }
           .lux-checkbox-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: #2563EB; cursor: pointer; }
-          .lux-checkbox-group label { font-size: 0.9rem; font-weight: 700; color: #1E293B; cursor: pointer; text-transform: none; letter-spacing: normal; margin: 0; }
+          .lux-checkbox-group label { font-size: 0.9rem; font-weight: 700; color: var(--fg-1e293b, #1E293B); cursor: pointer; text-transform: none; letter-spacing: normal; margin: 0; }
 
-          .lux-antennas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.5rem; max-height: 180px; overflow-y: auto; padding: 0.5rem; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; }
-          .lux-antenna-cb { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border: 1px solid transparent; border-radius: 8px; cursor: pointer; background: white; transition: all 0.15s; }
+          .lux-antennas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.5rem; max-height: 180px; overflow-y: auto; padding: 0.5rem; background: var(--bg-f8fafc, #F8FAFC); border: 1px solid var(--bd-e2e8f0, #E2E8F0); border-radius: 12px; }
+          .lux-antenna-cb { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border: 1px solid transparent; border-radius: 8px; cursor: pointer; background: var(--bg-ffffff, white); transition: all 0.15s; }
           .lux-antenna-cb input { accent-color: #2563EB; }
-          .lux-antenna-cb span { font-size: 0.85rem; font-weight: 600; color: #475569; }
-          .lux-antenna-cb.active { border-color: #93C5FD; background: #EFF6FF; }
-          .lux-antenna-cb.active span { color: #1D4ED8; }
+          .lux-antenna-cb span { font-size: 0.85rem; font-weight: 600; color: var(--fg-475569, #475569); }
+          .lux-antenna-cb.active { border-color: var(--bd-93c5fd, #93C5FD); background: var(--bg-eff6ff, #EFF6FF); }
+          .lux-antenna-cb.active span { color: var(--fg-1d4ed8, #1D4ED8); }
 
-          .lux-invite-specific { margin-top: 1rem; border-top: 1px dashed #BFDBFE; padding-top: 1rem; }
-          .lux-hint { font-size: 0.75rem; color: #64748B; display: block; margin-bottom: 0.75rem; font-style: italic; }
+          .lux-invite-specific { margin-top: 1rem; border-top: 1px dashed var(--bd-bfdbfe, #BFDBFE); padding-top: 1rem; }
+          .lux-hint { font-size: 0.75rem; color: var(--fg-64748b, #64748B); display: block; margin-bottom: 0.75rem; font-style: italic; }
           
-          .lux-members-list { max-height: 180px; overflow-y: auto; background: white; border: 1px solid #D1D5DB; border-radius: 12px; padding: 0.5rem; }
-          .lux-member-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem; border-bottom: 1px solid #F1F5F9; cursor: pointer; transition: background 0.15s; border-radius: 6px; }
-          .lux-member-item:hover { background: #F8FAFC; }
+          .lux-members-list { max-height: 180px; overflow-y: auto; background: var(--bg-ffffff, white); border: 1px solid var(--bd-d1d5db, #D1D5DB); border-radius: 12px; padding: 0.5rem; }
+          .lux-member-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem; border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9); cursor: pointer; transition: background 0.15s; border-radius: 6px; }
+          .lux-member-item:hover { background: var(--bg-f8fafc, #F8FAFC); }
           .lux-member-item:last-child { border-bottom: none; }
           .lux-member-item input { accent-color: #2563EB; }
-          .lux-member-item .name { font-size: 0.85rem; font-weight: 700; color: #1E293B; }
-          .lux-member-item .email { font-size: 0.75rem; color: #94A3B8; }
+          .lux-member-item .name { font-size: 0.85rem; font-weight: 700; color: var(--fg-1e293b, #1E293B); }
+          .lux-member-item .email { font-size: 0.75rem; color: var(--fg-94a3b8, #94A3B8); }
           
-          .lux-selection-count { font-size: 0.75rem; color: #64748B; margin-top: 0.5rem; text-align: right; font-weight: 700; }
-          .lux-empty-state { font-size: 0.85rem; color: #94A3B8; text-align: center; padding: 1.5rem; font-weight: 500; }
+          .lux-selection-count { font-size: 0.75rem; color: var(--fg-64748b, #64748B); margin-top: 0.5rem; text-align: right; font-weight: 700; }
+          .lux-empty-state { font-size: 0.85rem; color: var(--fg-94a3b8, #94A3B8); text-align: center; padding: 1.5rem; font-weight: 500; }
 
           /* FOOTER & BOUTONS */
-          .lux-modal-footer { padding: 1.25rem 1.75rem; border-top: 1px solid #E5E7EB; background: #F8FAFC; display: flex; justify-content: space-between; align-items: center; gap: 1rem; z-index: 10; }
+          .lux-modal-footer { padding: 1.25rem 1.75rem; border-top: 1px solid var(--bd-e5e7eb, #E5E7EB); background: var(--bg-f8fafc, #F8FAFC); display: flex; justify-content: space-between; align-items: center; gap: 1rem; z-index: 10; }
           .lux-btn-primary { background: linear-gradient(135deg, #2563EB, #1D4ED8); color: white; border: none; padding: 0 1.5rem; height: 44px; border-radius: 12px; font-weight: 800; font-size: 0.9rem; cursor: pointer; box-shadow: 0 4px 12px rgba(37,99,235,0.2); transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
           .lux-btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,0.3); }
           .lux-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
           
-          .lux-btn-outline { background: white; border: 1px solid #D1D5DB; color: #475569; padding: 0 1.5rem; height: 44px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
-          .lux-btn-outline:hover:not(:disabled) { background: #F1F5F9; color: #0F172A; }
+          .lux-btn-outline { background: var(--bg-ffffff, white); border: 1px solid var(--bd-d1d5db, #D1D5DB); color: var(--fg-475569, #475569); padding: 0 1.5rem; height: 44px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+          .lux-btn-outline:hover:not(:disabled) { background: var(--bg-f1f5f9, #F1F5F9); color: var(--fg-0f172a, #0F172A); }
           
-          .lux-btn-danger-outline { background: white; border: 1px solid #FECACA; color: #DC2626; padding: 0 1.2rem; height: 44px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
-          .lux-btn-danger-outline:hover:not(:disabled) { background: #FEF2F2; }
+          .lux-btn-danger-outline { background: var(--bg-ffffff, white); border: 1px solid var(--bd-fecaca, #FECACA); color: var(--fg-dc2626, #DC2626); padding: 0 1.2rem; height: 44px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+          .lux-btn-danger-outline:hover:not(:disabled) { background: var(--bg-fef2f2, #FEF2F2); }
 
           .lux-btn-danger { background: #DC2626; color: white; border: none; padding: 0 1.5rem; height: 44px; border-radius: 12px; font-weight: 800; font-size: 0.9rem; cursor: pointer; box-shadow: 0 4px 12px rgba(220,38,38,0.2); transition: all 0.2s; }
           .lux-btn-danger:hover:not(:disabled) { background: #B91C1C; transform: translateY(-1px); }
 
           /* CONFIRMATION OVERLAY */
-          .lux-confirm-overlay { position: absolute; inset: 0; z-index: 100; background: rgba(255,255,255,0.9); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 1.5rem; animation: luxFadeIn 0.2s ease-out; }
-          .lux-confirm-box { background: white; padding: 2.5rem 2rem; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); border: 1px solid #FECACA; text-align: center; max-width: 380px; animation: luxZoomIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
-          .lux-confirm-icon { width: 64px; height: 64px; border-radius: 50%; background: #FEF2F2; color: #DC2626; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; }
-          .lux-confirm-box h3 { font-size: 1.25rem; font-weight: 800; color: #111827; margin: 0 0 0.75rem; }
-          .lux-confirm-box p { font-size: 0.9rem; color: #64748B; margin: 0 0 1.75rem; line-height: 1.5; }
+          .lux-confirm-overlay { position: absolute; inset: 0; z-index: 100; background: var(--bgw-90, rgba(255,255,255,0.9)); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 1.5rem; animation: luxFadeIn 0.2s ease-out; }
+          .lux-confirm-box { background: var(--bg-ffffff, white); padding: 2.5rem 2rem; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); border: 1px solid var(--bd-fecaca, #FECACA); text-align: center; max-width: 380px; animation: luxZoomIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+          .lux-confirm-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-dc2626, #DC2626); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; }
+          .lux-confirm-box h3 { font-size: 1.25rem; font-weight: 800; color: var(--fg-111827, #111827); margin: 0 0 0.75rem; }
+          .lux-confirm-box p { font-size: 0.9rem; color: var(--fg-64748b, #64748B); margin: 0 0 1.75rem; line-height: 1.5; }
           .lux-confirm-actions { display: flex; gap: 0.75rem; }
           .lux-confirm-actions > * { flex: 1; }
 
           /* ATTENDANCE MODAL TABS */
-          .lux-tabs-container { padding: 1rem 1.75rem; border-bottom: 1px solid #E2E8F0; background: #F8FAFC; }
-          .lux-tabs { display: flex; gap: 0.5rem; background: #E2E8F0; padding: 0.25rem; border-radius: 12px; }
-          .lux-tab { flex: 1; text-align: center; padding: 0.5rem; border-radius: 10px; font-size: 0.75rem; font-weight: 800; color: #64748B; border: 1px solid transparent; background: transparent; cursor: pointer; transition: all 0.2s; }
-          .lux-tab.active { background: white; color: #0F172A; border-color: #CBD5E1; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-          .lux-tab.active.attending { color: #059669; border-color: #A7F3D0; background: #ECFDF5; }
-          .lux-tab.active.absent { color: #DC2626; border-color: #FECACA; background: #FEF2F2; }
+          .lux-tabs-container { padding: 1rem 1.75rem; border-bottom: 1px solid var(--bd-e2e8f0, #E2E8F0); background: var(--bg-f8fafc, #F8FAFC); }
+          .lux-tabs { display: flex; gap: 0.5rem; background: var(--bg-e2e8f0, #E2E8F0); padding: 0.25rem; border-radius: 12px; }
+          .lux-tab { flex: 1; text-align: center; padding: 0.5rem; border-radius: 10px; font-size: 0.75rem; font-weight: 800; color: var(--fg-64748b, #64748B); border: 1px solid transparent; background: transparent; cursor: pointer; transition: all 0.2s; }
+          .lux-tab.active { background: var(--bg-ffffff, white); color: var(--fg-0f172a, #0F172A); border-color: var(--bd-cbd5e1, #CBD5E1); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+          .lux-tab.active.attending { color: var(--fg-059669, #059669); border-color: var(--bd-a7f3d0, #A7F3D0); background: var(--bg-ecfdf5, #ECFDF5); }
+          .lux-tab.active.absent { color: var(--fg-dc2626, #DC2626); border-color: var(--bd-fecaca, #FECACA); background: var(--bg-fef2f2, #FEF2F2); }
 
-          .lux-attendance-card { background: white; padding: 1.25rem; border-radius: 16px; border: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
-          .lux-attendance-card .name { font-weight: 800; color: #111827; font-size: 0.95rem; margin-bottom: 0.25rem; }
-          .lux-attendance-card .meta { font-size: 0.8rem; color: #64748B; font-weight: 500; }
+          .lux-attendance-card { background: var(--bg-ffffff, white); padding: 1.25rem; border-radius: 16px; border: 1px solid var(--bd-e2e8f0, #E2E8F0); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+          .lux-attendance-card .name { font-weight: 800; color: var(--fg-111827, #111827); font-size: 0.95rem; margin-bottom: 0.25rem; }
+          .lux-attendance-card .meta { font-size: 0.8rem; color: var(--fg-64748b, #64748B); font-weight: 500; }
 
           /* ANIMATIONS */
           @keyframes luxFadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -712,11 +716,11 @@ export default function SuperAdminEventsPage() {
             .lux-ro-grid { grid-template-columns: 1fr; }
             .aev-table-container { display: none !important; } 
             .aev-cards { display: flex; flex-direction: column; width: 100%; }
-            .aev-card { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem; border-bottom: 1px solid #F1F5F9; gap: 1rem; background: white; }
+            .aev-card { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem; border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9); gap: 1rem; background: var(--bg-ffffff, white); }
             .aev-card:last-child { border-bottom: none; }
             .aev-card-content { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; min-width: 0; }
-            .aev-card-title { font-weight: 800; font-size: 1rem; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
-            .aev-card-meta { font-size: 0.8rem; color: #64748B; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .aev-card-title { font-weight: 800; font-size: 1rem; color: var(--fg-111827, #111827); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+            .aev-card-meta { font-size: 0.8rem; color: var(--fg-64748b, #64748B); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .aev-card-actions { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end; flex-shrink: 0; }
           }
         `}</style>
@@ -748,9 +752,9 @@ export default function SuperAdminEventsPage() {
                 </thead>
                 <tbody>
                   {loading ? (
-                    <tr><td colSpan={5} style={{ textAlign: 'center', padding: '4rem', color: '#94A3B8', fontWeight: 600 }}>Chargement des événements...</td></tr>
+                    <tr><td colSpan={5} style={{ textAlign: 'center', padding: '4rem', color: 'var(--fg-94a3b8, #94A3B8)', fontWeight: 600 }}>Chargement des événements...</td></tr>
                   ) : items.length === 0 ? (
-                    <tr><td colSpan={5} style={{ textAlign: 'center', padding: '4rem', color: '#94A3B8', fontWeight: 600 }}>Aucun événement n&apos;a été créé pour le moment.</td></tr>
+                    <tr><td colSpan={5} style={{ textAlign: 'center', padding: '4rem', color: 'var(--fg-94a3b8, #94A3B8)', fontWeight: 600 }}>Aucun événement n&apos;a été créé pour le moment.</td></tr>
                   ) : (
                     items.map(e => {
                       const s = STATUS_MAP[e.status] || STATUS_MAP.DRAFT;
@@ -761,14 +765,14 @@ export default function SuperAdminEventsPage() {
                       return (
                         <tr key={e.id} className="aev-row" onClick={() => setEventModal({ isOpen: true, event: e })}>
                           <td>
-                            <div style={{ fontWeight: 800, color: '#111827', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: '0.95rem' }}>{displayTitle}</div>
-                            <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: 4, fontWeight: 700 }}>
+                            <div style={{ fontWeight: 800, color: 'var(--fg-111827, #111827)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: '0.95rem' }}>{displayTitle}</div>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--fg-64748b, #64748B)', marginTop: 4, fontWeight: 700 }}>
                               {e.type === 'OTHER' && e.title.match(/^\[(.*?)\]/) ? e.title.match(/^\[(.*?)\]/)?.[1] : TYPE_MAP[e.type]}
                             </div>
                           </td>
-                          <td style={{ color: '#475569', fontSize: '0.85rem' }}>{formatDateTime(e.startsAt)}</td>
+                          <td style={{ color: 'var(--fg-475569, #475569)', fontSize: '0.85rem' }}>{formatDateTime(e.startsAt)}</td>
                           <td>
-                            <span style={{ fontSize: '0.75rem', fontWeight: 800, background: '#F1F5F9', color: '#475569', padding: '0.3rem 0.6rem', borderRadius: 8, whiteSpace: 'nowrap' }}>
+                            <span style={{ fontSize: '0.75rem', fontWeight: 800, background: 'var(--bg-f1f5f9, #F1F5F9)', color: 'var(--fg-475569, #475569)', padding: '0.3rem 0.6rem', borderRadius: 8, whiteSpace: 'nowrap' }}>
                               {antenneCount} antenne(s)
                             </span>
                           </td>
@@ -800,9 +804,9 @@ export default function SuperAdminEventsPage() {
             {/* VUE MOBILE (Cartes 2 colonnes) */}
             <div className="aev-cards">
               {loading ? (
-                <div style={{ textAlign: 'center', padding: '3rem', color: '#94A3B8', fontSize: '0.9rem', fontWeight: 600 }}>Chargement...</div>
+                <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--fg-94a3b8, #94A3B8)', fontSize: '0.9rem', fontWeight: 600 }}>Chargement...</div>
               ) : items.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '3rem', color: '#94A3B8', fontSize: '0.9rem', fontWeight: 600 }}>Aucun événement.</div>
+                <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--fg-94a3b8, #94A3B8)', fontSize: '0.9rem', fontWeight: 600 }}>Aucun événement.</div>
               ) : (
                 items.map(e => {
                   const s = STATUS_MAP[e.status] || STATUS_MAP.DRAFT;

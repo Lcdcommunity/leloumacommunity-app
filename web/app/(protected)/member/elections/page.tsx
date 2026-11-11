@@ -1,5 +1,9 @@
 // web/app/(protected)/member/elections/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -87,8 +91,8 @@ export default function ElectionPage() {
     return (
       <AppShell title="Espace Électoral">
         <style>{`
-          .ev-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; gap: 1.25rem; font-family: 'DM Sans', sans-serif; color: #64748B; font-weight: 600; font-size: 0.9rem; }
-          .ev-spin { width: 36px; height: 36px; border: 3px solid #E2E8F0; border-top-color: #2563EB; border-radius: 50%; animation: evSpin 0.7s linear infinite; }
+          .ev-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; gap: 1.25rem; font-family: 'DM Sans', sans-serif; color: var(--fg-64748b, #64748B); font-weight: 600; font-size: 0.9rem; }
+          .ev-spin { width: 36px; height: 36px; border: 3px solid var(--bd-e2e8f0, #E2E8F0); border-top-color: #2563EB; border-radius: 50%; animation: evSpin 0.7s linear infinite; }
           @keyframes evSpin { to { transform: rotate(360deg); } }
         `}</style>
         <div className="ev-loading">
@@ -105,10 +109,10 @@ export default function ElectionPage() {
       <AppShell title="Espace Électoral">
         <style>{`
           @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&display=swap');
-          .ev-empty { max-width: 520px; margin: 5rem auto; background: white; border-radius: 28px; padding: 4rem 2.5rem; text-align: center; border: 1px solid #E2E8F0; box-shadow: 0 4px 20px rgba(0,0,0,0.04); font-family: 'DM Sans', sans-serif; }
+          .ev-empty { max-width: 520px; margin: 5rem auto; background: var(--bg-ffffff, white); border-radius: 28px; padding: 4rem 2.5rem; text-align: center; border: 1px solid var(--bd-e2e8f0, #E2E8F0); box-shadow: 0 4px 20px rgba(0,0,0,0.04); font-family: 'DM Sans', sans-serif; }
           .ev-empty-orb { width: 72px; height: 72px; background: linear-gradient(135deg, #EFF6FF, #DBEAFE); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 1.75rem; }
-          .ev-empty h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.875rem; font-weight: 700; color: #0F172A; margin-bottom: 0.75rem; letter-spacing: -0.02em; }
-          .ev-empty p { color: #64748B; font-size: 0.9rem; line-height: 1.6; font-weight: 500; }
+          .ev-empty h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.875rem; font-weight: 700; color: var(--fg-0f172a, #0F172A); margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+          .ev-empty p { color: var(--fg-64748b, #64748B); font-size: 0.9rem; line-height: 1.6; font-weight: 500; }
         `}</style>
         <div className="ev-empty">
           <div className="ev-empty-orb">🗳️</div>
@@ -228,11 +232,11 @@ export default function ElectionPage() {
           display: inline-flex; align-items: center; gap: 0.4rem;
           background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3);
           border-radius: 99px; padding: 0.3rem 0.875rem;
-          font-size: 0.7rem; font-weight: 800; color: #34D399;
+          font-size: 0.7rem; font-weight: 800; color: var(--fg-34d399, #34D399);
           text-transform: uppercase; letter-spacing: 0.08em;
           margin-bottom: 1rem;
         }
-        .ev-hero-dot { width: 6px; height: 6px; border-radius: 50%; background: #34D399; animation: evPulse 2s infinite; }
+        .ev-hero-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--bg-34d399, #34D399); animation: evPulse 2s infinite; }
         .ev-hero h1 {
           font-family: 'Cormorant Garamond', serif;
           font-size: clamp(1.75rem, 5vw, 2.5rem);
@@ -299,7 +303,7 @@ export default function ElectionPage() {
           cursor: pointer; transition: all 0.18s;
           white-space: nowrap; flex-shrink: 0;
         }
-        .ev-step-btn:hover { border-color: #CBD5E1; color: var(--ev-ink2); }
+        .ev-step-btn:hover { border-color: var(--bd-cbd5e1, #CBD5E1); color: var(--ev-ink2); }
         .ev-step-btn.current {
           background: var(--ev-ink); color: white;
           border-color: var(--ev-ink);
@@ -457,10 +461,10 @@ export default function ElectionPage() {
         .ev-all-done h2 {
           font-family: 'Cormorant Garamond', serif;
           font-size: 1.75rem; font-weight: 700;
-          color: #065F46; margin-bottom: 0.5rem;
+          color: var(--fg-065f46, #065F46); margin-bottom: 0.5rem;
           letter-spacing: -0.02em;
         }
-        .ev-all-done p { font-size: 0.875rem; color: #047857; font-weight: 500; line-height: 1.55; }
+        .ev-all-done p { font-size: 0.875rem; color: var(--fg-047857, #047857); font-weight: 500; line-height: 1.55; }
         .ev-results-link {
           display: inline-flex; align-items: center; gap: 0.45rem;
           margin-top: 1.5rem; padding: 0.75rem 1.5rem;

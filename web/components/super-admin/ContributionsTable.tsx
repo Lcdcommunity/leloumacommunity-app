@@ -1,4 +1,8 @@
 // web/components/super-admin/ContributionsTable.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useMemo } from 'react';
@@ -16,33 +20,33 @@ const STATUS_MAP: Record<
 > = {
   PENDING: {
     label: 'En attente',
-    color: '#D97706',
-    bg: '#FFFBEB',
-    border: '#FDE68A',
+    color: 'var(--fg-d97706, #D97706)',
+    bg: 'var(--bg-fffbeb, #FFFBEB)',
+    border: 'var(--bd-fde68a, #FDE68A)',
   },
   PENDING_VALIDATION: {
     label: 'En attente',
-    color: '#D97706',
-    bg: '#FFFBEB',
-    border: '#FDE68A',
+    color: 'var(--fg-d97706, #D97706)',
+    bg: 'var(--bg-fffbeb, #FFFBEB)',
+    border: 'var(--bd-fde68a, #FDE68A)',
   },
   VALIDATED: {
     label: 'Validée',
-    color: '#059669',
-    bg: '#ECFDF5',
-    border: '#A7F3D0',
+    color: 'var(--fg-059669, #059669)',
+    bg: 'var(--bg-ecfdf5, #ECFDF5)',
+    border: 'var(--bd-a7f3d0, #A7F3D0)',
   },
   REJECTED: {
     label: 'Rejetée',
-    color: '#DC2626',
-    bg: '#FEF2F2',
-    border: '#FECACA',
+    color: 'var(--fg-dc2626, #DC2626)',
+    bg: 'var(--bg-fef2f2, #FEF2F2)',
+    border: 'var(--bd-fecaca, #FECACA)',
   },
   CANCELLED: {
     label: 'Annulée',
-    color: '#9CA3AF',
-    bg: '#F9FAFB',
-    border: '#E5E7EB',
+    color: 'var(--fg-9ca3af, #9CA3AF)',
+    bg: 'var(--bg-f9fafb, #F9FAFB)',
+    border: 'var(--bd-e5e7eb, #E5E7EB)',
   },
 };
 
@@ -63,9 +67,9 @@ function getInitials(name: string): string {
 function StatusBadge({ status }: { status: string }) {
   const s = STATUS_MAP[status] ?? {
     label: status,
-    color: '#6B7280',
-    bg: '#F3F4F6',
-    border: '#E5E7EB',
+    color: 'var(--fg-6b7280, #6B7280)',
+    bg: 'var(--bg-f3f4f6, #F3F4F6)',
+    border: 'var(--bd-e5e7eb, #E5E7EB)',
   };
 
   return (
@@ -139,7 +143,7 @@ export function ContributionsTable({
           font-size: 0.65rem;
           font-weight: 900;
           text-transform: uppercase;
-          color: #9CA3AF;
+          color: var(--fg-9ca3af, #9CA3AF);
           text-align: left;
           white-space: nowrap;
         }
@@ -148,7 +152,7 @@ export function ContributionsTable({
           padding: 0.8rem 1rem;
           font-size: 0.82rem;
           font-weight: 600;
-          color: #374151;
+          color: var(--fg-374151, #374151);
           vertical-align: middle;
         }
 
@@ -227,7 +231,7 @@ export function ContributionsTable({
 
           .sa-ct-card {
             width: 100%;
-            background: white;
+            background: var(--bg-ffffff, white);
             border-radius: 14px;
             border: 1px solid rgba(220, 38, 38, 0.07);
             padding: 0.8rem;
@@ -256,7 +260,7 @@ export function ContributionsTable({
 
           .sa-ct-card-subtext {
             font-size: 0.7rem;
-            color: #9CA3AF;
+            color: var(--fg-9ca3af, #9CA3AF);
             font-weight: 500;
           }
         }
@@ -296,7 +300,7 @@ export function ContributionsTable({
 
                 <td
                   style={{
-                    color: '#6B7280',
+                    color: 'var(--fg-6b7280, #6B7280)',
                     fontSize: '.76rem',
                   }}
                 >
@@ -337,7 +341,7 @@ export function ContributionsTable({
                 <span
                   style={{
                     fontSize: '.7rem',
-                    color: '#6B7280',
+                    color: 'var(--fg-6b7280, #6B7280)',
                     fontWeight: 600,
                   }}
                 >

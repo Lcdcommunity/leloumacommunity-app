@@ -1,4 +1,8 @@
 // web/app/(protected)/system-admin/associations/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -52,27 +56,27 @@ export default function ManageAssociations() {
         .asso-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
         
         .asso-card { 
-          background: white; border-radius: 24px; border: 1px solid #EDE9FE; padding: 1.5rem;
+          background: var(--bg-ffffff, white); border-radius: 24px; border: 1px solid var(--bd-ede9fe, #EDE9FE); padding: 1.5rem;
           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden;
           display: flex; flex-direction: column;
         }
         .asso-card:hover { transform: translateY(-5px); border-color: #7C3AED; box-shadow: 0 12px 30px rgba(124,58,237,0.1); }
         
         .asso-badge { position: absolute; top: 1.5rem; right: 1.5rem; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; }
-        .badge-active { background: #ECFDF5; color: #059669; }
-        .badge-inactive { background: #FEF2F2; color: #DC2626; }
+        .badge-active { background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-059669, #059669); }
+        .badge-inactive { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-dc2626, #DC2626); }
 
-        .asso-name { font-size: 1.25rem; font-weight: 800; color: #111827; margin-bottom: 0.35rem; padding-right: 4.5rem; }
-        .asso-code { font-family: monospace; font-size: 0.75rem; color: #7C3AED; font-weight: 700; background: #F5F3FF; padding: 0.2rem 0.5rem; border-radius: 6px; width: fit-content; }
+        .asso-name { font-size: 1.25rem; font-weight: 800; color: var(--fg-111827, #111827); margin-bottom: 0.35rem; padding-right: 4.5rem; }
+        .asso-code { font-family: monospace; font-size: 0.75rem; color: var(--fg-7c3aed, #7C3AED); font-weight: 700; background: var(--bg-f5f3ff, #F5F3FF); padding: 0.2rem 0.5rem; border-radius: 6px; width: fit-content; }
 
-        .asso-stats { display: flex; gap: 1rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #F3F4F6; }
+        .asso-stats { display: flex; gap: 1rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--bd-f3f4f6, #F3F4F6); }
         .stat-item { flex: 1; }
-        .stat-val { display: block; font-size: 1.1rem; font-weight: 800; color: #1F2937; }
-        .stat-lbl { display: block; font-size: 0.65rem; color: #9CA3AF; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; }
+        .stat-val { display: block; font-size: 1.1rem; font-weight: 800; color: var(--fg-1f2937, #1F2937); }
+        .stat-lbl { display: block; font-size: 0.65rem; color: var(--fg-9ca3af, #9CA3AF); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; }
 
         .btn-manage { 
-          width: 100%; margin-top: 1.5rem; padding: 0.85rem; border-radius: 12px; border: 1.5px solid #EDE9FE;
-          background: #FAF9FF; color: #7C3AED; font-weight: 700; cursor: pointer; transition: all 0.2s;
+          width: 100%; margin-top: 1.5rem; padding: 0.85rem; border-radius: 12px; border: 1.5px solid var(--bd-ede9fe, #EDE9FE);
+          background: var(--bg-faf9ff, #FAF9FF); color: var(--fg-7c3aed, #7C3AED); font-weight: 700; cursor: pointer; transition: all 0.2s;
           display: flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none; font-size: 0.85rem;
         }
         .btn-manage:hover { background: #7C3AED; color: white; border-color: #7C3AED; }
@@ -83,10 +87,10 @@ export default function ManageAssociations() {
       <div className="asso-wrap">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <h1 style={{ fontSize: '2.2rem', fontWeight: 800, color: '#111827', margin: 0, letterSpacing: '-0.02em' }}>
-              Instances <span style={{ color: '#7C3AED' }}>Déployées</span>
+            <h1 style={{ fontSize: '2.2rem', fontWeight: 800, color: 'var(--fg-111827, #111827)', margin: 0, letterSpacing: '-0.02em' }}>
+              Instances <span style={{ color: 'var(--fg-7c3aed, #7C3AED)' }}>Déployées</span>
             </h1>
-            <p style={{ color: '#6B7280', fontWeight: 500, marginTop: '0.4rem' }}>
+            <p style={{ color: 'var(--fg-6b7280, #6B7280)', fontWeight: 500, marginTop: '0.4rem' }}>
               Visualisez et gérez l&apos;ensemble des associations sur la plateforme.
             </p>
           </div>
@@ -100,7 +104,7 @@ export default function ManageAssociations() {
         </div>
 
         {loading ? (
-          <div style={{ padding: '6rem', textAlign: 'center', color: '#7C3AED', fontWeight: 800, fontSize: '1.1rem' }}>
+          <div style={{ padding: '6rem', textAlign: 'center', color: 'var(--fg-7c3aed, #7C3AED)', fontWeight: 800, fontSize: '1.1rem' }}>
             Chargement du parc applicatif...
           </div>
         ) : (
@@ -113,7 +117,7 @@ export default function ManageAssociations() {
                 <div className="asso-name">{asso.name}</div>
                 <span className="asso-code">{asso.code}</span>
                 
-                <div style={{ marginTop: '0.8rem', fontSize: '0.8rem', color: '#6B7280', fontWeight: 500 }}>
+                <div style={{ marginTop: '0.8rem', fontSize: '0.8rem', color: 'var(--fg-6b7280, #6B7280)', fontWeight: 500 }}>
                   Créée le {formatDate(asso.createdAt)}
                 </div>
 
@@ -138,10 +142,10 @@ export default function ManageAssociations() {
             ))}
             
             {!loading && associations.length === 0 && (
-              <div style={{ gridColumn: '1 / -1', padding: '5rem', textAlign: 'center', background: '#F9FAFB', borderRadius: '24px', border: '2px dashed #EDE9FE' }}>
+              <div style={{ gridColumn: '1 / -1', padding: '5rem', textAlign: 'center', background: 'var(--bg-f9fafb, #F9FAFB)', borderRadius: '24px', border: '2px dashed var(--bd-ede9fe, #EDE9FE)' }}>
                 <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>🏢</div>
-                <h3 style={{ color: '#111827', fontWeight: 800, margin: 0 }}>Aucune instance active</h3>
-                <p style={{ color: '#6B7280', marginTop: '0.5rem' }}>Commencez par déployer votre première association cliente.</p>
+                <h3 style={{ color: 'var(--fg-111827, #111827)', fontWeight: 800, margin: 0 }}>Aucune instance active</h3>
+                <p style={{ color: 'var(--fg-6b7280, #6B7280)', marginTop: '0.5rem' }}>Commencez par déployer votre première association cliente.</p>
               </div>
             )}
           </div>

@@ -1,4 +1,8 @@
 // web/app/(public)/verify-email/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { Suspense, useCallback, useEffect, useMemo, useState, useRef } from 'react';
@@ -148,7 +152,7 @@ function VerifyEmailContent({ theme }: { theme: ThemeConfig }) {
           fontSize: 'clamp(1.5rem, 4vw, 2rem)',
           fontWeight: 600,
           letterSpacing: '-0.02em',
-          color: '#111827',
+          color: 'var(--fg-111827, #111827)',
           marginBottom: '0.75rem',
           lineHeight: 1.2,
         }}
@@ -164,7 +168,7 @@ function VerifyEmailContent({ theme }: { theme: ThemeConfig }) {
         <p
           style={{
             fontSize: '0.88rem',
-            color: '#4B5563',
+            color: 'var(--fg-4b5563, #4B5563)',
             lineHeight: 1.7,
             maxWidth: 340,
             margin: '0 auto 1.75rem',
@@ -179,7 +183,7 @@ function VerifyEmailContent({ theme }: { theme: ThemeConfig }) {
         <p
           style={{
             fontSize: '0.82rem',
-            color: '#9CA3AF',
+            color: 'var(--fg-9ca3af, #9CA3AF)',
             marginTop: '1rem',
             fontWeight: 500,
           }}
@@ -228,7 +232,7 @@ function VerifyEmailContent({ theme }: { theme: ThemeConfig }) {
                     height: 18,
                     borderRadius: '50%',
                     flexShrink: 0,
-                    background: stepItem.done ? theme.primary : '#D1D5DB',
+                    background: stepItem.done ? theme.primary : 'var(--bg-d1d5db, #D1D5DB)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -239,7 +243,7 @@ function VerifyEmailContent({ theme }: { theme: ThemeConfig }) {
                       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                   ) : (
-                    <span style={{ color: '#6B7280', fontSize: '0.55rem', fontWeight: 800 }}>
+                    <span style={{ color: 'var(--fg-6b7280, #6B7280)', fontSize: '0.55rem', fontWeight: 800 }}>
                       {stepItem.step}
                     </span>
                   )}
@@ -249,7 +253,7 @@ function VerifyEmailContent({ theme }: { theme: ThemeConfig }) {
                   style={{
                     fontSize: '0.68rem',
                     fontWeight: 700,
-                    color: stepItem.done ? theme.primary : '#6B7280',
+                    color: stepItem.done ? theme.primary : 'var(--fg-6b7280, #6B7280)',
                   }}
                 >
                   {stepItem.label}
@@ -304,9 +308,9 @@ function VerifyEmailContent({ theme }: { theme: ThemeConfig }) {
                   height: 46,
                   padding: '0 1.5rem',
                   borderRadius: 12,
-                  background: 'rgba(255,255,255,0.85)',
+                  background: 'var(--bgw-85, rgba(255,255,255,0.85))',
                   border: `1.5px solid ${theme.primary}33`,
-                  color: '#374151',
+                  color: 'var(--fg-374151, #374151)',
                   cursor: 'pointer',
                   fontFamily: theme.fontFamily,
                   fontSize: '0.85rem',
@@ -437,7 +441,7 @@ export default function VerifyEmailPage() {
           font-family: 'Cormorant Garamond', serif;
           font-size: 1.1rem;
           font-weight: 600;
-          color: #111827;
+          color: var(--fg-111827, #111827);
           letter-spacing: -0.01em;
         }
 
@@ -476,7 +480,7 @@ export default function VerifyEmailPage() {
             fallback={
               <div style={{ textAlign: 'center' }}>
                 <Spinner color={theme.primary} />
-                <p style={{ marginTop: '1rem', fontSize: '0.82rem', color: '#9CA3AF', fontWeight: 500 }}>
+                <p style={{ marginTop: '1rem', fontSize: '0.82rem', color: 'var(--fg-9ca3af, #9CA3AF)', fontWeight: 500 }}>
                   Chargement…
                 </p>
               </div>

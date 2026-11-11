@@ -1,4 +1,8 @@
 // web/components/PageHero.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 // Bandeau visuel réutilisable pour les pages publiques.
 //
 // v4 — Le sceau/logo est désormais dans la même rangée que le fil d'Ariane
@@ -44,7 +48,7 @@ export function HeroSeal({
       {logoUrl ? (
         <div style={{
           width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden',
-          background: '#fff', border: '2px solid rgba(255,255,255,0.28)',
+          background: 'var(--bg-ffffff, #fff)', border: '2px solid rgba(255,255,255,0.28)',
           boxShadow: '0 2px 10px rgba(0,0,0,0.25)',
         }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

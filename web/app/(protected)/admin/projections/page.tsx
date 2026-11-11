@@ -1,4 +1,8 @@
 //web/app/(protected)/admin/projections/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { AppShell } from '../../../../components/layout/AppShell';
@@ -27,18 +31,18 @@ export default function AdminProjectionsPage() {
         }
         .pj-eyebrow {
           font-size: .64rem; font-weight: 900; letter-spacing: .14em;
-          text-transform: uppercase; color: #0F766E;
+          text-transform: uppercase; color: var(--fg-0f766e, #0F766E);
           margin-bottom: .35rem; display: flex; align-items: center; gap: .4rem;
         }
         .pj-dot {
-          width: 6px; height: 6px; background: #14B8A6;
+          width: 6px; height: 6px; background: var(--bg-14b8a6, #14B8A6);
           border-radius: 50%; animation: pjpulse 2s ease-in-out infinite;
         }
         @keyframes pjpulse { 0%,100%{opacity:1} 50%{opacity:.3} }
         .pj-title {
           font-family: 'Cormorant Garamond', serif;
           font-size: clamp(1.45rem, 4vw, 1.9rem); font-weight: 700;
-          color: #111827; letter-spacing: -.02em; line-height: 1.15; margin: 0;
+          color: var(--fg-111827, #111827); letter-spacing: -.02em; line-height: 1.15; margin: 0;
         }
         .pj-title span {
           background: linear-gradient(135deg, #0F766E, #14B8A6);
@@ -46,7 +50,7 @@ export default function AdminProjectionsPage() {
           background-clip: text;
         }
         .pj-subtitle {
-          font-size: .82rem; font-weight: 600; color: #64748B;
+          font-size: .82rem; font-weight: 600; color: var(--fg-64748b, #64748B);
           margin-top: .3rem; line-height: 1.4;
         }
 
@@ -68,11 +72,11 @@ export default function AdminProjectionsPage() {
           flex-shrink: 0; box-shadow: 0 3px 8px rgba(15,118,110,.28); color: white;
         }
         .pj-banner-body strong {
-          font-size: .82rem; font-weight: 900; color: #134E4A;
+          font-size: .82rem; font-weight: 900; color: var(--fg-134e4a, #134E4A);
           display: block; margin-bottom: .18rem;
         }
         .pj-banner-body p {
-          margin: 0; font-size: .76rem; font-weight: 600; color: #64748B; line-height: 1.5;
+          margin: 0; font-size: .76rem; font-weight: 600; color: var(--fg-64748b, #64748B); line-height: 1.5;
         }
 
         /* ── Panel wrapper ── */
@@ -102,7 +106,7 @@ export default function AdminProjectionsPage() {
         }
         .pj-panel-title {
           font-size: .72rem; font-weight: 900; letter-spacing: .09em;
-          text-transform: uppercase; color: #1F2937;
+          text-transform: uppercase; color: var(--fg-1f2937, #1F2937);
         }
         .pj-panel-body { 
           padding: clamp(0.75rem, 2.5vw, 1.6rem); 

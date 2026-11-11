@@ -1,5 +1,9 @@
 // web/app/(protected)/super-admin/contents/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -26,9 +30,9 @@ interface ExtendedContentPost extends ContentPost {
 
 /* ══════════════════════════════════════════════════════ STATUS BADGE */
 const STATUS_MAP: Record<ContentStatus, { label: string; color: string; bg: string; border: string }> = {
-  PUBLISHED: { label: 'Publié',    color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-  DRAFT:     { label: 'Brouillon', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-  ARCHIVED:  { label: 'Archivé',   color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
+  PUBLISHED: { label: 'Publié',    color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+  DRAFT:     { label: 'Brouillon', color: 'var(--fg-d97706, #D97706)', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+  ARCHIVED:  { label: 'Archivé',   color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
 };
 
 function StatusBadge({ status }: { status: ContentStatus }) {
@@ -57,16 +61,16 @@ function DeleteModal({ title, onConfirm, onCancel }: { title: string; onConfirm:
   return (
     <>
       <div style={{ position:'fixed', inset:0, background:'rgba(15,23,42,0.45)', backdropFilter:'blur(4px)', zIndex:400 }} onClick={onCancel} />
-      <div style={{ position:'fixed', top:'50%', left:'50%', transform:'translate(-50%,-50%)', zIndex:401, background:'rgba(255,255,255,0.97)', backdropFilter:'blur(18px)', borderRadius:20, padding:'clamp(1.5rem,4vw,2rem)', width:'min(420px,calc(100vw - 2rem))', border:'1px solid rgba(37,99,235,0.1)', boxShadow:'0 24px 60px rgba(37,99,235,0.14)' }}>
-        <div style={{ width:48, height:48, borderRadius:'50%', background:'#FEF2F2', border:'1px solid #FECACA', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 1rem' }}>
-          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#DC2626" strokeWidth="2"><path strokeLinecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      <div style={{ position:'fixed', top:'50%', left:'50%', transform:'translate(-50%,-50%)', zIndex:401, background:'var(--bgw-97, rgba(255,255,255,0.97))', backdropFilter:'blur(18px)', borderRadius:20, padding:'clamp(1.5rem,4vw,2rem)', width:'min(420px,calc(100vw - 2rem))', border:'1px solid rgba(37,99,235,0.1)', boxShadow:'0 24px 60px rgba(37,99,235,0.14)' }}>
+        <div style={{ width:48, height:48, borderRadius:'50%', background:'var(--bg-fef2f2, #FEF2F2)', border:'1px solid var(--bd-fecaca, #FECACA)', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 1rem' }}>
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="var(--fg-dc2626, #DC2626)" strokeWidth="2"><path strokeLinecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
         </div>
-        <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'1.3rem', fontWeight:600, color:'#111827', textAlign:'center', marginBottom:'0.4rem' }}>Supprimer ce contenu&nbsp;?</h2>
-        <p style={{ fontSize:'0.82rem', color:'#6B7280', textAlign:'center', marginBottom:'1.5rem', fontWeight:500 }}>
-          <strong style={{ color:'#111827' }}>&laquo;&nbsp;{title}&nbsp;&raquo;</strong> sera supprimé définitivement.
+        <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'1.3rem', fontWeight:600, color:'var(--fg-111827, #111827)', textAlign:'center', marginBottom:'0.4rem' }}>Supprimer ce contenu&nbsp;?</h2>
+        <p style={{ fontSize:'0.82rem', color:'var(--fg-6b7280, #6B7280)', textAlign:'center', marginBottom:'1.5rem', fontWeight:500 }}>
+          <strong style={{ color:'var(--fg-111827, #111827)' }}>&laquo;&nbsp;{title}&nbsp;&raquo;</strong> sera supprimé définitivement.
         </p>
         <div style={{ display:'flex', gap:'0.6rem', justifyContent:'center' }}>
-          <button onClick={onCancel} style={{ height:40, padding:'0 1.2rem', borderRadius:10, border:'1px solid rgba(37,99,235,0.15)', background:'rgba(249,250,251,0.9)', fontFamily:"'DM Sans',sans-serif", fontSize:'0.8rem', fontWeight:600, color:'#374151', cursor:'pointer' }}>Annuler</button>
+          <button onClick={onCancel} style={{ height:40, padding:'0 1.2rem', borderRadius:10, border:'1px solid rgba(37,99,235,0.15)', background:'rgba(249,250,251,0.9)', fontFamily:"'DM Sans',sans-serif", fontSize:'0.8rem', fontWeight:600, color:'var(--fg-374151, #374151)', cursor:'pointer' }}>Annuler</button>
           <button onClick={onConfirm} style={{ height:40, padding:'0 1.2rem', borderRadius:10, border:'none', background:'linear-gradient(135deg,#B91C1C,#DC2626)', fontFamily:"'DM Sans',sans-serif", fontSize:'0.8rem', fontWeight:700, color:'white', cursor:'pointer', boxShadow:'0 4px 12px rgba(220,38,38,0.3)' }}>Supprimer</button>
         </div>
       </div>
@@ -102,19 +106,19 @@ function DetailModal({
       <div style={{ position:'fixed', inset:0, background:'rgba(15,23,42,0.5)', backdropFilter:'blur(5px)', zIndex:300 }} onClick={onClose} />
       <div style={{ position:'fixed', top:'50%', left:'50%', transform:'translate(-50%,-50%)', zIndex:301, background:'rgba(253,253,255,0.98)', borderRadius:22, width:'100%', maxWidth:680, maxHeight:'90vh', display:'flex', flexDirection:'column', boxShadow:'0 25px 50px rgba(15,23,42,0.2)', animation:'modalPop .3s cubic-bezier(.22,1,.36,1)' }}>
 
-        <div style={{ padding:'1.5rem', borderBottom:'1px solid rgba(37,99,235,0.09)', display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:'1rem', background:'#F8FAFC', borderRadius:'22px 22px 0 0' }}>
+        <div style={{ padding:'1.5rem', borderBottom:'1px solid rgba(37,99,235,0.09)', display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:'1rem', background:'var(--bg-f8fafc, #F8FAFC)', borderRadius:'22px 22px 0 0' }}>
           <div>
             <div style={{ display:'flex', alignItems:'center', gap:'.5rem', marginBottom:'.6rem' }}>
               <StatusBadge status={content.status} />
-              <span style={{ fontSize:'.75rem', fontWeight:600, color:'#64748B', fontFamily:"'DM Mono',monospace" }}>
+              <span style={{ fontSize:'.75rem', fontWeight:600, color:'var(--fg-64748b, #64748B)', fontFamily:"'DM Mono',monospace" }}>
                 Créé le {formatDate(content.createdAt)}
               </span>
             </div>
-            <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'1.65rem', fontWeight:700, color:'#0F172A', margin:0, lineHeight:1.15 }}>
+            <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'1.65rem', fontWeight:700, color:'var(--fg-0f172a, #0F172A)', margin:0, lineHeight:1.15 }}>
               {content.title}
             </h2>
           </div>
-          <button onClick={onClose} style={{ width:34, height:34, borderRadius:'50%', background:'white', border:'1px solid #E2E8F0', color:'#64748B', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+          <button onClick={onClose} style={{ width:34, height:34, borderRadius:'50%', background:'var(--bg-ffffff, white)', border:'1px solid var(--bd-e2e8f0, #E2E8F0)', color:'var(--fg-64748b, #64748B)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
@@ -135,17 +139,17 @@ function DetailModal({
             </div>
           )}
 
-          <div style={{ fontSize:'.95rem', color:'#374151', lineHeight:1.7, fontWeight:500, whiteSpace:'pre-wrap' }}>
-            {content.body || <span style={{ color:'#9CA3AF', fontStyle:'italic' }}>Aucun texte pour ce contenu.</span>}
+          <div style={{ fontSize:'.95rem', color:'var(--fg-374151, #374151)', lineHeight:1.7, fontWeight:500, whiteSpace:'pre-wrap' }}>
+            {content.body || <span style={{ color:'var(--fg-9ca3af, #9CA3AF)', fontStyle:'italic' }}>Aucun texte pour ce contenu.</span>}
           </div>
         </div>
 
         {/* Footer Actions Modale - Optimisé pour écrans étroits */}
-        <div style={{ padding:'1rem', borderTop:'1px solid rgba(37,99,235,0.09)', background:'white', borderRadius:'0 0 22px 22px', display:'flex', justifyContent:'center', flexWrap:'wrap', gap:'0.45rem' }}>
+        <div style={{ padding:'1rem', borderTop:'1px solid rgba(37,99,235,0.09)', background:'var(--bg-ffffff, white)', borderRadius:'0 0 22px 22px', display:'flex', justifyContent:'center', flexWrap:'wrap', gap:'0.45rem' }}>
           <button 
             disabled={busy} 
             onClick={onDelete} 
-            style={{ flex: '1 1 auto', minWidth: '100px', height:38, padding:'0 0.75rem', borderRadius:8, border:'1.5px solid rgba(220,38,38,.2)', background:'rgba(254,242,242,.6)', color:'#DC2626', fontFamily:"'DM Sans',sans-serif", fontSize:'.78rem', fontWeight:700, cursor:'pointer', display:'flex', alignItems:'center', justifyContent: 'center', gap:'.35rem', transition:'all .18s' }}
+            style={{ flex: '1 1 auto', minWidth: '100px', height:38, padding:'0 0.75rem', borderRadius:8, border:'1.5px solid rgba(220,38,38,.2)', background:'rgba(254,242,242,.6)', color:'var(--fg-dc2626, #DC2626)', fontFamily:"'DM Sans',sans-serif", fontSize:'.78rem', fontWeight:700, cursor:'pointer', display:'flex', alignItems:'center', justifyContent: 'center', gap:'.35rem', transition:'all .18s' }}
           >
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             Supprimer
@@ -157,7 +161,7 @@ function DetailModal({
               target="_blank"
               rel="noreferrer"
               download
-              style={{ flex: '1 1 auto', minWidth: '110px', height:38, padding:'0 0.75rem', borderRadius:8, border:'1px solid rgba(37,99,235,0.18)', background:'rgba(239,246,255,0.7)', color:'#1D4ED8', fontFamily:"'DM Sans',sans-serif", fontSize:'.78rem', fontWeight:700, cursor:'pointer', display:'flex', alignItems:'center', justifyContent: 'center', gap:'.35rem', textDecoration:'none', transition:'all .18s' }}
+              style={{ flex: '1 1 auto', minWidth: '110px', height:38, padding:'0 0.75rem', borderRadius:8, border:'1px solid rgba(37,99,235,0.18)', background:'rgba(239,246,255,0.7)', color:'var(--fg-1d4ed8, #1D4ED8)', fontFamily:"'DM Sans',sans-serif", fontSize:'.78rem', fontWeight:700, cursor:'pointer', display:'flex', alignItems:'center', justifyContent: 'center', gap:'.35rem', textDecoration:'none', transition:'all .18s' }}
             >
               <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4-4m0 0l-4-4m4 4V4"/></svg>
               Télécharger
@@ -243,9 +247,9 @@ export default function AdminContentsPage() {
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap');
         .ac-wrap{font-family:'DM Sans',sans-serif;padding:clamp(1.25rem,3vw,2rem);max-width:1280px;margin:0 auto}
         .ac-header{margin-bottom:1.75rem;opacity:0;transform:translateY(10px);animation:acin .5s .04s cubic-bezier(.22,1,.36,1) forwards}
-        .ac-eyebrow{font-size:.67rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#2563EB;margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
+        .ac-eyebrow{font-size:.67rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-2563eb, #2563EB);margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
         .ac-dot{width:6px;height:6px;background:#3B82F6;border-radius:50%;animation:acpulse 2s ease-in-out infinite}
-        .ac-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.45rem,3vw,1.85rem);font-weight:600;color:#111827;letter-spacing:-.02em;line-height:1.15}
+        .ac-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.45rem,3vw,1.85rem);font-weight:600;color:var(--fg-111827, #111827);letter-spacing:-.02em;line-height:1.15}
         .ac-title span{background:linear-gradient(135deg,#1D4ED8,#3B82F6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
         
         .ac-layout{display:grid; gap:1.5rem; align-items:start; transition: grid-template-columns 0.3s ease;}
@@ -259,9 +263,9 @@ export default function AdminContentsPage() {
         .ac-panel-left{opacity:0;transform:translateY(10px);animation:acin .5s .10s cubic-bezier(.22,1,.36,1) forwards}
         .ac-panel-right{opacity:0;transform:translateY(10px);animation:acin .5s .16s cubic-bezier(.22,1,.36,1) forwards}
         .ac-panel-head{padding:1rem 1.3rem;border-bottom:1px solid rgba(37,99,235,.07);display:flex;align-items:center;justify-content:space-between;gap:.75rem}
-        .ac-panel-title{font-size:.73rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#1F2937;display:flex;align-items:center;gap:.5rem}
-        .ac-panel-ico{width:26px;height:26px;border-radius:7px;background:#EFF6FF;color:#2563EB;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-        .ac-count-chip{font-size:.68rem;font-weight:800;padding:.18rem .55rem;border-radius:99px;background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
+        .ac-panel-title{font-size:.73rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-1f2937, #1F2937);display:flex;align-items:center;gap:.5rem}
+        .ac-panel-ico{width:26px;height:26px;border-radius:7px;background:var(--bg-eff6ff, #EFF6FF);color:var(--fg-2563eb, #2563EB);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .ac-count-chip{font-size:.68rem;font-weight:800;padding:.18rem .55rem;border-radius:99px;background:var(--bg-eff6ff, #EFF6FF);color:var(--fg-1d4ed8, #1D4ED8);border:1px solid var(--bd-bfdbfe, #BFDBFE)}
         
         .ac-form-wrapper { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease; }
         .ac-form-wrapper.open { max-height: 1500px; opacity: 1; overflow: visible; }
@@ -269,10 +273,10 @@ export default function AdminContentsPage() {
         
         .ac-toolbar{display:flex;gap:.6rem;align-items:center;flex-wrap:nowrap;padding:1rem 1.3rem;border-bottom:1px solid rgba(37,99,235,.07);width:100%;box-sizing:border-box}
         .ac-sw{position:relative;flex:1 1 auto;min-width:0}
-        .ac-si{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);color:#9CA3AF;pointer-events:none}
-        .ac-search{width:100%;height:38px;border-radius:10px;border:1px solid rgba(37,99,235,.15);background:rgba(255,255,255,.85);padding:0 .85rem 0 2.3rem;font-family:'DM Sans',sans-serif;font-size:.82rem;color:#111827;outline:none;transition:border-color .2s,box-shadow .2s;box-sizing:border-box}
-        .ac-select{flex:0 1 auto;min-width:0;height:38px;border-radius:10px;border:1px solid rgba(37,99,235,.15);background:rgba(255,255,255,.85);padding:0 2rem 0 .85rem;font-family:'DM Sans',sans-serif;font-size:.82rem;color:#111827;font-weight:600;outline:none;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .65rem center;transition:border-color .2s,box-shadow .2s}
-        .ac-reload-btn{flex:0 0 auto;height:38px;padding:0 .85rem;border-radius:10px;border:1px solid rgba(37,99,235,.15);background:rgba(255,255,255,.85);display:flex;align-items:center;gap:.35rem;cursor:pointer;color:#374151;font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:600;transition:all .18s;white-space:nowrap}
+        .ac-si{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);color:var(--fg-9ca3af, #9CA3AF);pointer-events:none}
+        .ac-search{width:100%;height:38px;border-radius:10px;border:1px solid rgba(37,99,235,.15);background:var(--bgw-85, rgba(255,255,255,.85));padding:0 .85rem 0 2.3rem;font-family:'DM Sans',sans-serif;font-size:.82rem;color:var(--fg-111827, #111827);outline:none;transition:border-color .2s,box-shadow .2s;box-sizing:border-box}
+        .ac-select{flex:0 1 auto;min-width:0;height:38px;border-radius:10px;border:1px solid rgba(37,99,235,.15);background:var(--bgw-85, rgba(255,255,255,.85));padding:0 2rem 0 .85rem;font-family:'DM Sans',sans-serif;font-size:.82rem;color:var(--fg-111827, #111827);font-weight:600;outline:none;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .65rem center;transition:border-color .2s,box-shadow .2s}
+        .ac-reload-btn{flex:0 0 auto;height:38px;padding:0 .85rem;border-radius:10px;border:1px solid rgba(37,99,235,.15);background:var(--bgw-85, rgba(255,255,255,.85));display:flex;align-items:center;gap:.35rem;cursor:pointer;color:var(--fg-374151, #374151);font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:600;transition:all .18s;white-space:nowrap}
         
         @media(max-width:500px){
           .ac-toolbar { padding: 0.8rem 0.5rem; gap: 0.4rem; }
@@ -292,7 +296,7 @@ export default function AdminContentsPage() {
         }
 
         .ac-card {
-          background: rgba(255, 255, 255, 0.6);
+          background: var(--bgw-60, rgba(255, 255, 255, 0.6));
           backdrop-filter: blur(16px);
           border: 1px solid rgba(255, 255, 255, 0.8);
           border-radius: 16px;
@@ -308,25 +312,25 @@ export default function AdminContentsPage() {
 
         .ac-card:hover {
           transform: translateY(-4px);
-          background: rgba(255, 255, 255, 0.9);
+          background: var(--bgw-90, rgba(255, 255, 255, 0.9));
           box-shadow: 0 12px 30px rgba(37, 99, 235, 0.1), 0 0 0 1px rgba(255, 255, 255, 1) inset;
           border-color: rgba(37, 99, 235, 0.15);
         }
 
         .ac-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
-        .ac-card-title { font-size: 1rem; font-weight: 800; color: #0F172A; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .ac-card-date { font-size: 0.72rem; font-weight: 600; color: #64748B; display: flex; align-items: center; gap: 0.3rem; }
-        .ac-card-excerpt { font-size: 0.8rem; color: #4B5563; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 0.2rem; }
+        .ac-card-title { font-size: 1rem; font-weight: 800; color: var(--fg-0f172a, #0F172A); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .ac-card-date { font-size: 0.72rem; font-weight: 600; color: var(--fg-64748b, #64748B); display: flex; align-items: center; gap: 0.3rem; }
+        .ac-card-excerpt { font-size: 0.8rem; color: var(--fg-4b5563, #4B5563); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 0.2rem; }
         .ac-card-footer { margin-top: auto; padding-top: 0.85rem; border-top: 1px solid rgba(37, 99, 235, 0.08); display: flex; justify-content: space-between; align-items: center; }
-        .ac-card-btn { font-size: 0.75rem; font-weight: 700; color: #2563EB; display: flex; align-items: center; gap: 0.3rem; }
+        .ac-card-btn { font-size: 0.75rem; font-weight: 700; color: var(--fg-2563eb, #2563EB); display: flex; align-items: center; gap: 0.3rem; }
         .ac-card:hover .ac-card-btn { transform: translateX(3px); }
 
         @media (max-width: 640px) { .ac-cards-grid { grid-template-columns: 1fr; padding: 1rem; gap: 1rem; } }
         
-        .ac-loader{display:flex;align-items:center;justify-content:center;padding:3rem;gap:.75rem;color:#6B7280;font-size:.82rem;font-weight:600}
+        .ac-loader{display:flex;align-items:center;justify-content:center;padding:3rem;gap:.75rem;color:var(--fg-6b7280, #6B7280);font-size:.82rem;font-weight:600}
         .ac-ring{width:24px;height:24px;border:2.5px solid rgba(37,99,235,.1);border-top-color:#2563EB;border-radius:50%;animation:acspin .8s linear infinite}
-        .ac-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1rem;gap:.65rem;color:#9CA3AF}
-        .ac-error{display:flex;align-items:center;gap:.6rem;padding:.9rem 1.1rem;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;color:#B91C1C;font-size:.8rem;font-weight:700;margin:.75rem 1.2rem}
+        .ac-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1rem;gap:.65rem;color:var(--fg-9ca3af, #9CA3AF)}
+        .ac-error{display:flex;align-items:center;gap:.6rem;padding:.9rem 1.1rem;background:var(--bg-fef2f2, #FEF2F2);border:1px solid var(--bd-fecaca, #FECACA);border-radius:12px;color:var(--fg-b91c1c, #B91C1C);font-size:.8rem;font-weight:700;margin:.75rem 1.2rem}
         
         @keyframes acin{from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)}}
         @keyframes acspin{to{transform:rotate(360deg)}}
@@ -361,7 +365,7 @@ export default function AdminContentsPage() {
           <div className="ac-panel ac-panel-right">
             <div className="ac-panel-head">
               <div className="ac-panel-title">
-                <div className="ac-panel-ico" style={{ background:'#ECFDF5', color:'#059669' }}>
+                <div className="ac-panel-ico" style={{ background:'var(--bg-ecfdf5, #ECFDF5)', color:'var(--fg-059669, #059669)' }}>
                   <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
                 </div>
                 Contenus de l&apos;antenne

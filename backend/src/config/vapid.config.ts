@@ -3,7 +3,15 @@ import { setVapidDetails } from 'web-push';
 
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || '';
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || '';
-const VAPID_SUBJECT = process.env.VAPID_SUBJECT || 'mailto:admin@tondomaine.com';
+// 🔥 CORRIGÉ : le sujet VAPID doit être un vrai mailto:/https: (Apple et certains
+// services push refusent les valeurs factices) → repli sur l'adresse d'expédition
+// du serveur plutôt que sur « admin@tondomaine.com ».
+function resolveVapidSubject(): string {
+  if (process.env.VAPID_SUBJECT) return process.env.VAPID_SUBJECT;
+  const mail = (process.env.MAIL_FROM || process.env.SMTP_FROM || process.env.SMTP_USER || '').match(/[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+/);
+  return mail ? `mailto:${mail[0]}` : 'mailto:admin@tondomaine.com';
+}
+const VAPID_SUBJECT = resolveVapidSubject();
 
 export function configureVapid(): boolean {
   if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {

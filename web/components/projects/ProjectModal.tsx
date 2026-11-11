@@ -1,5 +1,9 @@
 //web/components/projects/ProjectModal.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -88,7 +92,7 @@ function Section({
   return (
     <div
       style={{
-        backgroundColor: 'rgba(255,255,255,0.6)',
+        backgroundColor: 'var(--bgw-60, rgba(255,255,255,0.6))',
         borderRadius: 16,
         border: `1px solid ${color}20`,
         padding: '1.1rem',
@@ -163,7 +167,7 @@ function Field({
           fontFamily: "'DM Sans',sans-serif",
           fontSize: '.63rem',
           fontWeight: 800,
-          color: '#475569',
+          color: 'var(--fg-475569, #475569)',
           letterSpacing: '.06em',
           textTransform: 'uppercase',
           display: 'flex',
@@ -172,11 +176,11 @@ function Field({
         }}
       >
         {label}
-        {required && <span style={{ color: '#3B82F6' }}>*</span>}
+        {required && <span style={{ color: 'var(--fg-3b82f6, #3B82F6)' }}>*</span>}
       </label>
       {children}
       {hint && (
-        <span style={{ fontSize: '.62rem', color: '#94A3B8', fontFamily: "'DM Sans',sans-serif" }}>
+        <span style={{ fontSize: '.62rem', color: 'var(--fg-94a3b8, #94A3B8)', fontFamily: "'DM Sans',sans-serif" }}>
           {hint}
         </span>
       )}
@@ -270,14 +274,14 @@ export default function ProjectFormModal({
     width: '100%',
     height: 40,
     borderRadius: 10,
-    border: focused === name ? '1.5px solid #3B82F6' : '1.5px solid #E2E8F0',
+    border: focused === name ? '1.5px solid #3B82F6' : '1.5px solid var(--bd-e2e8f0, #E2E8F0)',
     // Changement ici : backgroundColor au lieu de background pour éviter les conflits
-    backgroundColor: focused === name ? 'white' : 'rgba(248,250,252,0.7)',
+    backgroundColor: focused === name ? 'var(--bg-ffffff, white)' : 'rgba(248,250,252,0.7)',
     padding: '0 .85rem',
     fontFamily: "'DM Sans',sans-serif",
     fontSize: '.84rem',
     fontWeight: 600,
-    color: '#0F172A',
+    color: 'var(--fg-0f172a, #0F172A)',
     outline: 'none',
     boxSizing: 'border-box',
     boxShadow: focused === name ? '0 0 0 3px rgba(59,130,246,.1)' : 'none',
@@ -315,9 +319,9 @@ export default function ProjectFormModal({
         @keyframes pfmSpin { to { transform: rotate(360deg) } }
         .pfm-scroll::-webkit-scrollbar { width: 4px }
         .pfm-scroll::-webkit-scrollbar-track { background: transparent }
-        .pfm-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px }
-        .pfm-scroll::-webkit-scrollbar-thumb:hover { background: #94A3B8 }
-        .pfm-inp:focus { border-color: #3B82F6 !important; box-shadow: 0 0 0 3px rgba(59,130,246,.1) !important; backgroundColor: white !important }
+        .pfm-scroll::-webkit-scrollbar-thumb { background: var(--bg-cbd5e1, #CBD5E1); border-radius: 99px }
+        .pfm-scroll::-webkit-scrollbar-thumb:hover { background: var(--bg-94a3b8, #94A3B8) }
+        .pfm-inp:focus { border-color: #3B82F6 !important; box-shadow: 0 0 0 3px rgba(59,130,246,.1) !important; backgroundColor: var(--bg-ffffff, white) !important }
         .pfm-inp::placeholder { color: rgba(148,163,184,.6); font-weight: 400 }
         .pfm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem }
         @media (max-width: 540px) { .pfm-grid2 { grid-template-columns: 1fr } }
@@ -376,7 +380,7 @@ export default function ProjectFormModal({
                   gap: '.35rem',
                   fontSize: '.6rem',
                   fontWeight: 900,
-                  color: '#3B82F6',
+                  color: 'var(--fg-3b82f6, #3B82F6)',
                   letterSpacing: '.12em',
                   textTransform: 'uppercase',
                   fontFamily: "'DM Sans',sans-serif",
@@ -400,16 +404,16 @@ export default function ProjectFormModal({
                   fontFamily: "'Cormorant Garamond',serif",
                   fontSize: '1.55rem',
                   fontWeight: 700,
-                  color: '#0F172A',
+                  color: 'var(--fg-0f172a, #0F172A)',
                   margin: 0,
                   lineHeight: 1.1,
                   letterSpacing: '-.01em',
                 }}
               >
                 {isEdit ? (
-                  <>Modifier <span style={{ color: '#2563EB' }}>le projet</span></>
+                  <>Modifier <span style={{ color: 'var(--fg-2563eb, #2563EB)' }}>le projet</span></>
                 ) : (
-                  <>Nouveau <span style={{ color: '#2563EB' }}>projet</span></>
+                  <>Nouveau <span style={{ color: 'var(--fg-2563eb, #2563EB)' }}>projet</span></>
                 )}
               </h2>
               {isEdit && project?.title && (
@@ -417,7 +421,7 @@ export default function ProjectFormModal({
                   style={{
                     fontFamily: "'DM Sans',sans-serif",
                     fontSize: '.78rem',
-                    color: '#64748B',
+                    color: 'var(--fg-64748b, #64748B)',
                     margin: '.3rem 0 0',
                     fontWeight: 500,
                   }}
@@ -434,9 +438,9 @@ export default function ProjectFormModal({
                 width: 34,
                 height: 34,
                 borderRadius: '50%',
-                backgroundColor: 'white',
-                border: '1.5px solid #E2E8F0',
-                color: '#64748B',
+                backgroundColor: 'var(--bg-ffffff, white)',
+                border: '1.5px solid var(--bd-e2e8f0, #E2E8F0)',
+                color: 'var(--fg-64748b, #64748B)',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -720,10 +724,10 @@ export default function ProjectFormModal({
                   alignItems: 'center',
                   gap: '.6rem',
                   padding: '.8rem 1rem',
-                  backgroundColor: '#FEF2F2',
-                  border: '1px solid #FECACA',
+                  backgroundColor: 'var(--bg-fef2f2, #FEF2F2)',
+                  border: '1px solid var(--bd-fecaca, #FECACA)',
                   borderRadius: 11,
-                  color: '#B91C1C',
+                  color: 'var(--fg-b91c1c, #B91C1C)',
                   fontFamily: "'DM Sans',sans-serif",
                   fontSize: '.8rem',
                   fontWeight: 700,
@@ -756,11 +760,11 @@ export default function ProjectFormModal({
               style={{
                 fontFamily: "'DM Sans',sans-serif",
                 fontSize: '.68rem',
-                color: '#94A3B8',
+                color: 'var(--fg-94a3b8, #94A3B8)',
                 fontWeight: 600,
               }}
             >
-              <span style={{ color: '#3B82F6' }}>*</span> Champs obligatoires
+              <span style={{ color: 'var(--fg-3b82f6, #3B82F6)' }}>*</span> Champs obligatoires
             </span>
 
             <div style={{ display: 'flex', gap: '.55rem' }}>
@@ -772,12 +776,12 @@ export default function ProjectFormModal({
                   height: 40,
                   padding: '0 1.2rem',
                   borderRadius: 10,
-                  border: '1.5px solid #E2E8F0',
-                  backgroundColor: 'white',
+                  border: '1.5px solid var(--bd-e2e8f0, #E2E8F0)',
+                  backgroundColor: 'var(--bg-ffffff, white)',
                   fontFamily: "'DM Sans',sans-serif",
                   fontSize: '.82rem',
                   fontWeight: 700,
-                  color: '#475569',
+                  color: 'var(--fg-475569, #475569)',
                   cursor: 'pointer',
                   transition: 'all .15s',
                 }}

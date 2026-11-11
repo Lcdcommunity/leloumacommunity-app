@@ -1,5 +1,9 @@
 // app/forgot-password/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -55,7 +59,7 @@ export default function ForgotPasswordPage() {
           --blue-pale: #DBEAFE; 
           --blue-faint: #EFF6FF; 
           --surface: rgba(253,253,255,0.88); 
-          --text: #111827; 
+          --text: var(--fg-111827, #111827); 
           --mist: #6B7280; 
           --error-c: #B91C1C; 
         }
@@ -100,12 +104,12 @@ export default function ForgotPasswordPage() {
         .sp-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--blue); }
         
         .sp-input { 
-          width: 100%; height: 48px; background: rgba(255,255,255,0.75); 
+          width: 100%; height: 48px; background: var(--bgw-75, rgba(255,255,255,0.75)); 
           border: 1px solid rgba(37,99,235,0.15); border-radius: 13px; 
           padding: 0 1rem; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; 
           outline: none; transition: all 0.22s; 
         }
-        .sp-input:focus { border-color: rgba(37,99,235,0.55); background: rgba(255,255,255,0.98); box-shadow: 0 0 0 3px rgba(37,99,235,0.09); }
+        .sp-input:focus { border-color: rgba(37,99,235,0.55); background: var(--bgw-98, rgba(255,255,255,0.98)); box-shadow: 0 0 0 3px rgba(37,99,235,0.09); }
         
         .sp-btn-submit { 
           width: 100%; height: 50px; 
@@ -119,7 +123,7 @@ export default function ForgotPasswordPage() {
         .sp-btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
         
         .sp-error { display: flex; align-items: center; gap: 0.55rem; padding: 0.8rem 1rem; background: rgba(185,28,28,0.06); border: 1px solid rgba(185,28,28,0.18); border-radius: 12px; color: var(--error-c); font-size: 0.8rem; margin-bottom: 1.5rem; }
-        .sp-success-box { padding: 1.5rem; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 16px; text-align: center; color: #065F46; font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem; }
+        .sp-success-box { padding: 1.5rem; background: var(--bg-ecfdf5, #ECFDF5); border: 1px solid var(--bd-a7f3d0, #A7F3D0); border-radius: 16px; text-align: center; color: var(--fg-065f46, #065F46); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem; }
         
         .sp-footer { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(37,99,235,0.09); text-align: center; font-size: 0.8rem; color: var(--mist); }
         .sp-footer a { color: var(--blue); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem; transition: color 0.2s; }

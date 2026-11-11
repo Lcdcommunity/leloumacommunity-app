@@ -1,21 +1,25 @@
 // web/app/(public)/confidentialite/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 import React from 'react';
 import Link from 'next/link';
 
 export default function PolitiqueConfidentialitePage() {
   return (
-    <div style={{ fontFamily: "'DM Sans', sans-serif", background: '#F8FAFC', minHeight: '100vh', padding: 'clamp(2rem, 5vw, 4rem) 1rem', color: '#334155' }}>
+    <div style={{ fontFamily: "'DM Sans', sans-serif", background: 'var(--bg-f8fafc, #F8FAFC)', minHeight: '100vh', padding: 'clamp(2rem, 5vw, 4rem) 1rem', color: 'var(--fg-334155, #334155)' }}>
       <style>{`
-        .legal-container { max-width: 800px; margin: 0 auto; background: white; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 24px; box-shadow: 0 10px 40px rgba(15,23,42,0.05); }
-        .legal-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 5vw, 2.5rem); font-weight: 700; color: #0F172A; margin-bottom: 0.5rem; line-height: 1.1; }
-        .legal-subtitle { font-size: 0.9rem; font-weight: 600; color: #DC2626; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2rem; background: #FEF2F2; display: inline-block; padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid #FECACA; }
+        .legal-container { max-width: 800px; margin: 0 auto; background: var(--bg-ffffff, white); padding: clamp(1.5rem, 4vw, 3rem); border-radius: 24px; box-shadow: 0 10px 40px rgba(15,23,42,0.05); }
+        .legal-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 5vw, 2.5rem); font-weight: 700; color: var(--fg-0f172a, #0F172A); margin-bottom: 0.5rem; line-height: 1.1; }
+        .legal-subtitle { font-size: 0.9rem; font-weight: 600; color: var(--fg-dc2626, #DC2626); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2rem; background: var(--bg-fef2f2, #FEF2F2); display: inline-block; padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid var(--bd-fecaca, #FECACA); }
         .legal-section { margin-bottom: 2rem; }
-        .legal-h2 { font-size: 1.1rem; font-weight: 800; color: #1D4ED8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
-        .legal-p { font-size: 0.95rem; line-height: 1.7; margin-bottom: 1rem; color: #475569; }
+        .legal-h2 { font-size: 1.1rem; font-weight: 800; color: var(--fg-1d4ed8, #1D4ED8); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+        .legal-p { font-size: 0.95rem; line-height: 1.7; margin-bottom: 1rem; color: var(--fg-475569, #475569); }
         .legal-list { padding-left: 1.5rem; margin-bottom: 1rem; }
-        .legal-list li { font-size: 0.95rem; line-height: 1.7; margin-bottom: 0.5rem; color: #475569; }
-        .legal-strong { color: #0F172A; font-weight: 700; }
-        .legal-back { display: inline-flex; align-items: center; gap: 0.5rem; color: #2563EB; font-weight: 700; text-decoration: none; margin-bottom: 2rem; font-size: 0.9rem; transition: transform 0.2s; }
+        .legal-list li { font-size: 0.95rem; line-height: 1.7; margin-bottom: 0.5rem; color: var(--fg-475569, #475569); }
+        .legal-strong { color: var(--fg-0f172a, #0F172A); font-weight: 700; }
+        .legal-back { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--fg-2563eb, #2563EB); font-weight: 700; text-decoration: none; margin-bottom: 2rem; font-size: 0.9rem; transition: transform 0.2s; }
         .legal-back:hover { transform: translateX(-4px); }
       `}</style>
 

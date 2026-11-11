@@ -1,4 +1,8 @@
 //web/app/(protected)/member/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -109,30 +113,30 @@ type ExtendedContribution = Contribution & {
 
 function getStatusConfig(status: string) {
   const map: Record<string, { label: string; color: string; bg: string; border: string }> = {
-    VALIDATED:          { label: 'Validée',    color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-    PENDING:            { label: 'En attente', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-    PENDING_VALIDATION: { label: 'En attente', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-    REJECTED:           { label: 'Rejetée',    color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
-    CANCELLED:          { label: 'Annulée',    color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
-    IN_PROGRESS:        { label: 'En cours',   color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE' },
-    PUBLISHED:          { label: 'Publié',     color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-    DRAFT:              { label: 'Brouillon',  color: '#4B5563', bg: '#F3F4F6', border: '#E5E7EB' },
-    APPROVED:           { label: 'Approuvé',   color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-    COMPLETED:          { label: 'Terminé',    color: '#4B5563', bg: '#F3F4F6', border: '#E5E7EB' },
-    PROPOSED:           { label: 'Proposé',    color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
+    VALIDATED:          { label: 'Validée',    color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+    PENDING:            { label: 'En attente', color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+    PENDING_VALIDATION: { label: 'En attente', color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+    REJECTED:           { label: 'Rejetée',    color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
+    CANCELLED:          { label: 'Annulée',    color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+    IN_PROGRESS:        { label: 'En cours',   color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
+    PUBLISHED:          { label: 'Publié',     color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+    DRAFT:              { label: 'Brouillon',  color: 'var(--fg-4b5563, #4B5563)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+    APPROVED:           { label: 'Approuvé',   color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+    COMPLETED:          { label: 'Terminé',    color: 'var(--fg-4b5563, #4B5563)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+    PROPOSED:           { label: 'Proposé',    color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
   };
-  return map[status] ?? { label: status, color: '#4B5563', bg: '#F3F4F6', border: '#E5E7EB' };
+  return map[status] ?? { label: status, color: 'var(--fg-4b5563, #4B5563)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' };
 }
 
 function getPurposeConfig(purpose?: string | null) {
   const map: Record<string, { label: string; icon: string; color: string; bg: string }> = {
-    REGULAR_QUOTA:   { label: 'Cotisation',   icon: '📅', color: '#059669', bg: '#ECFDF5' },
-    MEMBERSHIP_CARD: { label: 'Carte membre', icon: '💳', color: '#2563EB', bg: '#EFF6FF' },
-    DONATION:        { label: 'Don libre',    icon: '🤝', color: '#D97706', bg: '#FFFBEB' },
+    REGULAR_QUOTA:   { label: 'Cotisation',   icon: '📅', color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)' },
+    MEMBERSHIP_CARD: { label: 'Carte membre', icon: '💳', color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)' },
+    DONATION:        { label: 'Don libre',    icon: '🤝', color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)' },
     // ── CORRIGÉ : 'LATE_QUOTA' était utilisé dans hasPendingContribution
     //   plus bas mais absent de cette table — les cotisations de retard
     //   retombaient donc sur le badge générique "Cotisation" par défaut.
-    LATE_QUOTA:      { label: 'Cotisation en retard', icon: '⏰', color: '#DC2626', bg: '#FEF2F2' },
+    LATE_QUOTA:      { label: 'Cotisation en retard', icon: '⏰', color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)' },
   };
   return purpose ? (map[purpose] ?? null) : null;
 }
@@ -159,7 +163,7 @@ function StatusBadge({ status }: { status: string }) {
 function EmptyRow({ cols, label }: { cols: number; label: string }) {
   return (
     <tr>
-      <td colSpan={cols} style={{ textAlign: 'center', padding: '1.75rem 1rem', color: '#6B7280', fontSize: '0.8rem', fontWeight: 500 }}>
+      <td colSpan={cols} style={{ textAlign: 'center', padding: '1.75rem 1rem', color: 'var(--fg-6b7280, #6B7280)', fontSize: '0.8rem', fontWeight: 500 }}>
         {label}
       </td>
     </tr>
@@ -193,18 +197,18 @@ function ContributionDetailModal({
       <div
         style={{
           width: '100%', maxWidth: 420,
-          background: '#fff', borderRadius: 22,
+          background: 'var(--bg-ffffff, #fff)', borderRadius: 22,
           padding: '0 0 1.5rem', maxHeight: '88vh', overflowY: 'auto',
           boxShadow: '0 24px 60px rgba(0,0,0,0.18)',
           animation: 'mbscale2 0.28s cubic-bezier(.22,1,.36,1)',
         }}
         onClick={e => e.stopPropagation()}
       >
-        <div style={{ padding: '1rem 1.25rem 0.75rem', borderBottom: '1px solid #F3F4F6', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.25rem', fontWeight: 500, color: '#111827' }}>
+        <div style={{ padding: '1rem 1.25rem 0.75rem', borderBottom: '1px solid var(--bd-f3f4f6, #F3F4F6)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.25rem', fontWeight: 500, color: 'var(--fg-111827, #111827)' }}>
             Détail du versement
           </span>
-          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: '50%', background: '#F3F4F6', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6B7280' }}>
+          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--bg-f3f4f6, #F3F4F6)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--fg-6b7280, #6B7280)' }}>
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -212,7 +216,7 @@ function ContributionDetailModal({
         </div>
 
         <div style={{ padding: '1.25rem 1.25rem 0', display: 'flex', alignItems: 'baseline', gap: '0.65rem', flexWrap: 'wrap' }}>
-          <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '2rem', fontWeight: 600, color: '#111827' }}>
+          <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '2rem', fontWeight: 600, color: 'var(--fg-111827, #111827)' }}>
             {formatCurrency(item.amount, item.currency || currency)}
           </span>
           <StatusBadge status={item.status} />
@@ -228,13 +232,13 @@ function ContributionDetailModal({
                 </span>
               ),
             },
-            { label: 'Méthode', content: <span style={{ fontSize: '0.83rem', color: '#1F2937', fontWeight: 500 }}>{getMethodLabel(item.method)}</span> },
-            { label: 'Date du dépôt', content: <span style={{ fontSize: '0.83rem', color: '#1F2937', fontWeight: 500 }}>{formatDate(item.depositedAt || item.createdAt)}</span> },
-            { label: 'Validation', content: <span style={{ fontSize: '0.83rem', fontWeight: 500, color: item.validatedAt ? '#1F2937' : '#9CA3AF' }}>{item.validatedAt ? formatDate(item.validatedAt) : 'En attente'}</span> },
+            { label: 'Méthode', content: <span style={{ fontSize: '0.83rem', color: 'var(--fg-1f2937, #1F2937)', fontWeight: 500 }}>{getMethodLabel(item.method)}</span> },
+            { label: 'Date du dépôt', content: <span style={{ fontSize: '0.83rem', color: 'var(--fg-1f2937, #1F2937)', fontWeight: 500 }}>{formatDate(item.depositedAt || item.createdAt)}</span> },
+            { label: 'Validation', content: <span style={{ fontSize: '0.83rem', fontWeight: 500, color: item.validatedAt ? 'var(--fg-1f2937, #1F2937)' : 'var(--fg-9ca3af, #9CA3AF)' }}>{item.validatedAt ? formatDate(item.validatedAt) : 'En attente'}</span> },
             item.note && {
               label: 'Commentaire',
               content: (
-                <span style={{ fontSize: '0.8rem', color: '#374151', fontStyle: 'italic', background: '#F9FAFB', border: '1px solid #E5E7EB', borderRadius: 10, padding: '0.5rem 0.75rem', display: 'block', lineHeight: 1.55, textAlign: 'left' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--fg-374151, #374151)', fontStyle: 'italic', background: 'var(--bg-f9fafb, #F9FAFB)', border: '1px solid var(--bd-e5e7eb, #E5E7EB)', borderRadius: 10, padding: '0.5rem 0.75rem', display: 'block', lineHeight: 1.55, textAlign: 'left' }}>
                   &ldquo;{item.note}&rdquo;
                 </span>
               ),
@@ -243,8 +247,8 @@ function ContributionDetailModal({
           ].filter(Boolean).map((row, i) => {
             const r = row as { label: string; content: React.ReactNode };
             return (
-              <div key={i} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '0.72rem 0', borderBottom: '1px solid #F9FAFB', gap: '1rem' }}>
-                <span style={{ fontSize: '0.71rem', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#9CA3AF', flexShrink: 0, paddingTop: 2 }}>{r.label}</span>
+              <div key={i} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '0.72rem 0', borderBottom: '1px solid var(--bd-f9fafb, #F9FAFB)', gap: '1rem' }}>
+                <span style={{ fontSize: '0.71rem', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--fg-9ca3af, #9CA3AF)', flexShrink: 0, paddingTop: 2 }}>{r.label}</span>
                 <div style={{ textAlign: 'right' }}>{r.content}</div>
               </div>
             );
@@ -267,23 +271,23 @@ function CurrencyBalancesModal({
   const label = FIXED_CURRENCIES_MEMBER.find(c => c.cur === currency)?.label ?? `Soldes — ${currency}`;
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.25rem' }} onClick={onClose}>
-      <div style={{ width: '100%', maxWidth: 460, background: '#fff', borderRadius: 22, padding: '1.5rem', maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 24px 60px rgba(0,0,0,0.18)' }} onClick={e => e.stopPropagation()}>
+      <div style={{ width: '100%', maxWidth: 460, background: 'var(--bg-ffffff, #fff)', borderRadius: 22, padding: '1.5rem', maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 24px 60px rgba(0,0,0,0.18)' }} onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.35rem', fontWeight: 700, color: '#111827', margin: 0 }}>{label}</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9CA3AF' }}>
+          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.35rem', fontWeight: 700, color: 'var(--fg-111827, #111827)', margin: 0 }}>{label}</h2>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--fg-9ca3af, #9CA3AF)' }}>
             <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
           {!balances || balances.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '2rem', color: '#9CA3AF', fontSize: '0.85rem' }}>
+            <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--fg-9ca3af, #9CA3AF)', fontSize: '0.85rem' }}>
               <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🏦</div>
               Aucune antenne n&apos;utilise cette devise pour le moment.
             </div>
           ) : balances.map(b => (
-            <div key={b.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 1rem', background: '#F9FAFB', borderRadius: 12, border: '1px solid #F3F4F6' }}>
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#374151' }}>{b.name}</div>
-              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1rem', fontWeight: 800, color: '#2563EB' }}>{formatCurrency(b.balance, b.currency)}</div>
+            <div key={b.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 1rem', background: 'var(--bg-f9fafb, #F9FAFB)', borderRadius: 12, border: '1px solid var(--bd-f3f4f6, #F3F4F6)' }}>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--fg-374151, #374151)' }}>{b.name}</div>
+              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1rem', fontWeight: 800, color: 'var(--fg-2563eb, #2563EB)' }}>{formatCurrency(b.balance, b.currency)}</div>
             </div>
           ))}
         </div>
@@ -295,24 +299,24 @@ function CurrencyBalancesModal({
 function BalanceModal({ summary, onClose }: { summary: BalanceSummary | null; onClose: () => void }) {
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.25rem', animation: 'mbin2 0.2s ease' }} onClick={onClose}>
-      <div style={{ width: '100%', maxWidth: 420, background: '#fff', borderRadius: 22, padding: '1.5rem', boxShadow: '0 24px 60px rgba(0,0,0,0.18)', animation: 'mbscale2 0.28s cubic-bezier(.22,1,.36,1)' }} onClick={e => e.stopPropagation()}>
+      <div style={{ width: '100%', maxWidth: 420, background: 'var(--bg-ffffff, #fff)', borderRadius: 22, padding: '1.5rem', boxShadow: '0 24px 60px rgba(0,0,0,0.18)', animation: 'mbscale2 0.28s cubic-bezier(.22,1,.36,1)' }} onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.4rem', fontWeight: 600, color: '#111827', margin: 0 }}>Solde de l&apos;association</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9CA3AF' }}>
+          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.4rem', fontWeight: 600, color: 'var(--fg-111827, #111827)', margin: 0 }}>Solde de l&apos;association</h2>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--fg-9ca3af, #9CA3AF)' }}>
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
         {!summary ? (
-          <div style={{ textAlign: 'center', padding: '1.5rem', color: '#9CA3AF', fontSize: '0.85rem' }}>Données non disponibles</div>
+          <div style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--fg-9ca3af, #9CA3AF)', fontSize: '0.85rem' }}>Données non disponibles</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-            <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 16, padding: '1.25rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-              <span style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#059669' }}>Total validé</span>
-              <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '2rem', fontWeight: 700, color: '#111827' }}>{formatCurrency(summary.totalValidatedContributionsAmount, summary.currency)}</span>
-              <span style={{ fontSize: '0.74rem', color: '#6B7280' }}>{summary.associationName}</span>
+            <div style={{ background: 'var(--bg-f0fdf4, #F0FDF4)', border: '1px solid var(--bd-bbf7d0, #BBF7D0)', borderRadius: 16, padding: '1.25rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--fg-059669, #059669)' }}>Total validé</span>
+              <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '2rem', fontWeight: 700, color: 'var(--fg-111827, #111827)' }}>{formatCurrency(summary.totalValidatedContributionsAmount, summary.currency)}</span>
+              <span style={{ fontSize: '0.74rem', color: 'var(--fg-6b7280, #6B7280)' }}>{summary.associationName}</span>
             </div>
             {summary.lastUpdatedAt && (
-              <p style={{ fontSize: '0.72rem', color: '#9CA3AF', textAlign: 'center', margin: 0 }}>Dernière mise à jour : {formatDate(summary.lastUpdatedAt)}</p>
+              <p style={{ fontSize: '0.72rem', color: 'var(--fg-9ca3af, #9CA3AF)', textAlign: 'center', margin: 0 }}>Dernière mise à jour : {formatDate(summary.lastUpdatedAt)}</p>
             )}
           </div>
         )}
@@ -322,23 +326,23 @@ function BalanceModal({ summary, onClose }: { summary: BalanceSummary | null; on
 }
 
 const FIXED_CURRENCIES_MEMBER = [
-  { cur: 'GNF', label: 'Solde antennes (GNF)',   color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-  { cur: 'EUR', label: 'Solde antennes (Euro)',   color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE' },
-  { cur: 'USD', label: 'Solde antennes (Dollar)', color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-  { cur: 'XOF', label: 'Solde antennes (XOF)',    color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE' },
+  { cur: 'GNF', label: 'Solde antennes (GNF)',   color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+  { cur: 'EUR', label: 'Solde antennes (Euro)',   color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
+  { cur: 'USD', label: 'Solde antennes (Dollar)', color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+  { cur: 'XOF', label: 'Solde antennes (XOF)',    color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)' },
 ];
 
 // ─── Modal Détail Projet ─────────────────────────────────────────────────────
 
 function ProjectDetailModal({ project, onClose }: { project: ExtendedCarouselProject; onClose: () => void }) {
   const STATUS_CFG: Record<string, { label: string; color: string; bg: string; border: string; bar: string }> = {
-    IN_PROGRESS: { label: 'En cours',  color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE', bar: '#3B82F6' },
-    APPROVED:    { label: 'Approuvé',  color: '#059669', bg: '#ECFDF5', border: '#A7F3D0', bar: '#10B981' },
-    COMPLETED:   { label: 'Terminé',   color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE', bar: '#8B5CF6' },
-    SUSPENDED:   { label: 'Suspendu',  color: '#D97706', bg: '#FFFBEB', border: '#FDE68A', bar: '#F59E0B' },
-    CANCELLED:   { label: 'Annulé',    color: '#DC2626', bg: '#FEF2F2', border: '#FECACA', bar: '#EF4444' },
-    DRAFT:       { label: 'Brouillon', color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB', bar: '#9CA3AF' },
-    PROPOSED:    { label: 'Proposé',   color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB', bar: '#9CA3AF' },
+    IN_PROGRESS: { label: 'En cours',  color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)', bar: '#3B82F6' },
+    APPROVED:    { label: 'Approuvé',  color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)', bar: '#10B981' },
+    COMPLETED:   { label: 'Terminé',   color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)', bar: '#8B5CF6' },
+    SUSPENDED:   { label: 'Suspendu',  color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)', bar: '#F59E0B' },
+    CANCELLED:   { label: 'Annulé',    color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)', bar: '#EF4444' },
+    DRAFT:       { label: 'Brouillon', color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)', bar: '#9CA3AF' },
+    PROPOSED:    { label: 'Proposé',   color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)', bar: '#9CA3AF' },
   };
 
   const cfg = STATUS_CFG[project.status || 'DRAFT'] ?? STATUS_CFG['DRAFT'];
@@ -349,48 +353,48 @@ function ProjectDetailModal({ project, onClose }: { project: ExtendedCarouselPro
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 500, background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.25rem' }} onClick={onClose}>
-      <div style={{ width: '100%', maxWidth: 500, background: '#fff', borderRadius: 24, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 32px 72px rgba(0,0,0,0.18)', animation: 'mbscale2 0.28s cubic-bezier(.22,1,.36,1)' }} onClick={e => e.stopPropagation()}>
+      <div style={{ width: '100%', maxWidth: 500, background: 'var(--bg-ffffff, #fff)', borderRadius: 24, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 32px 72px rgba(0,0,0,0.18)', animation: 'mbscale2 0.28s cubic-bezier(.22,1,.36,1)' }} onClick={e => e.stopPropagation()}>
         <div style={{ height: 4, background: cfg.bar, borderRadius: '24px 24px 0 0' }} />
-        <div style={{ padding: '1.1rem 1.3rem 0.8rem', borderBottom: '1px solid #F3F4F6', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.7rem' }}>
+        <div style={{ padding: '1.1rem 1.3rem 0.8rem', borderBottom: '1px solid var(--bd-f3f4f6, #F3F4F6)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.7rem' }}>
           <div style={{ flex: 1 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.22rem', fontSize: '0.62rem', fontWeight: 700, color: cfg.color, background: cfg.bg, border: `1px solid ${cfg.border}`, borderRadius: 99, padding: '0.18rem 0.5rem', marginBottom: '0.45rem' }}>
               <span style={{ width: 4, height: 4, borderRadius: '50%', background: cfg.color }} />{cfg.label}
             </span>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.35rem', fontWeight: 600, color: '#111827', margin: 0, lineHeight: 1.25 }}>{project.title}</h2>
+            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.35rem', fontWeight: 600, color: 'var(--fg-111827, #111827)', margin: 0, lineHeight: 1.25 }}>{project.title}</h2>
           </div>
-          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: '50%', background: '#F3F4F6', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6B7280', flexShrink: 0 }}>
+          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--bg-f3f4f6, #F3F4F6)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--fg-6b7280, #6B7280)', flexShrink: 0 }}>
             <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
         <div style={{ padding: '0 1.3rem 1.5rem', overflowY: 'auto', maxHeight: 'calc(90vh - 110px)' }}>
           {project.description && (
-            <div style={{ margin: '1rem 0 0', padding: '0.85rem 1rem', background: '#F8FAFC', borderRadius: 12, border: '1px solid #E2E8F0' }}>
-              <div style={{ fontSize: '0.63rem', fontWeight: 800, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.4rem' }}>Description</div>
-              <p style={{ fontSize: '0.83rem', color: '#374151', lineHeight: 1.65, margin: 0 }}>{project.description}</p>
+            <div style={{ margin: '1rem 0 0', padding: '0.85rem 1rem', background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 12, border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
+              <div style={{ fontSize: '0.63rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.4rem' }}>Description</div>
+              <p style={{ fontSize: '0.83rem', color: 'var(--fg-374151, #374151)', lineHeight: 1.65, margin: 0 }}>{project.description}</p>
             </div>
           )}
 
           {planned > 0 && (
-            <div style={{ marginTop: '0.65rem', background: '#F8FAFC', borderRadius: 12, padding: '0.85rem 1rem', border: '1px solid #E2E8F0' }}>
+            <div style={{ marginTop: '0.65rem', background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 12, padding: '0.85rem 1rem', border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.45rem' }}>
-                <span style={{ fontSize: '0.63rem', fontWeight: 800, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Avancement budgétaire</span>
-                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: over ? '#DC2626' : pct > 80 ? '#D97706' : '#059669' }}>{Math.round(pct)}%{over ? ' ⚠' : ''}</span>
+                <span style={{ fontSize: '0.63rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Avancement budgétaire</span>
+                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: over ? 'var(--fg-dc2626, #DC2626)' : pct > 80 ? 'var(--fg-d97706, #D97706)' : 'var(--fg-059669, #059669)' }}>{Math.round(pct)}%{over ? ' ⚠' : ''}</span>
               </div>
-              <div style={{ height: 7, borderRadius: 99, background: '#E5E7EB', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${pct}%`, borderRadius: 99, background: over ? 'linear-gradient(90deg,#F97316,#DC2626)' : pct > 80 ? '#F59E0B' : 'linear-gradient(90deg,#3B82F6,#6366F1)', transition: 'width 0.9s cubic-bezier(.22,1,.36,1)' }} />
+              <div style={{ height: 7, borderRadius: 99, background: 'var(--bg-e5e7eb, #E5E7EB)', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${pct}%`, borderRadius: 99, background: over ? 'linear-gradient(90deg,#F97316,#DC2626)' : pct > 80 ? 'var(--bg-f59e0b, #F59E0B)' : 'linear-gradient(90deg,#3B82F6,#6366F1)', transition: 'width 0.9s cubic-bezier(.22,1,.36,1)' }} />
               </div>
             </div>
           )}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem', marginTop: '0.65rem' }}>
-            <div style={{ background: '#F8FAFC', borderRadius: 12, padding: '0.8rem 0.9rem', border: '1px solid #E2E8F0' }}>
-              <div style={{ fontSize: '0.63rem', fontWeight: 800, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.35rem' }}>Créé le</div>
-              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#374151' }}>{formatDate(project.createdAt as string | Date)}</div>
+            <div style={{ background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 12, padding: '0.8rem 0.9rem', border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
+              <div style={{ fontSize: '0.63rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.35rem' }}>Créé le</div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--fg-374151, #374151)' }}>{formatDate(project.createdAt as string | Date)}</div>
             </div>
-            <div style={{ background: '#F8FAFC', borderRadius: 12, padding: '0.8rem 0.9rem', border: '1px solid #E2E8F0' }}>
-              <div style={{ fontSize: '0.63rem', fontWeight: 800, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.35rem' }}>Mis à jour</div>
-              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#374151' }}>{formatDate((project.updatedAt || project.createdAt) as string | Date)}</div>
+            <div style={{ background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 12, padding: '0.8rem 0.9rem', border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
+              <div style={{ fontSize: '0.63rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.35rem' }}>Mis à jour</div>
+              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--fg-374151, #374151)' }}>{formatDate((project.updatedAt || project.createdAt) as string | Date)}</div>
             </div>
           </div>
         </div>
@@ -403,36 +407,36 @@ function ProjectDetailModal({ project, onClose }: { project: ExtendedCarouselPro
 
 function ContentDetailModal({ content, onClose }: { content: ContentPost; onClose: () => void }) {
   const STATUS_CFG: Record<string, { label: string; color: string; bg: string; border: string }> = {
-    PUBLISHED: { label: 'Publié',    color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-    DRAFT:     { label: 'Brouillon', color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
-    ARCHIVED:  { label: 'Archivé',   color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
+    PUBLISHED: { label: 'Publié',    color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+    DRAFT:     { label: 'Brouillon', color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+    ARCHIVED:  { label: 'Archivé',   color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
   };
   const cfg = STATUS_CFG[content.status] ?? STATUS_CFG['PUBLISHED'];
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 500, background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.25rem' }} onClick={onClose}>
-      <div style={{ width: '100%', maxWidth: 520, background: '#fff', borderRadius: 24, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 32px 72px rgba(0,0,0,0.18)', animation: 'mbscale2 0.28s cubic-bezier(.22,1,.36,1)' }} onClick={e => e.stopPropagation()}>
+      <div style={{ width: '100%', maxWidth: 520, background: 'var(--bg-ffffff, #fff)', borderRadius: 24, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 32px 72px rgba(0,0,0,0.18)', animation: 'mbscale2 0.28s cubic-bezier(.22,1,.36,1)' }} onClick={e => e.stopPropagation()}>
         <div style={{ height: 4, background: 'linear-gradient(90deg,#059669,#10B981)', borderRadius: '24px 24px 0 0' }} />
-        <div style={{ padding: '1.1rem 1.3rem 0.8rem', borderBottom: '1px solid #F3F4F6', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.7rem' }}>
+        <div style={{ padding: '1.1rem 1.3rem 0.8rem', borderBottom: '1px solid var(--bd-f3f4f6, #F3F4F6)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.7rem' }}>
           <div style={{ flex: 1 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.22rem', fontSize: '0.62rem', fontWeight: 700, color: cfg.color, background: cfg.bg, border: `1px solid ${cfg.border}`, borderRadius: 99, padding: '0.18rem 0.5rem', marginBottom: '0.45rem' }}>
               <span style={{ width: 4, height: 4, borderRadius: '50%', background: cfg.color }} />{cfg.label}
             </span>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.35rem', fontWeight: 600, color: '#111827', margin: 0, lineHeight: 1.25 }}>{content.title}</h2>
-            <div style={{ fontSize: '0.72rem', color: '#9CA3AF', fontWeight: 500, marginTop: '0.35rem' }}>Publié le {formatDate(content.createdAt)}</div>
+            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.35rem', fontWeight: 600, color: 'var(--fg-111827, #111827)', margin: 0, lineHeight: 1.25 }}>{content.title}</h2>
+            <div style={{ fontSize: '0.72rem', color: 'var(--fg-9ca3af, #9CA3AF)', fontWeight: 500, marginTop: '0.35rem' }}>Publié le {formatDate(content.createdAt)}</div>
           </div>
-          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: '50%', background: '#F3F4F6', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6B7280', flexShrink: 0 }}>
+          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--bg-f3f4f6, #F3F4F6)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--fg-6b7280, #6B7280)', flexShrink: 0 }}>
             <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
         <div style={{ padding: '1.1rem 1.3rem 1.5rem' }}>
           {content.body ? (
-            <div style={{ fontSize: '0.88rem', color: '#374151', lineHeight: 1.75, whiteSpace: 'pre-wrap', fontFamily: "'DM Sans', sans-serif" }}>{content.body}</div>
+            <div style={{ fontSize: '0.88rem', color: 'var(--fg-374151, #374151)', lineHeight: 1.75, whiteSpace: 'pre-wrap', fontFamily: "'DM Sans', sans-serif" }}>{content.body}</div>
           ) : (
-            <div style={{ textAlign: 'center', padding: '2rem', color: '#9CA3AF', fontSize: '0.85rem' }}><div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📄</div>Aucun contenu disponible pour le moment.</div>
+            <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--fg-9ca3af, #9CA3AF)', fontSize: '0.85rem' }}><div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📄</div>Aucun contenu disponible pour le moment.</div>
           )}
           {content.updatedAt && content.updatedAt !== content.createdAt && (
-            <div style={{ marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid #F3F4F6', fontSize: '0.7rem', color: '#CBD5E1', textAlign: 'right' }}>Dernière mise à jour : {formatDate(content.updatedAt)}</div>
+            <div style={{ marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid var(--bd-f3f4f6, #F3F4F6)', fontSize: '0.7rem', color: '#CBD5E1', textAlign: 'right' }}>Dernière mise à jour : {formatDate(content.updatedAt)}</div>
           )}
         </div>
       </div>
@@ -668,7 +672,7 @@ export default function MemberHomePage() {
         id: 'contributions-by-other',
         label: pendingActions.contributionsBySomeoneElse > 1 ? 'Cotisations payées pour vous' : 'Cotisation payée pour vous',
         count: pendingActions.contributionsBySomeoneElse,
-        color: '#059669', bg: '#ECFDF5', border: '#A7F3D0',
+        color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)',
         icon: (
           <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -680,7 +684,7 @@ export default function MemberHomePage() {
         id: 'events-to-respond',
         label: pendingActions.eventsToRespond > 1 ? 'Événements à confirmer' : 'Événement à confirmer',
         count: pendingActions.eventsToRespond,
-        color: '#D97706', bg: '#FFFBEB', border: '#FDE68A',
+        color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)',
         icon: (
           <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -692,7 +696,7 @@ export default function MemberHomePage() {
         id: 'communications',
         label: pendingActions.unreadCommunications > 1 ? 'Communications reçues' : 'Communication reçue',
         count: pendingActions.unreadCommunications,
-        color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE',
+        color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)',
         icon: (
           <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -704,7 +708,7 @@ export default function MemberHomePage() {
         id: 'expenses',
         label: 'Nouvelles dépenses publiées',
         count: pendingActions.recentExpenses,
-        color: '#DC2626', bg: '#FEF2F2', border: '#FECACA',
+        color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)',
         icon: (
           <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -716,7 +720,7 @@ export default function MemberHomePage() {
         id: 'documents',
         label: 'Nouveaux documents',
         count: pendingActions.recentDocuments,
-        color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE',
+        color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)',
         icon: (
           <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
             <path strokeLinecap="round" strokeLinejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -728,7 +732,7 @@ export default function MemberHomePage() {
         id: 'contents',
         label: 'Nouvelles informations',
         count: pendingActions.recentContents,
-        color: '#0891B2', bg: '#ECFEFF', border: '#A5F3FC',
+        color: '#0891B2', bg: 'var(--bg-ecfeff, #ECFEFF)', border: 'var(--bd-a5f3fc, #A5F3FC)',
         icon: (
           <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
@@ -746,19 +750,19 @@ export default function MemberHomePage() {
       label: 'Membres',
       value: data.stats.members ?? '—',
       icon: <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>,
-      color: '#2563EB', bg: '#EFF6FF', sub: 'Membres actifs', spanClass: 'mb-span-1',
+      color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)', sub: 'Membres actifs', spanClass: 'mb-span-1',
     },
     {
       label: 'Antennes',
       value: antennaCount > 0 ? antennaCount : '—',
       icon: <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z"/></svg>,
-      color: '#7C3AED', bg: '#F5F3FF', sub: 'Sections locales', spanClass: 'mb-span-1',
+      color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', sub: 'Sections locales', spanClass: 'mb-span-1',
     },
     {
       label: 'Projets en cours',
       value: data.stats.activeProjects ?? 0,
       icon: <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 012-2h2a2 2 0 012 2"/></svg>,
-      color: '#0891B2', bg: '#ECFEFF', sub: "Suivis par l'association", spanClass: 'mb-span-1',
+      color: '#0891B2', bg: 'var(--bg-ecfeff, #ECFEFF)', sub: "Suivis par l'association", spanClass: 'mb-span-1',
     },
     ...FIXED_CURRENCIES_MEMBER.map(({ cur: fc, label, color, bg }) => {
       const grp = mbCurrencyGroups[fc] ?? { total: 0, antennas: [] };
@@ -776,13 +780,13 @@ export default function MemberHomePage() {
     {
       label: 'Retard', value: `${lateMonths} mois`,
       icon: <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>,
-      color: lateMonths > 0 ? '#DC2626' : '#059669', bg: lateMonths > 0 ? '#FEF2F2' : '#ECFDF5',
+      color: lateMonths > 0 ? '#DC2626' : '#059669', bg: lateMonths > 0 ? 'var(--bg-fef2f2, #FEF2F2)' : 'var(--bg-ecfdf5, #ECFDF5)',
       sub: lateMonths > 0 ? 'Mois non cotisés' : 'À jour !', urgent: lateMonths > 2, spanClass: 'mb-span-1',
     },
     {
       label: 'Dernière cotisation', value: lastContribDate ? formatDate(lastContribDate) : '—',
       icon: <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>,
-      color: '#4B5563', bg: '#F3F4F6', sub: 'Date du dernier versement', spanClass: 'mb-span-1',
+      color: '#4B5563', bg: 'var(--bg-f3f4f6, #F3F4F6)', sub: 'Date du dernier versement', spanClass: 'mb-span-1',
     },
   ] : [];
 
@@ -817,7 +821,7 @@ export default function MemberHomePage() {
         }
         .mb-eyebrow {
           font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em;
-          text-transform: uppercase; color: #2563EB; margin-bottom: 0.4rem;
+          text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: 0.4rem;
           display: flex; align-items: center; gap: 0.4rem;
         }
         .mb-eyebrow-dot {
@@ -827,7 +831,7 @@ export default function MemberHomePage() {
         .mb-title {
           font-family: 'Cormorant Garamond', serif;
           font-size: clamp(1.6rem, 3.5vw, 2.1rem);
-          font-weight: 600; color: #111827;
+          font-weight: 600; color: var(--fg-111827, #111827);
           letter-spacing: -0.02em; line-height: 1.15;
         }
         .mb-title span {
@@ -835,7 +839,7 @@ export default function MemberHomePage() {
           -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         }
         .mb-greeting-chip {
-          font-size: 0.8rem; font-weight: 600; color: #374151;
+          font-size: 0.8rem; font-weight: 600; color: var(--fg-374151, #374151);
           background: rgba(37,99,235,0.06); border: 1px solid rgba(37,99,235,0.15);
           border-radius: 8px; padding: 0.5rem 1rem; white-space: nowrap;
         }
@@ -877,7 +881,7 @@ export default function MemberHomePage() {
         }
         .mb-stat-label {
           font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em;
-          text-transform: uppercase; color: #4B5563; max-width: 110px; line-height: 1.4; text-align: center;
+          text-transform: uppercase; color: var(--fg-4b5563, #4B5563); max-width: 110px; line-height: 1.4; text-align: center;
         }
         .mb-stat-icon {
           width: 36px; height: 36px; border-radius: 10px;
@@ -885,10 +889,10 @@ export default function MemberHomePage() {
         }
         .mb-stat-value {
           font-family: 'Cormorant Garamond', serif;
-          font-size: 1.85rem; font-weight: 700; color: #111827;
+          font-size: 1.85rem; font-weight: 700; color: var(--fg-111827, #111827);
           letter-spacing: -0.03em; line-height: 1; margin-bottom: 0.4rem; word-break: break-word; text-align: center;
         }
-        .mb-stat-sub { font-size: 0.72rem; color: #6B7280; font-weight: 600; text-align: center; }
+        .mb-stat-sub { font-size: 0.72rem; color: var(--fg-6b7280, #6B7280); font-weight: 600; text-align: center; }
 
         .mb-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
         @media (max-width: 860px) { .mb-grid2 { grid-template-columns: 1fr; } }
@@ -906,17 +910,17 @@ export default function MemberHomePage() {
         }
         .mb-panel-title {
           font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em;
-          text-transform: uppercase; color: #1F2937;
+          text-transform: uppercase; color: var(--fg-1f2937, #1F2937);
           display: flex; align-items: center; gap: 0.5rem;
         }
         .mb-panel-ico {
-          width: 28px; height: 28px; background: #EFF6FF;
+          width: 28px; height: 28px; background: var(--bg-eff6ff, #EFF6FF);
           border-radius: 8px; display: flex; align-items: center; justify-content: center;
-          color: #2563EB;
+          color: var(--fg-2563eb, #2563EB);
         }
         .mb-count-chip {
           font-size: 0.7rem; font-weight: 800; padding: 0.2rem 0.6rem;
-          border-radius: 99px; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;
+          border-radius: 99px; background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8); border: 1px solid var(--bd-bfdbfe, #BFDBFE);
         }
         .mb-panel-body { overflow-x: hidden; width: 100%; }
         .mb-table { width: 100%; border-collapse: collapse; }
@@ -924,7 +928,7 @@ export default function MemberHomePage() {
         .mb-table thead th {
           padding: 0.75rem 1.4rem;
           font-size: 0.68rem; font-weight: 800; letter-spacing: 0.09em;
-          text-transform: uppercase; color: #6B7280; text-align: left;
+          text-transform: uppercase; color: var(--fg-6b7280, #6B7280); text-align: left;
         }
         .mb-table tbody tr {
           border-bottom: 1px solid rgba(37,99,235,0.06);
@@ -934,14 +938,14 @@ export default function MemberHomePage() {
         .mb-table tbody tr:hover { background: rgba(37,99,235,0.03); }
         .mb-table td {
           padding: 0.85rem 1.4rem;
-          font-size: 0.82rem; color: #1F2937; font-weight: 500;
+          font-size: 0.82rem; color: var(--fg-1f2937, #1F2937); font-weight: 500;
           vertical-align: middle;
         }
         .mb-table td.mono {
           font-family: 'Cormorant Garamond', serif;
-          font-size: 1.05rem; font-weight: 700; color: #111827;
+          font-size: 1.05rem; font-weight: 700; color: var(--fg-111827, #111827);
         }
-        .mb-table td.muted { color: #6B7280; font-size: 0.78rem; font-weight: 500; }
+        .mb-table td.muted { color: var(--fg-6b7280, #6B7280); font-size: 0.78rem; font-weight: 500; }
 
         .mb-contrib-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .mb-contrib-row:hover { background: rgba(37,99,235,0.04) !important; }
@@ -972,12 +976,12 @@ export default function MemberHomePage() {
           cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
         }
         .mb-true-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
-        .mb-tc-proj { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); border-color: #BFDBFE; }
-        .mb-tc-news { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border-color: #A7F3D0; }
-        .mb-tc-title { font-size: 0.95rem; font-weight: 800; color: #111827; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-        .mb-tc-meta { font-size: 0.72rem; color: #4B5563; font-weight: 500; display: flex; align-items: center; gap: 0.4rem; margin-top: auto; }
+        .mb-tc-proj { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); border-color: var(--bd-bfdbfe, #BFDBFE); }
+        .mb-tc-news { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border-color: var(--bd-a7f3d0, #A7F3D0); }
+        .mb-tc-title { font-size: 0.95rem; font-weight: 800; color: var(--fg-111827, #111827); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .mb-tc-meta { font-size: 0.72rem; color: var(--fg-4b5563, #4B5563); font-weight: 500; display: flex; align-items: center; gap: 0.4rem; margin-top: auto; }
         .mb-tc-btn { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 0.4rem; }
-        .mb-empty { text-align: center; padding: 2.5rem 1rem; color: #9CA3AF; font-size: 0.85rem; font-weight: 500; }
+        .mb-empty { text-align: center; padding: 2.5rem 1rem; color: var(--fg-9ca3af, #9CA3AF); font-size: 0.85rem; font-weight: 500; }
 
         .mb-member-pill { display: flex; align-items: center; gap: 0.6rem; }
         .mb-avatar-sm {
@@ -987,7 +991,7 @@ export default function MemberHomePage() {
           font-size: 0.65rem; font-weight: 700; color: white; flex-shrink: 0;
         }
         .mb-late-bar { display: flex; align-items: center; gap: 0.6rem; }
-        .mb-late-track { flex: 1; height: 5px; background: #FEE2E2; border-radius: 99px; overflow: hidden; max-width: 65px; }
+        .mb-late-track { flex: 1; height: 5px; background: var(--bg-fee2e2, #FEE2E2); border-radius: 99px; overflow: hidden; max-width: 65px; }
         .mb-late-fill  { height: 100%; background: #DC2626; border-radius: 99px; }
 
         .mb-fab {
@@ -1016,26 +1020,26 @@ export default function MemberHomePage() {
         }
         .mb-modal-close {
           position: absolute; top: -0.75rem; right: -0.75rem; z-index: 10;
-          width: 34px; height: 34px; background: white;
+          width: 34px; height: 34px; background: var(--bg-ffffff, white);
           border: 1px solid rgba(0,0,0,0.12); border-radius: 50%; cursor: pointer;
           display: flex; align-items: center; justify-content: center;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.15); color: #374151;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.15); color: var(--fg-374151, #374151);
           transition: background 0.15s, transform 0.15s;
         }
-        .mb-modal-close:hover { background: #F3F4F6; transform: scale(1.1); }
+        .mb-modal-close:hover { background: var(--bg-f3f4f6, #F3F4F6); transform: scale(1.1); }
 
         .mb-error {
           display: flex; align-items: center; gap: 0.6rem;
           padding: 1rem 1.25rem;
           background: rgba(185,28,28,0.06); border: 1px solid rgba(185,28,28,0.18);
-          border-radius: 14px; color: #B91C1C; font-size: 0.82rem;
+          border-radius: 14px; color: var(--fg-b91c1c, #B91C1C); font-size: 0.82rem;
           margin-bottom: 1.5rem; font-family: 'DM Sans', sans-serif;
         }
         .mb-loader {
           display: flex; flex-direction: column;
           align-items: center; justify-content: center;
           min-height: 55vh; gap: 1rem;
-          color: #6B7280; font-size: 0.85rem; font-weight: 600;
+          color: var(--fg-6b7280, #6B7280); font-size: 0.85rem; font-weight: 600;
           font-family: 'DM Sans', sans-serif;
         }
         .mb-ring {
@@ -1123,7 +1127,7 @@ export default function MemberHomePage() {
                   <div className="mb-stat-icon" style={{ background: s.bg, color: s.color }}>{s.icon}</div>
                   <span className="mb-stat-label">{s.label}</span>
                 </div>
-                <div className="mb-stat-value" style={{ color: s.urgent ? s.color : '#111827' }}>{s.value}</div>
+                <div className="mb-stat-value" style={{ color: s.urgent ? s.color : 'var(--fg-111827, #111827)' }}>{s.value}</div>
                 <div className="mb-stat-sub">{s.sub}</div>
               </div>
             ))}
@@ -1173,7 +1177,7 @@ export default function MemberHomePage() {
                                   <span className="mb-motif-text">{pc.label}</span>
                                 </span>
                               ) : (
-                                <span className="mb-motif-badge" style={{ background: '#F3F4F6', color: '#4B5563' }}>—</span>
+                                <span className="mb-motif-badge" style={{ background: 'var(--bg-f3f4f6, #F3F4F6)', color: 'var(--fg-4b5563, #4B5563)' }}>—</span>
                               )}
                             </td>
                             <td className="hide-mobile muted">{formatDate(c.depositedAt || c.createdAt)}</td>
@@ -1191,14 +1195,14 @@ export default function MemberHomePage() {
             <div className="mb-panel" style={{ animationDelay: '0.35s' }}>
               <div className="mb-panel-head">
                 <div className="mb-panel-title">
-                  <div className="mb-panel-ico" style={{ background: '#FEF2F2', color: '#DC2626' }}>
+                  <div className="mb-panel-ico" style={{ background: 'var(--bg-fef2f2, #FEF2F2)', color: 'var(--fg-dc2626, #DC2626)' }}>
                     <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                   </div>
                   Retardataires
                 </div>
                 <button
                   onClick={() => router.push('/member/late-members')}
-                  style={{ background: 'none', border: 'none', color: '#2563EB', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--fg-2563eb, #2563EB)', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem' }}
                 >
                   Voir tout
                   <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
@@ -1229,7 +1233,7 @@ export default function MemberHomePage() {
                               <div className="mb-late-track">
                                 <div className="mb-late-fill" style={{ width: `${Math.min(100, ((m.lateMonths ?? 0) / 6) * 100)}%` }} />
                               </div>
-                              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#DC2626', whiteSpace: 'nowrap' }}>{m.lateMonths ?? 0} mois</span>
+                              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--fg-dc2626, #DC2626)', whiteSpace: 'nowrap' }}>{m.lateMonths ?? 0} mois</span>
                             </div>
                           </td>
                         </tr>
@@ -1244,7 +1248,7 @@ export default function MemberHomePage() {
           <div className="mb-panel" style={{ animationDelay: '0.4s', marginBottom: '1.5rem' }}>
             <div className="mb-panel-head">
               <div className="mb-panel-title">
-                <div className="mb-panel-ico" style={{ background: '#ECFDF5', color: '#059669' }}>
+                <div className="mb-panel-ico" style={{ background: 'var(--bg-ecfdf5, #ECFDF5)', color: 'var(--fg-059669, #059669)' }}>
                   <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
                 </div>
                 Informations récentes
@@ -1263,7 +1267,7 @@ export default function MemberHomePage() {
                         <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         Publié le {formatDate(c.createdAt)}
                       </div>
-                      <div className="mb-tc-btn" style={{ color: '#059669' }}>Lire l&apos;article ➔</div>
+                      <div className="mb-tc-btn" style={{ color: 'var(--fg-059669, #059669)' }}>Lire l&apos;article ➔</div>
                     </div>
                   ))}
                 </div>
@@ -1274,7 +1278,7 @@ export default function MemberHomePage() {
           <div className="mb-panel" style={{ animationDelay: '0.45s' }}>
             <div className="mb-panel-head">
               <div className="mb-panel-title">
-                <div className="mb-panel-ico" style={{ background: '#EFF6FF', color: '#2563EB' }}>
+                <div className="mb-panel-ico" style={{ background: 'var(--bg-eff6ff, #EFF6FF)', color: 'var(--fg-2563eb, #2563EB)' }}>
                   <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                 </div>
                 Projets en cours
@@ -1293,7 +1297,7 @@ export default function MemberHomePage() {
                         <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         Mis à jour le {formatDate(p.updatedAt || p.createdAt || null)}
                       </div>
-                      <div className="mb-tc-btn" style={{ color: '#2563EB' }}>Voir le projet ➔</div>
+                      <div className="mb-tc-btn" style={{ color: 'var(--fg-2563eb, #2563EB)' }}>Voir le projet ➔</div>
                     </div>
                   ))}
                 </div>

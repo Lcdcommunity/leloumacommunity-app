@@ -1,5 +1,9 @@
 // web/app/(protected)/admin/transfers/new/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔒 AJOUTÉ : affichage du solde disponible de l'antenne expéditrice
 //   (dans sa devise, choisie automatiquement) et blocage de l'envoi si le
 //   montant le dépasse (le backend refuse de toute façon : plafond de solde).
@@ -17,14 +21,14 @@ const SYM: Record<string, string> = {
 };
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', border: '1px solid #E2E8F0', borderRadius: 10,
-  padding: '.75rem 1rem', fontSize: '.9rem', color: '#0F172A',
+  width: '100%', border: '1px solid var(--bd-e2e8f0, #E2E8F0)', borderRadius: 10,
+  padding: '.75rem 1rem', fontSize: '.9rem', color: 'var(--fg-0f172a, #0F172A)',
   boxSizing: 'border-box', fontFamily: 'inherit',
-  background: '#fff', outline: 'none',
+  background: 'var(--bg-ffffff, #fff)', outline: 'none',
 };
 
 const labelStyle: React.CSSProperties = {
-  fontSize: '.75rem', fontWeight: 700, color: '#374151',
+  fontSize: '.75rem', fontWeight: 700, color: 'var(--fg-374151, #374151)',
   display: 'block', marginBottom: 6, letterSpacing: '.04em',
 };
 
@@ -127,38 +131,38 @@ export default function NewTransferPage() {
       {/* ── En-tête ── */}
       <button
         onClick={() => router.back()}
-        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B',
+        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--fg-64748b, #64748B)',
                  fontSize: '.875rem', padding: 0, marginBottom: 12, fontFamily: 'inherit',
                  display: 'flex', alignItems: 'center', gap: 4 }}
       >
         ← Retour
       </button>
       <p style={{ fontSize: '.7rem', fontWeight: 700, letterSpacing: '.1em',
-                  textTransform: 'uppercase', color: '#2563EB', marginBottom: 4 }}>
+                  textTransform: 'uppercase', color: 'var(--fg-2563eb, #2563EB)', marginBottom: 4 }}>
         ADMIN ANTENNE
       </p>
-      <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#0F172A', margin: '0 0 1.5rem' }}>
-        Nouveau <span style={{ color: '#2563EB' }}>Virement</span>
+      <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--fg-0f172a, #0F172A)', margin: '0 0 1.5rem' }}>
+        Nouveau <span style={{ color: 'var(--fg-2563eb, #2563EB)' }}>Virement</span>
       </h1>
 
       {/* ── Formulaire card ── */}
-      <div style={{ background: '#fff', borderRadius: 20, boxShadow: '0 4px 24px rgba(0,0,0,.07)',
+      <div style={{ background: 'var(--bg-ffffff, #fff)', borderRadius: 20, boxShadow: '0 4px 24px rgba(0,0,0,.07)',
                     overflow: 'hidden' }}>
 
         {/* Header card */}
-        <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid #F1F5F9',
+        <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--bd-f1f5f9, #F1F5F9)',
                       display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ width: 40, height: 40, borderRadius: 12, background: '#EFF6FF',
+          <div style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--bg-eff6ff, #EFF6FF)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#2563EB" strokeWidth="2">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="var(--fg-2563eb, #2563EB)" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4z" />
             </svg>
           </div>
           <div>
-            <p style={{ margin: 0, fontWeight: 700, fontSize: '.95rem', color: '#0F172A' }}>
+            <p style={{ margin: 0, fontWeight: 700, fontSize: '.95rem', color: 'var(--fg-0f172a, #0F172A)' }}>
               Détails du virement
             </p>
-            <p style={{ margin: 0, fontSize: '.78rem', color: '#94A3B8' }}>
+            <p style={{ margin: 0, fontSize: '.78rem', color: 'var(--fg-94a3b8, #94A3B8)' }}>
               Les fonds seront soumis à validation
             </p>
           </div>
@@ -169,22 +173,22 @@ export default function NewTransferPage() {
           {/* Antenne expéditrice */}
           <div style={{ marginBottom: '1.25rem' }}>
             <span style={labelStyle}>
-              ANTENNE EXPÉDITRICE {hasMultiple && <span style={{ color: '#EF4444' }}>*</span>}
+              ANTENNE EXPÉDITRICE {hasMultiple && <span style={{ color: 'var(--fg-ef4444, #EF4444)' }}>*</span>}
             </span>
 
             {loadingAntennas ? (
-              <div style={{ ...inputStyle, background: '#F8FAFC', color: '#94A3B8' }}>
+              <div style={{ ...inputStyle, background: 'var(--bg-f8fafc, #F8FAFC)', color: 'var(--fg-94a3b8, #94A3B8)' }}>
                 Chargement de vos antennes…
               </div>
             ) : myAntennas.length === 0 ? (
-              <div style={{ ...inputStyle, background: '#FEF2F2', color: '#991B1B' }}>
+              <div style={{ ...inputStyle, background: 'var(--bg-fef2f2, #FEF2F2)', color: 'var(--fg-991b1b, #991B1B)' }}>
                 Aucune antenne active ne vous est assignée.
               </div>
             ) : hasMultiple ? (
               <select
                 value={senderAntennaId}
                 onChange={e => setSenderAntennaId(e.target.value)}
-                style={{ ...inputStyle, cursor: 'pointer', fontWeight: 600, color: '#0F172A' }}
+                style={{ ...inputStyle, cursor: 'pointer', fontWeight: 600, color: 'var(--fg-0f172a, #0F172A)' }}
               >
                 {myAntennas.map(a => (
                   <option key={a.id} value={a.id}>
@@ -193,18 +197,18 @@ export default function NewTransferPage() {
                 ))}
               </select>
             ) : (
-              <div style={{ ...inputStyle, background: '#F8FAFC', display: 'flex',
+              <div style={{ ...inputStyle, background: 'var(--bg-f8fafc, #F8FAFC)', display: 'flex',
                             justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontWeight: 600, color: '#0F172A' }}>{sender?.name ?? '—'}</span>
+                <span style={{ fontWeight: 600, color: 'var(--fg-0f172a, #0F172A)' }}>{sender?.name ?? '—'}</span>
                 <span style={{ fontSize: '.72rem', fontWeight: 700, padding: '.18rem .55rem',
-                               borderRadius: 99, background: '#EFF6FF', color: '#1D4ED8' }}>
+                               borderRadius: 99, background: 'var(--bg-eff6ff, #EFF6FF)', color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
                   {sender?.defaultCurrency ?? '—'}
                 </span>
               </div>
             )}
 
             {hasMultiple && (
-              <p style={{ fontSize: '.72rem', color: '#94A3B8', margin: '6px 0 0' }}>
+              <p style={{ fontSize: '.72rem', color: 'var(--fg-94a3b8, #94A3B8)', margin: '6px 0 0' }}>
                 Vous gérez {myAntennas.length} antennes — choisissez celle qui sera débitée.
               </p>
             )}
@@ -214,7 +218,7 @@ export default function NewTransferPage() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.25rem' }}>
             <div>
               <label style={labelStyle}>
-                MONTANT D&apos;ENVOI <span style={{ color: '#EF4444' }}>*</span>
+                MONTANT D&apos;ENVOI <span style={{ color: 'var(--fg-ef4444, #EF4444)' }}>*</span>
               </label>
               <div style={{ position: 'relative' }}>
                 <input
@@ -226,13 +230,13 @@ export default function NewTransferPage() {
                   style={{ ...inputStyle, paddingRight: '2.5rem', fontWeight: 700, fontSize: '1rem' }}
                 />
                 <span style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)',
-                               color: '#94A3B8', fontWeight: 700, fontSize: '.85rem', pointerEvents: 'none' }}>
+                               color: 'var(--fg-94a3b8, #94A3B8)', fontWeight: 700, fontSize: '.85rem', pointerEvents: 'none' }}>
                   {sender ? (SYM[sender.defaultCurrency] ?? sender.defaultCurrency) : ''}
                 </span>
               </div>
               {available !== null && sender && (
                 <p style={{ margin: '6px 0 0', fontSize: '.75rem', fontWeight: 600,
-                            color: overBalance ? '#DC2626' : '#64748B' }}>
+                            color: overBalance ? 'var(--fg-dc2626, #DC2626)' : 'var(--fg-64748b, #64748B)' }}>
                   {overBalance ? 'Dépasse le solde disponible : ' : 'Solde disponible : '}
                   {available.toLocaleString('fr-FR')} {SYM[sender.defaultCurrency] ?? sender.defaultCurrency}
                   {!!senderInfo?.pendingOut && senderInfo.pendingOut > 0
@@ -244,13 +248,13 @@ export default function NewTransferPage() {
 
             <div>
               <label style={labelStyle}>
-                ANTENNE DESTINATAIRE <span style={{ color: '#EF4444' }}>*</span>
+                ANTENNE DESTINATAIRE <span style={{ color: 'var(--fg-ef4444, #EF4444)' }}>*</span>
               </label>
               <select
                 value={destId}
                 onChange={e => { setDestId(e.target.value); setRecvAmt(''); }}
                 disabled={!senderAntennaId}
-                style={{ ...inputStyle, cursor: 'pointer', color: destId ? '#0F172A' : '#94A3B8' }}
+                style={{ ...inputStyle, cursor: 'pointer', color: destId ? 'var(--fg-0f172a, #0F172A)' : 'var(--fg-94a3b8, #94A3B8)' }}
               >
                 <option value="">Sélectionner…</option>
                 {dests.map(d => (
@@ -264,18 +268,18 @@ export default function NewTransferPage() {
 
           {/* Séparateur visuel */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '0 0 1.25rem' }}>
-            <div style={{ flex: 1, height: 1, background: '#F1F5F9' }} />
-            <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#F1F5F9',
+            <div style={{ flex: 1, height: 1, background: 'var(--bg-f1f5f9, #F1F5F9)' }} />
+            <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--bg-f1f5f9, #F1F5F9)',
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          color: '#94A3B8', fontSize: '.9rem', fontWeight: 700, flexShrink: 0 }}>↓</div>
-            <div style={{ flex: 1, height: 1, background: '#F1F5F9' }} />
+                          color: 'var(--fg-94a3b8, #94A3B8)', fontSize: '.9rem', fontWeight: 700, flexShrink: 0 }}>↓</div>
+            <div style={{ flex: 1, height: 1, background: 'var(--bg-f1f5f9, #F1F5F9)' }} />
           </div>
 
           {/* Montant réception */}
           <div style={{ marginBottom: '1.25rem', opacity: destId ? 1 : 0.45, transition: 'opacity .2s' }}>
             <label style={labelStyle}>
-              MONTANT DE RÉCEPTION <span style={{ color: '#EF4444' }}>*</span>
-              <span style={{ fontWeight: 400, color: '#94A3B8', marginLeft: 4 }}>(à saisir manuellement)</span>
+              MONTANT DE RÉCEPTION <span style={{ color: 'var(--fg-ef4444, #EF4444)' }}>*</span>
+              <span style={{ fontWeight: 400, color: 'var(--fg-94a3b8, #94A3B8)', marginLeft: 4 }}>(à saisir manuellement)</span>
             </label>
             <div style={{ position: 'relative' }}>
               <input
@@ -285,18 +289,18 @@ export default function NewTransferPage() {
                 disabled={!destId}
                 placeholder="0"
                 style={{ ...inputStyle, paddingRight: '3.5rem', fontWeight: 700, fontSize: '1rem',
-                         background: destId ? '#fff' : '#F8FAFC' }}
+                         background: destId ? 'var(--bg-ffffff, #fff)' : 'var(--bg-f8fafc, #F8FAFC)' }}
               />
               <span style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)',
-                             color: '#94A3B8', fontWeight: 700, fontSize: '.85rem', pointerEvents: 'none' }}>
+                             color: 'var(--fg-94a3b8, #94A3B8)', fontWeight: 700, fontSize: '.85rem', pointerEvents: 'none' }}>
                 {dest ? (SYM[dest.defaultCurrency] ?? dest.defaultCurrency) : '—'}
               </span>
             </div>
             {dest && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
-                <span style={{ fontSize: '.75rem', color: '#64748B' }}>Devise de réception :</span>
+                <span style={{ fontSize: '.75rem', color: 'var(--fg-64748b, #64748B)' }}>Devise de réception :</span>
                 <span style={{ fontSize: '.72rem', fontWeight: 700, padding: '.18rem .55rem',
-                               borderRadius: 99, background: '#ECFDF5', color: '#065F46' }}>
+                               borderRadius: 99, background: 'var(--bg-ecfdf5, #ECFDF5)', color: 'var(--fg-065f46, #065F46)' }}>
                   {dest.defaultCurrency}
                 </span>
               </div>
@@ -307,7 +311,7 @@ export default function NewTransferPage() {
           <div style={{ marginBottom: '1.25rem' }}>
             <label style={labelStyle}>
               DESCRIPTION / JUSTIFICATIF{' '}
-              <span style={{ fontWeight: 400, color: '#94A3B8' }}>(Optionnel)</span>
+              <span style={{ fontWeight: 400, color: 'var(--fg-94a3b8, #94A3B8)' }}>(Optionnel)</span>
             </label>
             <textarea
               value={notes}
@@ -320,22 +324,22 @@ export default function NewTransferPage() {
 
           {/* Récapitulatif */}
           {sendAmt && recvAmt && dest && sender && +sendAmt > 0 && +recvAmt > 0 && (
-            <div style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: 12,
+            <div style={{ background: 'var(--bg-eff6ff, #EFF6FF)', border: '1px solid var(--bd-bfdbfe, #BFDBFE)', borderRadius: 12,
                           padding: '1rem', marginBottom: '1.25rem' }}>
-              <p style={{ margin: '0 0 6px', fontWeight: 700, fontSize: '.85rem', color: '#1D4ED8' }}>
+              <p style={{ margin: '0 0 6px', fontWeight: 700, fontSize: '.85rem', color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
                 Récapitulatif
               </p>
-              <p style={{ margin: 0, fontSize: '.875rem', color: '#374151', lineHeight: 1.6 }}>
+              <p style={{ margin: 0, fontSize: '.875rem', color: 'var(--fg-374151, #374151)', lineHeight: 1.6 }}>
                 <strong>{sender.name}</strong> enverra{' '}
-                <strong style={{ color: '#1D4ED8' }}>
+                <strong style={{ color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
                   {(+sendAmt).toLocaleString('fr-FR')} {sender.defaultCurrency}
                 </strong>
                 {' '}→ <strong>{dest.name}</strong> recevra{' '}
-                <strong style={{ color: '#1D4ED8' }}>
+                <strong style={{ color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
                   {(+recvAmt).toLocaleString('fr-FR')} {dest.defaultCurrency}
                 </strong>
               </p>
-              <p style={{ margin: '6px 0 0', fontSize: '.78rem', color: '#64748B' }}>
+              <p style={{ margin: '6px 0 0', fontSize: '.78rem', color: 'var(--fg-64748b, #64748B)' }}>
                 Ce virement sera soumis à validation par l&apos;antenne destinataire.
               </p>
             </div>
@@ -343,8 +347,8 @@ export default function NewTransferPage() {
 
           {/* Erreur */}
           {error && (
-            <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: 10,
-                          padding: '.75rem 1rem', fontSize: '.875rem', color: '#DC2626',
+            <div style={{ background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fca5a5, #FCA5A5)', borderRadius: 10,
+                          padding: '.75rem 1rem', fontSize: '.875rem', color: 'var(--fg-dc2626, #DC2626)',
                           marginBottom: '1rem' }}>
               {error}
             </div>
@@ -354,8 +358,8 @@ export default function NewTransferPage() {
           <div style={{ display: 'flex', gap: 10 }}>
             <button
               onClick={() => router.back()}
-              style={{ flex: 1, padding: '.875rem', borderRadius: 12, border: '1px solid #E2E8F0',
-                       background: '#fff', color: '#374151', fontSize: '.9rem', fontWeight: 600,
+              style={{ flex: 1, padding: '.875rem', borderRadius: 12, border: '1px solid var(--bd-e2e8f0, #E2E8F0)',
+                       background: 'var(--bg-ffffff, #fff)', color: 'var(--fg-374151, #374151)', fontSize: '.9rem', fontWeight: 600,
                        cursor: 'pointer', fontFamily: 'inherit' }}
             >
               Annuler
@@ -366,7 +370,7 @@ export default function NewTransferPage() {
               style={{ flex: 2, padding: '.875rem', borderRadius: 12, border: 'none',
                        color: '#fff', fontSize: '.9rem', fontWeight: 700,
                        fontFamily: 'inherit', cursor: btnEnabled ? 'pointer' : 'not-allowed',
-                       background: btnEnabled ? '#2563EB' : '#93C5FD',
+                       background: btnEnabled ? '#2563EB' : 'var(--bg-93c5fd, #93C5FD)',
                        boxShadow: btnEnabled ? '0 4px 14px rgba(37,99,235,.35)' : 'none',
                        transition: 'all .15s' }}
             >

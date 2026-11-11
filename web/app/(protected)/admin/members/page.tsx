@@ -1,4 +1,8 @@
 // web/app/(protected)/admin/members/page.tsx
+//
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 // v1.1 - Fix: nom/email non tronqués (colonne Membre + colonne Email) + badge de statut non tronqué
 'use client';
 
@@ -49,7 +53,7 @@ interface EditMemberData {
 
 function renderInfoValue(value: string | null | undefined) {
   if (!value || value.trim() === '') {
-    return <span style={{ color: '#9CA3AF', fontStyle: 'italic', fontWeight: 500 }}>Non renseigné</span>;
+    return <span style={{ color: 'var(--fg-9ca3af, #9CA3AF)', fontStyle: 'italic', fontWeight: 500 }}>Non renseigné</span>;
   }
   return value;
 }
@@ -75,12 +79,12 @@ function BigInitials({ name, color = '#2563EB' }: { name: string; color?: string
 }
 
 const USER_STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  ACTIVE:           { label: 'Actif',              color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-  PENDING_APPROVAL: { label: 'En attente',         color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-  EMAIL_UNVERIFIED: { label: 'Email non vérif.',   color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
-  SUSPENDED:        { label: 'Suspendu',           color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
-  REJECTED:         { label: 'Rejeté',             color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE' },
-  DELETED:          { label: 'Supprimé',           color: '#9CA3AF', bg: '#F9FAFB', border: '#E5E7EB' },
+  ACTIVE:           { label: 'Actif',              color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+  PENDING_APPROVAL: { label: 'En attente',         color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+  EMAIL_UNVERIFIED: { label: 'Email non vérif.',   color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+  SUSPENDED:        { label: 'Suspendu',           color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
+  REJECTED:         { label: 'Rejeté',             color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)' },
+  DELETED:          { label: 'Supprimé',           color: '#9CA3AF', bg: 'var(--bg-f9fafb, #F9FAFB)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
 };
 
 const ROLE_MAP: Record<string, string> = {
@@ -618,8 +622,8 @@ export default function AdminMembersDirectoryPage() {
   };
 
   /* ── Table styles ── */
-  const thStyle: React.CSSProperties = { padding: '.65rem .9rem', fontSize: '.62rem', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: '#374151', textAlign: 'left', background: 'rgba(248,250,252,.6)', whiteSpace: 'nowrap' };
-  const tdStyle: React.CSSProperties = { padding: '.75rem .9rem', verticalAlign: 'middle', fontSize: '.8rem', color: '#111827' };
+  const thStyle: React.CSSProperties = { padding: '.65rem .9rem', fontSize: '.62rem', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--fg-374151, #374151)', textAlign: 'left', background: 'rgba(248,250,252,.6)', whiteSpace: 'nowrap' };
+  const tdStyle: React.CSSProperties = { padding: '.75rem .9rem', verticalAlign: 'middle', fontSize: '.8rem', color: 'var(--fg-111827, #111827)' };
   const trStyle = (i: number): React.CSSProperties => ({ borderBottom: '1px solid rgba(37,99,235,.055)', animation: 'aaFadeInUp .4s cubic-bezier(.22,1,.36,1) both', animationDelay: `${i * 0.03}s`, cursor: 'pointer' });
 
   return (
@@ -628,10 +632,10 @@ export default function AdminMembersDirectoryPage() {
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700;800&display=swap');
         .aa-wrap { font-family: 'DM Sans', sans-serif; padding: clamp(1rem, 3vw, 2rem); max-width: 1200px; margin: 0 auto; }
         .aa-header { margin-bottom: 1.5rem; animation: aaFadeInUp 0.5s 0.04s cubic-bezier(.22,1,.36,1) both; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; }
-        .aa-eyebrow { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #2563EB; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+        .aa-eyebrow { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
         .aa-dot { width: 6px; height: 6px; background: #3B82F6; border-radius: 50%; animation: aapulse 2s ease-in-out infinite; }
         @keyframes aapulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-        .aa-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.45rem, 3vw, 1.85rem); font-weight: 600; color: #111827; letter-spacing: -0.02em; line-height: 1.15; }
+        .aa-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.45rem, 3vw, 1.85rem); font-weight: 600; color: var(--fg-111827, #111827); letter-spacing: -0.02em; line-height: 1.15; }
         .aa-title span { background: linear-gradient(135deg,#1D4ED8,#3B82F6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
         
         .sm-export-group { display: flex; gap: .5rem; flex-wrap: wrap; }
@@ -645,21 +649,21 @@ export default function AdminMembersDirectoryPage() {
         
         .aa-toolbar { display: flex; gap: clamp(0.35rem, 1.5vw, 0.65rem); align-items: center; flex-wrap: nowrap; padding: 1rem clamp(0.5rem, 2vw, 1.3rem); border-bottom: 1px solid rgba(37,99,235,.07); overflow: hidden; }
         .aa-sw { position: relative; flex: 1; min-width: 0; }
-        .aa-si { position: absolute; left: clamp(0.5rem, 1.5vw, 0.8rem); top: 50%; transform: translateY(-50%); color: #9CA3AF; pointer-events: none; }
-        .aa-search { width: 100%; height: 40px; border-radius: 11px; border: 1px solid rgba(37,99,235,.15); background: rgba(255,255,255,.88); padding: 0 0.5rem 0 clamp(1.7rem, 4vw, 2.3rem); font-family: 'DM Sans', sans-serif; font-size: clamp(0.75rem, 2vw, 0.83rem); color: #111827; outline: none; transition: border-color .2s, box-shadow .2s; }
-        .aa-search:focus { border-color: rgba(37,99,235,.4); box-shadow: 0 0 0 3px rgba(37,99,235,.08); background: white; }
-        .aa-select { flex: 0 1 auto; min-width: 0; height: 40px; border-radius: 11px; border: 1px solid rgba(37,99,235,.15); background: rgba(255,255,255,.88); padding: 0 clamp(1.2rem, 3vw, 2rem) 0 clamp(0.3rem, 1vw, 0.85rem); font-family: 'DM Sans', sans-serif; font-size: clamp(0.7rem, 2vw, 0.82rem); color: #374151; font-weight: 600; outline: none; appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right clamp(0.25rem, 1vw, 0.65rem) center; }
+        .aa-si { position: absolute; left: clamp(0.5rem, 1.5vw, 0.8rem); top: 50%; transform: translateY(-50%); color: var(--fg-9ca3af, #9CA3AF); pointer-events: none; }
+        .aa-search { width: 100%; height: 40px; border-radius: 11px; border: 1px solid rgba(37,99,235,.15); background: var(--bgw-88, rgba(255,255,255,.88)); padding: 0 0.5rem 0 clamp(1.7rem, 4vw, 2.3rem); font-family: 'DM Sans', sans-serif; font-size: clamp(0.75rem, 2vw, 0.83rem); color: var(--fg-111827, #111827); outline: none; transition: border-color .2s, box-shadow .2s; }
+        .aa-search:focus { border-color: rgba(37,99,235,.4); box-shadow: 0 0 0 3px rgba(37,99,235,.08); background: var(--bg-ffffff, white); }
+        .aa-select { flex: 0 1 auto; min-width: 0; height: 40px; border-radius: 11px; border: 1px solid rgba(37,99,235,.15); background: var(--bgw-88, rgba(255,255,255,.88)); padding: 0 clamp(1.2rem, 3vw, 2rem) 0 clamp(0.3rem, 1vw, 0.85rem); font-family: 'DM Sans', sans-serif; font-size: clamp(0.7rem, 2vw, 0.82rem); color: var(--fg-374151, #374151); font-weight: 600; outline: none; appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right clamp(0.25rem, 1vw, 0.65rem) center; }
         .aa-filter-btn { flex: 0 0 auto; height: 40px; padding: 0 clamp(0.6rem, 2vw, 1.4rem); border-radius: 11px; background: linear-gradient(135deg,#1D4ED8,#2563EB); border: none; color: white; cursor: pointer; font-weight: 700; font-size: clamp(0.75rem, 2vw, 0.8rem); box-shadow: 0 3px 10px rgba(37,99,235,.28); }
         
         .aa-members-panel { background: rgba(253,253,255,.93); backdrop-filter: blur(12px); border-radius: 20px; border: 1px solid rgba(37,99,235,.09); box-shadow: 0 2px 14px rgba(37,99,235,.05); overflow: hidden; animation: aaFadeInUp 0.5s 0.1s cubic-bezier(.22,1,.36,1) both; }
         .aa-members-head { padding: 1rem 1.3rem; border-bottom: 1px solid rgba(37,99,235,.07); display: flex; align-items: center; justify-content: space-between; }
-        .aa-members-title { font-size: 0.73rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #1F2937; display: flex; align-items: center; gap: 0.5rem; }
-        .aa-members-ico { width: 26px; height: 26px; border-radius: 7px; background: #EFF6FF; color: #2563EB; display: flex; align-items: center; justify-content: center; }
-        .aa-count-chip { font-size: 0.67rem; font-weight: 800; padding: 0.17rem 0.5rem; border-radius: 99px; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
-        .aa-error { display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 1.1rem; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; color: #B91C1C; font-size: 0.8rem; font-weight: 700; margin: 1.2rem; }
-        .aa-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: 0.75rem; color: #6B7280; font-size: 0.82rem; font-weight: 600; }
+        .aa-members-title { font-size: 0.73rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-1f2937, #1F2937); display: flex; align-items: center; gap: 0.5rem; }
+        .aa-members-ico { width: 26px; height: 26px; border-radius: 7px; background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-2563eb, #2563EB); display: flex; align-items: center; justify-content: center; }
+        .aa-count-chip { font-size: 0.67rem; font-weight: 800; padding: 0.17rem 0.5rem; border-radius: 99px; background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8); border: 1px solid var(--bd-bfdbfe, #BFDBFE); }
+        .aa-error { display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 1.1rem; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 12px; color: var(--fg-b91c1c, #B91C1C); font-size: 0.8rem; font-weight: 700; margin: 1.2rem; }
+        .aa-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: 0.75rem; color: var(--fg-6b7280, #6B7280); font-size: 0.82rem; font-weight: 600; }
         .aa-ring { width: 24px; height: 24px; border: 2.5px solid rgba(37,99,235,.1); border-top-color: #2563EB; border-radius: 50%; animation: aaspin 0.8s linear infinite; }
-        .aa-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2.5rem 1rem; gap: 0.65rem; color: #9CA3AF; }
+        .aa-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2.5rem 1rem; gap: 0.65rem; color: var(--fg-9ca3af, #9CA3AF); }
         .aa-mt { width: 100%; border-collapse: collapse; }
         .aa-mt tr { border-bottom: 1px solid rgba(37,99,235,.05); transition: background 0.15s; }
         .aa-mt tr:last-child { border-bottom: none; }
@@ -667,51 +671,51 @@ export default function AdminMembersDirectoryPage() {
 
         /* ── MODAL STYLES ── */
         .aa-modal-overlay { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.5); backdrop-filter: blur(6px); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 1rem; animation: aaFadeIn 0.25s forwards; }
-        .aa-modal-content { background: white; border-radius: 24px; width: 100%; max-width: 600px; box-shadow: 0 24px 48px -12px rgba(0,0,0,0.18); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; animation: aaScaleUp 0.3s forwards cubic-bezier(.22,1,.36,1); }
-        .aa-modal-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; }
-        .aa-modal-title { font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 800; color: #111827; }
-        .aa-modal-close { background: white; border: 1px solid #E2E8F0; color: #64748B; cursor: pointer; padding: 0.4rem; border-radius: 50%; transition: all 0.2s; }
-        .aa-modal-close:hover { background: #F1F5F9; color: #111827; }
+        .aa-modal-content { background: var(--bg-ffffff, white); border-radius: 24px; width: 100%; max-width: 600px; box-shadow: 0 24px 48px -12px rgba(0,0,0,0.18); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; animation: aaScaleUp 0.3s forwards cubic-bezier(.22,1,.36,1); }
+        .aa-modal-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; background: var(--bg-f8fafc, #F8FAFC); }
+        .aa-modal-title { font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 800; color: var(--fg-111827, #111827); }
+        .aa-modal-close { background: var(--bg-ffffff, white); border: 1px solid var(--bd-e2e8f0, #E2E8F0); color: var(--fg-64748b, #64748B); cursor: pointer; padding: 0.4rem; border-radius: 50%; transition: all 0.2s; }
+        .aa-modal-close:hover { background: var(--bg-f1f5f9, #F1F5F9); color: var(--fg-111827, #111827); }
         .aa-modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
 
-        .aa-user-hero { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed #E2E8F0; }
+        .aa-user-hero { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--bd-e2e8f0, #E2E8F0); }
         .aa-user-hero-info { display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-start; }
-        .aa-user-hero-name { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; color: #111827; line-height: 1.1; }
-        .aa-user-hero-email { font-size: 0.85rem; color: #64748B; font-weight: 500; }
+        .aa-user-hero-name { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; color: var(--fg-111827, #111827); line-height: 1.1; }
+        .aa-user-hero-email { font-size: 0.85rem; color: var(--fg-64748b, #64748B); font-weight: 500; }
 
         .aa-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
         .aa-info-item { display: flex; flex-direction: column; gap: 0.35rem; }
-        .aa-info-label { font-size: 0.68rem; font-weight: 800; color: #94A3B8; text-transform: uppercase; }
-        .aa-info-value { font-size: 0.88rem; font-weight: 600; color: #1E293B; background: #F8FAFC; padding: 0.65rem 0.85rem; border-radius: 12px; border: 1px solid #F1F5F9; }
+        .aa-info-label { font-size: 0.68rem; font-weight: 800; color: var(--fg-94a3b8, #94A3B8); text-transform: uppercase; }
+        .aa-info-value { font-size: 0.88rem; font-weight: 600; color: var(--fg-1e293b, #1E293B); background: var(--bg-f8fafc, #F8FAFC); padding: 0.65rem 0.85rem; border-radius: 12px; border: 1px solid var(--bd-f1f5f9, #F1F5F9); }
 
-        .aa-modal-footer { padding: 1rem 1.25rem; border-top: 1px solid rgba(0,0,0,0.06); display: flex; gap: 0.5rem; justify-content: center; background: #F8FAFC; flex-wrap: wrap; }
+        .aa-modal-footer { padding: 1rem 1.25rem; border-top: 1px solid rgba(0,0,0,0.06); display: flex; gap: 0.5rem; justify-content: center; background: var(--bg-f8fafc, #F8FAFC); flex-wrap: wrap; }
         .aa-btn { flex: 1; height: 44px; border-radius: 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; border: none; transition: all 0.2s; white-space: nowrap; min-width: 120px; }
         .aa-btn:hover:not(:disabled) { transform: translateY(-1px); }
         .aa-btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .aa-btn-validate { background: linear-gradient(135deg, #059669, #10B981); color: white; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); }
         .aa-btn-edit { background: linear-gradient(135deg, #1D4ED8, #2563EB); color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
         .aa-btn-reject { background: linear-gradient(135deg, #D97706, #F59E0B); color: white; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25); }
-        .aa-btn-delete { background: white; color: #DC2626; border: 1.5px solid #FECACA; }
-        .aa-btn-cancel { background: transparent; color: #64748B; border: 1px solid #E2E8F0; }
+        .aa-btn-delete { background: var(--bg-ffffff, white); color: var(--fg-dc2626, #DC2626); border: 1.5px solid var(--bd-fecaca, #FECACA); }
+        .aa-btn-cancel { background: transparent; color: var(--fg-64748b, #64748B); border: 1px solid var(--bd-e2e8f0, #E2E8F0); }
 
         /* 🔥 FORMULAIRES D'ÉDITION & CRÉATION */
         .md-edit-section { margin-bottom: 1.5rem; }
-        .md-edit-section-title { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #9CA3AF; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+        .md-edit-section-title { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-9ca3af, #9CA3AF); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
         .md-edit-section-title::after { content: ''; flex: 1; height: 1px; background: rgba(37,99,235,0.1); }
         .aa-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }        
         .aa-form-group { display: flex; flex-direction: column; gap: 0.35rem; }
         .aa-form-group.full { grid-column: 1 / -1; }
-        .aa-form-label { font-size: 0.7rem; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 0.05em; }
-        .aa-form-input { height: 44px; border-radius: 10px; border: 1px solid #CBD5E1; padding: 0 0.85rem; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; outline: none; background: #FAFAFA; transition: all 0.2s; width: 100%; box-sizing: border-box; }
-        .aa-form-input:focus { border-color: #2563EB; background: white; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-        .aa-form-input:disabled { background: #F1F5F9; color: #9CA3AF; cursor: not-allowed; }
+        .aa-form-label { font-size: 0.7rem; font-weight: 700; color: var(--fg-374151, #374151); text-transform: uppercase; letter-spacing: 0.05em; }
+        .aa-form-input { height: 44px; border-radius: 10px; border: 1px solid var(--bd-cbd5e1, #CBD5E1); padding: 0 0.85rem; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; outline: none; background: var(--bg-fafafa, #FAFAFA); transition: all 0.2s; width: 100%; box-sizing: border-box; }
+        .aa-form-input:focus { border-color: #2563EB; background: var(--bg-ffffff, white); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .aa-form-input:disabled { background: var(--bg-f1f5f9, #F1F5F9); color: var(--fg-9ca3af, #9CA3AF); cursor: not-allowed; }
         
-        .md-edit-select { height: 44px; border-radius: 10px; border: 1px solid #CBD5E1; padding: 0 0.85rem; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; outline: none; background: #FAFAFA; transition: all 0.2s; width: 100%; box-sizing: border-box; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%232563EB' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
-        .md-edit-select:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); background: white; }
+        .md-edit-select { height: 44px; border-radius: 10px; border: 1px solid var(--bd-cbd5e1, #CBD5E1); padding: 0 0.85rem; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; outline: none; background: var(--bg-fafafa, #FAFAFA); transition: all 0.2s; width: 100%; box-sizing: border-box; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%232563EB' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+        .md-edit-select:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); background: var(--bg-ffffff, white); }
 
-        .aa-pwd-box { background: #ECFDF5; border: 1px dashed #34D399; padding: 1.5rem; text-align: center; border-radius: 16px; margin-bottom: 1rem; }
-        .aa-pwd-title { color: #047857; font-weight: 800; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 0.5rem; }
-        .aa-pwd-val { font-family: monospace; font-size: 2rem; font-weight: 900; color: #064E3B; letter-spacing: 0.1em; background: white; padding: 0.5rem 1rem; border-radius: 8px; display: inline-block; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .aa-pwd-box { background: var(--bg-ecfdf5, #ECFDF5); border: 1px dashed #34D399; padding: 1.5rem; text-align: center; border-radius: 16px; margin-bottom: 1rem; }
+        .aa-pwd-title { color: var(--fg-047857, #047857); font-weight: 800; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .aa-pwd-val { font-family: monospace; font-size: 2rem; font-weight: 900; color: var(--fg-064e3b, #064E3B); letter-spacing: 0.1em; background: var(--bg-ffffff, white); padding: 0.5rem 1rem; border-radius: 8px; display: inline-block; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
 
         .hide-mobile { display: table-cell; }
         .hide-desktop { display: none; }
@@ -722,7 +726,7 @@ export default function AdminMembersDirectoryPage() {
         }
 
         /* 🔥 TOAST */
-        .aa-global-toast { position: fixed; bottom: 30px; right: 30px; background: white; border-left: 4px solid #059669; box-shadow: 0 10px 25px rgba(0,0,0,0.1); padding: 1rem 1.5rem; border-radius: 8px; display: flex; align-items: center; gap: 0.75rem; color: #111827; font-weight: 700; font-size: 0.9rem; z-index: 99999; animation: slideInToast 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards, fadeOutToast 0.4s 3.6s forwards; }
+        .aa-global-toast { position: fixed; bottom: 30px; right: 30px; background: var(--bg-ffffff, white); border-left: 4px solid #059669; box-shadow: 0 10px 25px rgba(0,0,0,0.1); padding: 1rem 1.5rem; border-radius: 8px; display: flex; align-items: center; gap: 0.75rem; color: var(--fg-111827, #111827); font-weight: 700; font-size: 0.9rem; z-index: 99999; animation: slideInToast 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards, fadeOutToast 0.4s 3.6s forwards; }
         @keyframes slideInToast { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
         @keyframes fadeOutToast { to { opacity: 0; transform: translateX(20px); } }
         @keyframes aaFadeInUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
@@ -754,21 +758,21 @@ export default function AdminMembersDirectoryPage() {
             <tbody>
               {pdfData.map(u => (
                 <tr key={u.id}>
-                  <td style={{ border: '1px solid #cbd5e1', padding: '8px', fontWeight: 'bold' }}>{u.firstName} {u.lastName}</td>
-                  <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{u.email}</td>
-                  <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{u.phone || '-'}</td>
+                  <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', fontWeight: 'bold' }}>{u.firstName} {u.lastName}</td>
+                  <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{u.email}</td>
+                  <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{u.phone || '-'}</td>
                   {pdfIsLateExport ? (
                     <>
-                      <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{u.antennaName || '-'}</td>
-                      <td style={{ border: '1px solid #cbd5e1', padding: '8px', fontWeight: 'bold', color: '#DC2626' }}>{u.lateMonths ?? '-'}</td>
+                      <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{u.antennaName || '-'}</td>
+                      <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', fontWeight: 'bold', color: 'var(--fg-dc2626, #DC2626)' }}>{u.lateMonths ?? '-'}</td>
                     </>
                   ) : (
                     <>
-                      <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{ROLE_MAP[u.role] || u.role}</td>
-                      <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{USER_STATUS_MAP[u.status]?.label || u.status}</td>
+                      <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{ROLE_MAP[u.role] || u.role}</td>
+                      <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{USER_STATUS_MAP[u.status]?.label || u.status}</td>
                     </>
                   )}
-                  <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{formatDate(u.createdAt)}</td>
+                  <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{formatDate(u.createdAt)}</td>
                 </tr>
               ))}
             </tbody>
@@ -779,7 +783,7 @@ export default function AdminMembersDirectoryPage() {
       {/* 🔥 TOAST DE CONFIRMATION GLOBALE */}
       {saveOk && (
         <div className="aa-global-toast">
-          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#059669" strokeWidth="2.5">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="var(--fg-059669, #059669)" strokeWidth="2.5">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
           Mise à jour réussie !
@@ -885,22 +889,22 @@ export default function AdminMembersDirectoryPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '.55rem' }}>
                           <Initials name={fullName(u)} />
                           <div style={{ minWidth: 0, flex: 1 }}>
-                            <div style={{ fontWeight: 700, fontSize: '.82rem', color: '#0F172A', overflowWrap: 'anywhere', lineHeight: 1.3 }}>{fullName(u)}</div>
-                            <div className="hide-desktop" style={{ fontSize: '.68rem', color: '#6B7280', overflowWrap: 'anywhere' }}>{u.email}</div>
+                            <div style={{ fontWeight: 700, fontSize: '.82rem', color: 'var(--fg-0f172a, #0F172A)', overflowWrap: 'anywhere', lineHeight: 1.3 }}>{fullName(u)}</div>
+                            <div className="hide-desktop" style={{ fontSize: '.68rem', color: 'var(--fg-6b7280, #6B7280)', overflowWrap: 'anywhere' }}>{u.email}</div>
                           </div>
                         </div>
                       </td>
                       <td className="hide-mobile" style={tdStyle}>
-                        <div style={{ fontSize: '.8rem', color: '#6B7280', overflowWrap: 'anywhere' }}>{u.email}</div>
+                        <div style={{ fontSize: '.8rem', color: 'var(--fg-6b7280, #6B7280)', overflowWrap: 'anywhere' }}>{u.email}</div>
                       </td>
                       <td style={tdStyle}>
                         <UserStatusBadge status={u.status} />
                       </td>
-                      <td className="hide-mobile" style={{ ...tdStyle, fontSize: '.75rem', color: '#6B7280' }}>
+                      <td className="hide-mobile" style={{ ...tdStyle, fontSize: '.75rem', color: 'var(--fg-6b7280, #6B7280)' }}>
                         {formatDate(u.createdAt)}
                       </td>
                       <td className="hide-mobile" style={{ ...tdStyle, textAlign: 'right' }}>
-                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#9CA3AF" strokeWidth="2">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="var(--fg-9ca3af, #9CA3AF)" strokeWidth="2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                           <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                         </svg>
@@ -917,15 +921,15 @@ export default function AdminMembersDirectoryPage() {
         {exportModalType && (
           <div className="aa-modal-overlay" onClick={() => actionLoading !== 'EXPORT' && setExportModalType(null)}>
             <div className="aa-modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: '500px', padding: '2rem', display: 'block', overflow: 'visible' }}>
-              <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.8rem', fontWeight: 700, color: '#111827', margin: '0 0 1.5rem 0' }}>
-                Exporter en <span style={{ color: exportModalType === 'EXCEL' ? '#10B981' : '#DC2626' }}>{exportModalType === 'EXCEL' ? 'Excel' : 'PDF'}</span>
+              <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.8rem', fontWeight: 700, color: 'var(--fg-111827, #111827)', margin: '0 0 1.5rem 0' }}>
+                Exporter en <span style={{ color: exportModalType === 'EXCEL' ? 'var(--fg-10b981, #10B981)' : 'var(--fg-dc2626, #DC2626)' }}>{exportModalType === 'EXCEL' ? 'Excel' : 'PDF'}</span>
               </h2>
 
               <div className="export-flex-row">
                 <div className="export-flex-item full">
                   <label
                     htmlFor="export-late-only-admin"
-                    style={{ display: 'flex', alignItems: 'center', gap: '.6rem', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 10, padding: '.7rem .9rem', cursor: 'pointer' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: '.6rem', background: 'var(--bg-fffbeb, #FFFBEB)', border: '1px solid var(--bd-fde68a, #FDE68A)', borderRadius: 10, padding: '.7rem .9rem', cursor: 'pointer' }}
                   >
                     <input
                       id="export-late-only-admin"
@@ -934,14 +938,14 @@ export default function AdminMembersDirectoryPage() {
                       onChange={e => setExportLateOnly(e.target.checked)}
                       style={{ width: 18, height: 18, flexShrink: 0, accentColor: '#D97706' }}
                     />
-                    <span style={{ fontSize: '.8rem', fontWeight: 800, color: '#92400E' }}>
+                    <span style={{ fontSize: '.8rem', fontWeight: 800, color: 'var(--fg-92400e, #92400E)' }}>
                       Uniquement les retardataires (≥ 1 mois)
                     </span>
                   </label>
                 </div>
                 <div className="export-flex-item full">
-                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Filtrer par Statut</label>
-                  <select className="md-edit-select" value={exportStatus} onChange={e => setExportStatus(e.target.value)} disabled={exportLateOnly} style={{ width: '100%', height: '42px', background: exportLateOnly ? '#F1F5F9' : '#F8FAFC', opacity: exportLateOnly ? 0.55 : 1, cursor: exportLateOnly ? 'not-allowed' : 'pointer' }}>
+                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--fg-475569, #475569)', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Filtrer par Statut</label>
+                  <select className="md-edit-select" value={exportStatus} onChange={e => setExportStatus(e.target.value)} disabled={exportLateOnly} style={{ width: '100%', height: '42px', background: exportLateOnly ? 'var(--bg-f1f5f9, #F1F5F9)' : 'var(--bg-f8fafc, #F8FAFC)', opacity: exportLateOnly ? 0.55 : 1, cursor: exportLateOnly ? 'not-allowed' : 'pointer' }}>
                     <option value="">Tous les statuts</option>
                     <option value="ACTIVE">Actifs</option>
                     <option value="PENDING_APPROVAL">En attente d&apos;approbation</option>
@@ -950,26 +954,26 @@ export default function AdminMembersDirectoryPage() {
                     <option value="REJECTED">Rejetés</option>
                   </select>
                   {exportLateOnly && (
-                    <p style={{ fontSize: '.68rem', color: '#94A3B8', marginTop: '.35rem', fontStyle: 'italic' }}>
+                    <p style={{ fontSize: '.68rem', color: 'var(--fg-94a3b8, #94A3B8)', marginTop: '.35rem', fontStyle: 'italic' }}>
                       Ignoré en mode &quot;retardataires&quot; (toujours limité aux membres actifs).
                     </p>
                   )}
                 </div>
                 <div className="export-flex-item">
-                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Inscrits depuis</label>
-                  <input type="month" className="aa-form-input" value={exportStartMonth} onChange={e => setExportStartMonth(e.target.value)} style={{ width: '100%', height: '42px', background: '#F8FAFC' }} />
+                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--fg-475569, #475569)', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Inscrits depuis</label>
+                  <input type="month" className="aa-form-input" value={exportStartMonth} onChange={e => setExportStartMonth(e.target.value)} style={{ width: '100%', height: '42px', background: 'var(--bg-f8fafc, #F8FAFC)' }} />
                 </div>
                 <div className="export-flex-item">
-                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Inscrits jusqu&apos;à</label>
-                  <input type="month" className="aa-form-input" value={exportEndMonth} onChange={e => setExportEndMonth(e.target.value)} style={{ width: '100%', height: '42px', background: '#F8FAFC' }} />
+                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--fg-475569, #475569)', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Inscrits jusqu&apos;à</label>
+                  <input type="month" className="aa-form-input" value={exportEndMonth} onChange={e => setExportEndMonth(e.target.value)} style={{ width: '100%', height: '42px', background: 'var(--bg-f8fafc, #F8FAFC)' }} />
                 </div>
               </div>
 
               <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
-                <button className="aa-btn aa-btn-cancel" style={{ flex: 1, border: '1px solid #E2E8F0', background: 'transparent', color: '#64748B' }} onClick={() => setExportModalType(null)} disabled={actionLoading === 'EXPORT'}>Annuler</button>
+                <button className="aa-btn aa-btn-cancel" style={{ flex: 1, border: '1px solid var(--bd-e2e8f0, #E2E8F0)', background: 'transparent', color: 'var(--fg-64748b, #64748B)' }} onClick={() => setExportModalType(null)} disabled={actionLoading === 'EXPORT'}>Annuler</button>
                 <button 
                   className="aa-btn" 
-                  style={{ flex: 1.5, background: exportModalType === 'EXCEL' ? '#10B981' : '#DC2626', color: 'white', border: 'none' }} 
+                  style={{ flex: 1.5, background: exportModalType === 'EXCEL' ? 'var(--bg-10b981, #10B981)' : '#DC2626', color: 'white', border: 'none' }} 
                   onClick={() => void executeExport()} 
                   disabled={actionLoading === 'EXPORT'}
                 >
@@ -995,11 +999,11 @@ export default function AdminMembersDirectoryPage() {
                 {createdPassword ? (
                   <div className="aa-pwd-box">
                     <div className="aa-pwd-title">Compte créé avec succès !</div>
-                    <p style={{ fontSize: '0.8rem', color: '#065F46', marginBottom: '1rem' }}>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--fg-065f46, #065F46)', marginBottom: '1rem' }}>
                       Le compte est actif. Remettez ce mot de passe au membre pour sa connexion :
                     </p>
                     <div className="aa-pwd-val">{createdPassword}</div>
-                    <p style={{ fontSize: '0.75rem', color: '#10B981', marginTop: '1rem', fontStyle: 'italic' }}>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--fg-10b981, #10B981)', marginTop: '1rem', fontStyle: 'italic' }}>
                       Il devra utiliser l&apos;adresse <strong>{formData.email}</strong> pour se connecter.
                     </p>
                   </div>
@@ -1035,8 +1039,8 @@ export default function AdminMembersDirectoryPage() {
                           <input className="aa-form-input" type="text" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} />
                         </div>
                         <div className="aa-form-group full">
-                          <label className="aa-form-label" style={{ color: '#059669' }}>Mot de passe initial *</label>
-                          <input required className="aa-form-input" type="text" minLength={6} value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} placeholder="Saisissez le mot de passe à transmettre..." style={{ borderColor: '#059669', background: '#ECFDF5' }} />
+                          <label className="aa-form-label" style={{ color: 'var(--fg-059669, #059669)' }}>Mot de passe initial *</label>
+                          <input required className="aa-form-input" type="text" minLength={6} value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} placeholder="Saisissez le mot de passe à transmettre..." style={{ borderColor: '#059669', background: 'var(--bg-ecfdf5, #ECFDF5)' }} />
                         </div>
                       </div>
                     </div>
@@ -1139,7 +1143,7 @@ export default function AdminMembersDirectoryPage() {
 
               <div className="aa-modal-footer">
                 {createdPassword ? (
-                  <button className="aa-btn" style={{ background: '#F1F5F9', color: '#0F172A' }} onClick={resetCreateForm}>Fermer</button>
+                  <button className="aa-btn" style={{ background: 'var(--bg-f1f5f9, #F1F5F9)', color: 'var(--fg-0f172a, #0F172A)' }} onClick={resetCreateForm}>Fermer</button>
                 ) : (
                   <>
                     <button className="aa-btn aa-btn-cancel" onClick={resetCreateForm}>Annuler</button>

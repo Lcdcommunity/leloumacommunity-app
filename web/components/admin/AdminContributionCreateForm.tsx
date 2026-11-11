@@ -1,3 +1,6 @@
+// v3.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 // web/components/admin/AdminContributionCreateForm.tsx
 //
@@ -230,39 +233,39 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
         .acf-search-input {
           width: 100%; height: 48px; border-radius: 12px;
           border: 1px solid rgba(5,150,105,0.25);
-          background: rgba(255,255,255,0.9);
+          background: var(--bgw-90, rgba(255,255,255,0.9));
           padding: 0 1rem; font-family: 'DM Sans', sans-serif;
-          font-size: 0.88rem; color: #111827; outline: none; font-weight: 600;
+          font-size: 0.88rem; color: var(--fg-111827, #111827); outline: none; font-weight: 600;
           transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
-        .acf-search-input:focus { border-color: #059669; background: white; box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
+        .acf-search-input:focus { border-color: #059669; background: var(--bg-ffffff, white); box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
         .acf-search-input::placeholder { color: rgba(107,114,128,0.45); font-weight: 500; }
         .acf-search-results {
-          position: absolute; top: calc(100% + 5px); left: 0; right: 0; background: white; z-index: 20;
-          border-radius: 12px; border: 1px solid #E5E7EB; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+          position: absolute; top: calc(100% + 5px); left: 0; right: 0; background: var(--bg-ffffff, white); z-index: 20;
+          border-radius: 12px; border: 1px solid var(--bd-e5e7eb, #E5E7EB); box-shadow: 0 10px 25px rgba(0,0,0,0.1);
           max-height: 220px; overflow-y: auto; padding: 0.5rem;
         }
         .acf-search-item {
           padding: 0.6rem 0.8rem; border-radius: 8px; cursor: pointer; transition: background 0.15s;
           display: flex; flex-direction: column; gap: 0.2rem;
         }
-        .acf-search-item:hover { background: #F3F4F6; }
-        .acf-search-name { font-size: 0.82rem; font-weight: 700; color: #111827; }
-        .acf-search-meta { font-size: 0.7rem; color: #6B7280; }
+        .acf-search-item:hover { background: var(--bg-f3f4f6, #F3F4F6); }
+        .acf-search-name { font-size: 0.82rem; font-weight: 700; color: var(--fg-111827, #111827); }
+        .acf-search-meta { font-size: 0.7rem; color: var(--fg-6b7280, #6B7280); }
         .acf-search-empty {
-          padding: 1rem; text-align: center; color: #6B7280; font-size: 0.8rem;
+          padding: 1rem; text-align: center; color: var(--fg-6b7280, #6B7280); font-size: 0.8rem;
         }
         .acf-selected-member {
-          background: #ECFDF5; border: 1px solid #A7F3D0; padding: 0.85rem 1rem; border-radius: 12px;
+          background: var(--bg-ecfdf5, #ECFDF5); border: 1px solid var(--bd-a7f3d0, #A7F3D0); padding: 0.85rem 1rem; border-radius: 12px;
           display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
         }
         .acf-selected-member-info { min-width: 0; }
-        .acf-selected-member-name { font-size: 0.82rem; font-weight: 700; color: #065F46; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .acf-selected-member-meta { font-size: 0.7rem; color: #047857; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .acf-selected-member-sub { font-size: 0.68rem; color: #059669; margin-top: 0.15rem; }
+        .acf-selected-member-name { font-size: 0.82rem; font-weight: 700; color: var(--fg-065f46, #065F46); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .acf-selected-member-meta { font-size: 0.7rem; color: var(--fg-047857, #047857); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .acf-selected-member-sub { font-size: 0.68rem; color: var(--fg-059669, #059669); margin-top: 0.15rem; }
         .acf-change-btn {
-          flex-shrink: 0; background: white; border: 1px solid #A7F3D0; padding: 0.4rem 0.7rem;
-          border-radius: 8px; font-size: 0.7rem; font-weight: 700; color: #059669; cursor: pointer;
+          flex-shrink: 0; background: var(--bg-ffffff, white); border: 1px solid var(--bd-a7f3d0, #A7F3D0); padding: 0.4rem 0.7rem;
+          border-radius: 8px; font-size: 0.7rem; font-weight: 700; color: var(--fg-059669, #059669); cursor: pointer;
         }
 
         .acf-purpose-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }
@@ -270,33 +273,33 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
           display: flex; flex-direction: column; align-items: center;
           gap: 0.3rem; padding: 0.75rem 0.5rem;
           border-radius: 12px; border: 1.5px solid rgba(5,150,105,0.15);
-          background: rgba(255,255,255,0.7); cursor: pointer;
+          background: var(--bgw-70, rgba(255,255,255,0.7)); cursor: pointer;
           transition: all 0.2s; text-align: center;
           font-family: 'DM Sans', sans-serif;
         }
-        .acf-purpose-pill:hover { border-color: rgba(5,150,105,0.4); background: #ECFDF5; }
+        .acf-purpose-pill:hover { border-color: rgba(5,150,105,0.4); background: var(--bg-ecfdf5, #ECFDF5); }
         .acf-purpose-pill.active {
-          border-color: #059669; background: #ECFDF5;
+          border-color: #059669; background: var(--bg-ecfdf5, #ECFDF5);
           box-shadow: 0 0 0 3px rgba(5,150,105,0.1);
         }
         .acf-purpose-pill.disabled { opacity: 0.45; cursor: not-allowed; border-color: rgba(0,0,0,0.08); }
         .acf-purpose-emoji { font-size: 1.3rem; line-height: 1; }
-        .acf-purpose-label { font-size: 0.72rem; font-weight: 700; color: #1E293B; line-height: 1.2; }
-        .acf-purpose-desc { font-size: 0.62rem; color: #94A3B8; }
-        .acf-purpose-blocked { font-size: 0.58rem; color: #DC2626; font-weight: 700; margin-top: 0.1rem; }
+        .acf-purpose-label { font-size: 0.72rem; font-weight: 700; color: var(--fg-1e293b, #1E293B); line-height: 1.2; }
+        .acf-purpose-desc { font-size: 0.62rem; color: var(--fg-94a3b8, #94A3B8); }
+        .acf-purpose-blocked { font-size: 0.58rem; color: var(--fg-dc2626, #DC2626); font-weight: 700; margin-top: 0.1rem; }
 
         .acf-field { display: flex; flex-direction: column; gap: 0.4rem; width: 100%; min-width: 0; }
         .acf-label {
           font-size: 0.7rem; font-weight: 800;
-          letter-spacing: 0.08em; text-transform: uppercase; color: #059669;
+          letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-059669, #059669);
           display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
         }
         .acf-label .acf-opt {
-          font-weight: 500; color: #94A3B8; text-transform: none;
+          font-weight: 500; color: var(--fg-94a3b8, #94A3B8); text-transform: none;
           letter-spacing: 0; font-size: 0.65rem; margin-left: 0.3rem;
         }
         .acf-label-badge {
-          background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857;
+          background: var(--bg-ecfdf5, #ECFDF5); border: 1px solid var(--bd-a7f3d0, #A7F3D0); color: var(--fg-047857, #047857);
           font-size: 0.62rem; font-weight: 800; padding: 0.15rem 0.45rem; border-radius: 99px;
           letter-spacing: 0; text-transform: none; white-space: nowrap;
         }
@@ -304,23 +307,23 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
         .acf-input {
           height: 48px; border-radius: 12px;
           border: 1px solid rgba(5,150,105,0.25);
-          background: rgba(255,255,255,0.9);
+          background: var(--bgw-90, rgba(255,255,255,0.9));
           padding: 0 1rem; font-family: 'DM Sans', sans-serif;
-          font-size: 0.88rem; color: #111827; outline: none; font-weight: 600;
+          font-size: 0.88rem; color: var(--fg-111827, #111827); outline: none; font-weight: 600;
           transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
           width: 100%; -webkit-appearance: none;
         }
-        .acf-input:focus { border-color: #059669; background: white; box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
-        .acf-input:disabled { background: #F3F4F6; color: #6B7280; cursor: not-allowed; }
+        .acf-input:focus { border-color: #059669; background: var(--bg-ffffff, white); box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
+        .acf-input:disabled { background: var(--bg-f3f4f6, #F3F4F6); color: var(--fg-6b7280, #6B7280); cursor: not-allowed; }
 
         .acf-month-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
         .acf-select {
           width: 100%; height: 48px; border-radius: 12px;
           border: 1px solid rgba(5,150,105,0.25);
-          background: rgba(255,255,255,0.9);
+          background: var(--bgw-90, rgba(255,255,255,0.9));
           padding: 0 2.5rem 0 1rem;
           font-family: 'DM Sans', sans-serif;
-          font-size: 0.88rem; font-weight: 600; color: #111827;
+          font-size: 0.88rem; font-weight: 600; color: var(--fg-111827, #111827);
           outline: none; cursor: pointer;
           background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%23059669' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
           background-repeat: no-repeat;
@@ -331,7 +334,7 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
           background: rgba(5,150,105,0.04); border: 1px solid rgba(5,150,105,0.15);
           border-radius: 12px; padding: 0.9rem 1rem;
         }
-        .acf-month-hint { margin-top: 0.5rem; font-size: 0.7rem; color: #D97706; line-height: 1.5; font-weight: 700; }
+        .acf-month-hint { margin-top: 0.5rem; font-size: 0.7rem; color: var(--fg-d97706, #D97706); line-height: 1.5; font-weight: 700; }
 
         .acf-row-montant-devise {
           display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; align-items: start; width: 100%;
@@ -343,34 +346,34 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
         .acf-amount-wrap { position: relative; width: 100%; }
         .acf-amount-prefix {
           position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%);
-          font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: #059669; font-weight: 700;
+          font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--fg-059669, #059669); font-weight: 700;
           pointer-events: none; white-space: nowrap;
         }
         .acf-amount-input { font-family: 'Cormorant Garamond', serif !important; font-size: 1.1rem !important; font-weight: 700 !important; }
 
         .acf-price-lock {
-          background: #ECFDF5; border: 1.5px solid #A7F3D0; border-radius: 10px;
+          background: var(--bg-ecfdf5, #ECFDF5); border: 1.5px solid var(--bd-a7f3d0, #A7F3D0); border-radius: 10px;
           padding: 0.7rem 0.9rem; height: 48px;
           display: flex; align-items: center; gap: 0.55rem;
-          font-size: 0.78rem; color: #047857; font-weight: 700; width: 100%;
+          font-size: 0.78rem; color: var(--fg-047857, #047857); font-weight: 700; width: 100%;
         }
         .acf-price-lock-icon {
-          width: 26px; height: 26px; border-radius: 8px; background: #D1FAE5;
-          display: flex; align-items: center; justify-content: center; color: #059669; flex-shrink: 0;
+          width: 26px; height: 26px; border-radius: 8px; background: var(--bg-d1fae5, #D1FAE5);
+          display: flex; align-items: center; justify-content: center; color: var(--fg-059669, #059669); flex-shrink: 0;
         }
         .acf-price-lock-main { min-width: 0; overflow: hidden; }
-        .acf-price-lock-title { font-family: 'Cormorant Garamond', serif; font-size: 0.98rem; font-weight: 700; color: #065F46; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .acf-price-lock-sub { font-size: 0.63rem; color: #059669; margin-top: 0.05rem; white-space: normal; line-height: 1.3; }
+        .acf-price-lock-title { font-family: 'Cormorant Garamond', serif; font-size: 0.98rem; font-weight: 700; color: var(--fg-065f46, #065F46); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .acf-price-lock-sub { font-size: 0.63rem; color: var(--fg-059669, #059669); margin-top: 0.05rem; white-space: normal; line-height: 1.3; }
         .acf-currency-empty {
-          height: 48px; border-radius: 12px; border: 1px solid #E2E8F0;
+          height: 48px; border-radius: 12px; border: 1px solid var(--bd-e2e8f0, #E2E8F0);
           display: flex; align-items: center; padding: 0 1rem;
-          font-size: 0.76rem; color: #9CA3AF; font-weight: 500; width: 100%;
+          font-size: 0.76rem; color: var(--fg-9ca3af, #9CA3AF); font-weight: 500; width: 100%;
         }
 
         .acf-blocked-box {
-          background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px;
+          background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 12px;
           padding: 0.85rem 1rem; display: flex; gap: 0.6rem; align-items: flex-start;
-          font-size: 0.78rem; color: #991B1B; line-height: 1.55;
+          font-size: 0.78rem; color: var(--fg-991b1b, #991B1B); line-height: 1.55;
         }
 
         .acf-method-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; width: 100%; }
@@ -378,18 +381,18 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
         .acf-method-btn {
           display: flex; flex-direction: column; align-items: center; justify-content: center;
           gap: 0.35rem; padding: 0.75rem 0.3rem; min-height: 65px; width: 100%;
-          border-radius: 14px; border: 1.5px solid #E2E8F0;
-          background: white; color: #64748B; font-weight: 700; font-size: 0.7rem;
+          border-radius: 14px; border: 1.5px solid var(--bd-e2e8f0, #E2E8F0);
+          background: var(--bg-ffffff, white); color: var(--fg-64748b, #64748B); font-weight: 700; font-size: 0.7rem;
           cursor: pointer; transition: all 0.2s ease;
         }
         .acf-method-btn svg { width: 22px; height: 22px; stroke-width: 2; }
-        .acf-method-btn.cash.active { border-color: #10B981; background: rgba(16,185,129,0.08); color: #047857; box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
-        .acf-method-btn.bank.active { border-color: #3B82F6; background: rgba(59,130,246,0.08); color: #1D4ED8; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
-        .acf-method-btn.mobile.active { border-color: #F59E0B; background: rgba(245,158,11,0.08); color: #B45309; box-shadow: 0 0 0 3px rgba(245,158,11,0.15); }
-        .acf-method-btn.card.active { border-color: #14B8A6; background: rgba(20,184,166,0.08); color: #0F766E; box-shadow: 0 0 0 3px rgba(20,184,166,0.15); }
+        .acf-method-btn.cash.active { border-color: #10B981; background: rgba(16,185,129,0.08); color: var(--fg-047857, #047857); box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
+        .acf-method-btn.bank.active { border-color: #3B82F6; background: rgba(59,130,246,0.08); color: var(--fg-1d4ed8, #1D4ED8); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+        .acf-method-btn.mobile.active { border-color: #F59E0B; background: rgba(245,158,11,0.08); color: var(--fg-b45309, #B45309); box-shadow: 0 0 0 3px rgba(245,158,11,0.15); }
+        .acf-method-btn.card.active { border-color: #14B8A6; background: rgba(20,184,166,0.08); color: var(--fg-0f766e, #0F766E); box-shadow: 0 0 0 3px rgba(20,184,166,0.15); }
 
         .acf-warning {
-          font-size: 0.7rem; color: #DC2626; font-weight: 700; margin-top: 0.3rem;
+          font-size: 0.7rem; color: var(--fg-dc2626, #DC2626); font-weight: 700; margin-top: 0.3rem;
         }
 
         .acf-submit {
@@ -538,7 +541,7 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
               />
             </div>
             {isCardPriceLocked && !cardBlocked && (
-              <span style={{ fontSize: '0.65rem', color: '#059669' }}>
+              <span style={{ fontSize: '0.65rem', color: 'var(--fg-059669, #059669)' }}>
                 Prix fixé par l&apos;administrateur : {cardPrice.toLocaleString('fr-FR')} {currency}
               </span>
             )}

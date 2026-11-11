@@ -1,4 +1,8 @@
 // web/app/(protected)/system-admin/associations/new/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import React, { useState, useRef, useCallback } from 'react';
@@ -165,7 +169,7 @@ export default function CreateAssociationPage() {
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
     :root {
-      --bg: #F8FAFC;
+      --bg: var(--bg-f8fafc, #F8FAFC);
       --surface: #FFFFFF;
       --surface-2: #F1F5F9;
       --border: rgba(15, 23, 42, 0.08);
@@ -238,7 +242,7 @@ export default function CreateAssociationPage() {
       background: var(--surface-2); border-radius: 10px; border: 1px solid transparent; 
       outline: none; transition: all 0.2s; height: 42px;
     }
-    .input-custom::placeholder { color: #94A3B8; }
+    .input-custom::placeholder { color: var(--fg-94a3b8, #94A3B8); }
     .input-custom:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
 
     .logo-upload-zone {
@@ -281,8 +285,8 @@ export default function CreateAssociationPage() {
     .btn-main:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.3); background: linear-gradient(135deg, var(--accent), #C026D3); }
     .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .error-msg { background: #FEF2F2; color: #DC2626; padding: 0.85rem; border-radius: 12px; border: 1px solid #FCA5A5; margin-bottom: 1.5rem; text-align: center; font-weight: 600; font-size: 0.85rem; }
-    .warning-msg { background: #FFFBEB; color: #B45309; padding: 0.85rem; border-radius: 12px; border: 1px solid #FCD34D; margin-bottom: 1.5rem; text-align: center; font-weight: 600; font-size: 0.85rem; }
+    .error-msg { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-dc2626, #DC2626); padding: 0.85rem; border-radius: 12px; border: 1px solid var(--bd-fca5a5, #FCA5A5); margin-bottom: 1.5rem; text-align: center; font-weight: 600; font-size: 0.85rem; }
+    .warning-msg { background: var(--bg-fffbeb, #FFFBEB); color: var(--fg-b45309, #B45309); padding: 0.85rem; border-radius: 12px; border: 1px solid #FCD34D; margin-bottom: 1.5rem; text-align: center; font-weight: 600; font-size: 0.85rem; }
 
     .ns-box { background: var(--surface-2); border-radius: 12px; padding: 1rem; font-family: monospace; font-weight: 700; margin-bottom: 1rem; }
 

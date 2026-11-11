@@ -1,4 +1,8 @@
 // web/components/admin/ContentForm.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { FormEvent, useEffect, useState, useRef } from 'react';
@@ -149,7 +153,7 @@ export function ContentForm({
         .cf-dropzone { border: 2px dashed rgba(37,99,235,0.2); border-radius: 12px; padding: 1.5rem 1rem; text-align: center; cursor: pointer; transition: all 0.2s ease; background: rgba(239,246,255,0.3); position: relative; overflow: hidden; }
         .cf-dropzone.drag { background: rgba(239,246,255,0.8); border-color: #2563EB; }
         .cf-dropzone:hover { background: rgba(239,246,255,0.6); }
-        .cf-icon-wrap { width: 42px; height: 42px; border-radius: 10px; background: white; border: 1px solid rgba(37,99,235,0.15); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.8rem; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+        .cf-icon-wrap { width: 42px; height: 42px; border-radius: 10px; background: var(--bg-ffffff, white); border: 1px solid rgba(37,99,235,0.15); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.8rem; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
         .cf-images-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.75rem; margin-bottom: 0.5rem; }
         .cf-preview-container { position: relative; width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
         .cf-preview-img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -195,10 +199,10 @@ export function ContentForm({
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#374151' }}>
+            <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--fg-374151, #374151)' }}>
               Images (jusqu&apos;à 3)
             </label>
-            <span style={{ fontSize: '0.7rem', color: images.length >= MAX_IMAGES ? '#DC2626' : '#6B7280', fontWeight: 700 }}>
+            <span style={{ fontSize: '0.7rem', color: images.length >= MAX_IMAGES ? 'var(--fg-dc2626, #DC2626)' : 'var(--fg-6b7280, #6B7280)', fontWeight: 700 }}>
               {images.length} / {MAX_IMAGES}
             </span>
           </div>
@@ -246,19 +250,19 @@ export function ContentForm({
               {uploading ? (
                 <>
                   <div className="cf-upload-spinner" />
-                  <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#2563EB' }}>Envoi en cours...</div>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--fg-2563eb, #2563EB)' }}>Envoi en cours...</div>
                 </>
               ) : (
                 <>
                   <div className="cf-icon-wrap">
-                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#2563EB" strokeWidth="2">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="var(--fg-2563eb, #2563EB)" strokeWidth="2">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                   </div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1E3A8A', marginBottom: '0.2rem' }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--fg-1e3a8a, #1E3A8A)', marginBottom: '0.2rem' }}>
                     Cliquez ou glissez vos images
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: '#6B7280' }}>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--fg-6b7280, #6B7280)' }}>
                     PNG, JPG, WEBP
                   </div>
                 </>
@@ -268,7 +272,7 @@ export function ContentForm({
         </div>
 
         {error && (
-          <div style={{ padding: '0.75rem 1rem', background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '8px', color: '#B91C1C', fontSize: '0.8rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div style={{ padding: '0.75rem 1rem', background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fecaca, #FECACA)', borderRadius: '8px', color: 'var(--fg-b91c1c, #B91C1C)', fontSize: '0.8rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 8v4m0 4h.01" />
             </svg>

@@ -1,4 +1,8 @@
 //web/components/layout/Topbar.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -142,7 +146,7 @@ export function Topbar({ title }: { title: string }) {
           font-family: 'Cormorant Garamond', serif;
           font-size: clamp(1rem, 2vw, 1.2rem);
           font-weight: 500;
-          color: #111827;
+          color: var(--fg-111827, #111827);
           letter-spacing: -0.01em;
           flex: 1;
           white-space: nowrap;
@@ -175,16 +179,16 @@ export function Topbar({ title }: { title: string }) {
           height: 38px;
           border-radius: 10px;
           border: 1px solid ${meta.borderColor};
-          background: rgba(255,255,255,0.7);
+          background: var(--bgw-70, rgba(255,255,255,0.7));
           display: flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          color: #6B7280;
+          color: var(--fg-6b7280, #6B7280);
           transition: all 0.18s;
         }
         .tb-notif-btn:hover {
-          background: white;
+          background: var(--bg-ffffff, white);
           border-color: ${meta.accent}55;
           color: ${meta.accent};
           transform: translateY(-1px);
@@ -217,13 +221,13 @@ export function Topbar({ title }: { title: string }) {
           padding: 0.2rem 0.7rem 0.2rem 0.28rem;
           border-radius: 99px;
           border: 1px solid ${meta.borderColor};
-          background: rgba(255,255,255,0.7);
+          background: var(--bgw-70, rgba(255,255,255,0.7));
           cursor: pointer;
           transition: all 0.18s;
           -webkit-tap-highlight-color: transparent;
         }
         .tb-profile-btn:hover {
-          background: white;
+          background: var(--bg-ffffff, white);
           border-color: ${meta.accent}55;
           transform: translateY(-1px);
           box-shadow: 0 4px 14px ${meta.shadow};
@@ -259,7 +263,7 @@ export function Topbar({ title }: { title: string }) {
           display: flex; flex-direction: column; line-height: 1.2;
         }
         .tb-name {
-          font-size: 0.75rem; font-weight: 700; color: #111827;
+          font-size: 0.75rem; font-weight: 700; color: var(--fg-111827, #111827);
           white-space: nowrap; font-family: 'DM Sans', sans-serif;
         }
         .tb-role-pill {
@@ -323,12 +327,12 @@ export function Topbar({ title }: { title: string }) {
         /* Infos texte mobile */
         .mtb-info { flex: 1; min-width: 0; }
         .mtb-name {
-          font-size: 0.83rem; font-weight: 700; color: #111827;
+          font-size: 0.83rem; font-weight: 700; color: var(--fg-111827, #111827);
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .mtb-subtitle {
           font-family: 'Cormorant Garamond', serif;
-          font-size: 0.68rem; font-weight: 500; color: #6B7280;
+          font-size: 0.68rem; font-weight: 500; color: var(--fg-6b7280, #6B7280);
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
           margin: 0;
         }
@@ -341,13 +345,13 @@ export function Topbar({ title }: { title: string }) {
           width: 40px; height: 40px;
           border-radius: 11px;
           border: 1px solid ${meta.borderColor};
-          background: rgba(255,255,255,0.65);
+          background: var(--bgw-65, rgba(255,255,255,0.65));
           display: flex; align-items: center; justify-content: center;
-          cursor: pointer; color: #6B7280;
+          cursor: pointer; color: var(--fg-6b7280, #6B7280);
           transition: background 0.15s, transform 0.12s;
           -webkit-tap-highlight-color: transparent;
         }
-        .mtb-notif-btn:active { transform: scale(0.9); background: white; }
+        .mtb-notif-btn:active { transform: scale(0.9); background: var(--bg-ffffff, white); }
         .mtb-notif-badge {
           position: absolute; top: 6px; right: 6px;
           width: 8px; height: 8px; border-radius: 50%;

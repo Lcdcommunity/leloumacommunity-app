@@ -1,4 +1,15 @@
 // src/modules/notifications/notifications.service.ts
+//
+// v2.0 — 🔥 CORRIGÉ (notifications push) : (1) createForUser(), notifyAntennaAdmins(),
+//   notifySuperAdmins() et notifySystemAdmins() — la grande majorité des
+//   notifications de l'application — ne déclenchaient JAMAIS de push ; elles en
+//   envoient maintenant (en arrière-plan, sans ralentir la requête ni jamais la
+//   faire échouer). (2) createForUserWithPush() ne conditionne plus l'envoi à la
+//   préférence `pushNotifications` : l'abonnement du navigateur fait foi (la
+//   préférence n'était écrite que si le membre cliquait sur « Enregistrer »).
+//   (3) notifyAntennaAdminsWithPush / notifySuperAdminsWithPush ne doublonnent
+//   plus le push. (4) associationId peut être null (Grand Chef).
+//
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsQueryDto } from './dto/notifications-query.dto';
@@ -101,7 +112,7 @@ export class NotificationsService {
    * Crée une notification pour un utilisateur spécifique
    */
   async createForUser(params: {
-    associationId: string;
+    associationId: string | null;
     userId: string;
     message: string;
     type?: NotificationType;
@@ -121,7 +132,38 @@ export class NotificationsService {
       },
     });
 
+    this.pushInBackground([params.userId], params.associationId, {
+      notificationId: created.id,
+      title: params.title || 'Nouvelle notification',
+      body: params.message,
+      type: params.type || NotificationType.SYSTEM_ALERT,
+      metadata: params.metadata,
+    });
+
     return { id: created.id };
+  }
+
+  /**
+   * 🔥 AJOUT : envoie la push en arrière-plan à ceux qui sont abonnés. Ne bloque
+   * pas l'appelant et ne lève jamais d'erreur (la notification in-app est déjà créée).
+   */
+  private pushInBackground(
+    userIds: string[],
+    associationId: string | null,
+    n: { notificationId: string; title: string; body: string; type: NotificationType; metadata?: Prisma.InputJsonValue; pushTitle?: string },
+  ): void {
+    this.pushService
+      .sendToUsers(userIds, associationId, {
+        title: n.pushTitle || n.title,
+        body: n.body,
+        tag: n.notificationId,
+        data: {
+          notificationId: n.notificationId,
+          type: n.type,
+          ...((n.metadata as Record<string, unknown>) || {}),
+        },
+      })
+      .catch((error) => this.logger.error('Erreur envoi push:', error));
   }
 
   /**
@@ -133,6 +175,7 @@ export class NotificationsService {
     message: string,
     type: NotificationType,
     metadata?: Prisma.InputJsonValue,
+    pushTitle?: string,
   ) {
     const assignments = await this.prisma.antennaAdminAssignment.findMany({
       where: { antennaId, associationId, isActive: true },
@@ -141,7 +184,7 @@ export class NotificationsService {
 
     if (assignments.length === 0) return;
 
-    await this.prisma.notification.create({
+    const created = await this.prisma.notification.create({
       data: {
         associationId,
         antennaId,
@@ -156,12 +199,18 @@ export class NotificationsService {
         },
       },
     });
+
+    this.pushInBackground(
+      assignments.map((a) => a.adminUserId),
+      associationId,
+      { notificationId: created.id, title: 'Alerte Antenne', pushTitle, body: message, type, metadata },
+    );
   }
 
   /**
    * Notifie le Super Admin (ou tous les Super Admins)
    */
-  async notifySuperAdmins(associationId: string, message: string, type: NotificationType) {
+  async notifySuperAdmins(associationId: string, message: string, type: NotificationType, pushTitle?: string) {
     const superAdmins = await this.prisma.user.findMany({
       where: { associationId, role: 'SUPER_ADMIN', status: 'ACTIVE' },
       select: { id: true },
@@ -169,7 +218,7 @@ export class NotificationsService {
 
     if (superAdmins.length === 0) return;
 
-    await this.prisma.notification.create({
+    const created = await this.prisma.notification.create({
       data: {
         associationId,
         type,
@@ -182,6 +231,12 @@ export class NotificationsService {
         },
       },
     });
+
+    this.pushInBackground(
+      superAdmins.map((sa) => sa.id),
+      associationId,
+      { notificationId: created.id, title: 'Système Global', pushTitle, body: message, type },
+    );
   }
 
   /**
@@ -198,7 +253,7 @@ export class NotificationsService {
 
     if (systemAdmins.length === 0) return;
 
-    await this.prisma.notification.create({
+    const created = await this.prisma.notification.create({
       data: {
         type,
         title: 'Plateforme',
@@ -211,6 +266,12 @@ export class NotificationsService {
         },
       },
     });
+
+    this.pushInBackground(
+      systemAdmins.map((sa) => sa.id),
+      null,
+      { notificationId: created.id, title: 'Plateforme', body: message, type, metadata },
+    );
   }
 
   /**
@@ -228,7 +289,7 @@ export class NotificationsService {
    * 🔥 NOUVEAU : Crée une notification + envoie push si activé
    */
   async createForUserWithPush(params: {
-    associationId: string;
+    associationId: string | null;
     userId: string;
     message: string;
     type?: NotificationType;
@@ -252,27 +313,22 @@ export class NotificationsService {
 
     let pushSent = false;
     try {
-      const userPrefs = await this.prisma.userPreference.findUnique({
-        where: { userId: params.userId },
-      });
-
-      if (userPrefs?.pushNotifications) {
-        const result = await this.pushService.sendToUser(
-          params.userId,
-          params.associationId,
-          {
-            title: params.pushTitle || params.title || 'Notification',
-            body: params.pushBody || params.message,
-            tag: created.id,
-            data: {
-              notificationId: created.id,
-              type: params.type,
-              ...((params.metadata as Record<string, unknown>) || {}),
-            },
+      // L'abonnement du navigateur fait foi : sans appareil abonné, sendToUser n'envoie rien.
+      const result = await this.pushService.sendToUser(
+        params.userId,
+        params.associationId,
+        {
+          title: params.pushTitle || params.title || 'Notification',
+          body: params.pushBody || params.message,
+          tag: created.id,
+          data: {
+            notificationId: created.id,
+            type: params.type,
+            ...((params.metadata as Record<string, unknown>) || {}),
           },
-        );
-        pushSent = result.sent > 0;
-      }
+        },
+      );
+      pushSent = result.sent > 0;
     } catch (error) {
       this.logger.error('Erreur envoi push:', error);
     }
@@ -291,18 +347,8 @@ export class NotificationsService {
     metadata?: Prisma.InputJsonValue,
     pushTitle?: string,
   ): Promise<void> {
-    await this.notifyAntennaAdmins(antennaId, associationId, message, type, metadata);
-
-    await this.pushService.sendToAntennaAdmins(antennaId, associationId, {
-      title: pushTitle || 'Alerte Antenne',
-      body: message,
-      tag: `antenna-${antennaId}-${type}`,
-      data: {
-        antennaId,
-        type,
-        ...(metadata as Record<string, unknown> || {}),
-      },
-    });
+    // notifyAntennaAdmins envoie désormais lui-même la push (pas de doublon ici).
+    await this.notifyAntennaAdmins(antennaId, associationId, message, type, metadata, pushTitle || 'Alerte Antenne');
   }
 
   /**
@@ -314,13 +360,7 @@ export class NotificationsService {
     type: NotificationType,
     pushTitle?: string,
   ): Promise<void> {
-    await this.notifySuperAdmins(associationId, message, type);
-
-    await this.pushService.sendToSuperAdmins(associationId, {
-      title: pushTitle || 'Alerte Système',
-      body: message,
-      tag: `superadmin-${type}`,
-      data: { type },
-    });
+    // notifySuperAdmins envoie désormais lui-même la push (pas de doublon ici).
+    await this.notifySuperAdmins(associationId, message, type, pushTitle || 'Alerte Système');
   }
 }

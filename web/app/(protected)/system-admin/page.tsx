@@ -1,4 +1,8 @@
 // web/app/(protected)/system-admin/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
@@ -136,7 +140,7 @@ export default function SystemAdminDashboard() {
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
     :root {
-      --bg: #F8FAFC; 
+      --bg: var(--bg-f8fafc, #F8FAFC); 
       --surface: #FFFFFF;
       --surface-2: #F1F5F9; 
       --border: rgba(15, 23, 42, 0.08);
@@ -492,11 +496,11 @@ export default function SystemAdminDashboard() {
     .gc-btn-warning {
       height: 48px; border-radius: 12px;
       background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3);
-      color: #D97706; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600;
+      color: var(--fg-d97706, #D97706); font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
       transition: all 0.2s;
     }
-    .gc-btn-warning:hover:not(:disabled) { background: #F59E0B; color: white; }
+    .gc-btn-warning:hover:not(:disabled) { background: var(--bg-f59e0b, #F59E0B); color: white; }
     .gc-btn-warning:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .gc-btn-success {

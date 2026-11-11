@@ -1,4 +1,8 @@
 // web/app/(protected)/system-admin/associations/[id]/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
@@ -168,7 +172,7 @@ export default function AssociationDetails() {
   if (loading || !asso) {
     return (
       <AppShell title="Chargement...">
-        <div style={{ padding: '5rem', textAlign: 'center', color: '#7C3AED', fontWeight: 800 }}>
+        <div style={{ padding: '5rem', textAlign: 'center', color: 'var(--fg-7c3aed, #7C3AED)', fontWeight: 800 }}>
           Analyse de l&apos;instance...
         </div>
       </AppShell>
@@ -182,61 +186,61 @@ export default function AssociationDetails() {
         .det-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2.5rem; gap: 1.5rem; }
         .status-hero { 
           padding: 0.5rem 1.2rem; border-radius: 99px; font-size: 0.8rem; font-weight: 800; text-transform: uppercase;
-          background: ${asso.isActive ? '#ECFDF5' : '#FEF2F2'}; color: ${asso.isActive ? '#059669' : '#DC2626'};
-          border: 1px solid ${asso.isActive ? '#A7F3D0' : '#FCA5A5'};
+          background: ${asso.isActive ? 'var(--bg-ecfdf5, #ECFDF5)' : 'var(--bg-fef2f2, #FEF2F2)'}; color: ${asso.isActive ? 'var(--fg-059669, #059669)' : 'var(--fg-dc2626, #DC2626)'};
+          border: 1px solid ${asso.isActive ? 'var(--bd-a7f3d0, #A7F3D0)' : 'var(--bd-fca5a5, #FCA5A5)'};
         }
         .det-grid { display: grid; grid-template-columns: 1fr 350px; gap: 1.5rem; }
         @media (max-width: 900px) { .det-grid { grid-template-columns: 1fr; } }
         
-        .det-card { background: white; border-radius: 24px; border: 1px solid #EDE9FE; padding: 1.5rem; box-shadow: 0 4px 20px rgba(124,58,237,0.05); margin-bottom: 1.5rem; }
-        .det-card-title { font-size: 0.9rem; font-weight: 800; color: #4C1D95; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+        .det-card { background: var(--bg-ffffff, white); border-radius: 24px; border: 1px solid var(--bd-ede9fe, #EDE9FE); padding: 1.5rem; box-shadow: 0 4px 20px rgba(124,58,237,0.05); margin-bottom: 1.5rem; }
+        .det-card-title { font-size: 0.9rem; font-weight: 800; color: var(--fg-4c1d95, #4C1D95); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
         
-        .info-row { display: flex; justify-content: space-between; padding: 0.8rem 0; border-bottom: 1px solid #F9FAFB; align-items: center;}
-        .info-label { color: #6B7280; font-weight: 500; font-size: 0.9rem; }
-        .info-value { color: #111827; font-weight: 700; font-size: 0.9rem; text-align: right; }
+        .info-row { display: flex; justify-content: space-between; padding: 0.8rem 0; border-bottom: 1px solid var(--bd-f9fafb, #F9FAFB); align-items: center;}
+        .info-label { color: var(--fg-6b7280, #6B7280); font-weight: 500; font-size: 0.9rem; }
+        .info-value { color: var(--fg-111827, #111827); font-weight: 700; font-size: 0.9rem; text-align: right; }
         
-        .sys-input { padding: 0.5rem 0.8rem; border-radius: 8px; border: 1px solid #DDD6FE; font-family: inherit; font-size: 0.85rem; font-weight: 600; outline: none; color: #111827; width: 60%; text-align: right; background: #F5F3FF; transition: border-color 0.2s;}
+        .sys-input { padding: 0.5rem 0.8rem; border-radius: 8px; border: 1px solid var(--bd-ddd6fe, #DDD6FE); font-family: inherit; font-size: 0.85rem; font-weight: 600; outline: none; color: var(--fg-111827, #111827); width: 60%; text-align: right; background: var(--bg-f5f3ff, #F5F3FF); transition: border-color 0.2s;}
         .sys-input:focus { border-color: #7C3AED; }
         .sys-select {
-          padding: 0.5rem 0.8rem; border-radius: 8px; border: 1px solid #DDD6FE; font-family: inherit;
-          font-size: 0.85rem; font-weight: 600; outline: none; color: #111827; width: 60%; text-align: right;
-          background: #F5F3FF; appearance: none; cursor: pointer;
+          padding: 0.5rem 0.8rem; border-radius: 8px; border: 1px solid var(--bd-ddd6fe, #DDD6FE); font-family: inherit;
+          font-size: 0.85rem; font-weight: 600; outline: none; color: var(--fg-111827, #111827); width: 60%; text-align: right;
+          background: var(--bg-f5f3ff, #F5F3FF); appearance: none; cursor: pointer;
         }
         
-        .btn-edit { background: #F5F3FF; color: #7C3AED; border: 1px solid #DDD6FE; padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
-        .btn-edit:hover { background: #EDE9FE; }
+        .btn-edit { background: var(--bg-f5f3ff, #F5F3FF); color: var(--fg-7c3aed, #7C3AED); border: 1px solid var(--bd-ddd6fe, #DDD6FE); padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+        .btn-edit:hover { background: var(--bg-ede9fe, #EDE9FE); }
         
         .btn-action { 
           width: 100%; padding: 1rem; border-radius: 14px; font-weight: 800; cursor: pointer; transition: all 0.2s; border: none;
           display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-          background: ${asso.isActive ? '#FEF2F2' : '#7C3AED'}; color: ${asso.isActive ? '#DC2626' : 'white'};
+          background: ${asso.isActive ? 'var(--bg-fef2f2, #FEF2F2)' : '#7C3AED'}; color: ${asso.isActive ? 'var(--fg-dc2626, #DC2626)' : 'white'};
         }
         .btn-action:hover { transform: translateY(-2px); filter: brightness(0.95); }
         .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
-        .stat-box { background: #F5F3FF; border-radius: 16px; padding: 1.2rem; text-align: center; border: 1px solid #DDD6FE; }
-        .stat-num { display: block; font-size: 1.8rem; font-weight: 800; color: #7C3AED; }
-        .stat-label { font-size: 0.7rem; font-weight: 700; color: #6D28D9; text-transform: uppercase; }
-        .ns-banner { background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 12px; padding: 1rem; margin-top: 1rem; font-size: 0.8rem; }
-        .ns-banner code { display: block; font-weight: 700; color: #7C3AED; margin-top: 0.4rem; }
+        .stat-box { background: var(--bg-f5f3ff, #F5F3FF); border-radius: 16px; padding: 1.2rem; text-align: center; border: 1px solid var(--bd-ddd6fe, #DDD6FE); }
+        .stat-num { display: block; font-size: 1.8rem; font-weight: 800; color: var(--fg-7c3aed, #7C3AED); }
+        .stat-label { font-size: 0.7rem; font-weight: 700; color: var(--fg-6d28d9, #6D28D9); text-transform: uppercase; }
+        .ns-banner { background: var(--bg-f5f3ff, #F5F3FF); border: 1px solid var(--bd-ddd6fe, #DDD6FE); border-radius: 12px; padding: 1rem; margin-top: 1rem; font-size: 0.8rem; }
+        .ns-banner code { display: block; font-weight: 700; color: var(--fg-7c3aed, #7C3AED); margin-top: 0.4rem; }
 
         .logo-upload-zone {
           width: 100%; height: 90px; border: 2px dashed rgba(124,58,237,0.3); border-radius: 12px;
           display: flex; align-items: center; justify-content: center; cursor: pointer;
           transition: all 0.2s; background: rgba(124,58,237,0.02); position: relative; overflow: hidden;
         }
-        .logo-upload-zone:hover { border-color: #7C3AED; background: white; }
+        .logo-upload-zone:hover { border-color: #7C3AED; background: var(--bg-ffffff, white); }
         .logo-img { object-fit: contain; }
-        .current-logo-preview { border-radius: 10px; object-fit: contain; background: #F5F3FF; border: 1px solid #DDD6FE; }
+        .current-logo-preview { border-radius: 10px; object-fit: contain; background: var(--bg-f5f3ff, #F5F3FF); border: 1px solid var(--bd-ddd6fe, #DDD6FE); }
         .color-row { display: flex; gap: 0.6rem; }
         .color-item {
           flex: 1; position: relative; height: 42px; border-radius: 8px;
-          background: #F5F3FF; overflow: hidden; display: flex; align-items: center; justify-content: center;
-          border: 1px solid #DDD6FE;
+          background: var(--bg-f5f3ff, #F5F3FF); overflow: hidden; display: flex; align-items: center; justify-content: center;
+          border: 1px solid var(--bd-ddd6fe, #DDD6FE);
         }
         .color-picker { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; z-index: 2; }
         .color-display { display: flex; align-items: center; gap: 0.4rem; z-index: 1; pointer-events: none; }
         .color-circle { width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
-        .color-label { font-size: 0.7rem; font-weight: 700; color: #111827; }
+        .color-label { font-size: 0.7rem; font-weight: 700; color: var(--fg-111827, #111827); }
         .color-swatch-sm { width: 18px; height: 18px; border-radius: 50%; border: 2px solid white; box-shadow: 0 1px 3px rgba(0,0,0,0.15); display: inline-block; }
 
         @keyframes detIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -249,9 +253,9 @@ export default function AssociationDetails() {
               <h1 style={{ fontSize: '2.2rem', fontWeight: 800, margin: 0 }}>{asso.name}</h1>
               <span className="status-hero">{asso.isActive ? '● Instance Active' : '○ Instance Suspendue'}</span>
             </div>
-            <p style={{ color: '#6B7280', fontWeight: 500, margin: 0 }}>ID Système : <code style={{ color: '#7C3AED' }}>{asso.id}</code></p>
+            <p style={{ color: 'var(--fg-6b7280, #6B7280)', fontWeight: 500, margin: 0 }}>ID Système : <code style={{ color: 'var(--fg-7c3aed, #7C3AED)' }}>{asso.id}</code></p>
           </div>
-          <button onClick={() => router.back()} style={{ background: 'none', border: 'none', color: '#7C3AED', fontWeight: 700, cursor: 'pointer' }}>← Retour à la liste</button>
+          <button onClick={() => router.back()} style={{ background: 'none', border: 'none', color: 'var(--fg-7c3aed, #7C3AED)', fontWeight: 700, cursor: 'pointer' }}>← Retour à la liste</button>
         </header>
 
         <div className="det-grid">
@@ -285,7 +289,7 @@ export default function AssociationDetails() {
                       ) : (
                         <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.2rem' }}>
                           <span style={{ fontSize: '1.5rem' }}>📁</span>
-                          <span style={{ color: '#7C3AED', fontWeight: 600, fontSize: '0.8rem' }}>Uploader un logo</span>
+                          <span style={{ color: 'var(--fg-7c3aed, #7C3AED)', fontWeight: 600, fontSize: '0.8rem' }}>Uploader un logo</span>
                         </div>
                       )}
                     </div>
@@ -334,7 +338,7 @@ export default function AssociationDetails() {
               ) : (
                 <>
                   <div className="info-row"><span className="info-label">Nom Officiel</span><span className="info-value">{asso.name}</span></div>
-                  <div className="info-row"><span className="info-label">Code Identifiant</span><span className="info-value" style={{ fontFamily: 'monospace', color: '#7C3AED' }}>{asso.code}</span></div>
+                  <div className="info-row"><span className="info-label">Code Identifiant</span><span className="info-value" style={{ fontFamily: 'monospace', color: 'var(--fg-7c3aed, #7C3AED)' }}>{asso.code}</span></div>
                   <div className="info-row"><span className="info-label">Domaine Dédié</span><span className="info-value">{asso.domainName || 'Non configuré'}</span></div>
                   <div className="info-row">
                     <span className="info-label">Logo</span>
@@ -349,7 +353,7 @@ export default function AssociationDetails() {
                     <span className="info-label">Couleurs</span>
                     <span className="info-value" style={{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end' }}>
                       <span className="color-swatch-sm" style={{ background: asso.themeColors?.primary || '#7C3AED' }} />
-                      <span className="color-swatch-sm" style={{ background: asso.themeColors?.secondary || '#10B981' }} />
+                      <span className="color-swatch-sm" style={{ background: asso.themeColors?.secondary || 'var(--bg-10b981, #10B981)' }} />
                     </span>
                   </div>
                 </>
@@ -362,7 +366,7 @@ export default function AssociationDetails() {
                 </div>
               )}
               {domainActionError && (
-                <div className="ns-banner" style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#DC2626' }}>
+                <div className="ns-banner" style={{ background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fca5a5, #FCA5A5)', color: 'var(--fg-dc2626, #DC2626)' }}>
                   {domainActionError}
                 </div>
               )}
@@ -388,9 +392,9 @@ export default function AssociationDetails() {
           </div>
 
           <div className="det-side">
-            <div className="det-card" style={{ borderColor: asso.isActive ? '#FCA5A5' : '#7C3AED' }}>
+            <div className="det-card" style={{ borderColor: asso.isActive ? 'var(--bd-fca5a5, #FCA5A5)' : '#7C3AED' }}>
               <h3 className="det-card-title">⚙️ Actions Critiques</h3>
-              <p style={{ fontSize: '0.85rem', color: '#6B7280', marginBottom: '1.5rem' }}>
+              <p style={{ fontSize: '0.85rem', color: 'var(--fg-6b7280, #6B7280)', marginBottom: '1.5rem' }}>
                 {asso.isActive 
                   ? "La suspension bloquera l'accès à tous les membres et administrateurs de cette instance immédiatement."
                   : "La réactivation restaurera tous les accès pour les membres de cette association."
@@ -407,7 +411,7 @@ export default function AssociationDetails() {
 
             <div className="det-card">
               <h3 className="det-card-title">🛠️ Support technique</h3>
-              <p style={{ fontSize: '0.8rem', color: '#9CA3AF', textAlign: 'center' }}>
+              <p style={{ fontSize: '0.8rem', color: 'var(--fg-9ca3af, #9CA3AF)', textAlign: 'center' }}>
                 Dernière modification : <br/>
                 <b>{formatDate(asso.updatedAt)}</b>
               </p>

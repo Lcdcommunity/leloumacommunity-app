@@ -1,4 +1,8 @@
 // web/components/member/VirtualCardWidget.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useState, useRef, useCallback, useEffect } from 'react';
@@ -315,7 +319,7 @@ useEffect(() => {
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.12em;
-          color: #94A3B8;
+          color: var(--fg-94a3b8, #94A3B8);
           pointer-events: none;
         }
 
@@ -324,8 +328,8 @@ useEffect(() => {
           height: 34px;
           border-radius: 50%;
           border: 1px solid rgba(15, 23, 42, 0.1);
-          background: rgba(255,255,255,0.55);
-          color: #244434;
+          background: var(--bgw-55, rgba(255,255,255,0.55));
+          color: var(--fg-244434, #244434);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -335,8 +339,8 @@ useEffect(() => {
         }
 
         .vcw-minimize-btn:hover {
-          background: rgba(255,255,255,0.82);
-          color: #0F172A;
+          background: var(--bgw-82, rgba(255,255,255,0.82));
+          color: var(--fg-0f172a, #0F172A);
         }        .vcw-scene {
           width: 100%;
           aspect-ratio: 1.586;
@@ -385,7 +389,7 @@ useEffect(() => {
         }
 
         .vcw-front {
-          background-color: #ffffff;
+          background-color: var(--bg-ffffff, #ffffff);
           display: flex;
           flex-direction: column;
           justify-content: space-between;
@@ -410,7 +414,7 @@ useEffect(() => {
 
         .vcw-back {
           transform: rotateY(180deg);
-          background-color: #ffffff;
+          background-color: var(--bg-ffffff, #ffffff);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -470,7 +474,7 @@ useEffect(() => {
         .vcw-back-logo-ring {
           border-radius: 50%;
           overflow: hidden;
-          background: #ffffff;
+          background: var(--bg-ffffff, #ffffff);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -490,7 +494,7 @@ useEffect(() => {
           line-height: 1.25;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: #0f3d2e;
+          color: var(--fg-0f3d2e, #0f3d2e);
           max-width: 210px;
         }
 
@@ -519,13 +523,13 @@ useEffect(() => {
         .vcw-status.valid {
           background: rgba(27, 94, 66, 0.08);
           border: 1px solid rgba(27, 94, 66, 0.2);
-          color: #1b5e42;
+          color: var(--fg-1b5e42, #1b5e42);
         }
 
         .vcw-status.invalid {
           background: rgba(239, 68, 68, 0.08);
           border: 1px solid rgba(239, 68, 68, 0.2);
-          color: #ef4444;
+          color: var(--fg-ef4444, #ef4444);
         }
 
         .vcw-status-dot {
@@ -554,7 +558,7 @@ useEffect(() => {
           content: ''; flex: 1; background-color: #CE1126;
         }
         .vcw-guinea-flag-mid {
-          flex: 1; background-color: #FCD116;
+          flex: 1; background-color: var(--bg-fcd116, #FCD116);
         }
         .vcw-guinea-flag::after, .vcw-guinea-flag-recto::after {
           content: ''; flex: 1; background-color: #009460;
@@ -571,10 +575,10 @@ useEffect(() => {
           width: 92px;
           aspect-ratio: 3 / 4;
           border-radius: 12px;
-          border: 2px solid #ffffff;
+          border: 2px solid var(--bd-ffffff, #ffffff);
           box-shadow: 0 6px 16px rgba(10, 47, 36, 0.12);
           overflow: hidden;
-          background: #f1f5f9;
+          background: var(--bg-f1f5f9, #f1f5f9);
           position: relative;
           flex-shrink: 0;
         }
@@ -596,7 +600,7 @@ useEffect(() => {
           margin-bottom: 0.22rem;
           font-size: 0.68rem;
           font-weight: 800;
-          color: #1b5e42;
+          color: var(--fg-1b5e42, #1b5e42);
           letter-spacing: 0.14em;
           text-transform: uppercase;
         }
@@ -608,7 +612,7 @@ useEffect(() => {
           font-weight: 700;
           line-height: 0.98;
           letter-spacing: 0.01em;
-          color: #0f172a;
+          color: var(--fg-0f172a, #0f172a);
           word-break: break-word;
         }
 
@@ -625,7 +629,7 @@ useEffect(() => {
           font-weight: 700;
           letter-spacing: 0.05em;
           text-transform: uppercase;
-          color: #64748b;
+          color: var(--fg-64748b, #64748b);
           align-self: start;
           white-space: nowrap;
         }
@@ -634,7 +638,7 @@ useEffect(() => {
           min-width: 0;
           font-size: 0.86rem;
           font-weight: 700;
-          color: #0f172a;
+          color: var(--fg-0f172a, #0f172a);
           line-height: 1.15;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -669,7 +673,7 @@ useEffect(() => {
           font-weight: 800;
           letter-spacing: 0.15em;
           text-transform: uppercase;
-          color: #0f172a;
+          color: var(--fg-0f172a, #0f172a);
           text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
         }
 
@@ -735,7 +739,7 @@ useEffect(() => {
           line-height: 1.2;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: #0f3d2e;
+          color: var(--fg-0f3d2e, #0f3d2e);
           max-width: 220px;
           text-align: left;
         }
@@ -751,12 +755,12 @@ useEffect(() => {
           font-weight: 800;
           letter-spacing: 0.16em;
           text-transform: uppercase;
-          color: #1b5e42;
+          color: var(--fg-1b5e42, #1b5e42);
         }
 
         .vcw-qr-card {
           width: fit-content;
-          background: #ffffff;
+          background: var(--bg-ffffff, #ffffff);
           border-radius: 12px;
           padding: 6px;
           box-shadow: 0 8px 24px rgba(10, 47, 36, 0.08);
@@ -770,7 +774,7 @@ useEffect(() => {
           font-size: 0.62rem;
           font-weight: 500;
           line-height: 1.4;
-          color: #475569;
+          color: var(--fg-475569, #475569);
         }
 
         .vcw-hint {
@@ -782,7 +786,7 @@ useEffect(() => {
           font-size: 0.8rem;
           font-weight: 500;
           letter-spacing: 0.02em;
-          color: #94A3B8;
+          color: var(--fg-94a3b8, #94A3B8);
           animation: vcwfade 0.45s 0.2s both;
         }
 
@@ -816,7 +820,7 @@ useEffect(() => {
           justify-content: center;
           gap: 0.8rem;
           text-align: center;
-          background: rgba(255,255,255,0.62);
+          background: var(--bgw-62, rgba(255,255,255,0.62));
           backdrop-filter: blur(8px);
           -webkit-backdrop-filter: blur(8px);
           border: 1px solid rgba(255,255,255,0.8) inset;
@@ -826,8 +830,8 @@ useEffect(() => {
           width: 56px;
           height: 56px;
           border-radius: 50%;
-          background: #FFFFFF;
-          border: 1px solid #E2E8F0;
+          background: var(--bg-ffffff, #FFFFFF);
+          border: 1px solid var(--bd-e2e8f0, #E2E8F0);
           box-shadow: 0 8px 20px rgba(0,0,0,0.06);
           display: flex;
           align-items: center;
@@ -839,14 +843,14 @@ useEffect(() => {
           font-size: 1.35rem;
           font-weight: 600;
           line-height: 1.2;
-          color: #0F172A;
+          color: var(--fg-0f172a, #0F172A);
         }
 
         .vcw-lock-sub {
           max-width: 260px;
           font-size: 0.76rem;
           line-height: 1.55;
-          color: #475569;
+          color: var(--fg-475569, #475569);
         }
 
         .vcw-lock-btn {
@@ -1072,7 +1076,7 @@ useEffect(() => {
               <div className="vcw-locked-bg" />
               <div className="vcw-locked-overlay">
                 <div className="vcw-lock-icon-wrap">
-                  <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="#0F172A" strokeWidth="1.8">
+                  <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="var(--fg-0f172a, #0F172A)" strokeWidth="1.8">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
                 </div>
@@ -1246,7 +1250,7 @@ useEffect(() => {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: '#9CA3AF',
+                            color: 'var(--fg-9ca3af, #9CA3AF)',
                             fontSize: '.78rem',
                             fontWeight: 700,
                           }}>

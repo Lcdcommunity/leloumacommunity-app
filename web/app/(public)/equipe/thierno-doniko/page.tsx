@@ -1,42 +1,46 @@
 // web/app/(public)/equipe/thierno-doniko/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 import React from 'react';
 import Link from 'next/link';
 import PageHero from '../../../../components/PageHero';
 
 export default function BiographieThiernoDonikoPage() {
   return (
-    <div style={{ fontFamily: "'DM Sans', sans-serif", background: '#FAF7F2', minHeight: '100vh', color: '#334155' }}>
+    <div style={{ fontFamily: "'DM Sans', sans-serif", background: 'var(--bg-faf7f2, #FAF7F2)', minHeight: '100vh', color: 'var(--fg-334155, #334155)' }}>
       <style>{`
         .legal-page-body { padding: 0 1rem clamp(2rem, 5vw, 4rem); }
-        .legal-container { max-width: 860px; margin: -3rem auto 0; position: relative; z-index: 3; background: white; padding: clamp(1.5rem, 4vw, 3.25rem); border-radius: 24px; box-shadow: 0 10px 40px rgba(15,23,42,0.08); }
+        .legal-container { max-width: 860px; margin: -3rem auto 0; position: relative; z-index: 3; background: var(--bg-ffffff, white); padding: clamp(1.5rem, 4vw, 3.25rem); border-radius: 24px; box-shadow: 0 10px 40px rgba(15,23,42,0.08); }
 
-        .bio-back { display: inline-flex; align-items: center; gap: 0.5rem; color: #2563EB; font-weight: 700; text-decoration: none; margin-bottom: 2rem; font-size: 0.85rem; }
+        .bio-back { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--fg-2563eb, #2563EB); font-weight: 700; text-decoration: none; margin-bottom: 2rem; font-size: 0.85rem; }
 
         .bio-lede {
           font-family: 'Cormorant Garamond', serif; font-style: italic;
-          font-size: clamp(1.2rem, 2.4vw, 1.5rem); line-height: 1.5; color: #0F172A;
-          margin-bottom: 2.25rem; padding-bottom: 2rem; border-bottom: 1px solid #E2E8F0;
+          font-size: clamp(1.2rem, 2.4vw, 1.5rem); line-height: 1.5; color: var(--fg-0f172a, #0F172A);
+          margin-bottom: 2.25rem; padding-bottom: 2rem; border-bottom: 1px solid var(--bd-e2e8f0, #E2E8F0);
         }
 
         .bio-section { margin-bottom: 2.25rem; }
         .bio-h2 {
           font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-          color: #1D4ED8; margin-bottom: 0.85rem;
+          color: var(--fg-1d4ed8, #1D4ED8); margin-bottom: 0.85rem;
         }
-        .bio-p { font-size: 0.98rem; line-height: 1.8; color: #475569; margin-bottom: 1rem; }
-        .bio-p strong { color: #0F172A; }
+        .bio-p { font-size: 0.98rem; line-height: 1.8; color: var(--fg-475569, #475569); margin-bottom: 1rem; }
+        .bio-p strong { color: var(--fg-0f172a, #0F172A); }
 
         .bio-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.75rem 0 2.25rem; }
         @media (max-width: 560px) { .bio-stats { grid-template-columns: 1fr 1fr; } }
-        .bio-stat { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; padding: 1.1rem 1rem; text-align: center; }
-        .bio-stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; color: #1D4ED8; line-height: 1; margin-bottom: 0.3rem; }
-        .bio-stat-label { font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.4; }
+        .bio-stat { background: var(--bg-f8fafc, #F8FAFC); border: 1px solid var(--bd-e2e8f0, #E2E8F0); border-radius: 16px; padding: 1.1rem 1rem; text-align: center; }
+        .bio-stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; color: var(--fg-1d4ed8, #1D4ED8); line-height: 1; margin-bottom: 0.3rem; }
+        .bio-stat-label { font-size: 0.72rem; font-weight: 700; color: var(--fg-64748b, #64748B); text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.4; }
 
         .bio-highlights { display: flex; flex-direction: column; gap: 0.9rem; }
         .bio-highlight { display: flex; gap: 0.85rem; align-items: flex-start; }
         .bio-highlight-dot { width: 8px; height: 8px; border-radius: 50%; background: #059669; margin-top: 0.5rem; flex-shrink: 0; }
-        .bio-highlight-text { font-size: 0.95rem; line-height: 1.7; color: #475569; }
-        .bio-highlight-text strong { color: #0F172A; }
+        .bio-highlight-text { font-size: 0.95rem; line-height: 1.7; color: var(--fg-475569, #475569); }
+        .bio-highlight-text strong { color: var(--fg-0f172a, #0F172A); }
 
         .bio-projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; }
         @media (max-width: 700px) { .bio-projects { grid-template-columns: 1fr; } }

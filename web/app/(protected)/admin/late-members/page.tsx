@@ -1,4 +1,8 @@
 // web/app/(protected)/admin/late-members/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -72,10 +76,10 @@ export default function AdminLateMembersPage() {
         .alm-wrap{font-family:'DM Sans',sans-serif;padding:clamp(1.25rem,3vw,2rem);max-width:1000px;margin:0 auto}
 
         .alm-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;opacity:0;transform:translateY(10px);animation:almin .5s .04s cubic-bezier(.22,1,.36,1) forwards}
-        .alm-eyebrow{font-size:.67rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#DC2626;margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
+        .alm-eyebrow{font-size:.67rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-dc2626, #DC2626);margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
         .alm-dot{width:6px;height:6px;background:#EF4444;border-radius:50%;animation:almpulse 2s ease-in-out infinite}
         @keyframes almpulse{0%,100%{opacity:1}50%{opacity:.3}}
-        .alm-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.45rem,3vw,1.85rem);font-weight:600;color:#111827;letter-spacing:-.02em;line-height:1.15}
+        .alm-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.45rem,3vw,1.85rem);font-weight:600;color:var(--fg-111827, #111827);letter-spacing:-.02em;line-height:1.15}
         .alm-title span{background:linear-gradient(135deg,#B91C1C,#EF4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 
         /* Stats */
@@ -83,29 +87,29 @@ export default function AdminLateMembersPage() {
         @media(max-width:540px){.alm-stats{grid-template-columns:repeat(3,1fr)}}
         .alm-stat{background:rgba(253,253,255,.92);backdrop-filter:blur(10px);border-radius:14px;border:1px solid;box-shadow:0 2px 10px rgba(0,0,0,.04);padding:.9rem 1rem;border-top:3px solid}
         .alm-stat-val{font-family:'Cormorant Garamond',serif;font-size:1.65rem;font-weight:600;line-height:1;margin-bottom:.25rem}
-        .alm-stat-lbl{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6B7280}
+        .alm-stat-lbl{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-6b7280, #6B7280)}
 
         /* Panel */
         .alm-panel{background:rgba(253,253,255,.93);backdrop-filter:blur(12px);border-radius:20px;border:1px solid rgba(220,38,38,.1);box-shadow:0 2px 14px rgba(220,38,38,.05),0 0 0 1px rgba(255,255,255,.85) inset;overflow:hidden;opacity:0;transform:translateY(10px);animation:almin .5s .14s cubic-bezier(.22,1,.36,1) forwards}
         .alm-panel-head{padding:1rem 1.3rem;border-bottom:1px solid rgba(220,38,38,.07);display:flex;align-items:center;justify-content:space-between;gap:.75rem;background:rgba(254,242,242,.3)}
-        .alm-panel-title{font-size:.73rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#991B1B;display:flex;align-items:center;gap:.5rem}
-        .alm-panel-ico{width:26px;height:26px;border-radius:7px;background:#FEE2E2;color:#DC2626;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-        .alm-count-chip{font-size:.68rem;font-weight:800;padding:.18rem .55rem;border-radius:99px;background:#FEF2F2;color:#DC2626;border:1px solid #FECACA}
+        .alm-panel-title{font-size:.73rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-991b1b, #991B1B);display:flex;align-items:center;gap:.5rem}
+        .alm-panel-ico{width:26px;height:26px;border-radius:7px;background:var(--bg-fee2e2, #FEE2E2);color:var(--fg-dc2626, #DC2626);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        .alm-count-chip{font-size:.68rem;font-weight:800;padding:.18rem .55rem;border-radius:99px;background:var(--bg-fef2f2, #FEF2F2);color:var(--fg-dc2626, #DC2626);border:1px solid var(--bd-fecaca, #FECACA)}
 
         /* Table */
         .alm-tw{overflow-x:auto}
         .alm-table{width:100%;border-collapse:collapse;min-width:560px}
         .alm-table thead tr{border-bottom:1px solid rgba(220,38,38,.09)}
-        .alm-table thead th{padding:.8rem 1.2rem;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#374151;text-align:left;background:rgba(254,242,242,.2);white-space:nowrap}
+        .alm-table thead th{padding:.8rem 1.2rem;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-374151, #374151);text-align:left;background:rgba(254,242,242,.2);white-space:nowrap}
         .alm-table tbody tr{border-bottom:1px solid rgba(220,38,38,.055);transition:background .15s;animation:almin .4s cubic-bezier(.22,1,.36,1) both}
         .alm-table tbody tr:last-child{border-bottom:none}
         .alm-table tbody tr:hover{background:rgba(220,38,38,.025)}
         .alm-table td{padding:.9rem 1.2rem;vertical-align:middle}
         .alm-member{display:flex;align-items:center;gap:.7rem}
-        .alm-name{font-size:.87rem;font-weight:800;color:#0F172A}
-        .alm-email{font-size:.7rem;color:#6B7280;font-weight:500;margin-top:1px}
-        .alm-status{font-size:.69rem;font-weight:700;color:#6B7280;font-family:'DM Mono',monospace}
-        .alm-date{font-size:.75rem;color:#374151;font-weight:600;white-space:nowrap}
+        .alm-name{font-size:.87rem;font-weight:800;color:var(--fg-0f172a, #0F172A)}
+        .alm-email{font-size:.7rem;color:var(--fg-6b7280, #6B7280);font-weight:500;margin-top:1px}
+        .alm-status{font-size:.69rem;font-weight:700;color:var(--fg-6b7280, #6B7280);font-family:'DM Mono',monospace}
+        .alm-date{font-size:.75rem;color:var(--fg-374151, #374151);font-weight:600;white-space:nowrap}
         .alm-date-none{font-size:.72rem;color:#D1D5DB}
 
         /* Mobile */
@@ -114,15 +118,15 @@ export default function AdminLateMembersPage() {
         .alm-mc{padding:1rem 1.2rem;border-bottom:1px solid rgba(220,38,38,.07);animation:almin .4s cubic-bezier(.22,1,.36,1) both}
         .alm-mc:last-child{border-bottom:none}
         .alm-mc-top{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem}
-        .alm-mc-meta{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;font-size:.71rem;color:#6B7280;font-weight:500}
+        .alm-mc-meta{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;font-size:.71rem;color:var(--fg-6b7280, #6B7280);font-weight:500}
 
         /* States */
-        .alm-loader{display:flex;align-items:center;justify-content:center;padding:3rem;gap:.75rem;color:#6B7280;font-size:.82rem;font-weight:600}
+        .alm-loader{display:flex;align-items:center;justify-content:center;padding:3rem;gap:.75rem;color:var(--fg-6b7280, #6B7280);font-size:.82rem;font-weight:600}
         .alm-ring{width:24px;height:24px;border:2.5px solid rgba(220,38,38,.1);border-top-color:#DC2626;border-radius:50%;animation:almspin .8s linear infinite}
-        .alm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1rem;gap:.65rem;color:#9CA3AF}
-        .alm-empty-ico{width:52px;height:52px;border-radius:50%;background:#ECFDF5;border:1px solid #A7F3D0;display:flex;align-items:center;justify-content:center}
+        .alm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1rem;gap:.65rem;color:var(--fg-9ca3af, #9CA3AF)}
+        .alm-empty-ico{width:52px;height:52px;border-radius:50%;background:var(--bg-ecfdf5, #ECFDF5);border:1px solid var(--bd-a7f3d0, #A7F3D0);display:flex;align-items:center;justify-content:center}
         .alm-empty p{font-size:.82rem;font-weight:700}
-        .alm-error{display:flex;align-items:center;gap:.6rem;padding:.9rem 1.1rem;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;color:#B91C1C;font-size:.8rem;font-weight:700;margin:.75rem 1.2rem}
+        .alm-error{display:flex;align-items:center;gap:.6rem;padding:.9rem 1.1rem;background:var(--bg-fef2f2, #FEF2F2);border:1px solid var(--bd-fecaca, #FECACA);border-radius:12px;color:var(--fg-b91c1c, #B91C1C);font-size:.8rem;font-weight:700;margin:.75rem 1.2rem}
 
         @keyframes almin{to{opacity:1;transform:translateY(0)}}
         @keyframes almspin{to{transform:rotate(360deg)}}
@@ -162,7 +166,7 @@ export default function AdminLateMembersPage() {
               Retard sup&eacute;rieur &agrave; 3 mois
             </div>
             <div style={{ display:'flex', gap:'.5rem', alignItems:'center' }}>
-              {serious > 0 && <span style={{ fontSize:'.68rem', fontWeight:700, padding:'.18rem .55rem', borderRadius:99, background:'#FFFBEB', color:'#D97706', border:'1px solid #FDE68A' }}>{serious} sérieux</span>}
+              {serious > 0 && <span style={{ fontSize:'.68rem', fontWeight:700, padding:'.18rem .55rem', borderRadius:99, background:'var(--bg-fffbeb, #FFFBEB)', color:'var(--fg-d97706, #D97706)', border:'1px solid var(--bd-fde68a, #FDE68A)' }}>{serious} sérieux</span>}
               <span className="alm-count-chip">{items.length}</span>
             </div>
           </div>
@@ -180,7 +184,7 @@ export default function AdminLateMembersPage() {
           ) : items.length === 0 ? (
             <div className="alm-empty">
               <div className="alm-empty-ico">
-                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#059669" strokeWidth="1.5"><path strokeLinecap="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="var(--fg-059669, #059669)" strokeWidth="1.5"><path strokeLinecap="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
               </div>
               <p>Aucun retardataire &mdash; tous les membres sont &agrave; jour&nbsp;!</p>
             </div>

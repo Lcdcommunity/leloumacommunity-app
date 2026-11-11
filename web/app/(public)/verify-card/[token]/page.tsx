@@ -1,5 +1,9 @@
 // web/app/(public)/verify-card/[token]/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 CORRIGÉ (style) : la page (cible du QR code imprimé sur la carte
 //   membre) était écrite en classes utilitaires Tailwind (min-h-screen,
 //   bg-gray-50, rounded-2xl, grid-cols-2, animate-spin…) alors que Tailwind
@@ -43,11 +47,11 @@ const F = {
 };
 
 const C = {
-  bg: '#F3F4F6',
+  bg: 'var(--bg-f3f4f6, #F3F4F6)',
   card: '#FFFFFF',
-  text: '#111827',
+  text: 'var(--fg-111827, #111827)',
   muted: '#6B7280',
-  border: '#E5E7EB',
+  border: 'var(--bd-e5e7eb, #E5E7EB)',
   soft: '#F9FAFB',
   okBg: '#ECFDF5',
   okBorder: '#A7F3D0',
@@ -206,7 +210,7 @@ export default function VerifyCardPage() {
               fontWeight: 700,
               fontSize: '1.6rem',
               boxShadow: '0 8px 20px rgba(17,24,39,0.18)',
-              border: '3px solid #fff',
+              border: '3px solid var(--bd-ffffff, #fff)',
             }}
           >
             {card.user.profilePhotoUrl ? (

@@ -1,4 +1,8 @@
 // web/components/admin/ContributionValidationTable.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import type { Contribution } from '../../types/contribution';
@@ -33,10 +37,10 @@ function MonthCell({ contribution }: { contribution: ExtendedContribution }) {
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: '0.28rem',
-      background: '#EFF6FF', color: '#1D4ED8',
+      background: 'var(--bg-eff6ff, #EFF6FF)', color: 'var(--fg-1d4ed8, #1D4ED8)',
       fontSize: '0.7rem', fontWeight: 800,
       padding: '0.2rem 0.55rem', borderRadius: 99,
-      border: '1px solid #BFDBFE', whiteSpace: 'nowrap',
+      border: '1px solid var(--bd-bfdbfe, #BFDBFE)', whiteSpace: 'nowrap',
     }}>
       <svg width="9" height="9" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
         <rect x="3" y="4" width="18" height="18" rx="2" />

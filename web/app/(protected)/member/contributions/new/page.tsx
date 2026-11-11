@@ -1,4 +1,8 @@
 // web/app/(protected)/member/contributions/new/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -155,7 +159,7 @@ export default function MemberNewContributionPage() {
         }
         .nc-eyebrow {
           font-size: 0.67rem; font-weight: 700; letter-spacing: 0.12em;
-          text-transform: uppercase; color: #2563EB; margin-bottom: 0.35rem;
+          text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: 0.35rem;
           display: flex; align-items: center; gap: 0.4rem;
         }
         .nc-eyebrow-dot { width: 6px; height: 6px; background: #3B82F6; border-radius: 50%; animation: ncpulse 2s ease-in-out infinite; }
@@ -163,7 +167,7 @@ export default function MemberNewContributionPage() {
         .nc-title {
           font-family: 'Cormorant Garamond', serif;
           font-size: clamp(1.5rem, 3vw, 1.9rem);
-          font-weight: 500; color: #111827;
+          font-weight: 500; color: var(--fg-111827, #111827);
           letter-spacing: -0.02em; line-height: 1.15;
         }
         .nc-title span {
@@ -192,12 +196,12 @@ export default function MemberNewContributionPage() {
           display: flex; align-items: center; gap: 0.5rem;
         }
         .nc-panel-ico {
-          width: 28px; height: 28px; background: #EFF6FF;
-          border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2563EB;
+          width: 28px; height: 28px; background: var(--bg-eff6ff, #EFF6FF);
+          border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--fg-2563eb, #2563EB);
         }
         .nc-panel-title {
           font-size: 0.75rem; font-weight: 700;
-          letter-spacing: 0.08em; text-transform: uppercase; color: #374151;
+          letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-374151, #374151);
         }
         .nc-panel-body { padding: 1.4rem; }
 
@@ -217,7 +221,7 @@ export default function MemberNewContributionPage() {
         .nc-info-title {
           font-size: 0.72rem; font-weight: 700;
           letter-spacing: 0.08em; text-transform: uppercase;
-          color: #374151; margin-bottom: 0.9rem;
+          color: var(--fg-374151, #374151); margin-bottom: 0.9rem;
           display: flex; align-items: center; gap: 0.4rem;
         }
         .nc-info-ico {
@@ -232,31 +236,31 @@ export default function MemberNewContributionPage() {
         .nc-step:last-child { border-bottom: none; padding-bottom: 0; }
         .nc-step-num {
           width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
-          background: #EFF6FF; border: 1.5px solid #BFDBFE;
+          background: var(--bg-eff6ff, #EFF6FF); border: 1.5px solid var(--bd-bfdbfe, #BFDBFE);
           display: flex; align-items: center; justify-content: center;
-          font-size: 0.62rem; font-weight: 700; color: #2563EB;
+          font-size: 0.62rem; font-weight: 700; color: var(--fg-2563eb, #2563EB);
           margin-top: 1px;
         }
-        .nc-step-text { font-size: 0.78rem; color: #374151; line-height: 1.55; }
-        .nc-step-text strong { color: #111827; }
+        .nc-step-text { font-size: 0.78rem; color: var(--fg-374151, #374151); line-height: 1.55; }
+        .nc-step-text strong { color: var(--fg-111827, #111827); }
 
         .nc-notice {
-          background: #FFFBEB; border: 1px solid #FDE68A;
+          background: var(--bg-fffbeb, #FFFBEB); border: 1px solid var(--bd-fde68a, #FDE68A);
           border-radius: 12px; padding: 0.85rem 1rem;
           display: flex; gap: 0.6rem; align-items: flex-start;
         }
-        .nc-notice p { font-size: 0.76rem; color: #78350F; line-height: 1.55; }
+        .nc-notice p { font-size: 0.76rem; color: var(--fg-78350f, #78350F); line-height: 1.55; }
 
         .nc-error-box {
-          background: #FEF2F2;
-          border: 1px solid #FECACA;
+          background: var(--bg-fef2f2, #FEF2F2);
+          border: 1px solid var(--bd-fecaca, #FECACA);
           border-radius: 12px;
           padding: 1rem;
           margin-bottom: 1.5rem;
           display: flex;
           align-items: center;
           gap: 0.75rem;
-          color: #B91C1C;
+          color: var(--fg-b91c1c, #B91C1C);
           font-size: 0.85rem;
           line-height: 1.4;
         }
@@ -267,7 +271,7 @@ export default function MemberNewContributionPage() {
           justify-content: center;
           min-height: 240px;
           gap: 0.75rem;
-          color: #6B7280;
+          color: var(--fg-6b7280, #6B7280);
           font-size: 0.84rem;
           font-weight: 700;
         }
@@ -294,8 +298,8 @@ export default function MemberNewContributionPage() {
           animation: ncpop 0.5s cubic-bezier(.22,1,.36,1);
         }
         @keyframes ncpop { from{opacity:0;transform:scale(.5);} to{opacity:1;transform:scale(1);} }
-        .nc-success-title { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; color: #111827; font-weight: 500; }
-        .nc-success-sub { font-size: 0.8rem; color: #6B7280; line-height: 1.6; }
+        .nc-success-title { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; color: var(--fg-111827, #111827); font-weight: 500; }
+        .nc-success-sub { font-size: 0.8rem; color: var(--fg-6b7280, #6B7280); line-height: 1.6; }
 
         @keyframes ncin { to{opacity:1;transform:translateY(0);} }
       `}</style>
@@ -328,7 +332,7 @@ export default function MemberNewContributionPage() {
               ) : success ? (
                 <div className="nc-success">
                   <div className="nc-success-icon">
-                    <svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="#059669" strokeWidth="2.2">
+                    <svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="var(--fg-059669, #059669)" strokeWidth="2.2">
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                   </div>
@@ -375,7 +379,7 @@ export default function MemberNewContributionPage() {
           <div className="nc-info">
             <div className="nc-info-card">
               <div className="nc-info-title">
-                <div className="nc-info-ico" style={{ background: '#EFF6FF', color: '#2563EB' }}>
+                <div className="nc-info-ico" style={{ background: 'var(--bg-eff6ff, #EFF6FF)', color: 'var(--fg-2563eb, #2563EB)' }}>
                   <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -397,7 +401,7 @@ export default function MemberNewContributionPage() {
             </div>
 
             <div className="nc-notice">
-              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#D97706" strokeWidth="1.8" style={{ flexShrink: 0, marginTop: 1 }}>
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--fg-d97706, #D97706)" strokeWidth="1.8" style={{ flexShrink: 0, marginTop: 1 }}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
               <p>

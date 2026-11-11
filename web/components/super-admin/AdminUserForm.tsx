@@ -1,4 +1,8 @@
 // web/components/super-admin/AdminUserForm.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { type FormEvent, useEffect, useState } from 'react';
@@ -64,9 +68,9 @@ function Field({ label, type = 'text', value, onChange, placeholder, required = 
 
   return (
     <div style={{ width: '100%' }}>
-      <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: '#374151', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
+      <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
         {label}
-        {required && <span style={{ color: '#DC2626', marginLeft: 3 }}>*</span>}
+        {required && <span style={{ color: 'var(--fg-dc2626, #DC2626)', marginLeft: 3 }}>*</span>}
       </label>
       <input
         type={type}
@@ -77,16 +81,16 @@ function Field({ label, type = 'text', value, onChange, placeholder, required = 
         style={{
           width: '100%', height: 42, borderRadius: 11, boxSizing: 'border-box',
           border: `1.5px solid ${focused ? 'rgba(220,38,38,.45)' : 'rgba(220,38,38,.18)'}`,
-          background: focused ? 'white' : 'rgba(255,255,255,.88)',
+          background: focused ? 'var(--bg-ffffff, white)' : 'var(--bgw-88, rgba(255,255,255,.88))',
           padding: '0 .95rem', fontFamily: "'DM Sans',sans-serif",
-          fontSize: '.86rem', fontWeight: 600, color: '#111827',
+          fontSize: '.86rem', fontWeight: 600, color: 'var(--fg-111827, #111827)',
           outline: 'none', transition: 'border-color .2s, box-shadow .2s',
           boxShadow: focused ? '0 0 0 3px rgba(220,38,38,.09)' : 'none',
         }}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
       />
-      {hint && <p style={{ marginTop: '.35rem', fontSize: '.71rem', fontWeight: 600, color: '#9CA3AF', lineHeight: 1.4 }}>{hint}</p>}
+      {hint && <p style={{ marginTop: '.35rem', fontSize: '.71rem', fontWeight: 600, color: 'var(--fg-9ca3af, #9CA3AF)', lineHeight: 1.4 }}>{hint}</p>}
     </div>
   );
 }
@@ -187,23 +191,23 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
         .sauf-antennas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .75rem; margin-top: .5rem; }
         .sauf-card { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; border-radius: 12px; border: 2px solid; cursor: pointer; transition: all .2s; }
         .sauf-card.active { border-color: rgba(220,38,38,.6); background: rgba(254,242,242,.6); box-shadow: 0 4px 12px rgba(220,38,38,.08); }
-        .sauf-card.idle { border-color: rgba(229,231,235,1); background: white; }
+        .sauf-card.idle { border-color: rgba(229,231,235,1); background: var(--bg-ffffff, white); }
         .sauf-card.disabled { border-color: rgba(229,231,235,.5); background: rgba(243,244,246,.5); opacity: 0.5; cursor: not-allowed; }
         .sauf-card:hover:not(.disabled):not(.active) { border-color: rgba(220,38,38,.3); transform: translateY(-1px); }
         .sauf-chk { width: 18px; height: 18px; border-radius: 6px; border: 2px solid; display: flex; align-items: center; justify-content: center; transition: all .2s; flex-shrink: 0; }
         .active .sauf-chk { background: #DC2626; border-color: #DC2626; color: white; }
-        .idle .sauf-chk { border-color: #D1D5DB; }
+        .idle .sauf-chk { border-color: var(--bd-d1d5db, #D1D5DB); }
         
         .sauf-field-elem {
           width: 100%; height: 42px; border-radius: 11px; box-sizing: border-box;
           border: 1.5px solid rgba(220,38,38,.18);
-          background: rgba(255,255,255,.88); padding: 0 .95rem;
+          background: var(--bgw-88, rgba(255,255,255,.88)); padding: 0 .95rem;
           font-family: 'DM Sans',sans-serif; font-size: .86rem; font-weight: 600;
-          color: #111827; outline: none; transition: border-color .2s, box-shadow .2s;
+          color: var(--fg-111827, #111827); outline: none; transition: border-color .2s, box-shadow .2s;
         }
         .sauf-field-elem:focus {
           border-color: rgba(220,38,38,.45);
-          background: white;
+          background: var(--bg-ffffff, white);
           box-shadow: 0 0 0 3px rgba(220,38,38,.09);
         }
         select.sauf-field-elem {
@@ -221,22 +225,22 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
       <form onSubmit={(e) => void handleSubmit(e)} style={{ display: 'flex', flexDirection: 'column' }}>
 
         <div style={{ marginBottom: '2rem' }}>
-          <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '.72rem', fontWeight: 900, color: '#374151', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
-            <span>Antennes assign&eacute;es <span style={{ color: '#DC2626' }}>*</span></span>
+          <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
+            <span>Antennes assign&eacute;es <span style={{ color: 'var(--fg-dc2626, #DC2626)' }}>*</span></span>
             {selectedCurrency && (
-              <span style={{ background: '#FEF2F2', color: '#DC2626', padding: '2px 8px', borderRadius: 6, border: '1px solid #FECACA', fontSize: '.6rem' }}>
+              <span style={{ background: 'var(--bg-fef2f2, #FEF2F2)', color: 'var(--fg-dc2626, #DC2626)', padding: '2px 8px', borderRadius: 6, border: '1px solid var(--bd-fecaca, #FECACA)', fontSize: '.6rem' }}>
                 Filtre Devise: {selectedCurrency}
               </span>
             )}
           </label>
-          <p style={{ fontSize: '.75rem', color: '#6B7280', marginBottom: '1rem', lineHeight: 1.4 }}>
+          <p style={{ fontSize: '.75rem', color: 'var(--fg-6b7280, #6B7280)', marginBottom: '1rem', lineHeight: 1.4 }}>
             Un administrateur ne peut gérer que des antennes partageant la <strong>même devise</strong> pour des raisons comptables.
           </p>
 
           {loadingAntennas ? (
-            <div style={{ fontSize: '.8rem', color: '#6B7280', fontWeight: 600 }}>Chargement des antennes...</div>
+            <div style={{ fontSize: '.8rem', color: 'var(--fg-6b7280, #6B7280)', fontWeight: 600 }}>Chargement des antennes...</div>
           ) : loadError ? (
-            <div style={{ color: '#DC2626', fontSize: '.8rem', fontWeight: 700 }}>{loadError}</div>
+            <div style={{ color: 'var(--fg-dc2626, #DC2626)', fontSize: '.8rem', fontWeight: 700 }}>{loadError}</div>
           ) : (
             <div className="sauf-antennas">
               {antennas.map(a => {
@@ -250,8 +254,8 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
                       {isSelected && <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                     </div>
                     <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ fontSize: '.84rem', fontWeight: 800, color: '#111827', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.name}</div>
-                      <div style={{ fontSize: '.7rem', fontWeight: 600, color: isBlocked ? '#DC2626' : '#6B7280' }}>Devise : {a.defaultCurrency}</div>
+                      <div style={{ fontSize: '.84rem', fontWeight: 800, color: 'var(--fg-111827, #111827)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.name}</div>
+                      <div style={{ fontSize: '.7rem', fontWeight: 600, color: isBlocked ? 'var(--fg-dc2626, #DC2626)' : 'var(--fg-6b7280, #6B7280)' }}>Devise : {a.defaultCurrency}</div>
                     </div>
                   </div>
                 );
@@ -272,7 +276,7 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
 
         <div className="sauf-grid">
           <div style={{ width: '100%' }}>
-            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: '#374151', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Poste dans l&apos;asso</label>
+            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Poste dans l&apos;asso</label>
             <select
               value={associationTitle}
               onChange={(e) => { setAssociationTitle(e.target.value); if(e.target.value !== 'Autre') setCustomAssociationTitle(''); }}
@@ -293,7 +297,7 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
             )}
           </div>
           <div style={{ width: '100%' }}>
-            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: '#374151', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Statut Professionnel</label>
+            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Statut Professionnel</label>
             <select
               value={professionalStatus}
               onChange={(e) => { setProfessionalStatus(e.target.value); if(e.target.value !== 'Autre') setCustomProfessionalStatus(''); }}
@@ -326,7 +330,7 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
 
         <div className="sauf-grid">
           <div style={{ width: '100%' }}>
-            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: '#374151', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Pays de résidence</label>
+            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Pays de résidence</label>
             <select
               value={country}
               onChange={(e) => { setCountry(e.target.value); if(e.target.value !== 'Autre') setCustomCountry(''); }}
@@ -348,7 +352,7 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
           </div>
           
           <div style={{ width: '100%' }}>
-            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: '#374151', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Commune d&apos;origine</label>
+            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Commune d&apos;origine</label>
             <select
               value={originSubPrefecture}
               onChange={(e) => { setOriginSubPrefecture(e.target.value); if(e.target.value !== 'Autre') setCustomOriginSubPrefecture(''); }}
@@ -372,8 +376,8 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', padding: '1rem 1.1rem', background: 'rgba(254,242,242,.6)', border: '1px solid rgba(220,38,38,.15)', borderRadius: '12px', marginTop: '.5rem' }}>
           <div>
-            <div style={{ fontSize: '.84rem', fontWeight: 800, color: '#111827', marginBottom: '.15rem' }}>Envoyer l&apos;email d&apos;invitation</div>
-            <div style={{ fontSize: '.72rem', fontWeight: 600, color: '#6B7280', lineHeight: 1.4 }}>
+            <div style={{ fontSize: '.84rem', fontWeight: 800, color: 'var(--fg-111827, #111827)', marginBottom: '.15rem' }}>Envoyer l&apos;email d&apos;invitation</div>
+            <div style={{ fontSize: '.72rem', fontWeight: 600, color: 'var(--fg-6b7280, #6B7280)', lineHeight: 1.4 }}>
               L&apos;utilisateur recevra son mot de passe provisoire à modifier à la connexion.
             </div>
           </div>
@@ -384,12 +388,12 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
             onClick={() => setSendInvite(!sendInvite)}
             style={{
               width: 44, height: 24, borderRadius: 99, border: 'none', cursor: 'pointer',
-              background: sendInvite ? 'linear-gradient(135deg,#991B1B,#DC2626)' : '#D1D5DB',
+              background: sendInvite ? 'linear-gradient(135deg,#991B1B,#DC2626)' : 'var(--bg-d1d5db, #D1D5DB)',
               position: 'relative', transition: 'background .25s', flexShrink: 0,
               boxShadow: sendInvite ? '0 2px 8px rgba(220,38,38,.35)' : 'none',
             }}
           >
-            <span style={{ position: 'absolute', top: 3, left: sendInvite ? 23 : 3, width: 18, height: 18, borderRadius: '50%', background: 'white', transition: 'left .22s cubic-bezier(.22,1,.36,1)', boxShadow: '0 1px 4px rgba(0,0,0,.18)' }} />
+            <span style={{ position: 'absolute', top: 3, left: sendInvite ? 23 : 3, width: 18, height: 18, borderRadius: '50%', background: 'var(--bg-ffffff, white)', transition: 'left .22s cubic-bezier(.22,1,.36,1)', boxShadow: '0 1px 4px rgba(0,0,0,.18)' }} />
           </button>
         </div>
 

@@ -1,4 +1,8 @@
 // web/app/(protected)/super-admin/transfers/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -6,10 +10,10 @@ import { useRouter } from 'next/navigation';
 import { api, type SuperAdminTransferItem } from '@/lib/api-client';
 
 const STATUS: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  PENDING_VALIDATION: { label: 'En attente', color: '#B45309', bg: '#FFFBEB', border: '#FCD34D' },
-  VALIDATED:          { label: 'Validé',      color: '#065F46', bg: '#ECFDF5', border: '#6EE7B7' },
-  REJECTED:           { label: 'Refusé',      color: '#991B1B', bg: '#FEF2F2', border: '#FCA5A5' },
-  CANCELLED:          { label: 'Annulé',      color: '#374151', bg: '#F9FAFB', border: '#D1D5DB' },
+  PENDING_VALIDATION: { label: 'En attente', color: 'var(--fg-b45309, #B45309)', bg: 'var(--bg-fffbeb, #FFFBEB)', border: '#FCD34D' },
+  VALIDATED:          { label: 'Validé',      color: 'var(--fg-065f46, #065F46)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: '#6EE7B7' },
+  REJECTED:           { label: 'Refusé',      color: 'var(--fg-991b1b, #991B1B)', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fca5a5, #FCA5A5)' },
+  CANCELLED:          { label: 'Annulé',      color: 'var(--fg-374151, #374151)', bg: 'var(--bg-f9fafb, #F9FAFB)', border: 'var(--bd-d1d5db, #D1D5DB)' },
 };
 
 const STATUS_OPTIONS: { value: string; label: string }[] = [
@@ -36,28 +40,28 @@ const fmtDateTime = (iso: string) =>
 const PAGE_SIZE = 20;
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', border: '1px solid #E2E8F0', borderRadius: 10,
-  padding: '.65rem .85rem', fontSize: '.875rem', color: '#0F172A',
-  boxSizing: 'border-box', fontFamily: 'inherit', background: '#fff', outline: 'none',
+  width: '100%', border: '1px solid var(--bd-e2e8f0, #E2E8F0)', borderRadius: 10,
+  padding: '.65rem .85rem', fontSize: '.875rem', color: 'var(--fg-0f172a, #0F172A)',
+  boxSizing: 'border-box', fontFamily: 'inherit', background: 'var(--bg-ffffff, #fff)', outline: 'none',
 };
 
 const labelStyle: React.CSSProperties = {
-  fontSize: '.72rem', fontWeight: 700, color: '#374151',
+  fontSize: '.72rem', fontWeight: 700, color: 'var(--fg-374151, #374151)',
   display: 'block', marginBottom: 5, marginTop: 12, letterSpacing: '.03em',
 };
 
 const detailRowStyle: React.CSSProperties = {
   display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12,
-  padding: '.7rem 0', borderBottom: '1px solid #F3F4F6',
+  padding: '.7rem 0', borderBottom: '1px solid var(--bd-f3f4f6, #F3F4F6)',
 };
 
 const detailLabelStyle: React.CSSProperties = {
   fontSize: '.68rem', fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase',
-  color: '#9CA3AF', flexShrink: 0, paddingTop: 2,
+  color: 'var(--fg-9ca3af, #9CA3AF)', flexShrink: 0, paddingTop: 2,
 };
 
 const detailValueStyle: React.CSSProperties = {
-  fontSize: '.85rem', fontWeight: 600, color: '#1F2937', textAlign: 'right',
+  fontSize: '.85rem', fontWeight: 600, color: 'var(--fg-1f2937, #1F2937)', textAlign: 'right',
 };
 
 type DetailRow = { label: string; content: React.ReactNode };
@@ -202,7 +206,7 @@ export default function SuperAdminTransfersPage() {
   const editBtnEnabled = !editSubmitting && !!editSendAmount && !!editReceiveAmount && +editSendAmount > 0 && +editReceiveAmount > 0;
 
   const buildDetailRows = (t: SuperAdminTransferItem): DetailRow[] => {
-    const st = STATUS[t.status] ?? { label: t.status, color: '#374151', bg: '#F9FAFB', border: '#D1D5DB' };
+    const st = STATUS[t.status] ?? { label: t.status, color: 'var(--fg-374151, #374151)', bg: 'var(--bg-f9fafb, #F9FAFB)', border: 'var(--bd-d1d5db, #D1D5DB)' };
     const rows: (DetailRow | false | null | undefined)[] = [
       {
         label: 'Antenne expéditrice',
@@ -246,40 +250,40 @@ export default function SuperAdminTransfersPage() {
         @media (max-width: 560px) { .sat-wrap { padding: 1rem; } }
 
         .sat-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
-        .sat-stat-card { background: #fff; border-radius: 14px; padding: 1rem; box-shadow: 0 1px 6px rgba(0,0,0,.06); }
-        .sat-stat-value { font-size: 1.4rem; font-weight: 800; color: #0F172A; margin: 0; }
-        .sat-stat-label { font-size: .68rem; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: .06em; margin: 4px 0 0; }
+        .sat-stat-card { background: var(--bg-ffffff, #fff); border-radius: 14px; padding: 1rem; box-shadow: 0 1px 6px rgba(0,0,0,.06); }
+        .sat-stat-value { font-size: 1.4rem; font-weight: 800; color: var(--fg-0f172a, #0F172A); margin: 0; }
+        .sat-stat-label { font-size: .68rem; font-weight: 600; color: var(--fg-64748b, #64748B); text-transform: uppercase; letter-spacing: .06em; margin: 4px 0 0; }
 
         .sat-list-head {
           display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-          padding: 1rem 1.25rem; border-bottom: 1px solid #F1F5F9;
+          padding: 1rem 1.25rem; border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9);
         }
         .sat-list-head-left { display: flex; align-items: center; gap: 10px; }
 
         .sat-select-wrap { position: relative; }
         .sat-select {
           appearance: none; -webkit-appearance: none; -moz-appearance: none;
-          border: 1px solid #E2E8F0; border-radius: 10px;
+          border: 1px solid var(--bd-e2e8f0, #E2E8F0); border-radius: 10px;
           padding: .55rem 2.1rem .55rem .9rem;
-          font-size: .8rem; font-weight: 700; color: #334155;
-          background: #fff; cursor: pointer; font-family: inherit; min-width: 168px;
+          font-size: .8rem; font-weight: 700; color: var(--fg-334155, #334155);
+          background: var(--bg-ffffff, #fff); cursor: pointer; font-family: inherit; min-width: 168px;
         }
         .sat-select:focus-visible { outline: 2px solid #DC2626; outline-offset: 1px; }
-        .sat-select-chevron { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #94A3B8; }
+        .sat-select-chevron { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--fg-94a3b8, #94A3B8); }
 
         .sat-row {
           display: flex; align-items: center; gap: 12px; width: 100%;
           text-align: left; font-family: inherit; color: inherit;
-          background: #FAFAFA; border: 1px solid #F1F5F9; border-radius: 12px;
+          background: var(--bg-fafafa, #FAFAFA); border: 1px solid var(--bd-f1f5f9, #F1F5F9); border-radius: 12px;
           padding: 14px 16px; cursor: pointer;
           transition: background .15s, border-color .15s;
         }
-        .sat-row:hover { background: #F8FAFC; border-color: #E2E8F0; }
+        .sat-row:hover { background: var(--bg-f8fafc, #F8FAFC); border-color: var(--bd-e2e8f0, #E2E8F0); }
         .sat-row:focus-visible { outline: 2px solid #DC2626; outline-offset: 2px; }
         .sat-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-        .sat-row-amounts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1rem; font-weight: 800; color: #0F172A; }
-        .sat-row-antennas { font-size: .78rem; font-weight: 600; color: #334155; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .sat-row-meta { font-size: .72rem; color: #94A3B8; }
+        .sat-row-amounts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1rem; font-weight: 800; color: var(--fg-0f172a, #0F172A); }
+        .sat-row-antennas { font-size: .78rem; font-weight: 600; color: var(--fg-334155, #334155); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sat-row-meta { font-size: .72rem; color: var(--fg-94a3b8, #94A3B8); }
         .sat-row-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
         .sat-chevron { color: #CBD5E1; flex-shrink: 0; }
 
@@ -288,7 +292,7 @@ export default function SuperAdminTransfersPage() {
           display: flex; align-items: center; justify-content: center; padding: 1rem;
         }
         .sat-modal {
-          background: #fff; border-radius: 20px; width: 100%; max-width: 440px;
+          background: var(--bg-ffffff, #fff); border-radius: 20px; width: 100%; max-width: 440px;
           max-height: 88vh; overflow-y: auto; box-shadow: 0 25px 60px rgba(0,0,0,.2);
         }
         .sat-modal-head {
@@ -296,7 +300,7 @@ export default function SuperAdminTransfersPage() {
           padding: 1.25rem 1.25rem .75rem;
         }
         .sat-modal-close {
-          background: #F3F4F6; border: none; cursor: pointer; color: #6B7280;
+          background: var(--bg-f3f4f6, #F3F4F6); border: none; cursor: pointer; color: var(--fg-6b7280, #6B7280);
           width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
         }
@@ -307,7 +311,7 @@ export default function SuperAdminTransfersPage() {
       {/* ── Retour ── */}
       <button
         onClick={() => router.back()}
-        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B',
+        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--fg-64748b, #64748B)',
                  fontSize: '.875rem', padding: 0, marginBottom: 16, fontFamily: 'inherit',
                  display: 'flex', alignItems: 'center', gap: 4 }}
       >
@@ -317,11 +321,11 @@ export default function SuperAdminTransfersPage() {
       {/* ── En-tête ── */}
       <div style={{ marginBottom: '1.5rem' }}>
         <p style={{ fontSize: '.7rem', fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase',
-                    color: '#DC2626', marginBottom: 4 }}>SUPER ADMIN · VUE GLOBALE</p>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#0F172A', margin: 0, lineHeight: 1.2 }}>
-          Virements <span style={{ color: '#DC2626' }}>Inter-antennes</span>
+                    color: 'var(--fg-dc2626, #DC2626)', marginBottom: 4 }}>SUPER ADMIN · VUE GLOBALE</p>
+        <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--fg-0f172a, #0F172A)', margin: 0, lineHeight: 1.2 }}>
+          Virements <span style={{ color: 'var(--fg-dc2626, #DC2626)' }}>Inter-antennes</span>
         </h1>
-        <p style={{ fontSize: '.82rem', color: '#64748B', margin: '4px 0 0' }}>
+        <p style={{ fontSize: '.82rem', color: 'var(--fg-64748b, #64748B)', margin: '4px 0 0' }}>
           Toutes les antennes — modification et suppression possibles à tout moment
         </p>
       </div>
@@ -342,17 +346,17 @@ export default function SuperAdminTransfersPage() {
       </div>
 
       {/* ── Card liste ── */}
-      <div style={{ background: '#fff', borderRadius: 16, boxShadow: '0 1px 8px rgba(0,0,0,.06)', overflow: 'hidden' }}>
+      <div style={{ background: 'var(--bg-ffffff, #fff)', borderRadius: 16, boxShadow: '0 1px 8px rgba(0,0,0,.06)', overflow: 'hidden' }}>
 
         <div className="sat-list-head">
           <div className="sat-list-head-left">
-            <div style={{ width: 32, height: 32, borderRadius: 9, background: '#FEF2F2',
+            <div style={{ width: 32, height: 32, borderRadius: 9, background: 'var(--bg-fef2f2, #FEF2F2)',
                           display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#DC2626" strokeWidth="2">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--fg-dc2626, #DC2626)" strokeWidth="2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4z" />
               </svg>
             </div>
-            <span style={{ fontSize: '.85rem', fontWeight: 700, color: '#1E293B', letterSpacing: '.05em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '.85rem', fontWeight: 700, color: 'var(--fg-1e293b, #1E293B)', letterSpacing: '.05em', textTransform: 'uppercase' }}>
               HISTORIQUE COMPLET
             </span>
           </div>
@@ -379,32 +383,32 @@ export default function SuperAdminTransfersPage() {
         {/* Contenu */}
         <div style={{ padding: '1rem' }}>
           {loading ? (
-            <div style={{ padding: '3rem', textAlign: 'center', color: '#94A3B8', fontSize: '.875rem' }}>
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--fg-94a3b8, #94A3B8)', fontSize: '.875rem' }}>
               Chargement…
             </div>
           ) : items.length === 0 ? (
             <div style={{ padding: '3rem', textAlign: 'center' }}>
-              <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#F1F5F9',
+              <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--bg-f1f5f9, #F1F5F9)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
-                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" strokeWidth="1.5">
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="var(--fg-94a3b8, #94A3B8)" strokeWidth="1.5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4z" />
                 </svg>
               </div>
-              <p style={{ color: '#94A3B8', fontSize: '.875rem', margin: 0 }}>
+              <p style={{ color: 'var(--fg-94a3b8, #94A3B8)', fontSize: '.875rem', margin: 0 }}>
                 Aucun virement {status ? 'avec ce statut ' : ''}pour le moment
               </p>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {items.map(t => {
-                const st = STATUS[t.status] ?? { label: t.status, color: '#374151', bg: '#F9FAFB', border: '#D1D5DB' };
+                const st = STATUS[t.status] ?? { label: t.status, color: 'var(--fg-374151, #374151)', bg: 'var(--bg-f9fafb, #F9FAFB)', border: 'var(--bd-d1d5db, #D1D5DB)' };
                 return (
                   <button key={t.id} className="sat-row" onClick={() => openView(t)}>
                     <div className="sat-row-main">
                       <div className="sat-row-amounts">
                         <span>{fmt(t.sendAmount, t.sendCurrency)}</span>
                         <span style={{ color: '#CBD5E1', fontSize: '.8rem', fontWeight: 400 }}>→</span>
-                        <span style={{ color: '#DC2626' }}>{fmt(t.receiveAmount, t.receiveCurrency)}</span>
+                        <span style={{ color: 'var(--fg-dc2626, #DC2626)' }}>{fmt(t.receiveAmount, t.receiveCurrency)}</span>
                       </div>
                       <p className="sat-row-antennas">
                         {t.senderAntenna?.name ?? '—'} → {t.receiverAntenna?.name ?? '—'}
@@ -431,21 +435,21 @@ export default function SuperAdminTransfersPage() {
               <button
                 disabled={page <= 1}
                 onClick={() => setPage(p => Math.max(1, p - 1))}
-                style={{ padding: '.45rem 1rem', borderRadius: 8, border: '1px solid #E2E8F0',
-                         background: '#fff', color: page <= 1 ? '#CBD5E1' : '#374151',
+                style={{ padding: '.45rem 1rem', borderRadius: 8, border: '1px solid var(--bd-e2e8f0, #E2E8F0)',
+                         background: 'var(--bg-ffffff, #fff)', color: page <= 1 ? '#CBD5E1' : 'var(--fg-374151, #374151)',
                          fontSize: '.8rem', fontWeight: 600, cursor: page <= 1 ? 'not-allowed' : 'pointer',
                          fontFamily: 'inherit' }}
               >
                 ← Précédent
               </button>
-              <span style={{ fontSize: '.78rem', color: '#64748B', fontWeight: 600 }}>
+              <span style={{ fontSize: '.78rem', color: 'var(--fg-64748b, #64748B)', fontWeight: 600 }}>
                 Page {page} / {totalPages}
               </span>
               <button
                 disabled={page >= totalPages}
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                style={{ padding: '.45rem 1rem', borderRadius: 8, border: '1px solid #E2E8F0',
-                         background: '#fff', color: page >= totalPages ? '#CBD5E1' : '#374151',
+                style={{ padding: '.45rem 1rem', borderRadius: 8, border: '1px solid var(--bd-e2e8f0, #E2E8F0)',
+                         background: 'var(--bg-ffffff, #fff)', color: page >= totalPages ? '#CBD5E1' : 'var(--fg-374151, #374151)',
                          fontSize: '.8rem', fontWeight: 600, cursor: page >= totalPages ? 'not-allowed' : 'pointer',
                          fontFamily: 'inherit' }}
               >
@@ -463,13 +467,13 @@ export default function SuperAdminTransfersPage() {
             <div className="sat-modal-head">
               <div>
                 <p style={{ margin: '0 0 6px', fontSize: '.68rem', fontWeight: 700, letterSpacing: '.06em',
-                            textTransform: 'uppercase', color: '#DC2626' }}>Détail du virement</p>
+                            textTransform: 'uppercase', color: 'var(--fg-dc2626, #DC2626)' }}>Détail du virement</p>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '1.3rem', fontWeight: 800, color: '#0F172A' }}>
+                  <span style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)' }}>
                     {fmt(viewingTransfer.sendAmount, viewingTransfer.sendCurrency)}
                   </span>
                   <span style={{ color: '#CBD5E1' }}>→</span>
-                  <span style={{ fontSize: '1.3rem', fontWeight: 800, color: '#DC2626' }}>
+                  <span style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--fg-dc2626, #DC2626)' }}>
                     {fmt(viewingTransfer.receiveAmount, viewingTransfer.receiveCurrency)}
                   </span>
                 </div>
@@ -493,8 +497,8 @@ export default function SuperAdminTransfersPage() {
             <div className="sat-modal-actions">
               <button
                 onClick={() => startEditFromView(viewingTransfer)}
-                style={{ flex: 1, padding: '.7rem', borderRadius: 10, border: '1px solid #E2E8F0',
-                         background: '#F1F5F9', color: '#334155', fontSize: '.85rem', fontWeight: 700,
+                style={{ flex: 1, padding: '.7rem', borderRadius: 10, border: '1px solid var(--bd-e2e8f0, #E2E8F0)',
+                         background: 'var(--bg-f1f5f9, #F1F5F9)', color: 'var(--fg-334155, #334155)', fontSize: '.85rem', fontWeight: 700,
                          cursor: 'pointer', fontFamily: 'inherit' }}
               >
                 Modifier
@@ -502,7 +506,7 @@ export default function SuperAdminTransfersPage() {
               <button
                 onClick={() => openDeleteConfirm(viewingTransfer)}
                 style={{ flex: 1, padding: '.7rem', borderRadius: 10, border: 'none',
-                         background: '#FEF2F2', color: '#991B1B', fontSize: '.85rem', fontWeight: 700,
+                         background: 'var(--bg-fef2f2, #FEF2F2)', color: 'var(--fg-991b1b, #991B1B)', fontSize: '.85rem', fontWeight: 700,
                          cursor: 'pointer', fontFamily: 'inherit' }}
               >
                 Supprimer
@@ -518,30 +522,30 @@ export default function SuperAdminTransfersPage() {
           <div className="sat-modal" style={{ maxWidth: 420 }}>
             <div style={{ padding: '1.25rem 1.25rem 0' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: '1rem' }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#FEF2F2',
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--bg-fef2f2, #FEF2F2)',
                               display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#DC2626" strokeWidth="2">
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--fg-dc2626, #DC2626)" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#0F172A' }}>
+                  <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--fg-0f172a, #0F172A)' }}>
                     Modifier le virement
                   </h3>
                   {editingTransfer.status === 'VALIDATED' && (
-                    <p style={{ margin: '2px 0 0', fontSize: '.72rem', color: '#B45309', fontWeight: 600 }}>
+                    <p style={{ margin: '2px 0 0', fontSize: '.72rem', color: 'var(--fg-b45309, #B45309)', fontWeight: 600 }}>
                       ⚠️ Déjà validé — le solde des 2 antennes sera réajusté automatiquement
                     </p>
                   )}
                 </div>
               </div>
 
-              <p style={{ fontSize: '.78rem', color: '#64748B', margin: '0 0 4px' }}>
+              <p style={{ fontSize: '.78rem', color: 'var(--fg-64748b, #64748B)', margin: '0 0 4px' }}>
                 {editingTransfer.senderAntenna?.name ?? '—'} → {editingTransfer.receiverAntenna?.name ?? '—'}
               </p>
 
               <label style={labelStyle}>
-                MONTANT ENVOYÉ ({editingTransfer.sendCurrency}) <span style={{ color: '#EF4444' }}>*</span>
+                MONTANT ENVOYÉ ({editingTransfer.sendCurrency}) <span style={{ color: 'var(--fg-ef4444, #EF4444)' }}>*</span>
               </label>
               <input
                 type="number" min="0.01" step="0.01"
@@ -551,7 +555,7 @@ export default function SuperAdminTransfersPage() {
               />
 
               <label style={labelStyle}>
-                MONTANT REÇU ({editingTransfer.receiveCurrency}) <span style={{ color: '#EF4444' }}>*</span>
+                MONTANT REÇU ({editingTransfer.receiveCurrency}) <span style={{ color: 'var(--fg-ef4444, #EF4444)' }}>*</span>
               </label>
               <input
                 type="number" min="0.01" step="0.01"
@@ -569,8 +573,8 @@ export default function SuperAdminTransfersPage() {
               />
 
               {editError && (
-                <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: 10,
-                              padding: '.6rem .85rem', fontSize: '.8rem', color: '#DC2626', marginTop: 10 }}>
+                <div style={{ background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fca5a5, #FCA5A5)', borderRadius: 10,
+                              padding: '.6rem .85rem', fontSize: '.8rem', color: 'var(--fg-dc2626, #DC2626)', marginTop: 10 }}>
                   {editError}
                 </div>
               )}
@@ -579,8 +583,8 @@ export default function SuperAdminTransfersPage() {
             <div className="sat-modal-actions" style={{ marginTop: '1.25rem' }}>
               <button
                 onClick={closeEdit}
-                style={{ flex: 1, padding: '.7rem', borderRadius: 10, border: '1px solid #E2E8F0',
-                         background: '#fff', color: '#374151', fontSize: '.85rem',
+                style={{ flex: 1, padding: '.7rem', borderRadius: 10, border: '1px solid var(--bd-e2e8f0, #E2E8F0)',
+                         background: 'var(--bg-ffffff, #fff)', color: 'var(--fg-374151, #374151)', fontSize: '.85rem',
                          cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }}
               >
                 Annuler
@@ -591,7 +595,7 @@ export default function SuperAdminTransfersPage() {
                 style={{ flex: 1, padding: '.7rem', borderRadius: 10, border: 'none',
                          color: '#fff', fontSize: '.85rem', fontWeight: 700,
                          fontFamily: 'inherit', cursor: editBtnEnabled ? 'pointer' : 'not-allowed',
-                         background: editBtnEnabled ? '#DC2626' : '#FCA5A5' }}
+                         background: editBtnEnabled ? '#DC2626' : 'var(--bg-fca5a5, #FCA5A5)' }}
               >
                 {editSubmitting ? 'Enregistrement…' : 'Enregistrer'}
               </button>
@@ -606,31 +610,31 @@ export default function SuperAdminTransfersPage() {
           <div className="sat-modal" style={{ maxWidth: 420 }}>
             <div style={{ padding: '1.25rem 1.25rem 0' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: '1rem' }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#FEF2F2',
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--bg-fef2f2, #FEF2F2)',
                               display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="#DC2626" strokeWidth="2">
+                  <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="var(--fg-dc2626, #DC2626)" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
                 </div>
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#0F172A' }}>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--fg-0f172a, #0F172A)' }}>
                   Supprimer ce virement ?
                 </h3>
               </div>
 
-              <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 12,
+              <div style={{ background: 'var(--bg-f8fafc, #F8FAFC)', border: '1px solid var(--bd-e2e8f0, #E2E8F0)', borderRadius: 12,
                             padding: '.85rem 1rem', marginBottom: 12 }}>
-                <p style={{ margin: 0, fontSize: '.9rem', fontWeight: 700, color: '#0F172A' }}>
+                <p style={{ margin: 0, fontSize: '.9rem', fontWeight: 700, color: 'var(--fg-0f172a, #0F172A)' }}>
                   {fmt(deletingTransfer.sendAmount, deletingTransfer.sendCurrency)} → {fmt(deletingTransfer.receiveAmount, deletingTransfer.receiveCurrency)}
                 </p>
-                <p style={{ margin: '4px 0 0', fontSize: '.78rem', color: '#64748B' }}>
+                <p style={{ margin: '4px 0 0', fontSize: '.78rem', color: 'var(--fg-64748b, #64748B)' }}>
                   {deletingTransfer.senderAntenna?.name ?? '—'} → {deletingTransfer.receiverAntenna?.name ?? '—'}
                 </p>
               </div>
 
               {deletingTransfer.status === 'VALIDATED' && (
-                <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 10,
+                <div style={{ background: 'var(--bg-fffbeb, #FFFBEB)', border: '1px solid var(--bd-fde68a, #FDE68A)', borderRadius: 10,
                               padding: '.7rem .85rem', marginBottom: 12 }}>
-                  <p style={{ margin: 0, fontSize: '.78rem', color: '#92400E', lineHeight: 1.5 }}>
+                  <p style={{ margin: 0, fontSize: '.78rem', color: 'var(--fg-92400e, #92400E)', lineHeight: 1.5 }}>
                     Ce virement est <strong>validé</strong>. Le supprimer annule aussi son effet sur le solde des 2 antennes. Cette action est irréversible.
                   </p>
                 </div>
@@ -649,8 +653,8 @@ export default function SuperAdminTransfersPage() {
               />
 
               {deleteError && (
-                <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: 10,
-                              padding: '.6rem .85rem', fontSize: '.8rem', color: '#DC2626', marginTop: 10 }}>
+                <div style={{ background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fca5a5, #FCA5A5)', borderRadius: 10,
+                              padding: '.6rem .85rem', fontSize: '.8rem', color: 'var(--fg-dc2626, #DC2626)', marginTop: 10 }}>
                   {deleteError}
                 </div>
               )}
@@ -659,8 +663,8 @@ export default function SuperAdminTransfersPage() {
             <div className="sat-modal-actions" style={{ marginTop: '1.25rem' }}>
               <button
                 onClick={closeDeleteConfirm}
-                style={{ flex: 1, padding: '.7rem', borderRadius: 10, border: '1px solid #E2E8F0',
-                         background: '#fff', color: '#374151', fontSize: '.85rem',
+                style={{ flex: 1, padding: '.7rem', borderRadius: 10, border: '1px solid var(--bd-e2e8f0, #E2E8F0)',
+                         background: 'var(--bg-ffffff, #fff)', color: 'var(--fg-374151, #374151)', fontSize: '.85rem',
                          cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }}
               >
                 Annuler
@@ -671,7 +675,7 @@ export default function SuperAdminTransfersPage() {
                 style={{ flex: 1, padding: '.7rem', borderRadius: 10, border: 'none',
                          color: '#fff', fontSize: '.85rem', fontWeight: 700, fontFamily: 'inherit',
                          cursor: deleteConfirmMatches && !deleteSubmitting ? 'pointer' : 'not-allowed',
-                         background: deleteConfirmMatches ? '#DC2626' : '#FCA5A5' }}
+                         background: deleteConfirmMatches ? '#DC2626' : 'var(--bg-fca5a5, #FCA5A5)' }}
               >
                 {deleteSubmitting ? 'Suppression…' : 'Supprimer définitivement'}
               </button>

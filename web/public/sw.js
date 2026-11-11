@@ -1,4 +1,18 @@
 // web/public/sw.js
+//
+// v2.0 — 🔥 CORRIGÉ (notifications push) :
+//   • Le clic ouvre le lien fourni par le serveur (`data.url`, adapté au rôle et au
+//     type de notification) ; avant, si l'appli était déjà ouverte, la fenêtre était
+//     seulement mise au premier plan SANS aller à la bonne page, et les liens de
+//     repli (/member/projets, types « CONTRIBUTION »/« PROJECT ») n'existaient pas.
+//   • Plus d'icône par défaut inexistante (/icon-192x192.png) : si le serveur ne
+//     fournit pas d'icône, le navigateur affiche la sienne.
+//   • Charge utile illisible (non JSON) : affichée telle quelle au lieu de planter.
+//   • pushsubscriptionchange : le fetch vers /api/member/push-subscription n'avait
+//     aucun jeton d'authentification (toujours refusé) — le service worker se
+//     contente de se réabonner ; l'appli rattache le nouvel abonnement au compte à
+//     sa prochaine ouverture (hooks/usePushAutoSync.ts).
+//
 
 // 1. ÉVÉNEMENTS DE CYCLE DE VIE (Installation & Activation immédiates)
 self.addEventListener('install', () => {
@@ -13,32 +27,30 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('push', (event) => {
   if (!event.data) return;
 
-  const data = event.data.json();
+  let data;
+  try {
+    data = event.data.json();
+  } catch {
+    data = { title: 'Notification', body: event.data.text() };
+  }
 
   // Compatibilité avec les deux formats de payload (direct ou encapsulé dans 'notification')
   const notification = data.notification || data;
 
   const options = {
     body: notification.body || 'Nouvelle notification',
-    // 🔥 CORRIGÉ : plus de repli forcé sur le logo LCD (bug de code mort en
-    // plus — le fallback derrière un OR sur une chaîne non-vide n'était
-    // jamais atteint). Si le backend n'a pas fourni d'icône, le navigateur
-    // affiche son icône par défaut plutôt qu'un logo qui n'a de sens que
-    // pour une seule association.
-    icon: notification.icon || '/icon-192x192.png',
-    badge: notification.badge,
     vibrate: notification.vibrate || [100, 50, 100],
     tag: notification.tag || 'default',
     requireInteraction: notification.requireInteraction || false,
     actions: notification.actions || [],
     data: notification.data || { url: data.url || '/' },
   };
+  if (notification.icon) options.icon = notification.icon;
+  if (notification.badge) options.badge = notification.badge;
 
   const title = notification.title || data.title || 'Notification';
 
-  event.waitUntil(
-    self.registration.showNotification(title, options)
-  );
+  event.waitUntil(self.registration.showNotification(title, options));
 });
 
 // 3. GESTION DU CLIC SUR LA NOTIFICATION
@@ -46,26 +58,25 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
   const notificationData = event.notification.data || {};
-
-  let urlToOpen = notificationData.url || '/member/notifications';
-
-  if (!notificationData.url) {
-    if (notificationData?.type === 'CONTRIBUTION') {
-      urlToOpen = '/member/contributions';
-    } else if (notificationData?.type === 'PROJECT') {
-      urlToOpen = '/member/projets';
-    }
-  }
+  const target = new URL(notificationData.url || '/member/notifications', self.location.origin).href;
 
   event.waitUntil(
-    clients.matchAll({ type: 'window' }).then((clientList) => {
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {
       for (const client of clientList) {
-        if (client.url.includes(self.location.origin) && 'focus' in client) {
-          return client.focus();
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          await client.focus();
+          if ('navigate' in client && client.url !== target) {
+            try {
+              await client.navigate(target);
+            } catch {
+              // navigation refusée : la fenêtre reste simplement au premier plan
+            }
+          }
+          return;
         }
       }
       if (clients.openWindow) {
-        return clients.openWindow(urlToOpen);
+        return clients.openWindow(target);
       }
     })
   );
@@ -73,14 +84,9 @@ self.addEventListener('notificationclick', (event) => {
 
 // 4. GESTION DU DÉSABONNEMENT OU EXPIRATION
 self.addEventListener('pushsubscriptionchange', (event) => {
+  const oldOptions = event.oldSubscription && event.oldSubscription.options;
+  if (!oldOptions) return;
   event.waitUntil(
-    self.registration.pushManager.subscribe(event.oldSubscription.options)
-      .then((subscription) => {
-        return fetch('/api/member/push-subscription', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(subscription),
-        });
-      })
+    self.registration.pushManager.subscribe(oldOptions).catch(() => undefined)
   );
 });

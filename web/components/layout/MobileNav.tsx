@@ -1,5 +1,9 @@
 // web/components/layout/MobileNav.tsx
 //
+// v1.5 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.4 — 🆕 AJOUT (console unique) : lien « Changer d'univers » (SYSTEM_ADMIN) vers /system-admin/hub.
 //
 // v1.3 — 🆕 AJOUT (wallet plateforme) : « Wallet Grand Chef » (SYSTEM_ADMIN, /system-admin/wallet),
@@ -354,7 +358,7 @@ export function MobileNav() {
           bottom: calc(76px + env(safe-area-inset-bottom, 12px));
           left: 0.75rem; right: 0.75rem;
           z-index: 49;
-          background: #FFFFFF;
+          background: var(--bg-ffffff, #FFFFFF);
           border-radius: 24px;
           border: 1px solid rgba(0,0,0,0.06);
           box-shadow:
@@ -386,7 +390,7 @@ export function MobileNav() {
           background: linear-gradient(135deg, var(--mn-accent), #0F172A);
         }
         .mn-drawer-appname {
-          font-size: 1rem; font-weight: 700; color: #0F172A;
+          font-size: 1rem; font-weight: 700; color: var(--fg-0f172a, #0F172A);
           line-height: 1.15; letter-spacing: -0.02em;
         }
         .mn-drawer-rolepill {
@@ -406,7 +410,7 @@ export function MobileNav() {
 
         .mn-section-label {
           font-size: 0.6rem; font-weight: 800; letter-spacing: 0.12em;
-          text-transform: uppercase; color: #94A3B8;
+          text-transform: uppercase; color: var(--fg-94a3b8, #94A3B8);
           padding: 0.85rem 0.5rem 0.3rem;
         }
 
@@ -417,7 +421,7 @@ export function MobileNav() {
         .mn-link {
           display: flex; align-items: center; gap: 0.75rem;
           padding: 0.65rem 0.75rem; border-radius: 12px;
-          text-decoration: none; color: #334155;
+          text-decoration: none; color: var(--fg-334155, #334155);
           font-size: 0.875rem; font-weight: 500;
           transition: background 0.15s, color 0.15s;
           -webkit-tap-highlight-color: transparent;
@@ -451,7 +455,7 @@ export function MobileNav() {
           display: flex; align-items: center; gap: 0.75rem; width: 100%;
           padding: 0.65rem 0.75rem; border-radius: 12px;
           background: none; border: none; cursor: pointer;
-          color: #F43F5E; font-size: 0.875rem; font-weight: 600;
+          color: var(--fg-f43f5e, #F43F5E); font-size: 0.875rem; font-weight: 600;
           transition: background 0.15s;
           -webkit-tap-highlight-color: transparent;
           font-family: 'DM Sans', sans-serif;
@@ -464,7 +468,7 @@ export function MobileNav() {
           display: flex; align-items: center; justify-content: space-around;
           height: calc(72px + env(safe-area-inset-bottom, 0px));
           padding: 0 0.5rem calc(env(safe-area-inset-bottom, 0px) + 8px);
-          background: rgba(255, 255, 255, 0.95);
+          background: var(--bgw-95, rgba(255, 255, 255, 0.95));
           backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
           border-top: 1px solid rgba(0,0,0,0.06);
           box-shadow: 0 -4px 24px rgba(0,0,0,0.07);
@@ -475,7 +479,7 @@ export function MobileNav() {
           flex: 1; height: 48px;
           display: flex; flex-direction: column;
           align-items: center; justify-content: center;
-          text-decoration: none; color: #94A3B8;
+          text-decoration: none; color: var(--fg-94a3b8, #94A3B8);
           border-radius: 22px; position: relative;
           transition: all 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
           -webkit-tap-highlight-color: transparent;
@@ -565,7 +569,7 @@ export function MobileNav() {
         .mn-fab-badge {
           position: absolute; top: -2px; right: -2px;
           width: 14px; height: 14px;
-          background: #EF4444; border: 2px solid #FFFFFF;
+          background: #EF4444; border: 2px solid var(--bd-ffffff, #FFFFFF);
           border-radius: 50%;
           box-shadow: 0 2px 6px rgba(239,68,68,0.5);
           pointer-events: none;

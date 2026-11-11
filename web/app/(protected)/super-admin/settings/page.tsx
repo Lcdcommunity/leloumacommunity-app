@@ -1,5 +1,15 @@
 // web/app/(protected)/super-admin/settings/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
+// v1.1 — 🔥 CORRIGÉ (notifications push) : l'activation passe par hooks/usePushNotifications
+//   (clé VAPID lue auprès du serveur, abonnement recréé si la clé a changé, désabonnement
+//   enregistré côté serveur, messages traduits) au lieu d'une copie locale du code ; ajout du
+//   bouton « Envoyer une notification de test ». Mise en page inchangée.
+//
+//
 // v1.1 — 🔥 SÉCURITÉ : le changement de mot de passe demande désormais le mot de
 //   passe ACTUEL (champ « Mot de passe actuel », envoyé en `currentPassword` à
 //   PATCH /users/me/password). Avant, un access token volé suffisait à prendre
@@ -33,30 +43,20 @@ import { formatDate } from '../../../../lib/format';
 import type { Association } from '../../../../types/association';
 import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
+import { usePushNotifications } from '../../../../hooks/usePushNotifications';
+import { PushTestButton } from '../../../../components/settings/PushTestButton';
 
 type PricingMap = Record<string, { monthlyQuota: string; membershipCard: string; expenseValidationThreshold: string }>;
 const SUPPORTED_CURRENCIES = ['EUR', 'GNF', 'USD', 'XOF'];
-
-/* ══════════════════════════════════════════════════════ UTILS PUSH NOTIFICATIONS */
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
 
 /* ══════════════════════════════════════════════════════ INFO ROW */
 function InfoRow({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
     <div style={{ padding: '.75rem 0', borderBottom: '1px solid rgba(220,38,38,.07)' }}>
-      <div style={{ fontSize: '.63rem', fontWeight: 900, letterSpacing: '.09em', textTransform: 'uppercase', color: '#9CA3AF', marginBottom: '.3rem' }}>
+      <div style={{ fontSize: '.63rem', fontWeight: 900, letterSpacing: '.09em', textTransform: 'uppercase', color: 'var(--fg-9ca3af, #9CA3AF)', marginBottom: '.3rem' }}>
         {label}
       </div>
-      <div style={{ fontFamily: mono ? "'DM Mono',monospace" : "'DM Sans',sans-serif", fontSize: '.84rem', fontWeight: 700, color: '#111827', wordBreak: 'break-all' }}>
+      <div style={{ fontFamily: mono ? "'DM Mono',monospace" : "'DM Sans',sans-serif", fontSize: '.84rem', fontWeight: 700, color: 'var(--fg-111827, #111827)', wordBreak: 'break-all' }}>
         {value || '—'}
       </div>
     </div>
@@ -77,8 +77,8 @@ function Field({
 
   return (
     <div>
-      <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: '#374151', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
-        {label}{required && <span style={{ color: '#DC2626', [isRTL ? 'marginRight' : 'marginLeft']: 3 }}>*</span>}
+      <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
+        {label}{required && <span style={{ color: 'var(--fg-dc2626, #DC2626)', [isRTL ? 'marginRight' : 'marginLeft']: 3 }}>*</span>}
       </label>
       <div style={{ position: 'relative' }}>
         <input
@@ -93,13 +93,13 @@ function Field({
           style={{
             width: '100%', height: 42, borderRadius: 11, boxSizing: 'border-box',
             border: disabled ? '1.5px solid transparent' : `1.5px solid ${focused ? 'rgba(220,38,38,.45)' : 'rgba(220,38,38,.18)'}`,
-            background: disabled ? '#F3F4F6' : focused ? 'white' : 'rgba(255,255,255,.88)',
+            background: disabled ? 'var(--bg-f3f4f6, #F3F4F6)' : focused ? 'var(--bg-ffffff, white)' : 'var(--bgw-88, rgba(255,255,255,.88))',
             padding: '0 .95rem',
             paddingLeft: isPassword && isRTL ? '2.5rem' : '.95rem',
             paddingRight: isPassword && !isRTL ? '2.5rem' : '.95rem',
             fontFamily: mono ? "'DM Mono',monospace" : "'DM Sans',sans-serif",
             fontSize: '.86rem', fontWeight: 700, 
-            color: disabled ? '#6B7280' : '#111827', 
+            color: disabled ? 'var(--fg-6b7280, #6B7280)' : 'var(--fg-111827, #111827)', 
             outline: 'none',
             transition: 'border-color .2s, box-shadow .2s, background .2s',
             boxShadow: focused && !disabled ? '0 0 0 3px rgba(220,38,38,.09)' : 'none',
@@ -118,7 +118,7 @@ function Field({
               right: isRTL ? 'auto' : '0.75rem', 
               left: isRTL ? '0.75rem' : 'auto', 
               top: '50%', transform: 'translateY(-50%)',
-              background: 'transparent', border: 'none', cursor: 'pointer', color: '#9CA3AF',
+              background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--fg-9ca3af, #9CA3AF)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0
             }}
           >
@@ -130,7 +130,7 @@ function Field({
           </button>
         )}
       </div>
-      {hint && <p style={{ marginTop: '.35rem', fontSize: '.71rem', fontWeight: 600, color: '#9CA3AF', lineHeight: 1.4 }}>{hint}</p>}
+      {hint && <p style={{ marginTop: '.35rem', fontSize: '.71rem', fontWeight: 600, color: 'var(--fg-9ca3af, #9CA3AF)', lineHeight: 1.4 }}>{hint}</p>}
     </div>
   );
 }
@@ -259,52 +259,12 @@ export default function SuperAdminSettingsPage() {
     return () => { isSubscribed = false; };
   }, [t, theme, setTheme]);
 
+  const push = usePushNotifications();
   const togglePushNotifications = async (enable: boolean) => {
-    setPushNotifications(enable); 
-    if (enable) {
-      try {
-        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-          throw new Error("Push non supporté par ce navigateur.");
-        }
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') throw new Error("Permission refusée.");
-
-        const registration = await navigator.serviceWorker.register('/sw.js');
-        await navigator.serviceWorker.ready;
-
-        const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_KEY;
-        if (!vapidPublicKey) throw new Error("Clé VAPID manquante.");
-
-        const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
-        let subscription = await registration.pushManager.getSubscription();
-        if (!subscription) {
-          subscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: convertedVapidKey
-          });
-        }
-
-        const subJson = subscription.toJSON();
-        if (subJson.endpoint && subJson.keys?.p256dh && subJson.keys?.auth) {
-          await api.subscribeToPushNotifications({
-             endpoint: subJson.endpoint,
-             expirationTime: subJson.expirationTime ?? null,
-             keys: { p256dh: subJson.keys.p256dh, auth: subJson.keys.auth }
-          });
-          setPrefMsg({ type: 'success', text: t('settings.pushEnabled', 'Notifications push activées !') });
-        }
-      } catch (error) {
-        setPushNotifications(false); 
-        setPrefMsg({ type: 'error', text: error instanceof Error ? error.message : "Erreur d'activation" });
-      }
-    } else {
-       try {
-         const registration = await navigator.serviceWorker.ready;
-         const subscription = await registration.pushManager.getSubscription();
-         if (subscription) await subscription.unsubscribe();
-         setPrefMsg({ type: 'success', text: t('settings.pushDisabled', 'Notifications push désactivées.') });
-       } catch(e) { console.error(e); }
-    }
+    setPushNotifications(enable);
+    const res = enable ? await push.enable() : await push.disable();
+    if (enable && !res.ok) setPushNotifications(false);
+    setPrefMsg({ type: res.ok ? 'success' : 'error', text: res.message });
   };  const handlePricingChange = (field: keyof PricingMap[string], value: string) => {
     setPricingMap(prev => ({ ...prev, [activeCurrency]: { ...prev[activeCurrency], [field]: value } }));
   };
@@ -462,10 +422,10 @@ export default function SuperAdminSettingsPage() {
         <style>{`
           .ss-wrap{font-family:'DM Sans',sans-serif;padding:clamp(1.25rem,3vw,2rem);max-width:1050px;margin:0 auto}
           .ss-header{margin-bottom:1.5rem;opacity:0;transform:translateY(10px);animation:ssin .5s .04s cubic-bezier(.22,1,.36,1) forwards}
-          .ss-eyebrow{font-size:.67rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#DC2626;margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
+          .ss-eyebrow{font-size:.67rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-dc2626, #DC2626);margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
           .ss-dot{width:6px;height:6px;background:#EF4444;border-radius:50%;animation:sspulse 2s ease-in-out infinite}
           @keyframes sspulse{0%,100%{opacity:1}50%{opacity:.3}}
-          .ss-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.45rem,3vw,1.9rem);font-weight:700;color:#111827;letter-spacing:-.02em;line-height:1.15}
+          .ss-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.45rem,3vw,1.9rem);font-weight:700;color:var(--fg-111827, #111827);letter-spacing:-.02em;line-height:1.15}
           .ss-title span{background:linear-gradient(135deg,#991B1B,#EF4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
           .ss-layout{display:grid;grid-template-columns:1fr 380px;gap:1.4rem;align-items:start}
           .ss-left-col { display: flex; flex-direction: column; gap: 1.4rem; }
@@ -476,56 +436,56 @@ export default function SuperAdminSettingsPage() {
           .ss-panel-head{padding:1rem 1.5rem;border-bottom:1px solid rgba(220,38,38,.07);display:flex;align-items:center;justify-content:space-between;gap:.55rem}
           .ss-panel-head-left{display:flex;align-items:center;gap:.55rem}
           .ss-panel-ico{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#991B1B,#DC2626);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(220,38,38,.3)}
-          .ss-panel-title{font-size:.75rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#1F2937}
+          .ss-panel-title{font-size:.75rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-1f2937, #1F2937)}
           .ss-panel-body{padding:1.5rem}
           .ss-form-stack{display:flex;flex-direction:column;gap:1.1rem}
           .ss-section { padding: 1.2rem 1.5rem; border-bottom: 1px solid rgba(220,38,38,0.06); }
           .ss-section:last-child { border-bottom: none; }
-          .ss-section-label { font-size: 0.65rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: #9CA3AF; margin-bottom: 0.85rem; }
-          .ss-edit-btn { padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid #E5E7EB; background: white; color: #374151; font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.35rem; transition: all 0.2s; }
-          .ss-edit-btn:hover { background: #F9FAFB; border-color: #D1D5DB; }
-          .ss-cancel-btn { height: 42px; padding: 0 1.2rem; border-radius: 11px; background: transparent; border: 1px solid #D1D5DB; color: #4B5563; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.84rem; cursor: pointer; transition: all 0.2s; }
-          .ss-cancel-btn:hover { background: #F3F4F6; color: #111827; }
+          .ss-section-label { font-size: 0.65rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-9ca3af, #9CA3AF); margin-bottom: 0.85rem; }
+          .ss-edit-btn { padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid var(--bd-e5e7eb, #E5E7EB); background: var(--bg-ffffff, white); color: var(--fg-374151, #374151); font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.35rem; transition: all 0.2s; }
+          .ss-edit-btn:hover { background: var(--bg-f9fafb, #F9FAFB); border-color: var(--bd-d1d5db, #D1D5DB); }
+          .ss-cancel-btn { height: 42px; padding: 0 1.2rem; border-radius: 11px; background: transparent; border: 1px solid var(--bd-d1d5db, #D1D5DB); color: var(--fg-4b5563, #4B5563); font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.84rem; cursor: pointer; transition: all 0.2s; }
+          .ss-cancel-btn:hover { background: var(--bg-f3f4f6, #F3F4F6); color: var(--fg-111827, #111827); }
           .ss-toggle-pref-row { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid rgba(220,38,38,0.09); background: rgba(254,242,242,0.3); margin-bottom: 0.55rem; gap: 0.75rem; transition: background 0.2s, border-color 0.2s; cursor: pointer; }
-          .ss-toggle-pref-row:hover { background: #FEF2F2; border-color: rgba(220,38,38,0.18); }
-          .ss-toggle-pref-row.active { background: #FEF2F2; border-color: rgba(220,38,38,0.22); }
+          .ss-toggle-pref-row:hover { background: var(--bg-fef2f2, #FEF2F2); border-color: rgba(220,38,38,0.18); }
+          .ss-toggle-pref-row.active { background: var(--bg-fef2f2, #FEF2F2); border-color: rgba(220,38,38,0.22); }
           .ss-toggle-info { display: flex; align-items: center; gap: 0.65rem; flex: 1; min-width: 0; pointer-events: none; }
           .ss-toggle-ico { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-          .ss-toggle-name { font-size: 0.83rem; font-weight: 700; color: #111827; }
-          .ss-toggle-desc { font-size: 0.68rem; font-weight: 500; color: #9CA3AF; margin-top: 1px; }
+          .ss-toggle-name { font-size: 0.83rem; font-weight: 700; color: var(--fg-111827, #111827); }
+          .ss-toggle-desc { font-size: 0.68rem; font-weight: 500; color: var(--fg-9ca3af, #9CA3AF); margin-top: 1px; }
           .ss-switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
           .ss-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-          .ss-switch-track { position: absolute; inset: 0; border-radius: 99px; background: #E2E8F0; transition: background 0.2s; cursor: pointer; }
+          .ss-switch-track { position: absolute; inset: 0; border-radius: 99px; background: var(--bg-e2e8f0, #E2E8F0); transition: background 0.2s; cursor: pointer; }
           .ss-switch input:checked + .ss-switch-track { background: #DC2626; }
-          .ss-switch-thumb { position: absolute; top: 3px; left: ${isRTL ? 'auto' : '3px'}; right: ${isRTL ? '3px' : 'auto'}; width: 18px; height: 18px; border-radius: 50%; background: white; transition: transform 0.2s cubic-bezier(.22,1,.36,1); box-shadow: 0 1px 4px rgba(0,0,0,.15); pointer-events: none; }
+          .ss-switch-thumb { position: absolute; top: 3px; left: ${isRTL ? 'auto' : '3px'}; right: ${isRTL ? '3px' : 'auto'}; width: 18px; height: 18px; border-radius: 50%; background: var(--bg-ffffff, white); transition: transform 0.2s cubic-bezier(.22,1,.36,1); box-shadow: 0 1px 4px rgba(0,0,0,.15); pointer-events: none; }
           .ss-switch input:checked ~ .ss-switch-thumb { transform: translateX(${isRTL ? '-18px' : '18px'}); }
           .ss-field-group { display: flex; flex-direction: column; gap: 0.38rem; margin-bottom: 0.7rem; }
-          .ss-field-label { font-size: 0.68rem; font-weight: 900; letter-spacing: 0.09em; text-transform: uppercase; color: #DC2626; }
+          .ss-field-label { font-size: 0.68rem; font-weight: 900; letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-dc2626, #DC2626); }
           .ss-select-wrap { position: relative; }
-          .ss-select { width: 100%; height: 44px; padding: 0 ${isRTL ? '1rem' : '2.2rem'} 0 ${isRTL ? '2.2rem' : '1rem'}; border-radius: 11px; border: 1px solid rgba(220,38,38,0.15); background: rgba(255,255,255,0.85); font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 700; color: #111827; outline: none; -webkit-appearance: none; appearance: none; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
-          .ss-select:focus { border-color: rgba(220,38,38,0.5); box-shadow: 0 0 0 3px rgba(220,38,38,0.09); background: white; }
-          .ss-select-chevron { position: absolute; right: ${isRTL ? 'auto' : '0.85rem'}; left: ${isRTL ? '0.85rem' : 'auto'}; top: 50%; transform: translateY(-50%); color: #9CA3AF; pointer-events: none; }
+          .ss-select { width: 100%; height: 44px; padding: 0 ${isRTL ? '1rem' : '2.2rem'} 0 ${isRTL ? '2.2rem' : '1rem'}; border-radius: 11px; border: 1px solid rgba(220,38,38,0.15); background: var(--bgw-85, rgba(255,255,255,0.85)); font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--fg-111827, #111827); outline: none; -webkit-appearance: none; appearance: none; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+          .ss-select:focus { border-color: rgba(220,38,38,0.5); box-shadow: 0 0 0 3px rgba(220,38,38,0.09); background: var(--bg-ffffff, white); }
+          .ss-select-chevron { position: absolute; right: ${isRTL ? 'auto' : '0.85rem'}; left: ${isRTL ? '0.85rem' : 'auto'}; top: 50%; transform: translateY(-50%); color: var(--fg-9ca3af, #9CA3AF); pointer-events: none; }
           .ss-theme-row { display: flex; gap: 0.5rem; }
-          .ss-theme-pill { flex: 1; height: 38px; border-radius: 10px; border: 1.5px solid rgba(220,38,38,0.13); background: rgba(255,255,255,0.8); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 700; color: #374151; display: flex; align-items: center; justify-content: center; gap: 0.35rem; transition: all 0.2s; }
-          .ss-theme-pill.active { border-color: #DC2626; background: #FEF2F2; color: #991B1B; box-shadow: 0 0 0 3px rgba(220,38,38,0.1); }
+          .ss-theme-pill { flex: 1; height: 38px; border-radius: 10px; border: 1.5px solid rgba(220,38,38,0.13); background: var(--bgw-80, rgba(255,255,255,0.8)); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 700; color: var(--fg-374151, #374151); display: flex; align-items: center; justify-content: center; gap: 0.35rem; transition: all 0.2s; }
+          .ss-theme-pill.active { border-color: #DC2626; background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-991b1b, #991B1B); box-shadow: 0 0 0 3px rgba(220,38,38,0.1); }
           .ss-tabs { display: flex; gap: 0.4rem; padding: 0.4rem; background: rgba(220,38,38,.05); border-radius: 12px; margin-bottom: 1rem; }
-          .ss-tab { flex: 1; padding: 0.55rem 0; text-align: center; font-size: 0.76rem; font-weight: 800; color: #6B7280; border-radius: 8px; cursor: pointer; transition: all 0.2s; border: none; background: transparent; }
-          .ss-tab.active { background: white; color: #DC2626; box-shadow: 0 2px 6px rgba(220,38,38,.15); }
-          .ss-toggle-sub{font-size:.72rem;font-weight:600;color:#6B7280;line-height:1.45}
+          .ss-tab { flex: 1; padding: 0.55rem 0; text-align: center; font-size: 0.76rem; font-weight: 800; color: var(--fg-6b7280, #6B7280); border-radius: 8px; cursor: pointer; transition: all 0.2s; border: none; background: transparent; }
+          .ss-tab.active { background: var(--bg-ffffff, white); color: var(--fg-dc2626, #DC2626); box-shadow: 0 2px 6px rgba(220,38,38,.15); }
+          .ss-toggle-sub{font-size:.72rem;font-weight:600;color:var(--fg-6b7280, #6B7280);line-height:1.45}
           .ss-form-footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.2rem 1.5rem;border-top:1px solid rgba(220,38,38,.08);}
-          .ss-msg-success{display:flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:800;color:#059669;}
-          .ss-msg-error{display:flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:800;color:#DC2626;}
+          .ss-msg-success{display:flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:800;color:var(--fg-059669, #059669);}
+          .ss-msg-error{display:flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:800;color:var(--fg-dc2626, #DC2626);}
           .ss-toast { display: flex; align-items: center; gap: 0.45rem; padding: 0.6rem 0.9rem; border-radius: 10px; font-size: 0.77rem; font-weight: 700; border: 1px solid; animation: ssin 0.3s cubic-bezier(.22,1,.36,1); }
-          .ss-toast.ok  { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
-          .ss-toast.err { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+          .ss-toast.ok  { background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-065f46, #065F46); border-color: var(--bd-a7f3d0, #A7F3D0); }
+          .ss-toast.err { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-b91c1c, #B91C1C); border-color: var(--bd-fecaca, #FECACA); }
           .ss-submit-btn{height:42px;padding:0 1.4rem;border-radius:11px;background:linear-gradient(135deg,#991B1B,#DC2626);border:none;color:white;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.84rem;font-weight:800;display:flex;align-items:center;gap:.45rem;box-shadow:0 4px 14px rgba(220,38,38,.32);transition:all .18s;white-space:nowrap}
           .ss-submit-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 20px rgba(220,38,38,.42)}
           .ss-submit-btn:disabled{opacity:.6;cursor:not-allowed}
           .ss-info-stack{padding:.25rem 0}
           .ss-governance{display:flex;gap:.7rem;align-items:flex-start;padding:.95rem 1.1rem;background:linear-gradient(135deg,rgba(220,38,38,.05),rgba(239,68,68,.03));border:1px solid rgba(220,38,38,.14);border-radius:13px;margin-top:.5rem}
           .ss-gov-ico{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#991B1B,#DC2626);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(220,38,38,.28)}
-          .ss-gov-title{font-size:.8rem;font-weight:900;color:#111827;margin-bottom:.3rem}
-          .ss-gov-body{font-size:.76rem;font-weight:600;color:#6B7280;line-height:1.55}
+          .ss-gov-title{font-size:.8rem;font-weight:900;color:var(--fg-111827, #111827);margin-bottom:.3rem}
+          .ss-gov-body{font-size:.76rem;font-weight:600;color:var(--fg-6b7280, #6B7280);line-height:1.55}
           .ss-skeleton{height:42px;border-radius:11px;background:linear-gradient(90deg,#f0f0f0 25%,#f8f8f8 50%,#f0f0f0 75%);background-size:200% 100%;animation:ssshimmer 1.4s infinite}
           @keyframes ssshimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
           @keyframes ssin{to{opacity:1;transform:translateY(0)}}
@@ -600,7 +560,7 @@ export default function SuperAdminSettingsPage() {
 
                         {/* 🔥 AJOUT : coordonnées / siège de l'association */}
                         <div style={{ marginTop: '.8rem', marginBottom: '.2rem', paddingBottom: '.5rem', borderBottom: '1px solid rgba(220,38,38,.07)' }}>
-                          <span style={{ fontSize: '.75rem', fontWeight: 900, letterSpacing: '.09em', textTransform: 'uppercase', color: '#1F2937' }}>
+                          <span style={{ fontSize: '.75rem', fontWeight: 900, letterSpacing: '.09em', textTransform: 'uppercase', color: 'var(--fg-1f2937, #1F2937)' }}>
                             {t('settings.contactInfo', 'Coordonnées & siège')}
                           </span>
                         </div>
@@ -683,7 +643,7 @@ export default function SuperAdminSettingsPage() {
                         </div>
 
                         <div style={{ marginTop: '.8rem', marginBottom: '.2rem', paddingBottom: '.5rem', borderBottom: '1px solid rgba(220,38,38,.07)' }}>
-                          <span style={{ fontSize: '.75rem', fontWeight: 900, letterSpacing: '.09em', textTransform: 'uppercase', color: '#1F2937' }}>
+                          <span style={{ fontSize: '.75rem', fontWeight: 900, letterSpacing: '.09em', textTransform: 'uppercase', color: 'var(--fg-1f2937, #1F2937)' }}>
                             {t('settings.pricingGlobal', 'Tarification Globale par devise')}
                           </span>
                         </div>
@@ -778,7 +738,7 @@ export default function SuperAdminSettingsPage() {
                 <div className="ss-panel ss-panel-left" style={{ animationDelay: '.12s' }}>
                   <div className="ss-panel-head">
                     <div className="ss-panel-head-left">
-                      <div className="ss-panel-ico" style={{ background: '#FEF2F2', color: '#DC2626' }}>
+                      <div className="ss-panel-ico" style={{ background: 'var(--bg-fef2f2, #FEF2F2)', color: 'var(--fg-dc2626, #DC2626)' }}>
                         <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
                           <path strokeLinecap="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                         </svg>
@@ -793,19 +753,19 @@ export default function SuperAdminSettingsPage() {
                       {
                         key: 'email', checked: emailNotifications, onChange: (v: boolean) => setEmailNotifications(v),
                         name: t('settings.emailNotif', 'Notifications e-mail'), desc: t('settings.emailNotifDesc', 'Recevez les alertes directement dans votre boîte mail'),
-                        color: '#DC2626', bg: '#FEF2F2',
+                        color: 'var(--fg-dc2626, #DC2626)', bg: 'var(--bg-fef2f2, #FEF2F2)',
                         icon: <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>,
                       },
                       {
                         key: 'sms', checked: smsNotifications, onChange: (v: boolean) => setSmsNotifications(v),
                         name: t('settings.smsNotif', 'Notifications SMS'), desc: t('settings.smsNotifDesc', 'Recevez un SMS pour les alertes importantes'),
-                        color: '#059669', bg: '#ECFDF5',
+                        color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)',
                         icon: <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>,
                       },
                       {
                         key: 'push', checked: pushNotifications, onChange: togglePushNotifications,
                         name: t('settings.pushNotif', 'Notifications push'), desc: t('settings.pushNotifDesc', 'Notifications navigateur si activées sur votre appareil'),
-                        color: '#7C3AED', bg: '#F5F3FF',
+                        color: 'var(--fg-7c3aed, #7C3AED)', bg: 'var(--bg-f5f3ff, #F5F3FF)',
                         icon: <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>,
                       },
                     ].map(row => (
@@ -828,6 +788,7 @@ export default function SuperAdminSettingsPage() {
                         </div>
                       </label>
                     ))}
+                    <PushTestButton />
                   </div>
 
                   <div className="ss-section">

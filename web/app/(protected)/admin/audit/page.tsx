@@ -1,5 +1,9 @@
 // web/app/(protected)/admin/audit/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -72,7 +76,7 @@ function getSummaryFromDetails(details: unknown): string {
 
 // Transforme le JSON moche en une belle interface lisible
 function RenderTechnicalDetails({ details }: { details: unknown }) {
-  if (!details) return <span style={{ color: '#94A3B8', fontStyle: 'italic', fontSize: '0.85rem' }}>Aucun détail technique supplémentaire.</span>;
+  if (!details) return <span style={{ color: 'var(--fg-94a3b8, #94A3B8)', fontStyle: 'italic', fontSize: '0.85rem' }}>Aucun détail technique supplémentaire.</span>;
   
   let parsed = details;
   if (typeof details === 'string') {
@@ -88,12 +92,12 @@ function RenderTechnicalDetails({ details }: { details: unknown }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         {fields.length > 0 && (
           <div>
-            <strong style={{ fontSize: '0.7rem', color: '#64748B', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <strong style={{ fontSize: '0.7rem', color: 'var(--fg-64748b, #64748B)', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Champs modifiés
             </strong>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
               {fields.map((f: string) => (
-                <span key={f} style={{ background: '#E2E8F0', color: '#0F172A', padding: '0.2rem 0.5rem', borderRadius: '6px', fontSize: '0.75rem', fontFamily: "'DM Mono', monospace", fontWeight: 600 }}>
+                <span key={f} style={{ background: 'var(--bg-e2e8f0, #E2E8F0)', color: 'var(--fg-0f172a, #0F172A)', padding: '0.2rem 0.5rem', borderRadius: '6px', fontSize: '0.75rem', fontFamily: "'DM Mono', monospace", fontWeight: 600 }}>
                   {f}
                 </span>
               ))}
@@ -103,13 +107,13 @@ function RenderTechnicalDetails({ details }: { details: unknown }) {
         
         {others.length > 0 && (
           <div style={{ marginTop: fields.length > 0 ? '0.5rem' : '0' }}>
-            <strong style={{ fontSize: '0.7rem', color: '#64748B', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <strong style={{ fontSize: '0.7rem', color: 'var(--fg-64748b, #64748B)', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Autres données
             </strong>
-            <div style={{ background: 'white', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+            <div style={{ background: 'var(--bg-ffffff, white)', border: '1px solid var(--bd-e2e8f0, #E2E8F0)', borderRadius: '8px', padding: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
               {others.map(([k, v]) => (
-                <div key={k} style={{ fontSize: '0.8rem', color: '#334155', display: 'flex', gap: '0.5rem' }}>
-                  <span style={{ fontWeight: 700, color: '#0F172A' }}>{k} :</span>
+                <div key={k} style={{ fontSize: '0.8rem', color: 'var(--fg-334155, #334155)', display: 'flex', gap: '0.5rem' }}>
+                  <span style={{ fontWeight: 700, color: 'var(--fg-0f172a, #0F172A)' }}>{k} :</span>
                   <span style={{ wordBreak: 'break-all' }}>{typeof v === 'object' ? JSON.stringify(v) : String(v)}</span>
                 </div>
               ))}
@@ -169,7 +173,7 @@ function AuditDetailModal({ item, onClose }: { item: AuditItem; onClose: () => v
             <span style={{ fontSize: '0.9rem', lineHeight: 1.4 }}>{summary}</span>
           </div>
 
-          <div className="au-info-box full-width" style={{ marginTop: '0.75rem', background: '#F8FAFC', borderStyle: 'dashed' }}>
+          <div className="au-info-box full-width" style={{ marginTop: '0.75rem', background: 'var(--bg-f8fafc, #F8FAFC)', borderStyle: 'dashed' }}>
             <label>Données Techniques</label>
             <RenderTechnicalDetails details={item.details} />
           </div>
@@ -222,75 +226,75 @@ export default function AdminAuditPage() {
         .au-wrap { font-family: 'DM Sans', 'Inter', sans-serif; padding: clamp(1rem, 3vw, 2rem); max-width: 1000px; margin: 0 auto; }
         
         .au-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; opacity: 0; transform: translateY(10px); animation: auin 0.5s cubic-bezier(.22,1,.36,1) forwards; }
-        .au-eyebrow { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #2563EB; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.4rem; }
+        .au-eyebrow { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.4rem; }
         .au-eyebrow-dot { width: 6px; height: 6px; background: #3B82F6; border-radius: 50%; }
-        .au-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; color: #0F172A; letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
-        .au-title span { color: #2563EB; }
+        .au-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; color: var(--fg-0f172a, #0F172A); letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+        .au-title span { color: var(--fg-2563eb, #2563EB); }
 
-        .au-count-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.85rem; border-radius: 99px; background: #EFF6FF; border: 1px solid #BFDBFE; font-size: 0.75rem; font-weight: 700; color: #1D4ED8; box-shadow: 0 2px 4px rgba(37,99,235,0.05); }
+        .au-count-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.85rem; border-radius: 99px; background: var(--bg-eff6ff, #EFF6FF); border: 1px solid var(--bd-bfdbfe, #BFDBFE); font-size: 0.75rem; font-weight: 700; color: var(--fg-1d4ed8, #1D4ED8); box-shadow: 0 2px 4px rgba(37,99,235,0.05); }
 
         .au-toolbar { display: flex; gap: 0.75rem; margin-bottom: 2rem; flex-wrap: nowrap; opacity: 0; transform: translateY(10px); animation: auin 0.5s 0.05s cubic-bezier(.22,1,.36,1) forwards; }
         .au-input-wrap { position: relative; flex: 1; min-width: 0; }
-        .au-input-ico { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #94A3B8; pointer-events: none; }
-        .au-input { width: 100%; height: 46px; border-radius: 12px; border: 1px solid #CBD5E1; background: white; padding: 0 1rem 0 2.8rem; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 500; color: #0F172A; outline: none; transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box; }
+        .au-input-ico { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--fg-94a3b8, #94A3B8); pointer-events: none; }
+        .au-input { width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--bd-cbd5e1, #CBD5E1); background: var(--bg-ffffff, white); padding: 0 1rem 0 2.8rem; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 500; color: var(--fg-0f172a, #0F172A); outline: none; transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box; }
         .au-input:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
-        .au-input::placeholder { color: #94A3B8; font-weight: 400; }
+        .au-input::placeholder { color: var(--fg-94a3b8, #94A3B8); font-weight: 400; }
 
         .au-filter-btn { height: 46px; padding: 0 1.5rem; border-radius: 12px; background: #2563EB; border: none; color: white; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 12px rgba(37,99,235,0.2); transition: all 0.2s; flex-shrink: 0; }
         .au-filter-btn:hover { background: #1D4ED8; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,0.3); }
 
-        .au-clear-btn { height: 46px; padding: 0 1rem; border-radius: 12px; border: 1px solid #CBD5E1; background: white; display: flex; align-items: center; gap: 0.4rem; cursor: pointer; color: #475569; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; flex-shrink: 0; }
-        .au-clear-btn:hover { background: #F8FAFC; color: #0F172A; border-color: #94A3B8; }
+        .au-clear-btn { height: 46px; padding: 0 1rem; border-radius: 12px; border: 1px solid var(--bd-cbd5e1, #CBD5E1); background: var(--bg-ffffff, white); display: flex; align-items: center; gap: 0.4rem; cursor: pointer; color: var(--fg-475569, #475569); font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; flex-shrink: 0; }
+        .au-clear-btn:hover { background: var(--bg-f8fafc, #F8FAFC); color: var(--fg-0f172a, #0F172A); border-color: #94A3B8; }
 
         /* Grille de cartes d'audit */
         .au-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; opacity: 0; transform: translateY(10px); animation: auin 0.5s 0.1s cubic-bezier(.22,1,.36,1) forwards; }
         
-        .au-card { background: white; border-radius: 16px; border: 1px solid #E2E8F0; padding: 1.25rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; gap: 1rem; position: relative; overflow: hidden; cursor: pointer; }
-        .au-card:hover { border-color: #93C5FD; transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(37,99,235,0.15); }
-        .au-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #E2E8F0; transition: background 0.2s; }
+        .au-card { background: var(--bg-ffffff, white); border-radius: 16px; border: 1px solid var(--bd-e2e8f0, #E2E8F0); padding: 1.25rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; gap: 1rem; position: relative; overflow: hidden; cursor: pointer; }
+        .au-card:hover { border-color: var(--bd-93c5fd, #93C5FD); transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(37,99,235,0.15); }
+        .au-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--bg-e2e8f0, #E2E8F0); transition: background 0.2s; }
         .au-card:hover::before { background: #3B82F6; }
 
         .au-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
         .au-card-actor { display: flex; align-items: center; gap: 0.6rem; }
-        .au-actor-ico { width: 32px; height: 32px; border-radius: 8px; background: #F1F5F9; color: #64748B; display: flex; align-items: center; justify-content: center; }
-        .au-actor-name { font-weight: 700; font-size: 0.95rem; color: #0F172A; line-height: 1.2; }
-        .au-date { font-size: 0.7rem; font-weight: 600; color: #64748B; }
+        .au-actor-ico { width: 32px; height: 32px; border-radius: 8px; background: var(--bg-f1f5f9, #F1F5F9); color: var(--fg-64748b, #64748B); display: flex; align-items: center; justify-content: center; }
+        .au-actor-name { font-weight: 700; font-size: 0.95rem; color: var(--fg-0f172a, #0F172A); line-height: 1.2; }
+        .au-date { font-size: 0.7rem; font-weight: 600; color: var(--fg-64748b, #64748B); }
 
-        .au-card-body { background: #F8FAFC; border-radius: 10px; padding: 0.85rem; border: 1px solid #F1F5F9; flex: 1; }
-        .au-summary-text { font-size: 0.85rem; color: #1E293B; font-weight: 500; line-height: 1.5; margin: 0; }
+        .au-card-body { background: var(--bg-f8fafc, #F8FAFC); border-radius: 10px; padding: 0.85rem; border: 1px solid var(--bd-f1f5f9, #F1F5F9); flex: 1; }
+        .au-summary-text { font-size: 0.85rem; color: var(--fg-1e293b, #1E293B); font-weight: 500; line-height: 1.5; margin: 0; }
         
-        .au-card-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 0.5rem; border-top: 1px dashed #E2E8F0; }
-        .au-target { display: inline-flex; align-items: center; gap: 0.3rem; font-family: 'DM Mono', monospace; font-size: 0.7rem; color: #475569; font-weight: 600; background: white; border: 1px solid #E2E8F0; border-radius: 6px; padding: 0.2rem 0.5rem; }
+        .au-card-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 0.5rem; border-top: 1px dashed var(--bd-e2e8f0, #E2E8F0); }
+        .au-target { display: inline-flex; align-items: center; gap: 0.3rem; font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--fg-475569, #475569); font-weight: 600; background: var(--bg-ffffff, white); border: 1px solid var(--bd-e2e8f0, #E2E8F0); border-radius: 6px; padding: 0.2rem 0.5rem; }
 
         /* ── MODALE STYLES (SCROLL MOBILE CORRIGÉ) ── */
         .au-modal-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(15,23,42,0.5); backdrop-filter: blur(4px); display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; overflow-y: auto; -webkit-overflow-scrolling: touch; animation: aefade 0.2s ease; }
-        .au-modal { background: white; width: 100%; max-width: 520px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); display: flex; flex-direction: column; margin: auto; flex-shrink: 0; animation: aescale 0.3s cubic-bezier(.22,1,.36,1); position: relative; }
+        .au-modal { background: var(--bg-ffffff, white); width: 100%; max-width: 520px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); display: flex; flex-direction: column; margin: auto; flex-shrink: 0; animation: aescale 0.3s cubic-bezier(.22,1,.36,1); position: relative; }
         
-        .au-modal-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.25rem 1.5rem; border-bottom: 1px solid #F1F5F9; background: white; border-radius: 20px 20px 0 0; }
-        .au-modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: #0F172A; margin: 0; line-height: 1.2; }
-        .au-modal-close { background: white; border: 1px solid #E2E8F0; width: 34px; height: 34px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; color: #64748B; transition: all 0.2s; }
-        .au-modal-close:hover { background: #F1F5F9; color: #0F172A; }
+        .au-modal-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9); background: var(--bg-ffffff, white); border-radius: 20px 20px 0 0; }
+        .au-modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: var(--fg-0f172a, #0F172A); margin: 0; line-height: 1.2; }
+        .au-modal-close { background: var(--bg-ffffff, white); border: 1px solid var(--bd-e2e8f0, #E2E8F0); width: 34px; height: 34px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; color: var(--fg-64748b, #64748B); transition: all 0.2s; }
+        .au-modal-close:hover { background: var(--bg-f1f5f9, #F1F5F9); color: var(--fg-0f172a, #0F172A); }
         
         .au-modal-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; gap: 0.75rem; }
         
         .au-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
         .full-width { grid-column: 1 / -1; }
         
-        .au-info-box { background: white; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
-        .au-info-box label { font-size: 0.65rem; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em; display: block; }
-        .au-info-box span { font-size: 0.9rem; font-weight: 600; color: #0F172A; display: block; word-break: break-word; }
-        .au-text-primary { color: #2563EB !important; font-weight: 700 !important; }
+        .au-info-box { background: var(--bg-ffffff, white); border: 1px solid var(--bd-e2e8f0, #E2E8F0); border-radius: 12px; padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+        .au-info-box label { font-size: 0.65rem; font-weight: 800; color: var(--fg-94a3b8, #94A3B8); text-transform: uppercase; letter-spacing: 0.05em; display: block; }
+        .au-info-box span { font-size: 0.9rem; font-weight: 600; color: var(--fg-0f172a, #0F172A); display: block; word-break: break-word; }
+        .au-text-primary { color: var(--fg-2563eb, #2563EB) !important; font-weight: 700 !important; }
         .au-mono { font-family: 'DM Mono', monospace; font-size: 0.85rem !important; }
 
         /* États (Loading, Empty, Error) */
-        .au-loader { display: flex; align-items: center; justify-content: center; padding: 4rem 1rem; gap: 0.75rem; color: #64748B; font-size: 0.9rem; font-weight: 600; grid-column: 1 / -1; }
+        .au-loader { display: flex; align-items: center; justify-content: center; padding: 4rem 1rem; gap: 0.75rem; color: var(--fg-64748b, #64748B); font-size: 0.9rem; font-weight: 600; grid-column: 1 / -1; }
         .au-ring { width: 24px; height: 24px; border: 2.5px solid rgba(37,99,235,0.2); border-top-color: #2563EB; border-radius: 50%; animation: auspin 0.8s linear infinite; }
         
-        .au-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5rem 1rem; gap: 0.75rem; color: #94A3B8; grid-column: 1 / -1; text-align: center; }
-        .au-empty-ico { width: 56px; height: 56px; border-radius: 50%; background: #F1F5F9; border: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: center; color: #CBD5E1; }
+        .au-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5rem 1rem; gap: 0.75rem; color: var(--fg-94a3b8, #94A3B8); grid-column: 1 / -1; text-align: center; }
+        .au-empty-ico { width: 56px; height: 56px; border-radius: 50%; background: var(--bg-f1f5f9, #F1F5F9); border: 1px solid var(--bd-e2e8f0, #E2E8F0); display: flex; align-items: center; justify-content: center; color: #CBD5E1; }
         .au-empty p { font-size: 0.9rem; font-weight: 600; margin: 0; }
 
-        .au-error { display: flex; align-items: center; gap: 0.6rem; padding: 1rem 1.25rem; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; color: #B91C1C; font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem; }
+        .au-error { display: flex; align-items: center; gap: 0.6rem; padding: 1rem 1.25rem; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 12px; color: var(--fg-b91c1c, #B91C1C); font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem; }
 
         /* Mobile Adjustments */
         @media (max-width: 640px) {
@@ -407,7 +411,7 @@ export default function AdminAuditPage() {
                   
                   <div className="au-card-foot">
                     <div className="au-target">
-                      <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" style={{ color: '#94A3B8' }}>
+                      <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" style={{ color: 'var(--fg-94a3b8, #94A3B8)' }}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                       </svg>
                       {item.entity} {item.entityId ? `[${item.entityId.slice(0,8)}...]` : ''}

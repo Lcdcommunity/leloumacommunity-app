@@ -1,4 +1,8 @@
 // web/app/reset-password/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { FormEvent, useMemo, useState, useEffect, Suspense } from 'react';
@@ -98,7 +102,7 @@ function ResetPasswordContent() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        :root { --blue: #2563EB; --blue-light: #3B82F6; --blue-pale: #DBEAFE; --blue-faint: #EFF6FF; --bg: #EEF2F8; --surface: rgba(253,253,255,0.88); --text: #111827; --mist: #6B7280; --error-c: #B91C1C; }
+        :root { --blue: #2563EB; --blue-light: #3B82F6; --blue-pale: #DBEAFE; --blue-faint: #EFF6FF; --bg: var(--bg-eef2f8, #EEF2F8); --surface: rgba(253,253,255,0.88); --text: var(--fg-111827, #111827); --mist: #6B7280; --error-c: #B91C1C; }
         .sp-root { font-family: 'DM Sans', sans-serif; min-height: 100svh; background: linear-gradient(150deg, #E8EEF8 0%, #F0F4FC 40%, #E4ECF7 100%); display: flex; align-items: flex-start; justify-content: center; position: relative; overflow: hidden; padding: 2rem 1.25rem; }
         .sp-orb { position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; }
         .sp-orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(37,99,235,0.14) 0%, transparent 70%); top: -150px; right: -100px; animation: oa 16s ease-in-out infinite alternate; }
@@ -114,8 +118,8 @@ function ResetPasswordContent() {
         .sp-field { display: flex; flex-direction: column; gap: 0.38rem; margin-bottom: 1.2rem; }
         .sp-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--blue); }
         .sp-input-wrap { position: relative; }
-        .sp-input { width: 100%; height: 48px; background: rgba(255,255,255,0.75); border: 1px solid rgba(37,99,235,0.15); border-radius: 13px; padding: 0 1rem; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; outline: none; transition: all 0.22s; padding-right: 2.8rem;}
-        .sp-input:focus { border-color: rgba(37,99,235,0.55); background: rgba(255,255,255,0.98); box-shadow: 0 0 0 3px rgba(37,99,235,0.09); }
+        .sp-input { width: 100%; height: 48px; background: var(--bgw-75, rgba(255,255,255,0.75)); border: 1px solid rgba(37,99,235,0.15); border-radius: 13px; padding: 0 1rem; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; outline: none; transition: all 0.22s; padding-right: 2.8rem;}
+        .sp-input:focus { border-color: rgba(37,99,235,0.55); background: var(--bgw-98, rgba(255,255,255,0.98)); box-shadow: 0 0 0 3px rgba(37,99,235,0.09); }
         .sp-eye-btn { position: absolute; right: 0.85rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--mist); cursor: pointer; padding: 4px; display: flex; align-items: center; transition: color 0.2s; }
         .sp-eye-btn:hover { color: var(--blue); }
         .sp-pwd-strength { display: flex; gap: 3px; margin-top: 0.4rem; align-items: center; }
@@ -126,7 +130,7 @@ function ResetPasswordContent() {
         .sp-btn-submit:hover:not(:disabled) { background-position: 100% 0%; box-shadow: 0 8px 26px rgba(37,99,235,0.4); transform: translateY(-1px); }
         .sp-btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
         .sp-error { display: flex; align-items: center; gap: 0.55rem; padding: 0.8rem 1rem; background: rgba(185,28,28,0.06); border: 1px solid rgba(185,28,28,0.18); border-radius: 12px; color: var(--error-c); font-size: 0.8rem; margin-bottom: 1.5rem; }
-        .sp-success-box { padding: 1.5rem; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 16px; text-align: center; color: #065F46; font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem; }
+        .sp-success-box { padding: 1.5rem; background: var(--bg-ecfdf5, #ECFDF5); border: 1px solid var(--bd-a7f3d0, #A7F3D0); border-radius: 16px; text-align: center; color: var(--fg-065f46, #065F46); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem; }
       `}</style>
 
       <div className="sp-root">
@@ -145,7 +149,7 @@ function ResetPasswordContent() {
               <strong>{copy.successTitle}</strong><br /><br />
               {copy.successBody}
               <br /><br />
-              <Link href="/login" style={{ color: '#047857', fontWeight: 700, textDecoration: 'underline' }}>
+              <Link href="/login" style={{ color: 'var(--fg-047857, #047857)', fontWeight: 700, textDecoration: 'underline' }}>
                 Aller à la connexion
               </Link>
             </div>
@@ -191,7 +195,7 @@ function ResetPasswordContent() {
                   />
                 </div>
                 {confirm && (
-                  <p style={{fontSize:'0.7rem', marginTop:'0.3rem', color: password === confirm ? '#15803D' : '#B91C1C', fontWeight:600}}>
+                  <p style={{fontSize:'0.7rem', marginTop:'0.3rem', color: password === confirm ? 'var(--fg-15803d, #15803D)' : 'var(--fg-b91c1c, #B91C1C)', fontWeight:600}}>
                     {password === confirm ? '✓ Correspond' : '✗ Ne correspond pas'}
                   </p>
                 )}

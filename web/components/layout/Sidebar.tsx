@@ -1,5 +1,9 @@
 // web/components/layout/Sidebar.tsx
 //
+// v1.5 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.4 — 🆕 AJOUT (console unique) : lien « Changer d'univers » (SYSTEM_ADMIN) vers le hub
 //   /system-admin/hub, d'où le Grand Chef bascule vers les sociétés de transfert.
 //
@@ -233,7 +237,7 @@ export function Sidebar() {
   };
 
   if (loading) {
-    return <aside className="sidebar-loading" style={{ width: 224, height: '100vh', background: '#F8FAFC' }} />;
+    return <aside className="sidebar-loading" style={{ width: 224, height: '100vh', background: 'var(--bg-f8fafc, #F8FAFC)' }} />;
   }
 
   return (
@@ -243,7 +247,7 @@ export function Sidebar() {
           width: 224px; min-width: 224px;
           height: 100vh; position: sticky; top: 0;
           display: flex; flex-direction: column;
-          background: #FFFFFF;
+          background: var(--bg-ffffff, #FFFFFF);
           border-right: 1px solid rgba(0,0,0,0.06);
           box-shadow: 4px 0 24px rgba(0,0,0,0.02);
           font-family: 'DM Sans', sans-serif;
@@ -260,7 +264,7 @@ export function Sidebar() {
         .sb-logo-wrap {
           width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
-          overflow: hidden; background: #F1F5F9;
+          overflow: hidden; background: var(--bg-f1f5f9, #F1F5F9);
           box-shadow: 0 4px 12px rgba(0,0,0,0.05);
         }
         .sb-logo-fallback {
@@ -273,7 +277,7 @@ export function Sidebar() {
         .sb-brand-text { display: flex; flex-direction: column; min-width: 0; }
         .sb-name {
           font-family: 'Cormorant Garamond', serif;
-          font-size: 1.1rem; font-weight: 600; color: #111827;
+          font-size: 1.1rem; font-weight: 600; color: var(--fg-111827, #111827);
           line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .sb-pill {
@@ -292,7 +296,7 @@ export function Sidebar() {
         .sb-link {
           display: flex; align-items: center; gap: 0.75rem;
           padding: 0.65rem 0.8rem; border-radius: 12px;
-          text-decoration: none; color: #64748B;
+          text-decoration: none; color: var(--fg-64748b, #64748B);
           font-size: 0.85rem; font-weight: 500;
           transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
           margin-bottom: 2px;
@@ -325,10 +329,10 @@ export function Sidebar() {
           width: 100%; padding: 0.65rem 0.8rem; border-radius: 12px;
           border: none; background: none; cursor: pointer;
           font-family: 'DM Sans', sans-serif;
-          font-size: 0.85rem; font-weight: 700; color: #EF4444;
+          font-size: 0.85rem; font-weight: 700; color: var(--fg-ef4444, #EF4444);
           transition: all 0.2s; text-align: left;
         }
-        .sb-logout:hover { background: #FEF2F2; transform: translateX(4px); }
+        .sb-logout:hover { background: var(--bg-fef2f2, #FEF2F2); transform: translateX(4px); }
       `}</style>
 
       <aside

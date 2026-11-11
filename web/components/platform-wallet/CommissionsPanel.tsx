@@ -1,5 +1,9 @@
 // web/components/platform-wallet/CommissionsPanel.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔒 DEVISE AUTOMATIQUE : le sélecteur « Devise » est supprimé. Une antenne n'a qu'une
 //   devise (France = EUR, USA = USD…) : le virement est toujours libellé dans cette devise,
 //   affichée en lecture seule ; le Grand Chef crédite le solde correspondant de son wallet.
@@ -128,10 +132,10 @@ export function CommissionsPanel({ readOnly }: { readOnly: boolean }) {
       <p style={{ fontSize: '.7rem', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: ACCENT, margin: 0 }}>
         {readOnly ? 'Président · lecture seule' : 'Admin antenne'}
       </p>
-      <h1 style={{ fontSize: 'clamp(1.35rem,3vw,1.7rem)', fontWeight: 800, color: '#0F172A', margin: '.2rem 0 .3rem' }}>
+      <h1 style={{ fontSize: 'clamp(1.35rem,3vw,1.7rem)', fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)', margin: '.2rem 0 .3rem' }}>
         Commissions <span style={{ color: ACCENT }}>plateforme</span>
       </h1>
-      <p style={{ color: '#64748B', fontSize: '.88rem', margin: '0 0 1.2rem', maxWidth: 640 }}>
+      <p style={{ color: 'var(--fg-64748b, #64748B)', fontSize: '.88rem', margin: '0 0 1.2rem', maxWidth: 640 }}>
         {readOnly
           ? "Les commissions sont versées par les administrateurs d&apos;antenne, par virement tracé. Tu vois ici l&apos;historique de ton association."
           : "Verse ta commission à la plateforme par virement : le montant est débité de ton antenne dès que le Grand Chef valide, et chaque virement garde sa référence."}
@@ -149,15 +153,15 @@ export function CommissionsPanel({ readOnly }: { readOnly: boolean }) {
             <div className="pw-grid2" style={{ marginBottom: 18 }}>
               {opts.antennas.map((a) => (
                 <div key={a.id} style={{ ...card, padding: '1rem 1.1rem', borderTop: `3px solid ${ACCENT}` }}>
-                  <p style={{ margin: 0, fontWeight: 800, color: '#0F172A' }}>{a.name}</p>
-                  <p style={{ margin: '2px 0 10px', fontSize: '.75rem', color: '#64748B', fontWeight: 600 }}>{a.city ?? a.associationName}</p>
+                  <p style={{ margin: 0, fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)' }}>{a.name}</p>
+                  <p style={{ margin: '2px 0 10px', fontSize: '.75rem', color: 'var(--fg-64748b, #64748B)', fontWeight: 600 }}>{a.city ?? a.associationName}</p>
                   <div style={{ display: 'grid', gap: 6 }}>
                     {a.balances.map((b) => (
                       <div key={b.currency} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: '.82rem' }}>
-                        <span style={{ fontWeight: 700, color: '#475569' }}>{CUR_FLAG[b.currency]} {b.currency}</span>
-                        <span style={{ fontWeight: 800, color: '#0F172A' }}>
+                        <span style={{ fontWeight: 700, color: 'var(--fg-475569, #475569)' }}>{CUR_FLAG[b.currency]} {b.currency}</span>
+                        <span style={{ fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)' }}>
                           {money(b.available, b.currency)}
-                          {Number(b.reserved) > 0 && <span style={{ color: '#B45309', fontWeight: 600 }}> · {money(b.reserved, b.currency)} en attente</span>}
+                          {Number(b.reserved) > 0 && <span style={{ color: 'var(--fg-b45309, #B45309)', fontWeight: 600 }}> · {money(b.reserved, b.currency)} en attente</span>}
                         </span>
                       </div>
                     ))}
@@ -170,7 +174,7 @@ export function CommissionsPanel({ readOnly }: { readOnly: boolean }) {
           {/* Formulaire (admin d'antenne uniquement) */}
           {!readOnly && opts?.canSend && opts.antennas.length > 0 && (
             <div style={{ ...card, padding: '1.2rem', marginBottom: 20 }}>
-              <h2 style={{ margin: '0 0 1rem', fontSize: '1.05rem', fontWeight: 800, color: '#0F172A' }}>Nouveau virement de commission</h2>
+              <h2 style={{ margin: '0 0 1rem', fontSize: '1.05rem', fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)' }}>Nouveau virement de commission</h2>
               {!accepted && (
                 <Alert kind="error">
                   La devise {currency} de cette antenne n&apos;est pas acceptée par la plateforme : contacte le Grand Chef.
@@ -191,7 +195,7 @@ export function CommissionsPanel({ readOnly }: { readOnly: boolean }) {
                     role="textbox"
                     aria-readonly="true"
                     aria-labelledby="pw-currency-label"
-                    style={{ ...input, display: 'flex', alignItems: 'center', gap: 8, background: '#F8FAFC', fontWeight: 800, color: '#0F172A', cursor: 'default' }}
+                    style={{ ...input, display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-f8fafc, #F8FAFC)', fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)', cursor: 'default' }}
                   >
                     <span>{CUR_FLAG[currency]}</span>
                     <span>{currency}</span>
@@ -199,9 +203,9 @@ export function CommissionsPanel({ readOnly }: { readOnly: boolean }) {
                 </div>
                 <div>
                   <label style={label} htmlFor="pw-amount">Montant</label>
-                  <input id="pw-amount" style={{ ...input, borderColor: tooMuch ? '#EF4444' : '#E2E8F0' }} inputMode="decimal" placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                  <input id="pw-amount" style={{ ...input, borderColor: tooMuch ? '#EF4444' : 'var(--bd-e2e8f0, #E2E8F0)' }} inputMode="decimal" placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} />
                   {bal && (
-                    <p style={{ margin: '4px 0 0', fontSize: '.72rem', fontWeight: 600, color: tooMuch ? '#B91C1C' : '#64748B' }}>
+                    <p style={{ margin: '4px 0 0', fontSize: '.72rem', fontWeight: 600, color: tooMuch ? 'var(--fg-b91c1c, #B91C1C)' : 'var(--fg-64748b, #64748B)' }}>
                       Disponible : {money(bal.available, currency)}
                     </p>
                   )}
@@ -225,7 +229,7 @@ export function CommissionsPanel({ readOnly }: { readOnly: boolean }) {
 
           {/* Historique */}
           <div className="pw-row" style={{ marginBottom: 12 }}>
-            <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: '#0F172A' }}>Historique</h2>
+            <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)' }}>Historique</h2>
             <select aria-label="Filtrer par statut" style={{ ...input, width: 'auto', minWidth: 170, height: 40 }} value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="">Tous les statuts</option>
               <option value="PENDING_VALIDATION">En attente</option>
@@ -243,21 +247,21 @@ export function CommissionsPanel({ readOnly }: { readOnly: boolean }) {
                 <div key={t.id} style={{ ...card, padding: '1rem 1.1rem' }}>
                   <div className="pw-row">
                     <div>
-                      <p style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#0F172A' }}>{money(t.amount, t.currency)}</p>
-                      <p style={{ margin: '2px 0 0', fontSize: '.75rem', color: '#64748B', fontWeight: 600 }}>
+                      <p style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)' }}>{money(t.amount, t.currency)}</p>
+                      <p style={{ margin: '2px 0 0', fontSize: '.75rem', color: 'var(--fg-64748b, #64748B)', fontWeight: 600 }}>
                         {t.senderAntennaName} · {t.reference}
                       </p>
                     </div>
                     <StatusPill status={t.status} />
                   </div>
-                  <p style={{ margin: '8px 0 0', fontSize: '.78rem', color: '#475569' }}>
+                  <p style={{ margin: '8px 0 0', fontSize: '.78rem', color: 'var(--fg-475569, #475569)' }}>
                     Envoyé le {dateFr(t.createdAt)} par {t.initiatedByName}
                     {t.periodLabel ? ` · ${t.periodLabel}` : ''}
                   </p>
-                  {t.notes && <p style={{ margin: '4px 0 0', fontSize: '.78rem', color: '#64748B' }}>{t.notes}</p>}
-                  {t.status === 'VALIDATED' && <p style={{ margin: '6px 0 0', fontSize: '.76rem', color: '#065F46', fontWeight: 700 }}>Validé le {dateFr(t.validatedAt)}</p>}
+                  {t.notes && <p style={{ margin: '4px 0 0', fontSize: '.78rem', color: 'var(--fg-64748b, #64748B)' }}>{t.notes}</p>}
+                  {t.status === 'VALIDATED' && <p style={{ margin: '6px 0 0', fontSize: '.76rem', color: 'var(--fg-065f46, #065F46)', fontWeight: 700 }}>Validé le {dateFr(t.validatedAt)}</p>}
                   {t.status === 'REJECTED' && (
-                    <p style={{ margin: '6px 0 0', fontSize: '.78rem', color: '#991B1B', fontWeight: 700 }}>Refusé : {t.rejectionReason}</p>
+                    <p style={{ margin: '6px 0 0', fontSize: '.78rem', color: 'var(--fg-991b1b, #991B1B)', fontWeight: 700 }}>Refusé : {t.rejectionReason}</p>
                   )}
                   {!readOnly && t.status === 'PENDING_VALIDATION' && (
                     <div style={{ marginTop: 10 }}>

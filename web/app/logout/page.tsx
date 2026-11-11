@@ -1,5 +1,9 @@
 // web/app/logout/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 CORRIGÉ (style) : le texte d'accessibilité « Déconnexion en cours… »
 //   utilisait la classe Tailwind `sr-only` (Tailwind n'est pas installé dans ce
 //   projet) : il s'affichait donc en clair derrière le rideau. Remplacé par un
@@ -126,7 +130,7 @@ export default function LogoutPage() {
         }
 
         .page-logout {
-          background: #F8FAFC;
+          background: var(--bg-f8fafc, #F8FAFC);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -182,7 +186,7 @@ export default function LogoutPage() {
         }
         
         .tc-logo-wrap {
-          width: 140px; height: 140px; background: white; border-radius: 50%; padding: 12px;
+          width: 140px; height: 140px; background: var(--bg-ffffff, white); border-radius: 50%; padding: 12px;
           box-shadow: 0 15px 40px rgba(0,0,0,0.5), inset 0 0 10px rgba(0,0,0,0.1);
           border: 4px solid var(--gold-accent); position: relative;
         }

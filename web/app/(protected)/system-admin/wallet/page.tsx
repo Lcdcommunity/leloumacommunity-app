@@ -1,5 +1,9 @@
 // web/app/(protected)/system-admin/wallet/page.tsx
 //
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.0 — Console du Grand Chef : wallet de la plateforme (EUR / USD / GNF / XOF, devises paramétrables),
 //   validation ou refus des commissions reçues, historique des mouvements, retrait / ajustement.
 //   Cartes ombrées uniquement (jamais de tableau).
@@ -122,7 +126,7 @@ export default function SystemWalletPage() {
         <div className="pw-row" style={{ marginBottom: 6 }}>
           <div>
             <p style={{ fontSize: '.7rem', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: ACCENT, margin: 0 }}>Console Grand Chef</p>
-            <h1 style={{ fontSize: 'clamp(1.35rem,3vw,1.7rem)', fontWeight: 800, color: '#0F172A', margin: '.2rem 0 0' }}>
+            <h1 style={{ fontSize: 'clamp(1.35rem,3vw,1.7rem)', fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)', margin: '.2rem 0 0' }}>
               Mon <span style={{ color: ACCENT }}>wallet</span>
             </h1>
           </div>
@@ -131,7 +135,7 @@ export default function SystemWalletPage() {
             <button type="button" style={btn('#475569', { ghost: true })} onClick={() => setShowSettings(true)}>Devises</button>
           </div>
         </div>
-        <p style={{ color: '#64748B', fontSize: '.88rem', margin: '0 0 1.2rem' }}>
+        <p style={{ color: 'var(--fg-64748b, #64748B)', fontSize: '.88rem', margin: '0 0 1.2rem' }}>
           Toutes les commissions des antennes arrivent ici, par virement validé par toi — séparées de l&apos;argent des associations.
         </p>
 
@@ -144,29 +148,29 @@ export default function SystemWalletPage() {
               {ov?.wallets.map((w) => (
                 <div key={w.currency} style={{ ...card, padding: '1.1rem 1.2rem', borderTop: `3px solid ${ACCENT}`, opacity: w.active ? 1 : 0.7 }}>
                   <div className="pw-row">
-                    <span style={{ fontWeight: 800, color: '#475569', fontSize: '.85rem' }}>{CUR_FLAG[w.currency]} {w.currency}</span>
+                    <span style={{ fontWeight: 800, color: 'var(--fg-475569, #475569)', fontSize: '.85rem' }}>{CUR_FLAG[w.currency]} {w.currency}</span>
                     {w.pendingCount > 0 && (
-                      <span style={{ fontSize: '.68rem', fontWeight: 800, background: '#FFFBEB', color: '#B45309', border: '1px solid #FCD34D', borderRadius: 99, padding: '.15rem .6rem' }}>
+                      <span style={{ fontSize: '.68rem', fontWeight: 800, background: 'var(--bg-fffbeb, #FFFBEB)', color: 'var(--fg-b45309, #B45309)', border: '1px solid #FCD34D', borderRadius: 99, padding: '.15rem .6rem' }}>
                         {w.pendingCount} à valider
                       </span>
                     )}
                   </div>
-                  <p style={{ margin: '10px 0 2px', fontSize: '1.55rem', fontWeight: 800, color: '#0F172A', wordBreak: 'break-word' }}>{money(w.balance, w.currency)}</p>
-                  <p style={{ margin: 0, fontSize: '.74rem', color: '#64748B', fontWeight: 600 }}>
+                  <p style={{ margin: '10px 0 2px', fontSize: '1.55rem', fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)', wordBreak: 'break-word' }}>{money(w.balance, w.currency)}</p>
+                  <p style={{ margin: 0, fontSize: '.74rem', color: 'var(--fg-64748b, #64748B)', fontWeight: 600 }}>
                     Reçu {money(w.received, w.currency)} · Retiré {money(w.withdrawn, w.currency)}
                   </p>
-                  {!w.active && <p style={{ margin: '6px 0 0', fontSize: '.7rem', color: '#B45309', fontWeight: 700 }}>Devise désactivée</p>}
+                  {!w.active && <p style={{ margin: '6px 0 0', fontSize: '.7rem', color: 'var(--fg-b45309, #B45309)', fontWeight: 700 }}>Devise désactivée</p>}
                 </div>
               ))}
             </div>
 
             {ov && ov.bySource.length > 0 && (
               <div style={{ ...card, padding: '1rem 1.1rem', marginBottom: 22 }}>
-                <h2 style={{ margin: '0 0 10px', fontSize: '.95rem', fontWeight: 800, color: '#0F172A' }}>Commissions par association</h2>
+                <h2 style={{ margin: '0 0 10px', fontSize: '.95rem', fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)' }}>Commissions par association</h2>
                 <div className="pw-grid2">
                   {ov.bySource.slice(0, 8).map((s) => (
-                    <div key={`${s.associationId}${s.currency}`} style={{ background: '#F8FAFC', borderRadius: 12, padding: '.7rem .85rem' }}>
-                      <p style={{ margin: 0, fontWeight: 700, fontSize: '.84rem', color: '#0F172A' }}>{s.associationName}</p>
+                    <div key={`${s.associationId}${s.currency}`} style={{ background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 12, padding: '.7rem .85rem' }}>
+                      <p style={{ margin: 0, fontWeight: 700, fontSize: '.84rem', color: 'var(--fg-0f172a, #0F172A)' }}>{s.associationName}</p>
                       <p style={{ margin: '2px 0 0', fontWeight: 800, color: ACCENT }}>{money(s.total, s.currency)}</p>
                     </div>
                   ))}
@@ -236,16 +240,16 @@ export default function SystemWalletPage() {
                       <div key={e.id} style={{ ...card, padding: '.85rem 1rem' }}>
                         <div className="pw-row">
                           <div style={{ minWidth: 0 }}>
-                            <p style={{ margin: 0, fontWeight: 800, fontSize: '.9rem', color: '#0F172A' }}>{e.title}</p>
-                            <p style={{ margin: '2px 0 0', fontSize: '.74rem', color: '#64748B', fontWeight: 600 }}>
+                            <p style={{ margin: 0, fontWeight: 800, fontSize: '.9rem', color: 'var(--fg-0f172a, #0F172A)' }}>{e.title}</p>
+                            <p style={{ margin: '2px 0 0', fontSize: '.74rem', color: 'var(--fg-64748b, #64748B)', fontWeight: 600 }}>
                               {TYPE_LABEL[e.type]} · {dateFr(e.effectiveDate)}{e.referenceCode ? ` · ${e.referenceCode}` : ''}
                             </p>
                           </div>
-                          <p style={{ margin: 0, fontWeight: 800, fontSize: '1.05rem', color: e.direction === 'IN' ? '#059669' : '#B91C1C' }}>
+                          <p style={{ margin: 0, fontWeight: 800, fontSize: '1.05rem', color: e.direction === 'IN' ? 'var(--fg-059669, #059669)' : 'var(--fg-b91c1c, #B91C1C)' }}>
                             {e.direction === 'IN' ? '+' : '−'} {money(e.amount, e.currency)}
                           </p>
                         </div>
-                        {e.description && <p style={{ margin: '6px 0 0', fontSize: '.76rem', color: '#64748B' }}>{e.description}</p>}
+                        {e.description && <p style={{ margin: '6px 0 0', fontSize: '.76rem', color: 'var(--fg-64748b, #64748B)' }}>{e.description}</p>}
                       </div>
                     ))}
                     {ePage < ePages && <div style={{ textAlign: 'center' }}><button type="button" style={btn(ACCENT, { ghost: true })} onClick={moreEntries}>Voir plus</button></div>}
@@ -261,7 +265,7 @@ export default function SystemWalletPage() {
         <div className="pw-overlay" onClick={() => !busyId && setRejecting(null)}>
           <div className="pw-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h2 style={{ margin: '0 0 4px', fontSize: '1.1rem', fontWeight: 800 }}>Refuser la commission</h2>
-            <p style={{ margin: '0 0 14px', color: '#64748B', fontSize: '.84rem' }}>{money(rejecting.amount, rejecting.currency)} · {rejecting.senderAntennaName} · {rejecting.reference}</p>
+            <p style={{ margin: '0 0 14px', color: 'var(--fg-64748b, #64748B)', fontSize: '.84rem' }}>{money(rejecting.amount, rejecting.currency)} · {rejecting.senderAntennaName} · {rejecting.reference}</p>
             <label style={label} htmlFor="pw-reason">Motif (obligatoire)</label>
             <textarea id="pw-reason" style={{ ...input, height: 90, padding: '.7rem .9rem', resize: 'vertical' }} maxLength={500} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} />
             <div style={{ display: 'flex', gap: 8, marginTop: 14, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
@@ -295,17 +299,17 @@ function TransferCard({ t, children }: { t: PlatformTransfer; children?: React.R
     <div style={{ ...card, padding: '1rem 1.1rem' }}>
       <div className="pw-row">
         <div>
-          <p style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>{money(t.amount, t.currency)}</p>
-          <p style={{ margin: '2px 0 0', fontSize: '.78rem', color: '#475569', fontWeight: 700 }}>{t.associationName} · {t.senderAntennaName}</p>
+          <p style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)' }}>{money(t.amount, t.currency)}</p>
+          <p style={{ margin: '2px 0 0', fontSize: '.78rem', color: 'var(--fg-475569, #475569)', fontWeight: 700 }}>{t.associationName} · {t.senderAntennaName}</p>
         </div>
         <StatusPill status={t.status} />
       </div>
-      <p style={{ margin: '8px 0 0', fontSize: '.76rem', color: '#64748B' }}>
+      <p style={{ margin: '8px 0 0', fontSize: '.76rem', color: 'var(--fg-64748b, #64748B)' }}>
         {t.reference} · par {t.initiatedByName} · {dateFr(t.createdAt)}{t.periodLabel ? ` · ${t.periodLabel}` : ''}
       </p>
-      {t.notes && <p style={{ margin: '4px 0 0', fontSize: '.78rem', color: '#64748B' }}>{t.notes}</p>}
-      {t.status === 'REJECTED' && <p style={{ margin: '6px 0 0', fontSize: '.78rem', color: '#991B1B', fontWeight: 700 }}>Refusé : {t.rejectionReason}</p>}
-      {t.status === 'VALIDATED' && <p style={{ margin: '6px 0 0', fontSize: '.76rem', color: '#065F46', fontWeight: 700 }}>Validé le {dateFr(t.validatedAt)}</p>}
+      {t.notes && <p style={{ margin: '4px 0 0', fontSize: '.78rem', color: 'var(--fg-64748b, #64748B)' }}>{t.notes}</p>}
+      {t.status === 'REJECTED' && <p style={{ margin: '6px 0 0', fontSize: '.78rem', color: 'var(--fg-991b1b, #991B1B)', fontWeight: 700 }}>Refusé : {t.rejectionReason}</p>}
+      {t.status === 'VALIDATED' && <p style={{ margin: '6px 0 0', fontSize: '.76rem', color: 'var(--fg-065f46, #065F46)', fontWeight: 700 }}>Validé le {dateFr(t.validatedAt)}</p>}
       {children}
     </div>
   );
@@ -394,11 +398,11 @@ function CurrenciesModal({ active, onClose, onDone }: { active: CurrencyCode[]; 
     <div className="pw-overlay" onClick={() => !busy && onClose()}>
       <div className="pw-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <h2 style={{ margin: '0 0 6px', fontSize: '1.1rem', fontWeight: 800 }}>Devises du wallet</h2>
-        <p style={{ margin: '0 0 14px', color: '#64748B', fontSize: '.82rem' }}>Les antennes ne peuvent envoyer que dans ces devises. Une devise qui contient encore de l&apos;argent ne peut pas être retirée.</p>
+        <p style={{ margin: '0 0 14px', color: 'var(--fg-64748b, #64748B)', fontSize: '.82rem' }}>Les antennes ne peuvent envoyer que dans ces devises. Une devise qui contient encore de l&apos;argent ne peut pas être retirée.</p>
         {error && <Alert kind="error">{error}</Alert>}
         <div style={{ display: 'grid', gap: 8 }}>
           {ALL_CURRENCIES.map((c) => (
-            <label key={c} style={{ display: 'flex', alignItems: 'center', gap: 10, background: sel.includes(c) ? '#F5F3FF' : '#F8FAFC', borderRadius: 12, padding: '.6rem .8rem', fontWeight: 700, cursor: 'pointer' }}>
+            <label key={c} style={{ display: 'flex', alignItems: 'center', gap: 10, background: sel.includes(c) ? 'var(--bg-f5f3ff, #F5F3FF)' : 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 12, padding: '.6rem .8rem', fontWeight: 700, cursor: 'pointer' }}>
               <input type="checkbox" checked={sel.includes(c)} onChange={() => toggle(c)} /> {CUR_FLAG[c]} {c}
             </label>
           ))}

@@ -1,4 +1,8 @@
 //web/components/member/WelcomePopup.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -161,7 +165,7 @@ export function WelcomePopup({
 
         .wp-emoji-wrap {
           width: 68px; height: 68px; border-radius: 50%;
-          background: white; display: flex; align-items: center; justify-content: center;
+          background: var(--bg-ffffff, white); display: flex; align-items: center; justify-content: center;
           font-size: 2rem; line-height: 1;
           box-shadow: 0 8px 24px rgba(0,0,0,0.12), 0 0 0 5px rgba(255,255,255,0.25);
           animation: wp-emoji-in 0.5s 0.15s cubic-bezier(.22,1,.36,1) both,
@@ -189,7 +193,7 @@ export function WelcomePopup({
 
         /* Corps scrollable */
         .wp-body {
-          background: #FFFFFF;
+          background: var(--bg-ffffff, #FFFFFF);
           padding: 1.25rem 1.5rem 0;
           overflow-y: auto; flex: 1;
           display: flex; flex-direction: column; gap: 1rem;
@@ -198,15 +202,15 @@ export function WelcomePopup({
 
         /* Zone CTA collée en bas */
         .wp-footer {
-          background: #FFFFFF;
+          background: var(--bg-ffffff, #FFFFFF);
           padding: 1rem 1.5rem 1.25rem;
           display: flex; flex-direction: column; gap: 0.6rem;
           flex-shrink: 0;
-          border-top: 1px solid #F3F4F6;
+          border-top: 1px solid var(--bd-f3f4f6, #F3F4F6);
         }
 
         .wp-text {
-          font-size: 0.88rem; color: #374151;
+          font-size: 0.88rem; color: var(--fg-374151, #374151);
           line-height: 1.75; font-weight: 500;
           white-space: pre-wrap;
           font-family: 'DM Sans', sans-serif;
@@ -218,7 +222,7 @@ export function WelcomePopup({
           background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
           border: 1.5px solid #FCD34D;
           border-radius: 14px; padding: 0.85rem 1rem;
-          font-size: 0.8rem; font-weight: 700; color: #92400E;
+          font-size: 0.8rem; font-weight: 700; color: var(--fg-92400e, #92400E);
           line-height: 1.45;
         }
 
@@ -250,7 +254,7 @@ export function WelcomePopup({
 
         .wp-signature {
           display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-          font-size: 0.68rem; color: #9CA3AF; font-weight: 600;
+          font-size: 0.68rem; color: var(--fg-9ca3af, #9CA3AF); font-weight: 600;
         }
         .wp-flag-mini {
           display: inline-flex; height: 10px; width: 18px;
@@ -298,7 +302,7 @@ export function WelcomePopup({
           <div className="wp-hero" style={{ background: c.gradient }}>
             <div className="wp-emoji-wrap">{c.emoji}</div>
             <span className="wp-subtitle" style={{ color: c.accentColor }}>{c.subtitle}</span>
-            <h2 className="wp-title" style={{ color: '#111827' }}>{titleText}</h2>
+            <h2 className="wp-title" style={{ color: 'var(--fg-111827, #111827)' }}>{titleText}</h2>
             <div className="wp-accent-line" style={{ background: `linear-gradient(90deg, ${c.accentColor}, ${c.accentColor}55)` }} />
           </div>
 
@@ -339,7 +343,7 @@ export function WelcomePopup({
             <div className="wp-signature">
               <span className="wp-flag-mini">
                 <span className="wp-flag-stripe" style={{ background: '#CE1126' }} />
-                <span className="wp-flag-stripe" style={{ background: '#FCD116' }} />
+                <span className="wp-flag-stripe" style={{ background: 'var(--bg-fcd116, #FCD116)' }} />
                 <span className="wp-flag-stripe" style={{ background: '#009460' }} />
               </span>
               Association LCD — Espace membre

@@ -1,4 +1,8 @@
 // web/components/super-admin/ProjectsTable.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { Table } from '../ui/Table';
@@ -37,8 +41,8 @@ export function ProjectsTable({ items }: { items: Project[] }) {
         <tr key={p.id}>
           <td>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontWeight: 700, color: '#0F172A' }}>{p.title}</span>
-              <span style={{ fontSize: '0.7rem', color: '#64748B' }}>{p.promoterName || 'Pas de promoteur'}</span>
+              <span style={{ fontWeight: 700, color: 'var(--fg-0f172a, #0F172A)' }}>{p.title}</span>
+              <span style={{ fontSize: '0.7rem', color: 'var(--fg-64748b, #64748B)' }}>{p.promoterName || 'Pas de promoteur'}</span>
             </div>
           </td>
           <td>
@@ -47,7 +51,7 @@ export function ProjectsTable({ items }: { items: Project[] }) {
             </Badge>
           </td>
           <td style={{ fontWeight: 600 }}>{formatCurrency(p.budgetPlanned)}</td>
-          <td style={{ color: p.budgetSpent && p.budgetPlanned && p.budgetSpent > p.budgetPlanned ? '#DC2626' : 'inherit' }}>
+          <td style={{ color: p.budgetSpent && p.budgetPlanned && p.budgetSpent > p.budgetPlanned ? 'var(--fg-dc2626, #DC2626)' : 'inherit' }}>
             {p.budgetSpent != null ? formatCurrency(p.budgetSpent) : '-'}
           </td>
           <td style={{ fontSize: '0.8rem' }}>{p.startsAt ? formatDate(p.startsAt) : '-'}</td>

@@ -1,4 +1,8 @@
 // web/app/(protected)/super-admin/projects/page.tsx
+//
+// v2.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 // v2.1 — CHANGELOG :
 // 🔥 CORRIGÉ (galerie photos, édition) : la modification d'un projet ouvrait
 //    toujours une galerie vide — les photos déjà enregistrées (côté serveur)
@@ -65,10 +69,10 @@ function fixEncoding(str?: string | null): string {
 
 /* ══════════════════════════════════════════════════════ STATUS MAP */
 const PROJ_STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  PROPOSED:         { label: 'Brouillon',     color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
-  APPROVED:         { label: 'Approuvé',      color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE' },
-  IN_PROGRESS:      { label: 'En cours',      color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-  COMPLETED:        { label: 'Terminé',       color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE' },
+  PROPOSED:         { label: 'Brouillon',     color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+  APPROVED:         { label: 'Approuvé',      color: 'var(--fg-2563eb, #2563EB)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
+  IN_PROGRESS:      { label: 'En cours',      color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+  COMPLETED:        { label: 'Terminé',       color: 'var(--fg-7c3aed, #7C3AED)', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)' },
 };
 
 const STATUS_FORM_OPTIONS: { value: ProjectStatus; label: string }[] = [
@@ -124,12 +128,12 @@ function BudgetBar({ planned, spent, showLabels = true }: { planned?: number | n
       {showLabels && (
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '.3rem', gap: '.4rem', alignItems: 'center' }}>
           <span style={{ fontFamily: "'DM Mono',monospace", fontSize: '.85rem', fontWeight: 800, color: col }}>{pct}%</span>
-          <span style={{ fontFamily: "'DM Mono',monospace", fontSize: '.7rem', color: '#6B7280', fontWeight: 700 }}>
+          <span style={{ fontFamily: "'DM Mono',monospace", fontSize: '.7rem', color: 'var(--fg-6b7280, #6B7280)', fontWeight: 700 }}>
             {formatCurrency(planned)}
           </span>
         </div>
       )}
-      <div style={{ height: 6, borderRadius: 99, background: '#E5E7EB', overflow: 'hidden' }}>
+      <div style={{ height: 6, borderRadius: 99, background: 'var(--bg-e5e7eb, #E5E7EB)', overflow: 'hidden' }}>
         <div style={{ height: '100%', width: `${pct}%`, background: col, borderRadius: 99, transition: 'width .5s ease' }} />
       </div>
       {!showLabels && (
@@ -235,7 +239,7 @@ function DetailRow({
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              color: '#2563EB',
+              color: 'var(--fg-2563eb, #2563EB)',
             }}
           >
             {icon}
@@ -244,7 +248,7 @@ function DetailRow({
             style={{
               fontSize: '.65rem',
               fontWeight: 900,
-              color: '#9CA3AF',
+              color: 'var(--fg-9ca3af, #9CA3AF)',
               textTransform: 'uppercase',
               letterSpacing: '.08em',
             }}
@@ -263,7 +267,7 @@ function DetailRow({
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
-            color: '#2563EB',
+            color: 'var(--fg-2563eb, #2563EB)',
           }}
         >
           {icon}
@@ -276,7 +280,7 @@ function DetailRow({
             style={{
               fontSize: '.63rem',
               fontWeight: 900,
-              color: '#9CA3AF',
+              color: 'var(--fg-9ca3af, #9CA3AF)',
               textTransform: 'uppercase',
               letterSpacing: '.08em',
               marginBottom: '.2rem',
@@ -289,7 +293,7 @@ function DetailRow({
           style={{
             fontSize: '.84rem',
             fontWeight: 600,
-            color: '#374151',
+            color: 'var(--fg-374151, #374151)',
             lineHeight: 1.6,
             wordBreak: 'break-word',
             whiteSpace: 'pre-wrap',
@@ -351,7 +355,7 @@ function GalleryThumb({
         borderRadius: 12,
         overflow: 'hidden',
         border: active ? '2px solid #2563EB' : '1px solid rgba(37,99,235,.12)',
-        background: '#F8FAFC',
+        background: 'var(--bg-f8fafc, #F8FAFC)',
         padding: 0,
         cursor: clickable ? 'pointer' : 'default',
         position: 'relative',
@@ -371,7 +375,7 @@ function GalleryThumb({
               height: '100%',
               objectFit: 'cover',
               display: 'block',
-              background: '#F8FAFC',
+              background: 'var(--bg-f8fafc, #F8FAFC)',
             }}
           />
           {active && (
@@ -502,7 +506,7 @@ function ProjectModal({
               alignItems: 'flex-start',
               justifyContent: 'space-between',
               gap: '1rem',
-              background: '#F8FAFC',
+              background: 'var(--bg-f8fafc, #F8FAFC)',
               flexShrink: 0,
             }}
           >
@@ -515,7 +519,7 @@ function ProjectModal({
                     gap: '.22rem',
                     fontSize: '.65rem',
                     fontWeight: 800,
-                    color: '#64748B',
+                    color: 'var(--fg-64748b, #64748B)',
                     textTransform: 'uppercase',
                     letterSpacing: '.06em',
                     marginBottom: '.4rem',
@@ -533,7 +537,7 @@ function ProjectModal({
                   fontFamily: "'Cormorant Garamond',serif",
                   fontSize: '1.65rem',
                   fontWeight: 700,
-                  color: '#0F172A',
+                  color: 'var(--fg-0f172a, #0F172A)',
                   margin: 0,
                   lineHeight: 1.15,
                 }}
@@ -548,7 +552,7 @@ function ProjectModal({
                 <p
                   style={{
                     fontSize: '.85rem',
-                    color: '#64748B',
+                    color: 'var(--fg-64748b, #64748B)',
                     margin: '.4rem 0 0',
                     fontWeight: 500,
                     lineHeight: 1.4,
@@ -568,9 +572,9 @@ function ProjectModal({
                 width: 34,
                 height: 34,
                 borderRadius: '50%',
-                background: 'white',
-                border: '1px solid #E2E8F0',
-                color: '#64748B',
+                background: 'var(--bg-ffffff, white)',
+                border: '1px solid var(--bd-e2e8f0, #E2E8F0)',
+                color: 'var(--fg-64748b, #64748B)',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -592,7 +596,7 @@ function ProjectModal({
                 style={{
                   fontSize: '.65rem',
                   fontWeight: 900,
-                  color: '#9CA3AF',
+                  color: 'var(--fg-9ca3af, #9CA3AF)',
                   textTransform: 'uppercase',
                   letterSpacing: '.08em',
                   marginBottom: '.65rem',
@@ -693,17 +697,17 @@ function ProjectModal({
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '.4rem', flexWrap: 'wrap', gap: '.5rem' }}>
                         <div>
-                          <span style={{ fontSize: '.68rem', fontWeight: 800, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '.06em' }}>Prévu&nbsp;</span>
-                          <span style={{ fontFamily: "'DM Mono',monospace", fontWeight: 700, color: '#0F172A' }}>{formatCurrency(project.budgetPlanned)}</span>
+                          <span style={{ fontSize: '.68rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '.06em' }}>Prévu&nbsp;</span>
+                          <span style={{ fontFamily: "'DM Mono',monospace", fontWeight: 700, color: 'var(--fg-0f172a, #0F172A)' }}>{formatCurrency(project.budgetPlanned)}</span>
                         </div>
                         {project.budgetSpent != null && (
                           <div>
-                            <span style={{ fontSize: '.68rem', fontWeight: 800, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '.06em' }}>Dépensé&nbsp;</span>
+                            <span style={{ fontSize: '.68rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '.06em' }}>Dépensé&nbsp;</span>
                             <span style={{ fontFamily: "'DM Mono',monospace", fontWeight: 700, color: budgetCol }}>{formatCurrency(project.budgetSpent)}</span>
                           </div>
                         )}
                       </div>
-                      <div style={{ height: 7, borderRadius: 99, background: '#E5E7EB', overflow: 'hidden' }}>
+                      <div style={{ height: 7, borderRadius: 99, background: 'var(--bg-e5e7eb, #E5E7EB)', overflow: 'hidden' }}>
                         <div style={{ height: '100%', width: `${pct}%`, background: budgetCol, borderRadius: 99 }} />
                       </div>
                       <div style={{ textAlign: 'right', marginTop: '.2rem', fontFamily: "'DM Mono',monospace", fontSize: '.68rem', fontWeight: 700, color: budgetCol }}>
@@ -719,8 +723,8 @@ function ProjectModal({
               <DetailRow vertical icon={<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h7" /></svg>} label="Description complète" value={fixEncoding(project.description)} />
 
               {(project.targetBeneficiaries || project.populationImpact || project.environmentalImpact) && (
-                <div style={{ marginTop: '1rem', background: '#F8FAFC', padding: '1rem', borderRadius: 12, border: '1px solid rgba(37,99,235,.08)' }}>
-                  <div style={{ fontSize: '.7rem', fontWeight: 900, color: '#1D4ED8', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '.8rem', display: 'flex', alignItems: 'center', gap: '.4rem' }}>
+                <div style={{ marginTop: '1rem', background: 'var(--bg-f8fafc, #F8FAFC)', padding: '1rem', borderRadius: 12, border: '1px solid rgba(37,99,235,.08)' }}>
+                  <div style={{ fontSize: '.7rem', fontWeight: 900, color: 'var(--fg-1d4ed8, #1D4ED8)', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '.8rem', display: 'flex', alignItems: 'center', gap: '.4rem' }}>
                     <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg> Impact &amp; Cibles
                   </div>
                   <DetailRow vertical icon={<span />} label="Bénéficiaires cibles" value={fixEncoding(project.targetBeneficiaries)} />
@@ -730,8 +734,8 @@ function ProjectModal({
               )}
 
               {(project.implementationMethod || project.risksAndMitigation) && (
-                <div style={{ marginTop: '1rem', background: '#FFFBEB', padding: '1rem', borderRadius: 12, border: '1px solid #FDE68A' }}>
-                  <div style={{ fontSize: '.7rem', fontWeight: 900, color: '#D97706', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '.8rem', display: 'flex', alignItems: 'center', gap: '.4rem' }}>
+                <div style={{ marginTop: '1rem', background: 'var(--bg-fffbeb, #FFFBEB)', padding: '1rem', borderRadius: 12, border: '1px solid var(--bd-fde68a, #FDE68A)' }}>
+                  <div style={{ fontSize: '.7rem', fontWeight: 900, color: 'var(--fg-d97706, #D97706)', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '.8rem', display: 'flex', alignItems: 'center', gap: '.4rem' }}>
                     <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg> Exécution &amp; Risques
                   </div>
                   <DetailRow vertical icon={<span />} label="Méthode d'implémentation" value={fixEncoding(project.implementationMethod)} />
@@ -741,18 +745,18 @@ function ProjectModal({
 
               {docs.length > 0 && (
                 <div style={{ marginTop: '1rem' }}>
-                  <div style={{ fontSize: '.65rem', fontWeight: 900, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '.65rem', display: 'flex', alignItems: 'center', gap: '.35rem' }}>
+                  <div style={{ fontSize: '.65rem', fontWeight: 900, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '.65rem', display: 'flex', alignItems: 'center', gap: '.35rem' }}>
                     <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg> Documents ({docs.length})
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '.4rem' }}>
                     {docs.map((doc, i) => (
-                      <a key={i} href={doc.url} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '.6rem', padding: '.6rem', background: '#F8FAFC', borderRadius: 10, border: '1px solid #E2E8F0', textDecoration: 'none' }}>
-                        <div style={{ width: 30, height: 30, borderRadius: 7, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '.9rem' }}>
+                      <a key={i} href={doc.url} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '.6rem', padding: '.6rem', background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 10, border: '1px solid var(--bd-e2e8f0, #E2E8F0)', textDecoration: 'none' }}>
+                        <div style={{ width: 30, height: 30, borderRadius: 7, background: 'var(--bg-eff6ff, #EFF6FF)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '.9rem' }}>
                           {fileIcon(doc.mimeType)}
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: '.78rem', fontWeight: 700, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc.fileName ? fixEncoding(doc.fileName) : `Document ${i + 1}`}</div>
-                          {doc.sizeBytes != null && <div style={{ fontSize: '.64rem', color: '#94A3B8' }}>{fmtSize(doc.sizeBytes)}</div>}
+                          <div style={{ fontSize: '.78rem', fontWeight: 700, color: 'var(--fg-0f172a, #0F172A)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc.fileName ? fixEncoding(doc.fileName) : `Document ${i + 1}`}</div>
+                          {doc.sizeBytes != null && <div style={{ fontSize: '.64rem', color: 'var(--fg-94a3b8, #94A3B8)' }}>{fmtSize(doc.sizeBytes)}</div>}
                         </div>
                       </a>
                     ))}
@@ -798,16 +802,16 @@ function DeleteModal({
   return (
     <>
       <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,.45)', backdropFilter: 'blur(4px)', zIndex: 400 }} onClick={onCancel} />
-      <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', zIndex: 401, background: 'rgba(255,255,255,.98)', backdropFilter: 'blur(18px)', borderRadius: 22, padding: 'clamp(1.5rem,4vw,2rem)', width: 'min(430px,calc(100vw - 2rem))', border: '1px solid rgba(220,38,38,.15)', boxShadow: '0 24px 60px rgba(15,23,42,.18)' }}>
-        <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#FEF2F2', border: '1px solid #FECACA', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto .9rem' }}>
-          <svg width="21" height="21" fill="none" viewBox="0 0 24 24" stroke="#DC2626" strokeWidth="2"><path strokeLinecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+      <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', zIndex: 401, background: 'var(--bgw-98, rgba(255,255,255,.98))', backdropFilter: 'blur(18px)', borderRadius: 22, padding: 'clamp(1.5rem,4vw,2rem)', width: 'min(430px,calc(100vw - 2rem))', border: '1px solid rgba(220,38,38,.15)', boxShadow: '0 24px 60px rgba(15,23,42,.18)' }}>
+        <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fecaca, #FECACA)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto .9rem' }}>
+          <svg width="21" height="21" fill="none" viewBox="0 0 24 24" stroke="var(--fg-dc2626, #DC2626)" strokeWidth="2"><path strokeLinecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
         </div>
-        <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.25rem', fontWeight: 700, color: '#111827', textAlign: 'center', marginBottom: '.35rem' }}>Supprimer ce projet&nbsp;?</h2>
-        <p style={{ fontSize: '.82rem', color: '#6B7280', textAlign: 'center', marginBottom: '1.4rem', fontWeight: 600, lineHeight: 1.55 }}>
-          <strong style={{ color: '#111827' }}>{fixEncoding(project.title)}</strong> sera supprimé définitivement.
+        <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.25rem', fontWeight: 700, color: 'var(--fg-111827, #111827)', textAlign: 'center', marginBottom: '.35rem' }}>Supprimer ce projet&nbsp;?</h2>
+        <p style={{ fontSize: '.82rem', color: 'var(--fg-6b7280, #6B7280)', textAlign: 'center', marginBottom: '1.4rem', fontWeight: 600, lineHeight: 1.55 }}>
+          <strong style={{ color: 'var(--fg-111827, #111827)' }}>{fixEncoding(project.title)}</strong> sera supprimé définitivement.
         </p>
         <div style={{ display: 'flex', gap: '.55rem', justifyContent: 'center' }}>
-          <button onClick={onCancel} disabled={busy} style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid #D1D5DB', background: '#F9FAFB', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: '#374151', cursor: 'pointer' }}>Annuler</button>
+          <button onClick={onCancel} disabled={busy} style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid var(--bd-d1d5db, #D1D5DB)', background: 'var(--bg-f9fafb, #F9FAFB)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: 'var(--fg-374151, #374151)', cursor: 'pointer' }}>Annuler</button>
           <button onClick={onConfirm} disabled={busy} style={{ height: 40, padding: '0 1.3rem', borderRadius: 10, border: 'none', background: 'linear-gradient(135deg,#991B1B,#DC2626)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 800, color: 'white', cursor: 'pointer', boxShadow: '0 4px 14px rgba(220,38,38,.3)', opacity: busy ? 0.6 : 1, display: 'flex', alignItems: 'center', gap: '.4rem' }}>
             {busy && <div style={{ width: 12, height: 12, border: '2px solid rgba(255,255,255,.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'ppspin .7s linear infinite' }} />}
             Supprimer
@@ -835,7 +839,7 @@ interface PhotoItem {
 function UploadSlot({ photo, onRemove, onAdd, disabled }: { photo?: PhotoItem; onRemove?: () => void; onAdd?: () => void; disabled?: boolean; }) {
   if (photo) {
     return (
-      <div style={{ position: 'relative', aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(37,99,235,.15)', background: '#F8FAFC', boxShadow: '0 1px 3px rgba(15,23,42,.04)' }}>
+      <div style={{ position: 'relative', aspectRatio: '1 / 1', borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(37,99,235,.15)', background: 'var(--bg-f8fafc, #F8FAFC)', boxShadow: '0 1px 3px rgba(15,23,42,.04)' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo.previewUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         {photo.fileName && (
@@ -906,9 +910,9 @@ function PhotoDropZone({ photos, onChange }: { photos: PhotoItem[]; onChange: (p
           <div style={{ width: 28, height: 28, borderRadius: 8, background: 'linear-gradient(135deg,#1D4ED8,#2563EB)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 6px rgba(37,99,235,.3)' }}>
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><circle cx="12" cy="13" r="3" /></svg>
           </div>
-          <span style={{ fontSize: '.78rem', fontWeight: 900, color: '#1F2937', letterSpacing: '.04em', textTransform: 'uppercase' }}>Galerie photos</span>
+          <span style={{ fontSize: '.78rem', fontWeight: 900, color: 'var(--fg-1f2937, #1F2937)', letterSpacing: '.04em', textTransform: 'uppercase' }}>Galerie photos</span>
         </div>
-        <span style={{ fontSize: '.7rem', fontWeight: 800, color: photos.length > 0 ? '#2563EB' : '#9CA3AF', background: photos.length > 0 ? '#EFF6FF' : '#F3F4F6', border: `1px solid ${photos.length > 0 ? '#BFDBFE' : '#E5E7EB'}`, borderRadius: 99, padding: '.18rem .55rem', fontFamily: "'DM Mono',monospace" }}>
+        <span style={{ fontSize: '.7rem', fontWeight: 800, color: photos.length > 0 ? 'var(--fg-2563eb, #2563EB)' : 'var(--fg-9ca3af, #9CA3AF)', background: photos.length > 0 ? 'var(--bg-eff6ff, #EFF6FF)' : 'var(--bg-f3f4f6, #F3F4F6)', border: `1px solid ${photos.length > 0 ? 'var(--bd-bfdbfe, #BFDBFE)' : 'var(--bd-e5e7eb, #E5E7EB)'}`, borderRadius: 99, padding: '.18rem .55rem', fontFamily: "'DM Mono',monospace" }}>
           {photos.length}&thinsp;/&thinsp;{MAX_PHOTOS}
         </span>
       </div>
@@ -916,15 +920,15 @@ function PhotoDropZone({ photos, onChange }: { photos: PhotoItem[]; onChange: (p
       {!full && (
         <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={onDrop} onClick={() => inputRef.current?.click()} style={{ border: `2px dashed ${drag ? '#2563EB' : 'rgba(37,99,235,.22)'}`, borderRadius: 14, padding: '1.4rem 1rem', textAlign: 'center', cursor: 'pointer', background: drag ? 'rgba(239,246,255,.7)' : 'rgba(239,246,255,.3)', transition: 'all .18s', marginBottom: '.75rem', userSelect: 'none' }}>
           <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(37,99,235,.09)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto .7rem', border: '1px solid rgba(37,99,235,.14)' }}>
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#2563EB" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="var(--fg-2563eb, #2563EB)" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
           </div>
-          <p style={{ margin: '0 0 .3rem', fontSize: '.82rem', fontWeight: 800, color: '#1D4ED8' }}>Cliquez ou glissez vos photos</p>
-          <p style={{ margin: 0, fontSize: '.72rem', fontWeight: 600, color: '#9CA3AF' }}>PNG, JPG, WEBP — max {MAX_MB} Mo — {remaining} emplacement{remaining > 1 ? 's' : ''} restant{remaining > 1 ? 's' : ''}</p>
+          <p style={{ margin: '0 0 .3rem', fontSize: '.82rem', fontWeight: 800, color: 'var(--fg-1d4ed8, #1D4ED8)' }}>Cliquez ou glissez vos photos</p>
+          <p style={{ margin: 0, fontSize: '.72rem', fontWeight: 600, color: 'var(--fg-9ca3af, #9CA3AF)' }}>PNG, JPG, WEBP — max {MAX_MB} Mo — {remaining} emplacement{remaining > 1 ? 's' : ''} restant{remaining > 1 ? 's' : ''}</p>
           <input ref={inputRef} type="file" accept={ACCEPT.join(',')} multiple hidden onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ''; }} />
         </div>
       )}
       {err && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '.45rem', padding: '.55rem .8rem', background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 9, marginBottom: '.6rem', fontSize: '.75rem', fontWeight: 700, color: '#B91C1C' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '.45rem', padding: '.55rem .8rem', background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fecaca, #FECACA)', borderRadius: 9, marginBottom: '.6rem', fontSize: '.75rem', fontWeight: 700, color: 'var(--fg-b91c1c, #B91C1C)' }}>
           <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 8v4m0 4h.01" /></svg>
           {err}
         </div>
@@ -941,9 +945,9 @@ function PhotoDropZone({ photos, onChange }: { photos: PhotoItem[]; onChange: (p
 }
 
 /* ══════════════════════════════════════════════════════ INLINE FORM */
-const LS: React.CSSProperties = { fontSize: '.7rem', fontWeight: 900, color: '#374151', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.32rem', display: 'block' };
-const IS: React.CSSProperties = { width: '100%', height: 40, borderRadius: 11, border: '1px solid rgba(37,99,235,.15)', background: 'rgba(255,255,255,.88)', padding: '0 .9rem', fontFamily: "'DM Sans',sans-serif", fontSize: '.84rem', fontWeight: 600, color: '#111827', outline: 'none', boxSizing: 'border-box' };
-const TA: React.CSSProperties = { width: '100%', borderRadius: 11, border: '1px solid rgba(37,99,235,.15)', background: 'rgba(255,255,255,.88)', padding: '.75rem .9rem', fontFamily: "'DM Sans',sans-serif", fontSize: '.84rem', fontWeight: 600, color: '#111827', outline: 'none', resize: 'vertical', minHeight: 80, boxSizing: 'border-box' };
+const LS: React.CSSProperties = { fontSize: '.7rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.32rem', display: 'block' };
+const IS: React.CSSProperties = { width: '100%', height: 40, borderRadius: 11, border: '1px solid rgba(37,99,235,.15)', background: 'var(--bgw-88, rgba(255,255,255,.88))', padding: '0 .9rem', fontFamily: "'DM Sans',sans-serif", fontSize: '.84rem', fontWeight: 600, color: 'var(--fg-111827, #111827)', outline: 'none', boxSizing: 'border-box' };
+const TA: React.CSSProperties = { width: '100%', borderRadius: 11, border: '1px solid rgba(37,99,235,.15)', background: 'var(--bgw-88, rgba(255,255,255,.88))', padding: '.75rem .9rem', fontFamily: "'DM Sans',sans-serif", fontSize: '.84rem', fontWeight: 600, color: 'var(--fg-111827, #111827)', outline: 'none', resize: 'vertical', minHeight: 80, boxSizing: 'border-box' };
 const SS: React.CSSProperties = { ...IS, appearance: 'none', cursor: 'pointer', backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E\")", backgroundRepeat: 'no-repeat', backgroundPosition: 'right .75rem center', paddingRight: '2.2rem' };
 
 interface FormValues {
@@ -980,7 +984,7 @@ function ProjectForm({ initial, initialPhotos, onSave, onCancel, submitting, sub
         <div className="pp-form-section">
           <h3 className="pp-form-section-title"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> Informations Générales</h3>
           <div style={{ display: 'grid', gap: '.85rem' }}>
-            <div><label style={LS}>Titre du projet <span style={{ color: '#EF4444' }}>*</span></label><input style={IS} placeholder="Nom officiel du projet" required {...f('title')} /></div>
+            <div><label style={LS}>Titre du projet <span style={{ color: 'var(--fg-ef4444, #EF4444)' }}>*</span></label><input style={IS} placeholder="Nom officiel du projet" required {...f('title')} /></div>
             <div><label style={LS}>Résumé court</label><input style={IS} placeholder="Une phrase d'accroche ou résumé rapide" {...f('summary')} /></div>
             <div className="pp-grid2">
               <div><label style={LS}>Statut</label><select style={SS} value={v.status} onChange={(e) => setV((p) => ({ ...p, status: e.target.value as ProjectStatus }))}>{STATUS_FORM_OPTIONS.map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}</select></div>
@@ -1027,14 +1031,14 @@ function ProjectForm({ initial, initialPhotos, onSave, onCancel, submitting, sub
         <PhotoDropZone photos={photos} onChange={setPhotos} />
 
         {uploadProgress && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '.55rem', padding: '.65rem .9rem', background: 'rgba(239,246,255,.8)', border: '1px solid rgba(37,99,235,.18)', borderRadius: 10, fontSize: '.78rem', fontWeight: 700, color: '#1D4ED8' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '.55rem', padding: '.65rem .9rem', background: 'rgba(239,246,255,.8)', border: '1px solid rgba(37,99,235,.18)', borderRadius: 10, fontSize: '.78rem', fontWeight: 700, color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
             <div style={{ width: 14, height: 14, border: '2px solid rgba(37,99,235,.2)', borderTopColor: '#2563EB', borderRadius: '50%', animation: 'ppspin .7s linear infinite', flexShrink: 0 }} />
             {uploadProgress}
           </div>
         )}
 
         <div style={{ display: 'flex', gap: '.55rem', marginTop: '.5rem' }}>
-          <button type="button" onClick={onCancel} disabled={submitting} style={{ flex: 1, height: 44, borderRadius: 11, border: '1px solid #D1D5DB', background: '#F9FAFB', fontFamily: "'DM Sans',sans-serif", fontSize: '.84rem', fontWeight: 700, color: '#374151', cursor: 'pointer', opacity: submitting ? 0.5 : 1 }}>Annuler</button>
+          <button type="button" onClick={onCancel} disabled={submitting} style={{ flex: 1, height: 44, borderRadius: 11, border: '1px solid var(--bd-d1d5db, #D1D5DB)', background: 'var(--bg-f9fafb, #F9FAFB)', fontFamily: "'DM Sans',sans-serif", fontSize: '.84rem', fontWeight: 700, color: 'var(--fg-374151, #374151)', cursor: 'pointer', opacity: submitting ? 0.5 : 1 }}>Annuler</button>
           <button type="submit" disabled={submitting} style={{ flex: 2, height: 44, borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#1D4ED8,#2563EB)', fontFamily: "'DM Sans',sans-serif", fontSize: '.88rem', fontWeight: 900, color: 'white', cursor: submitting ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '.5rem', boxShadow: '0 4px 14px rgba(37,99,235,.3)', opacity: submitting ? 0.7 : 1 }}>
             {submitting ? <><div style={{ width: 14, height: 14, border: '2px solid rgba(255,255,255,.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'ppspin .7s linear infinite' }} /> Enregistrement&#8230;</> : <><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg> {submitLabel}</>}
           </button>
@@ -1179,19 +1183,19 @@ export default function SuperAdminProjectsPage() {
         /* HEADER & BOUTON NOUVEAU */
         .pp-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.5rem; margin-bottom: 1.5rem; opacity: 0; transform: translateY(10px); animation: ppin .5s .04s cubic-bezier(.22,1,.36,1) forwards; }
         .pp-header-left { display: flex; flex-direction: column; }
-        .pp-eyebrow{font-size:.67rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#2563EB;margin-bottom:.3rem;display:flex;align-items:center;gap:.4rem}
+        .pp-eyebrow{font-size:.67rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-2563eb, #2563EB);margin-bottom:.3rem;display:flex;align-items:center;gap:.4rem}
         .pp-dot{width:6px;height:6px;background:#3B82F6;border-radius:50%;animation:pppulse 2s ease-in-out infinite}
         @keyframes pppulse{0%,100%{opacity:1}50%{opacity:.3}}
-        .pp-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,3vw,1.85rem);font-weight:700;color:#111827;letter-spacing:-.02em;line-height:1.15;margin:0;}
+        .pp-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,3vw,1.85rem);font-weight:700;color:var(--fg-111827, #111827);letter-spacing:-.02em;line-height:1.15;margin:0;}
         .pp-title span{background:linear-gradient(135deg,#1D4ED8,#3B82F6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
         
         .pp-new-btn{height:38px;padding:0 1rem;border-radius:12px;background:linear-gradient(135deg,#1D4ED8,#2563EB);border:none;color:white;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:.4rem;box-shadow:0 3px 10px rgba(37,99,235,.3);transition:all .18s;white-space:nowrap}
         .pp-new-btn:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(37,99,235,.4)}
-        .pp-new-btn.open{background:rgba(37,99,235,.08);color:#1D4ED8;border:1.5px solid rgba(37,99,235,.2);box-shadow:none}
+        .pp-new-btn.open{background:rgba(37,99,235,.08);color:var(--fg-1d4ed8, #1D4ED8);border:1.5px solid rgba(37,99,235,.2);box-shadow:none}
 
         /* 4 STATS CARDS */
         .stats-grid { display: flex; gap: 0.8rem; margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 0.5rem; opacity: 0; transform: translateY(10px); animation: ppin .5s .08s cubic-bezier(.22,1,.36,1) forwards; }
-        .stat-card { flex: 1; min-width: 80px; background: white; border-radius: 16px; padding: 1.2rem 0.5rem; text-align: center; border: 1.5px solid; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
+        .stat-card { flex: 1; min-width: 80px; background: var(--bg-ffffff, white); border-radius: 16px; padding: 1.2rem 0.5rem; text-align: center; border: 1.5px solid; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
         .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 700; line-height: 1; margin-bottom: 0.3rem; }
         .stat-label { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
 
@@ -1207,10 +1211,10 @@ export default function SuperAdminProjectsPage() {
 
         /* RECHERCHE ET FILTRES */
         .pp-filter-row{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;margin-bottom: 1.5rem;width:100%;box-sizing:border-box; opacity: 0; transform: translateY(10px); animation: ppin .5s .10s cubic-bezier(.22,1,.36,1) forwards;}
-        .pp-finput{height:42px;border-radius:12px;border:1px solid rgba(37,99,235,.14);padding:0 1rem;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;color:#111827;outline:none;flex:1 1 200px;min-width:200px;background:rgba(255,255,255,.88);transition:border-color .2s,box-shadow .2s}
+        .pp-finput{height:42px;border-radius:12px;border:1px solid rgba(37,99,235,.14);padding:0 1rem;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;color:var(--fg-111827, #111827);outline:none;flex:1 1 200px;min-width:200px;background:var(--bgw-88, rgba(255,255,255,.88));transition:border-color .2s,box-shadow .2s}
         .pp-finput:focus{border-color:rgba(37,99,235,.4);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
         .pp-finput::placeholder{color:rgba(107,114,128,.5);font-weight:500}
-        .pp-fselect{height:42px;border-radius:12px;border:1px solid rgba(37,99,235,.14);background:rgba(255,255,255,.88);padding:0 2rem 0 .9rem;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:700;color:#111827;outline:none;appearance:none;cursor:pointer;flex:0 1 auto;min-width:0;background-image:url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center}
+        .pp-fselect{height:42px;border-radius:12px;border:1px solid rgba(37,99,235,.14);background:var(--bgw-88, rgba(255,255,255,.88));padding:0 2rem 0 .9rem;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:700;color:var(--fg-111827, #111827);outline:none;appearance:none;cursor:pointer;flex:0 1 auto;min-width:0;background-image:url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center}
         .pp-fselect:focus{border-color:rgba(37,99,235,.4);box-shadow:0 0 0 3px rgba(37,99,235,.08);outline:none}
         .pp-reload-btn{height:42px;padding:0 1.2rem;background:linear-gradient(135deg,#1D4ED8,#2563EB);border:none;border-radius:12px;cursor:pointer;color:white;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:800;display:flex;align-items:center;gap:.4rem;box-shadow:0 4px 12px rgba(37,99,235,.25);transition:all .18s;white-space:nowrap;flex:0 0 auto}
         .pp-reload-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(37,99,235,.35)}
@@ -1225,24 +1229,24 @@ export default function SuperAdminProjectsPage() {
         .proj-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; opacity: 0; transform: translateY(10px); animation: ppin .5s .12s cubic-bezier(.22,1,.36,1) forwards; }
         @media (max-width: 400px) { .proj-cards-grid { grid-template-columns: 1fr; } }
         
-        .proj-card { background: #fff; border-radius: 20px; border: 1px solid rgba(0,0,0,0.04); padding: 1.2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 0.5rem; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; }
+        .proj-card { background: var(--bg-ffffff, #fff); border-radius: 20px; border: 1px solid rgba(0,0,0,0.04); padding: 1.2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 0.5rem; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; }
         .proj-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.06); border-color: rgba(37,99,235,0.1); }
         .proj-card-top { display: flex; gap: 1rem; margin-bottom: 1rem; }
-        .proj-card-img { width: 85px; height: 85px; border-radius: 14px; object-fit: cover; background: #f3f4f6; box-shadow: 0 2px 8px rgba(0,0,0,0.05); flex-shrink: 0; }
-        .proj-card-img-placeholder { width: 85px; height: 85px; border-radius: 14px; background: #F8FAFC; display: flex; align-items: center; justify-content: center; color: #9CA3AF; border: 1px solid #E2E8F0; flex-shrink: 0; }
+        .proj-card-img { width: 85px; height: 85px; border-radius: 14px; object-fit: cover; background: var(--bg-f3f4f6, #f3f4f6); box-shadow: 0 2px 8px rgba(0,0,0,0.05); flex-shrink: 0; }
+        .proj-card-img-placeholder { width: 85px; height: 85px; border-radius: 14px; background: var(--bg-f8fafc, #F8FAFC); display: flex; align-items: center; justify-content: center; color: var(--fg-9ca3af, #9CA3AF); border: 1px solid var(--bd-e2e8f0, #E2E8F0); flex-shrink: 0; }
         .proj-card-info { flex: 1; min-width: 0; }
-        .proj-card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 700; color: #111827; line-height: 1.1; margin-bottom: 0.4rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-        .proj-card-desc { font-size: 0.8rem; color: #4B5563; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .proj-card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 700; color: var(--fg-111827, #111827); line-height: 1.1; margin-bottom: 0.4rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .proj-card-desc { font-size: 0.8rem; color: var(--fg-4b5563, #4B5563); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         
-        .proj-card-meta { display: flex; flex-wrap: wrap; gap: 0.8rem; padding: 0.8rem 0; border-top: 1px solid #F3F4F6; border-bottom: 1px solid #F3F4F6; font-size: 0.75rem; color: #6B7280; font-weight: 600; }
+        .proj-card-meta { display: flex; flex-wrap: wrap; gap: 0.8rem; padding: 0.8rem 0; border-top: 1px solid var(--bd-f3f4f6, #F3F4F6); border-bottom: 1px solid var(--bd-f3f4f6, #F3F4F6); font-size: 0.75rem; color: var(--fg-6b7280, #6B7280); font-weight: 600; }
         .proj-card-meta-item { display: flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
-        .proj-card-meta-item svg { color: #9CA3AF; }
+        .proj-card-meta-item svg { color: var(--fg-9ca3af, #9CA3AF); }
         
         .proj-card-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 1rem; gap: 1rem; }
         .proj-card-progress { flex: 1; max-width: 150px; }
         .proj-card-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 0.6rem; }
-        .proj-card-details-btn { height: 32px; padding: 0 1rem; border-radius: 8px; border: 1.5px solid rgba(37,99,235,.2); background: rgba(239,246,255,.5); color: #1D4ED8; font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; transition: all 0.2s; }
-        .proj-card:hover .proj-card-details-btn { background: #DBEAFE; border-color: #2563EB; }
+        .proj-card-details-btn { height: 32px; padding: 0 1rem; border-radius: 8px; border: 1.5px solid rgba(37,99,235,.2); background: rgba(239,246,255,.5); color: var(--fg-1d4ed8, #1D4ED8); font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; transition: all 0.2s; }
+        .proj-card:hover .proj-card-details-btn { background: var(--bg-dbeafe, #DBEAFE); border-color: #2563EB; }
 
         /* FORM PANEL */
         .pp-form-panel{overflow:hidden;transition:max-height .35s cubic-bezier(.22,1,.36,1),opacity .25s ease;max-height:0;opacity:0}
@@ -1250,8 +1254,8 @@ export default function SuperAdminProjectsPage() {
         .pp-form-inner{padding:1.5rem 1.2rem; background:rgba(239,246,255,.18)}
         @media(max-width:560px){.pp-form-inner{padding:1.2rem .9rem}}
 
-        .pp-form-section { background: rgba(255,255,255,.6); border: 1px solid rgba(37,99,235,.1); padding: 1.2rem; border-radius: 14px; margin-bottom: 1rem; }
-        .pp-form-section-title { margin: 0 0 1rem; font-size: .8rem; font-weight: 800; color: #1D4ED8; text-transform: uppercase; letter-spacing: .05em; display: flex; align-items: center; gap: .4rem; border-bottom: 1px dashed rgba(37,99,235,.15); padding-bottom: .6rem; }
+        .pp-form-section { background: var(--bgw-60, rgba(255,255,255,.6)); border: 1px solid rgba(37,99,235,.1); padding: 1.2rem; border-radius: 14px; margin-bottom: 1rem; }
+        .pp-form-section-title { margin: 0 0 1rem; font-size: .8rem; font-weight: 800; color: var(--fg-1d4ed8, #1D4ED8); text-transform: uppercase; letter-spacing: .05em; display: flex; align-items: center; gap: .4rem; border-bottom: 1px dashed rgba(37,99,235,.15); padding-bottom: .6rem; }
 
         /* 🔥 AJOUT : grille 2 colonnes avec repli en 1 colonne sous 480px —
            corrige le texte tronqué à droite sur écran étroit (Statut /
@@ -1259,19 +1263,19 @@ export default function SuperAdminProjectsPage() {
         .pp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
         @media (max-width: 480px) { .pp-grid2 { grid-template-columns: 1fr; } }
 
-        .pp-edit-banner{display:flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:800;color:#2563EB;margin-bottom:.7rem;padding:.5rem .75rem;background:rgba(239,246,255,.9);border:1px solid rgba(37,99,235,.2);border-radius:9px}
+        .pp-edit-banner{display:flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:800;color:var(--fg-2563eb, #2563EB);margin-bottom:.7rem;padding:.5rem .75rem;background:rgba(239,246,255,.9);border:1px solid rgba(37,99,235,.2);border-radius:9px}
         .pp-edit-dot{width:6px;height:6px;border-radius:50%;background:#2563EB;animation:pppulse 1.5s infinite;flex-shrink:0}
-        .pp-save-err{display:flex;align-items:center;gap:.5rem;padding:.65rem .85rem;background:#FEF2F2;border:1px solid #FECACA;border-radius:9px;color:#B91C1C;font-size:.78rem;font-weight:800;margin-bottom:.7rem}
-        .pp-form-inner input:focus,.pp-form-inner textarea:focus,.pp-form-inner select:focus{border-color:rgba(37,99,235,.4)!important;box-shadow:0 0 0 3px rgba(37,99,235,.08)!important;background:white!important}
+        .pp-save-err{display:flex;align-items:center;gap:.5rem;padding:.65rem .85rem;background:var(--bg-fef2f2, #FEF2F2);border:1px solid var(--bd-fecaca, #FECACA);border-radius:9px;color:var(--fg-b91c1c, #B91C1C);font-size:.78rem;font-weight:800;margin-bottom:.7rem}
+        .pp-form-inner input:focus,.pp-form-inner textarea:focus,.pp-form-inner select:focus{border-color:rgba(37,99,235,.4)!important;box-shadow:0 0 0 3px rgba(37,99,235,.08)!important;background:var(--bg-ffffff, white)!important}
 
         /* MODAL FOOTER - 3 BOUTONS ALIGNÉS */
-        .sd-modal-footer { display: flex; gap: 0.6rem; padding: 1rem 1.5rem; background: white; border-top: 1px solid #E5E7EB; justify-content: space-between; }
+        .sd-modal-footer { display: flex; gap: 0.6rem; padding: 1rem 1.5rem; background: var(--bg-ffffff, white); border-top: 1px solid var(--bd-e5e7eb, #E5E7EB); justify-content: space-between; }
         .sd-modal-btn { flex: 1; height: 42px; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 0.4rem; cursor: pointer; transition: all 0.2s; text-decoration: none; min-width: 0; }
         .sd-modal-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .sd-modal-btn-del { background: rgba(254,242,242,.8); border: 1.5px solid rgba(220,38,38,.2); color: #DC2626; }
-        .sd-modal-btn-del:hover { background: #FEE2E2; }
-        .sd-modal-btn-edit { background: white; border: 1.5px solid #CBD5E1; color: #1D4ED8; }
-        .sd-modal-btn-edit:hover { background: #F8FAFC; border-color: #94A3B8; }
+        .sd-modal-btn-del { background: rgba(254,242,242,.8); border: 1.5px solid rgba(220,38,38,.2); color: var(--fg-dc2626, #DC2626); }
+        .sd-modal-btn-del:hover { background: var(--bg-fee2e2, #FEE2E2); }
+        .sd-modal-btn-edit { background: var(--bg-ffffff, white); border: 1.5px solid var(--bd-cbd5e1, #CBD5E1); color: var(--fg-1d4ed8, #1D4ED8); }
+        .sd-modal-btn-edit:hover { background: var(--bg-f8fafc, #F8FAFC); border-color: #94A3B8; }
         .sd-modal-btn-pdf { background: linear-gradient(135deg,#1D4ED8,#2563EB); border: none; color: white; box-shadow: 0 4px 12px rgba(37,99,235,.25); }
         .sd-modal-btn-pdf:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,.35); }
         
@@ -1284,12 +1288,12 @@ export default function SuperAdminProjectsPage() {
           .sd-modal-btn span { display: none; } 
         }
 
-        .pp-loader{display:flex;align-items:center;justify-content:center;padding:2.5rem;gap:.7rem;color:#6B7280;font-size:.84rem;font-weight:700}
+        .pp-loader{display:flex;align-items:center;justify-content:center;padding:2.5rem;gap:.7rem;color:var(--fg-6b7280, #6B7280);font-size:.84rem;font-weight:700}
         .pp-ring{width:22px;height:22px;border:2.5px solid rgba(37,99,235,.1);border-top-color:#2563EB;border-radius:50%;animation:ppspin .8s linear infinite}
-        .pp-error{display:flex;align-items:center;gap:.6rem;padding:.85rem 1.1rem;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;color:#B91C1C;font-size:.8rem;font-weight:800;margin:1rem}
-        .pp-empty{display:flex;flex-direction:column;align-items:center;padding:3rem 1rem;gap:.65rem;color:#9CA3AF; text-align: center;}
-        .pp-empty-title{font-size:.9rem;font-weight:900;color:#374151}
-        .pp-empty-sub{font-size:.8rem;font-weight:500;color:#6B7280}
+        .pp-error{display:flex;align-items:center;gap:.6rem;padding:.85rem 1.1rem;background:var(--bg-fef2f2, #FEF2F2);border:1px solid var(--bd-fecaca, #FECACA);border-radius:12px;color:var(--fg-b91c1c, #B91C1C);font-size:.8rem;font-weight:800;margin:1rem}
+        .pp-empty{display:flex;flex-direction:column;align-items:center;padding:3rem 1rem;gap:.65rem;color:var(--fg-9ca3af, #9CA3AF); text-align: center;}
+        .pp-empty-title{font-size:.9rem;font-weight:900;color:var(--fg-374151, #374151)}
+        .pp-empty-sub{font-size:.8rem;font-weight:500;color:var(--fg-6b7280, #6B7280)}
 
         @keyframes ppin{to{opacity:1;transform:translateY(0)}}
         @keyframes ppspin{to{transform:rotate(360deg)}}
@@ -1370,10 +1374,10 @@ export default function SuperAdminProjectsPage() {
             {/* 4 Cartes de Statistiques */}
             <div className="stats-grid">
               {[
-                { label: 'Brouillons', count: draftCount, color: '#6B7280', bg: '#F9FAFB', border: '#E5E7EB' },
-                { label: 'Approuvés', count: approvedCount, color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE' },
-                { label: 'En cours', count: inProgressCount, color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-                { label: 'Terminés', count: completedCount, color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE' },
+                { label: 'Brouillons', count: draftCount, color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f9fafb, #F9FAFB)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+                { label: 'Approuvés', count: approvedCount, color: 'var(--fg-2563eb, #2563EB)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
+                { label: 'En cours', count: inProgressCount, color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+                { label: 'Terminés', count: completedCount, color: 'var(--fg-7c3aed, #7C3AED)', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)' },
               ].map((c) => (
                 <div key={c.label} className="stat-card" style={{ borderColor: c.color, background: c.bg }}>
                   <div className="stat-num" style={{ color: c.color }}>{c.count}</div>

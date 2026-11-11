@@ -1,4 +1,8 @@
 // web/components/projects/ProposalSuperAdminActions.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 // v1.0 — NOUVEAU FICHIER
 // 🔥 NOUVEAU : composant isolé, ne modifie aucun fichier existant.
 // À intégrer dans le modal de détail d'une proposition (celui qui affiche
@@ -108,7 +112,7 @@ export function ProposalSuperAdminActions({
         <button
           type="button"
           onClick={() => { setError(null); setMode('editing'); }}
-          style={{ ...BTN_BASE, background: 'white', border: '1.5px solid #CBD5E1', color: '#1D4ED8' }}
+          style={{ ...BTN_BASE, background: 'var(--bg-ffffff, white)', border: '1.5px solid var(--bd-cbd5e1, #CBD5E1)', color: 'var(--fg-1d4ed8, #1D4ED8)' }}
         >
           <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
             <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -118,7 +122,7 @@ export function ProposalSuperAdminActions({
         <button
           type="button"
           onClick={() => { setError(null); setMode('deleting'); }}
-          style={{ ...BTN_BASE, background: 'rgba(254,242,242,.8)', border: '1.5px solid rgba(220,38,38,.2)', color: '#DC2626' }}
+          style={{ ...BTN_BASE, background: 'rgba(254,242,242,.8)', border: '1.5px solid rgba(220,38,38,.2)', color: 'var(--fg-dc2626, #DC2626)' }}
         >
           <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
             <path strokeLinecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -130,22 +134,22 @@ export function ProposalSuperAdminActions({
       {mode === 'editing' && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,.5)', backdropFilter: 'blur(5px)', zIndex: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }} onClick={() => !submitting && setMode('idle')}>
           <div
-            style={{ width: '100%', maxWidth: 460, background: 'white', borderRadius: 20, padding: '1.5rem', boxShadow: '0 25px 50px rgba(15,23,42,.25)' }}
+            style={{ width: '100%', maxWidth: 460, background: 'var(--bg-ffffff, white)', borderRadius: 20, padding: '1.5rem', boxShadow: '0 25px 50px rgba(15,23,42,.25)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.25rem', fontWeight: 700, color: '#111827', margin: '0 0 1rem' }}>
+            <h3 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.25rem', fontWeight: 700, color: 'var(--fg-111827, #111827)', margin: '0 0 1rem' }}>
               Modifier la proposition
             </h3>
 
             {error && (
-              <div style={{ padding: '.6rem .8rem', background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 9, color: '#B91C1C', fontSize: '.78rem', fontWeight: 700, marginBottom: '.8rem' }}>
+              <div style={{ padding: '.6rem .8rem', background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fecaca, #FECACA)', borderRadius: 9, color: 'var(--fg-b91c1c, #B91C1C)', fontSize: '.78rem', fontWeight: 700, marginBottom: '.8rem' }}>
                 {error}
               </div>
             )}
 
             <div style={{ display: 'grid', gap: '.8rem' }}>
               <div>
-                <label style={{ fontSize: '.68rem', fontWeight: 900, color: '#374151', textTransform: 'uppercase', letterSpacing: '.06em', display: 'block', marginBottom: '.3rem' }}>Titre</label>
+                <label style={{ fontSize: '.68rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', textTransform: 'uppercase', letterSpacing: '.06em', display: 'block', marginBottom: '.3rem' }}>Titre</label>
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -153,7 +157,7 @@ export function ProposalSuperAdminActions({
                 />
               </div>
               <div>
-                <label style={{ fontSize: '.68rem', fontWeight: 900, color: '#374151', textTransform: 'uppercase', letterSpacing: '.06em', display: 'block', marginBottom: '.3rem' }}>Description</label>
+                <label style={{ fontSize: '.68rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', textTransform: 'uppercase', letterSpacing: '.06em', display: 'block', marginBottom: '.3rem' }}>Description</label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -161,7 +165,7 @@ export function ProposalSuperAdminActions({
                 />
               </div>
               <div>
-                <label style={{ fontSize: '.68rem', fontWeight: 900, color: '#374151', textTransform: 'uppercase', letterSpacing: '.06em', display: 'block', marginBottom: '.3rem' }}>Budget estimé (GNF)</label>
+                <label style={{ fontSize: '.68rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', textTransform: 'uppercase', letterSpacing: '.06em', display: 'block', marginBottom: '.3rem' }}>Budget estimé (GNF)</label>
                 <input
                   type="number"
                   min="0"
@@ -174,7 +178,7 @@ export function ProposalSuperAdminActions({
             </div>
 
             <div style={{ display: 'flex', gap: '.55rem', marginTop: '1.2rem' }}>
-              <button type="button" onClick={() => setMode('idle')} disabled={submitting} style={{ flex: 1, height: 42, borderRadius: 10, border: '1px solid #D1D5DB', background: '#F9FAFB', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: '#374151', cursor: 'pointer' }}>
+              <button type="button" onClick={() => setMode('idle')} disabled={submitting} style={{ flex: 1, height: 42, borderRadius: 10, border: '1px solid var(--bd-d1d5db, #D1D5DB)', background: 'var(--bg-f9fafb, #F9FAFB)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: 'var(--fg-374151, #374151)', cursor: 'pointer' }}>
                 Annuler
               </button>
               <button type="button" onClick={() => void handleSave()} disabled={submitting} style={{ flex: 1, height: 42, borderRadius: 10, border: 'none', background: 'linear-gradient(135deg,#1D4ED8,#2563EB)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 800, color: 'white', cursor: submitting ? 'not-allowed' : 'pointer', opacity: submitting ? .7 : 1 }}>
@@ -188,21 +192,21 @@ export function ProposalSuperAdminActions({
       {mode === 'deleting' && (
         <>
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,.45)', backdropFilter: 'blur(4px)', zIndex: 500 }} onClick={() => !submitting && setMode('idle')} />
-          <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', zIndex: 501, background: 'rgba(255,255,255,.98)', backdropFilter: 'blur(18px)', borderRadius: 22, padding: 'clamp(1.5rem,4vw,2rem)', width: 'min(430px,calc(100vw - 2rem))', border: '1px solid rgba(220,38,38,.15)', boxShadow: '0 24px 60px rgba(15,23,42,.18)' }}>
-            <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#FEF2F2', border: '1px solid #FECACA', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto .9rem' }}>
-              <svg width="21" height="21" fill="none" viewBox="0 0 24 24" stroke="#DC2626" strokeWidth="2"><path strokeLinecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+          <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', zIndex: 501, background: 'var(--bgw-98, rgba(255,255,255,.98))', backdropFilter: 'blur(18px)', borderRadius: 22, padding: 'clamp(1.5rem,4vw,2rem)', width: 'min(430px,calc(100vw - 2rem))', border: '1px solid rgba(220,38,38,.15)', boxShadow: '0 24px 60px rgba(15,23,42,.18)' }}>
+            <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fecaca, #FECACA)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto .9rem' }}>
+              <svg width="21" height="21" fill="none" viewBox="0 0 24 24" stroke="var(--fg-dc2626, #DC2626)" strokeWidth="2"><path strokeLinecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
             </div>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.25rem', fontWeight: 700, color: '#111827', textAlign: 'center', marginBottom: '.35rem' }}>Supprimer cette proposition&nbsp;?</h2>
-            <p style={{ fontSize: '.82rem', color: '#6B7280', textAlign: 'center', marginBottom: '1.2rem', fontWeight: 600, lineHeight: 1.55 }}>
-              <strong style={{ color: '#111827' }}>{proposal.title}</strong> sera supprimée définitivement.
+            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.25rem', fontWeight: 700, color: 'var(--fg-111827, #111827)', textAlign: 'center', marginBottom: '.35rem' }}>Supprimer cette proposition&nbsp;?</h2>
+            <p style={{ fontSize: '.82rem', color: 'var(--fg-6b7280, #6B7280)', textAlign: 'center', marginBottom: '1.2rem', fontWeight: 600, lineHeight: 1.55 }}>
+              <strong style={{ color: 'var(--fg-111827, #111827)' }}>{proposal.title}</strong> sera supprimée définitivement.
             </p>
             {error && (
-              <div style={{ padding: '.6rem .8rem', background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 9, color: '#B91C1C', fontSize: '.78rem', fontWeight: 700, marginBottom: '.9rem', textAlign: 'center' }}>
+              <div style={{ padding: '.6rem .8rem', background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fecaca, #FECACA)', borderRadius: 9, color: 'var(--fg-b91c1c, #B91C1C)', fontSize: '.78rem', fontWeight: 700, marginBottom: '.9rem', textAlign: 'center' }}>
                 {error}
               </div>
             )}
             <div style={{ display: 'flex', gap: '.55rem', justifyContent: 'center' }}>
-              <button onClick={() => setMode('idle')} disabled={submitting} style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid #D1D5DB', background: '#F9FAFB', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: '#374151', cursor: 'pointer' }}>Annuler</button>
+              <button onClick={() => setMode('idle')} disabled={submitting} style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid var(--bd-d1d5db, #D1D5DB)', background: 'var(--bg-f9fafb, #F9FAFB)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: 'var(--fg-374151, #374151)', cursor: 'pointer' }}>Annuler</button>
               <button onClick={() => void handleDelete()} disabled={submitting} style={{ height: 40, padding: '0 1.3rem', borderRadius: 10, border: 'none', background: 'linear-gradient(135deg,#991B1B,#DC2626)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 800, color: 'white', cursor: 'pointer', opacity: submitting ? 0.6 : 1 }}>
                 {submitting ? 'Suppression…' : 'Supprimer'}
               </button>

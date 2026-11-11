@@ -1,5 +1,9 @@
 // web/app/(protected)/super-admin/audit/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -30,13 +34,13 @@ interface ExtendedAuditItem {
 
 /* ══════════════════════════════════════════════════════ ACTION PILL */
 const ACTION_THEMES: Record<string, { color: string; bg: string; border: string; label: string }> = {
-  CREATE: { color: '#059669', bg: '#ECFDF5', border: '#A7F3D0', label: 'Création' },
-  UPDATE: { color: '#D97706', bg: '#FFFBEB', border: '#FDE68A', label: 'Modif.' },
-  DELETE: { color: '#DC2626', bg: '#FEF2F2', border: '#FECACA', label: 'Suppr.' },
-  LOGIN_SUCCESS: { color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE', label: 'Connexion' },
-  APPROVE_ACCOUNT: { color: '#059669', bg: '#ECFDF5', border: '#A7F3D0', label: 'Approbation' },
-  VALIDATE_CONTRIBUTION: { color: '#059669', bg: '#ECFDF5', border: '#A7F3D0', label: 'Validation' },
-  DEFAULT: { color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB', label: 'Action' },
+  CREATE: { color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)', label: 'Création' },
+  UPDATE: { color: 'var(--fg-d97706, #D97706)', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)', label: 'Modif.' },
+  DELETE: { color: 'var(--fg-dc2626, #DC2626)', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)', label: 'Suppr.' },
+  LOGIN_SUCCESS: { color: 'var(--fg-2563eb, #2563EB)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)', label: 'Connexion' },
+  APPROVE_ACCOUNT: { color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)', label: 'Approbation' },
+  VALIDATE_CONTRIBUTION: { color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)', label: 'Validation' },
+  DEFAULT: { color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)', label: 'Action' },
 };
 
 function ActionPill({ action }: { action: string }) {
@@ -130,50 +134,50 @@ export default function SuperAdminAuditPage() {
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
         
         .sau-wrap { font-family: 'DM Sans', sans-serif; padding: clamp(1rem, 3vw, 2rem); max-width: 1100px; margin: 0 auto; }
-        .sau-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 4vw, 2.2rem); font-weight: 700; color: #111827; margin-bottom: 1.5rem; }
-        .sau-title span { color: #DC2626; }
+        .sau-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 4vw, 2.2rem); font-weight: 700; color: var(--fg-111827, #111827); margin-bottom: 1.5rem; }
+        .sau-title span { color: var(--fg-dc2626, #DC2626); }
 
         /* Stats - Une seule ligne mobile */
         .sau-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 1.25rem; }
-        .sau-stat { background: white; border-radius: 14px; border: 1px solid #F1F5F9; border-top: 3px solid; padding: 0.7rem 0.4rem; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); }
+        .sau-stat { background: var(--bg-ffffff, white); border-radius: 14px; border: 1px solid var(--bd-f1f5f9, #F1F5F9); border-top: 3px solid; padding: 0.7rem 0.4rem; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); }
         .sau-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 700; line-height: 1; margin-bottom: 2px; }
-        .sau-stat-lbl { font-size: 0.55rem; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+        .sau-stat-lbl { font-size: 0.55rem; font-weight: 800; color: var(--fg-64748b, #64748B); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
 
-        .sau-panel { background: white; border-radius: 24px; border: 1px solid rgba(220,38,38,0.1); box-shadow: 0 10px 25px rgba(0,0,0,0.03); overflow: hidden; }
+        .sau-panel { background: var(--bg-ffffff, white); border-radius: 24px; border: 1px solid rgba(220,38,38,0.1); box-shadow: 0 10px 25px rgba(0,0,0,0.03); overflow: hidden; }
         
         /* Header - Titre + Icone Refresh sur une ligne */
-        .sau-panel-head { padding: 1rem 1.25rem; border-bottom: 1px solid #F1F5F9; background: #FAFBFD; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+        .sau-panel-head { padding: 1rem 1.25rem; border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9); background: var(--bg-fafbfd, #FAFBFD); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
         .sau-panel-titlerow { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
-        .sau-panel-title { font-size: 0.7rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: #1F2937; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sau-panel-title { font-size: 0.7rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg-1f2937, #1F2937); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         
-        .sau-reload-btn { width: 38px; height: 38px; border-radius: 10px; background: white; border: 1.5px solid #E2E8F0; color: #DC2626; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
-        .sau-reload-btn:active { transform: rotate(90deg); background: #FEF2F2; }
+        .sau-reload-btn { width: 38px; height: 38px; border-radius: 10px; background: var(--bg-ffffff, white); border: 1.5px solid var(--bd-e2e8f0, #E2E8F0); color: var(--fg-dc2626, #DC2626); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+        .sau-reload-btn:active { transform: rotate(90deg); background: var(--bg-fef2f2, #FEF2F2); }
 
         /* Toolbar - Recherche + Bouton Filtrer sur une ligne */
-        .sau-toolbar { display: flex; gap: 0.5rem; align-items: center; padding: 0.8rem 1rem; border-bottom: 1px solid #F1F5F9; flex-wrap: nowrap; }
+        .sau-toolbar { display: flex; gap: 0.5rem; align-items: center; padding: 0.8rem 1rem; border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9); flex-wrap: nowrap; }
         .sau-sw { position: relative; flex: 1; min-width: 0; }
-        .sau-si { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: #94A3B8; }
-        .sau-input { width: 100%; height: 42px; border-radius: 11px; border: 1.5px solid #E2E8F0; background: white; padding: 0 0.5rem 0 2.2rem; font-size: 0.82rem; font-weight: 600; outline: none; transition: all 0.2s; }
+        .sau-si { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--fg-94a3b8, #94A3B8); }
+        .sau-input { width: 100%; height: 42px; border-radius: 11px; border: 1.5px solid var(--bd-e2e8f0, #E2E8F0); background: var(--bg-ffffff, white); padding: 0 0.5rem 0 2.2rem; font-size: 0.82rem; font-weight: 600; outline: none; transition: all 0.2s; }
         .sau-filter-btn { height: 42px; padding: 0 1rem; border-radius: 11px; background: #DC2626; border: none; color: white; cursor: pointer; font-size: 0.8rem; font-weight: 800; display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0; }
 
         /* Style des textes demandés */
-        .sau-summary { font-size: 0.9rem; color: #1E293B; line-height: 1.4; }
-        .sau-actor-name { color: #2563EB; font-weight: 800; } /* BLEU et Gras */
-        .sau-normal-text { font-weight: 400; color: #475569; } /* NON-Gras */
-        .sau-mono-inline { font-family: 'DM Mono', monospace; font-weight: 400; color: #1E293B; background: #F8FAFC; padding: 0 2px; border-radius: 4px; } /* Autre police, NON-Gras */
+        .sau-summary { font-size: 0.9rem; color: var(--fg-1e293b, #1E293B); line-height: 1.4; }
+        .sau-actor-name { color: var(--fg-2563eb, #2563EB); font-weight: 800; } /* BLEU et Gras */
+        .sau-normal-text { font-weight: 400; color: var(--fg-475569, #475569); } /* NON-Gras */
+        .sau-mono-inline { font-family: 'DM Mono', monospace; font-weight: 400; color: var(--fg-1e293b, #1E293B); background: var(--bg-f8fafc, #F8FAFC); padding: 0 2px; border-radius: 4px; } /* Autre police, NON-Gras */
 
-        .sau-mc { padding: 1.25rem; border-bottom: 1px solid #F8FAFC; }
+        .sau-mc { padding: 1.25rem; border-bottom: 1px solid var(--bd-f8fafc, #F8FAFC); }
         .sau-mc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
-        .sau-date { font-family: 'DM Mono', monospace; font-size: 0.7rem; font-weight: 600; color: #94A3B8; }
-        .sau-meta { font-size: 0.72rem; color: #64748B; font-weight: 600; display: flex; align-items: center; gap: 0.35rem; margin-top: 0.5rem; }
+        .sau-date { font-family: 'DM Mono', monospace; font-size: 0.7rem; font-weight: 600; color: var(--fg-94a3b8, #94A3B8); }
+        .sau-meta { font-size: 0.72rem; color: var(--fg-64748b, #64748B); font-weight: 600; display: flex; align-items: center; gap: 0.35rem; margin-top: 0.5rem; }
 
         .sau-table-wrap { display: none; }
         @media (min-width: 768px) {
           .sau-mob-list { display: none; }
           .sau-table-wrap { display: block; }
           .sau-table { width: 100%; border-collapse: collapse; }
-          .sau-table th { padding: 1rem 1.25rem; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: #64748B; text-align: left; background: #FAFBFD; border-bottom: 1px solid #F1F5F9; }
-          .sau-table td { padding: 1.25rem; border-bottom: 1px solid #F8FAFC; }
+          .sau-table th { padding: 1rem 1.25rem; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: var(--fg-64748b, #64748B); text-align: left; background: var(--bg-fafbfd, #FAFBFD); border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9); }
+          .sau-table td { padding: 1.25rem; border-bottom: 1px solid var(--bd-f8fafc, #F8FAFC); }
         }
 
         .spinner { width: 24px; height: 24px; border: 3px solid rgba(220,38,38,0.1); border-top-color: #DC2626; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 4rem auto; }
@@ -262,7 +266,7 @@ export default function SuperAdminAuditPage() {
                         <td className="sau-summary">
                           {getAuditDescription(item)}
                         </td>
-                        <td style={{ color: '#64748B', fontWeight: 600 }}>{item.antenna?.name || 'Direction'}</td>
+                        <td style={{ color: 'var(--fg-64748b, #64748B)', fontWeight: 600 }}>{item.antenna?.name || 'Direction'}</td>
                         <td className="sau-date">{formatDate(item.createdAt)}</td>
                       </tr>
                     ))}
@@ -271,7 +275,7 @@ export default function SuperAdminAuditPage() {
               </div>
 
               {items.length === 0 && (
-                <div style={{ textAlign: 'center', padding: '5rem 1rem', color: '#94A3B8', fontSize: '0.9rem', fontWeight: 600 }}>
+                <div style={{ textAlign: 'center', padding: '5rem 1rem', color: 'var(--fg-94a3b8, #94A3B8)', fontSize: '0.9rem', fontWeight: 600 }}>
                   <div style={{fontSize:'2rem', marginBottom:'1rem'}}>🍃</div>
                   Aucun journal d&apos;audit trouvé.
                 </div>

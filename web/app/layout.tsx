@@ -1,4 +1,7 @@
 // web/app/layout.tsx
+// v2.2.0 — 🌙 THÈMES : import de app/theme-dark.css (palette du mode Sombre de toute
+//          l'application, Lelouma Community + Grand Chef). Aucun autre changement.
+//
 // v2.1.0 — Restauration de Thierno Doniko comme second `author` (développeur
 //          de la plateforme) dans les DEUX branches de generateMetadata —
 //          Grand Chef (dkmoney.store) et chaque association cliente. Il avait
@@ -38,6 +41,7 @@
 //          par components/StructuredData.tsx (JSON-LD Schema.org).
 
 import './globals.css';
+import './theme-dark.css';
 import type { Metadata, Viewport } from 'next';
 import { headers, cookies } from 'next/headers';
 import { ThemeProvider } from '../components/theme-provider';

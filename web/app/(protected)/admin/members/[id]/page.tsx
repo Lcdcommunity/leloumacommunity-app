@@ -1,4 +1,8 @@
 // web/app/(protected)/admin/members/[id]/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -35,12 +39,12 @@ const COUNTRY_NAMES = [
 ].sort();
 
 const USER_STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  ACTIVE:           { label: 'Actif',              color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-  PENDING_APPROVAL: { label: 'En attente',         color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-  EMAIL_UNVERIFIED: { label: 'Email non vérif.',   color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
-  SUSPENDED:        { label: 'Suspendu',           color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
-  REJECTED:         { label: 'Rejeté',             color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE' },
-  DELETED:          { label: 'Supprimé',           color: '#9CA3AF', bg: '#F9FAFB', border: '#E5E7EB' },
+  ACTIVE:           { label: 'Actif',              color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+  PENDING_APPROVAL: { label: 'En attente',         color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+  EMAIL_UNVERIFIED: { label: 'Email non vérif.',   color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+  SUSPENDED:        { label: 'Suspendu',           color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
+  REJECTED:         { label: 'Rejeté',             color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)' },
+  DELETED:          { label: 'Supprimé',           color: '#9CA3AF', bg: 'var(--bg-f9fafb, #F9FAFB)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
 };
 
 function UserStatusBadge({ status }: { status: string }) {
@@ -299,7 +303,7 @@ export default function AdminMemberDetailPage() {
     return (
       <AppShell title="Chargement...">
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4rem 2rem', gap: '.75rem', color: '#6B7280', fontFamily: "'DM Sans',sans-serif", fontWeight: 600, fontSize: '.85rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4rem 2rem', gap: '.75rem', color: 'var(--fg-6b7280, #6B7280)', fontFamily: "'DM Sans',sans-serif", fontWeight: 600, fontSize: '.85rem' }}>
           <div style={{ width: 22, height: 22, border: '2.5px solid rgba(37,99,235,.12)', borderTopColor: '#2563EB', borderRadius: '50%', animation: 'spin .8s linear infinite' }} />
           Récupération du profil&hellip;
         </div>
@@ -311,11 +315,11 @@ export default function AdminMemberDetailPage() {
     return (
       <AppShell title="Erreur">
         <div style={{ padding: '2rem', maxWidth: 600, margin: '0 auto' }}>
-          <Link href="/admin/members" style={{ display: 'inline-flex', alignItems: 'center', gap: '.4rem', fontSize: '.78rem', fontWeight: 700, color: '#DC2626', textDecoration: 'none', marginBottom: '1.5rem' }}>
+          <Link href="/admin/members" style={{ display: 'inline-flex', alignItems: 'center', gap: '.4rem', fontSize: '.78rem', fontWeight: 700, color: 'var(--fg-dc2626, #DC2626)', textDecoration: 'none', marginBottom: '1.5rem' }}>
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
             Retour aux membres
           </Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem', padding: '.9rem 1.1rem', background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 12, color: '#B91C1C', fontSize: '.82rem', fontWeight: 800 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem', padding: '.9rem 1.1rem', background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fecaca, #FECACA)', borderRadius: 12, color: 'var(--fg-b91c1c, #B91C1C)', fontSize: '.82rem', fontWeight: 800 }}>
             <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 8v4m0 4h.01" /></svg>
             {error ?? 'Membre introuvable'}
           </div>
@@ -342,39 +346,39 @@ export default function AdminMemberDetailPage() {
 
         .md-wrap { font-family: 'DM Sans', sans-serif; padding: clamp(1.25rem, 3vw, 2rem); max-width: 1000px; margin: 0 auto; }
 
-        .md-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 700; color: #2563EB; text-decoration: none; margin-bottom: 1.25rem; opacity: 0; transform: translateY(8px); animation: fadein 0.4s 0.02s cubic-bezier(.22,1,.36,1) forwards; transition: color 0.15s; }
-        .md-back:hover { color: #1D4ED8; }        .md-eyebrow { font-size: 0.67rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #2563EB; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; opacity: 0; transform: translateY(8px); animation: fadein 0.45s 0.05s cubic-bezier(.22,1,.36,1) forwards; }
+        .md-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 700; color: var(--fg-2563eb, #2563EB); text-decoration: none; margin-bottom: 1.25rem; opacity: 0; transform: translateY(8px); animation: fadein 0.4s 0.02s cubic-bezier(.22,1,.36,1) forwards; transition: color 0.15s; }
+        .md-back:hover { color: var(--fg-1d4ed8, #1D4ED8); }        .md-eyebrow { font-size: 0.67rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; opacity: 0; transform: translateY(8px); animation: fadein 0.45s 0.05s cubic-bezier(.22,1,.36,1) forwards; }
         .md-dot { width: 6px; height: 6px; background: #3B82F6; border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
         @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
 
         /* ── Hero ── */
         .md-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: rgba(253,253,255,0.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(37,99,235,0.09); box-shadow: 0 2px 18px rgba(37,99,235,0.06), 0 0 0 1px rgba(255,255,255,0.9) inset; padding: 1.5rem; margin-bottom: 1rem; opacity: 0; transform: translateY(10px); animation: fadein 0.5s 0.08s cubic-bezier(.22,1,.36,1) forwards; }
         .md-hero-left { display: flex; align-items: center; gap: 1rem; min-width: 0; }
-        .md-hero-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.3rem, 3vw, 1.75rem); font-weight: 700; color: #0F172A; letter-spacing: -0.01em; line-height: 1.15; margin-bottom: 0.3rem; }
+        .md-hero-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.3rem, 3vw, 1.75rem); font-weight: 700; color: var(--fg-0f172a, #0F172A); letter-spacing: -0.01em; line-height: 1.15; margin-bottom: 0.3rem; }
         .md-hero-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-        .md-role-tag { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.65rem; font-weight: 800; background: #EFF6FF; color: #1D4ED8; padding: 0.22rem 0.65rem; border-radius: 99px; border: 1px solid #BFDBFE; letter-spacing: 0.04em; }
-        .md-hero-email { font-size: 0.78rem; font-weight: 600; color: #6B7280; }
+        .md-role-tag { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.65rem; font-weight: 800; background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8); padding: 0.22rem 0.65rem; border-radius: 99px; border: 1px solid var(--bd-bfdbfe, #BFDBFE); letter-spacing: 0.04em; }
+        .md-hero-email { font-size: 0.78rem; font-weight: 600; color: var(--fg-6b7280, #6B7280); }
         .md-status-badge { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.68rem; font-weight: 900; border-radius: 99px; padding: 0.22rem 0.65rem; }
 
         /* ── Action buttons ── */
         .md-btn-edit { height: 36px; padding: 0 1rem; border-radius: 9px; border: none; background: linear-gradient(135deg, #1D4ED8, #2563EB); color: white; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; box-shadow: 0 4px 12px rgba(37,99,235,0.28); transition: all 0.15s; white-space: nowrap; }
         .md-btn-edit:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,0.38); }
         
-        .md-btn-cancel-edit { height: 36px; padding: 0 1rem; border-radius: 9px; border: 1.5px solid rgba(220,38,38,0.2); background: rgba(254,242,242,0.5); color: #B91C1C; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: all 0.15s; white-space: nowrap; }
-        .md-btn-cancel-edit:hover { background: #FEE2E2; border-color: rgba(220,38,38,0.4); }
+        .md-btn-cancel-edit { height: 36px; padding: 0 1rem; border-radius: 9px; border: 1.5px solid rgba(220,38,38,0.2); background: rgba(254,242,242,0.5); color: var(--fg-b91c1c, #B91C1C); font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: all 0.15s; white-space: nowrap; }
+        .md-btn-cancel-edit:hover { background: var(--bg-fee2e2, #FEE2E2); border-color: rgba(220,38,38,0.4); }
         
-        .md-btn-suspend { height: 36px; padding: 0 1rem; border-radius: 9px; border: 1.5px solid rgba(217,119,6,0.25); background: #FFFBEB; color: #B45309; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: all 0.15s; white-space: nowrap; }
-        .md-btn-suspend:hover:not(:disabled) { background: #FEF3C7; border-color: rgba(217,119,6,0.45); transform: translateY(-1px); }
+        .md-btn-suspend { height: 36px; padding: 0 1rem; border-radius: 9px; border: 1.5px solid rgba(217,119,6,0.25); background: var(--bg-fffbeb, #FFFBEB); color: var(--fg-b45309, #B45309); font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: all 0.15s; white-space: nowrap; }
+        .md-btn-suspend:hover:not(:disabled) { background: var(--bg-fef3c7, #FEF3C7); border-color: rgba(217,119,6,0.45); transform: translateY(-1px); }
         .md-btn-suspend:disabled { opacity: 0.55; cursor: not-allowed; }
         
-        .md-btn-approve { height: 36px; padding: 0 1rem; border-radius: 9px; border: 1.5px solid rgba(5,150,105,0.25); background: #ECFDF5; color: #059669; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: all 0.15s; white-space: nowrap; }
-        .md-btn-approve:hover:not(:disabled) { background: #D1FAE5; border-color: rgba(5,150,105,0.45); transform: translateY(-1px); }
+        .md-btn-approve { height: 36px; padding: 0 1rem; border-radius: 9px; border: 1.5px solid rgba(5,150,105,0.25); background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-059669, #059669); font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: all 0.15s; white-space: nowrap; }
+        .md-btn-approve:hover:not(:disabled) { background: var(--bg-d1fae5, #D1FAE5); border-color: rgba(5,150,105,0.45); transform: translateY(-1px); }
 
         .md-btn-reject { height: 36px; padding: 0 1rem; border-radius: 9px; border: none; background: linear-gradient(135deg, #D97706, #F59E0B); color: white; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25); transition: all 0.15s; white-space: nowrap; }
         .md-btn-reject:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(217, 119, 6, 0.35); }
         
-        .md-btn-del { height: 36px; padding: 0 1rem; border-radius: 9px; border: 1.5px solid rgba(220,38,38,0.2); background: white; color: #DC2626; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: all 0.15s; white-space: nowrap; }
-        .md-btn-del:hover:not(:disabled) { background: #FEF2F2; border-color: rgba(220,38,38,0.4); transform: translateY(-1px); }
+        .md-btn-del { height: 36px; padding: 0 1rem; border-radius: 9px; border: 1.5px solid rgba(220,38,38,0.2); background: var(--bg-ffffff, white); color: var(--fg-dc2626, #DC2626); font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: all 0.15s; white-space: nowrap; }
+        .md-btn-del:hover:not(:disabled) { background: var(--bg-fef2f2, #FEF2F2); border-color: rgba(220,38,38,0.4); transform: translateY(-1px); }
         .md-btn-del:disabled { opacity: 0.55; cursor: not-allowed; }
 
         @media (max-width: 560px) {
@@ -393,7 +397,7 @@ export default function AdminMemberDetailPage() {
 
         .md-card-h { padding: 0.85rem 1.4rem; border-bottom: 1px solid rgba(37,99,235,0.07); display: flex; align-items: center; gap: 0.5rem; }
         .md-card-ico { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .md-card-title { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.09em; text-transform: uppercase; color: #374151; }
+        .md-card-title { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-374151, #374151); }
 
         .md-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1rem; padding: 1.25rem 1.4rem; }
         .md-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -401,28 +405,28 @@ export default function AdminMemberDetailPage() {
         @media(max-width:480px) { .md-grid-3, .md-grid { grid-template-columns: 1fr; } }
 
         .md-field { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
-        .md-field-label { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #9CA3AF; }
-        .md-field-value { font-size: 0.86rem; font-weight: 700; color: #111827; word-break: break-word; }
+        .md-field-label { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-9ca3af, #9CA3AF); }
+        .md-field-value { font-size: 0.86rem; font-weight: 700; color: var(--fg-111827, #111827); word-break: break-word; }
         .md-field-value .empty { color: #D1D5DB; font-style: italic; font-weight: 500; }
 
         /* ── Edit form panel ── */
         .md-edit-panel { background: rgba(253,253,255,0.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1.5px solid rgba(37,99,235,0.18); box-shadow: 0 2px 18px rgba(37,99,235,0.08), 0 0 0 1px rgba(255,255,255,0.9) inset; overflow: hidden; margin-bottom: 1rem; opacity: 0; transform: translateY(10px); animation: fadein 0.4s cubic-bezier(.22,1,.36,1) forwards; }
         .md-edit-head { padding: 0.9rem 1.4rem; border-bottom: 1px solid rgba(37,99,235,0.1); display: flex; align-items: center; justify-content: space-between; background: rgba(239,246,255,0.5); }
-        .md-edit-title { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.09em; text-transform: uppercase; color: #1D4ED8; }
+        .md-edit-title { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-1d4ed8, #1D4ED8); }
         .md-edit-body { padding: 1.4rem; }
         .md-edit-section { margin-bottom: 1.5rem; }
-        .md-edit-section-title { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #9CA3AF; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+        .md-edit-section-title { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-9ca3af, #9CA3AF); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
         .md-edit-section-title::after { content: ''; flex: 1; height: 1px; background: rgba(37,99,235,0.1); }
         
         .md-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
         @media(max-width:560px) { .md-edit-grid { grid-template-columns: 1fr; } }
 
         .md-edit-field { display: flex; flex-direction: column; gap: 0.35rem; }
-        .md-edit-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #2563EB; }
-        .md-edit-input, .md-edit-select { min-height: 44px; border-radius: 11px; border: 1px solid rgba(37,99,235,0.16); background: rgba(255,255,255,0.9); padding: 0 0.9rem; font-family: 'DM Sans', sans-serif; font-size: 0.86rem; font-weight: 600; color: #111827; outline: none; transition: border-color 0.18s, box-shadow 0.18s; width: 100%; box-sizing: border-box; }
-        .md-edit-input:focus, .md-edit-select:focus { border-color: rgba(37,99,235,0.5); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); background: white; }
+        .md-edit-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg-2563eb, #2563EB); }
+        .md-edit-input, .md-edit-select { min-height: 44px; border-radius: 11px; border: 1px solid rgba(37,99,235,0.16); background: var(--bgw-90, rgba(255,255,255,0.9)); padding: 0 0.9rem; font-family: 'DM Sans', sans-serif; font-size: 0.86rem; font-weight: 600; color: var(--fg-111827, #111827); outline: none; transition: border-color 0.18s, box-shadow 0.18s; width: 100%; box-sizing: border-box; }
+        .md-edit-input:focus, .md-edit-select:focus { border-color: rgba(37,99,235,0.5); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); background: var(--bg-ffffff, white); }
         .md-edit-input::placeholder { color: rgba(107,114,128,0.4); font-weight: 400; }
-        .md-edit-input:disabled { background: #F3F4F6; color: #9CA3AF; cursor: not-allowed; border-color: #E5E7EB; }
+        .md-edit-input:disabled { background: var(--bg-f3f4f6, #F3F4F6); color: var(--fg-9ca3af, #9CA3AF); cursor: not-allowed; border-color: var(--bd-e5e7eb, #E5E7EB); }
         
         .md-edit-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%232563EB' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
 
@@ -430,19 +434,19 @@ export default function AdminMemberDetailPage() {
         .md-btn-save { min-height: 44px; padding: 0 1.3rem; background: linear-gradient(135deg, #1D4ED8, #2563EB); border: none; border-radius: 11px; color: white; font-family: 'DM Sans', sans-serif; font-size: 0.84rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.45rem; box-shadow: 0 4px 14px rgba(37,99,235,0.28); transition: transform 0.15s, box-shadow 0.2s; }
         .md-btn-save:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(37,99,235,0.38); }
         .md-btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
-        .md-btn-cancel-save { min-height: 44px; padding: 0 1.1rem; background: rgba(249,250,251,0.9); border: 1px solid rgba(37,99,235,0.18); border-radius: 11px; color: #6B7280; font-family: 'DM Sans', sans-serif; font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: all 0.15s; }
-        .md-btn-cancel-save:hover:not(:disabled) { background: #F3F4F6; color: #374151; }
+        .md-btn-cancel-save { min-height: 44px; padding: 0 1.1rem; background: rgba(249,250,251,0.9); border: 1px solid rgba(37,99,235,0.18); border-radius: 11px; color: var(--fg-6b7280, #6B7280); font-family: 'DM Sans', sans-serif; font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+        .md-btn-cancel-save:hover:not(:disabled) { background: var(--bg-f3f4f6, #F3F4F6); color: var(--fg-374151, #374151); }
         
-        .md-save-error { display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 0.9rem; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; color: #B91C1C; font-size: 0.78rem; font-weight: 700; width: 100%; margin-top: 0.5rem; }
+        .md-save-error { display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 0.9rem; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 10px; color: var(--fg-b91c1c, #B91C1C); font-size: 0.78rem; font-weight: 700; width: 100%; margin-top: 0.5rem; }
 
         /* 🔥 ANIMATIONS ET STYLES DU TOAST */
         .aa-global-toast {
           position: fixed; bottom: 30px; right: 30px;
-          background: white; border-left: 4px solid #059669;
+          background: var(--bg-ffffff, white); border-left: 4px solid #059669;
           box-shadow: 0 10px 25px rgba(0,0,0,0.1);
           padding: 1rem 1.5rem; border-radius: 8px;
           display: flex; align-items: center; gap: 0.75rem;
-          color: #111827; font-weight: 700; font-size: 0.9rem;
+          color: var(--fg-111827, #111827); font-weight: 700; font-size: 0.9rem;
           z-index: 99999;
           animation: slideInToast 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards, fadeOutToast 0.4s 3.6s forwards;
         }
@@ -453,7 +457,7 @@ export default function AdminMemberDetailPage() {
       {/* 🔥 TOAST DE CONFIRMATION GLOBALE */}
       {saveOk && (
         <div className="aa-global-toast">
-          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#059669" strokeWidth="2.5">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="var(--fg-059669, #059669)" strokeWidth="2.5">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
           Mise à jour réussie !
@@ -557,7 +561,7 @@ export default function AdminMemberDetailPage() {
           <div className="md-edit-panel">
             <div className="md-edit-head">
               <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem' }}>
-                <div style={{ width: 24, height: 24, borderRadius: 7, background: 'rgba(37,99,235,.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB' }}>
+                <div style={{ width: 24, height: 24, borderRadius: 7, background: 'rgba(37,99,235,.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--fg-2563eb, #2563EB)' }}>
                   <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                 </div>
                 <span className="md-edit-title">Modifier le membre</span>
@@ -700,7 +704,7 @@ export default function AdminMemberDetailPage() {
         {/* ── Info Account ── */}
         <div className="md-card d1">
           <div className="md-card-h">
-            <div className="md-card-ico" style={{ background: 'rgba(239,246,255,.9)', color: '#1D4ED8' }}>
+            <div className="md-card-ico" style={{ background: 'rgba(239,246,255,.9)', color: 'var(--fg-1d4ed8, #1D4ED8)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
@@ -741,7 +745,7 @@ export default function AdminMemberDetailPage() {
         {/* ── Naissance & Profession ── */}
         <div className="md-card d2">
           <div className="md-card-h">
-            <div className="md-card-ico" style={{ background: '#F3E8FF', color: '#7C3AED' }}>
+            <div className="md-card-ico" style={{ background: 'var(--bg-f3e8ff, #F3E8FF)', color: 'var(--fg-7c3aed, #7C3AED)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />              </svg>
             </div>
@@ -774,7 +778,7 @@ export default function AdminMemberDetailPage() {
         {/* ── Info Localisation ── */}
         <div className="md-card d3">
           <div className="md-card-h">
-            <div className="md-card-ico" style={{ background: 'rgba(240,253,250,.9)', color: '#0D9488' }}>
+            <div className="md-card-ico" style={{ background: 'rgba(240,253,250,.9)', color: 'var(--fg-0d9488, #0D9488)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -805,7 +809,7 @@ export default function AdminMemberDetailPage() {
         {/* ── Info Origine ── */}
         <div className="md-card d4">
           <div className="md-card-h">
-            <div className="md-card-ico" style={{ background: '#FFFBEB', color: '#D97706' }}>
+            <div className="md-card-ico" style={{ background: 'var(--bg-fffbeb, #FFFBEB)', color: 'var(--fg-d97706, #D97706)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>

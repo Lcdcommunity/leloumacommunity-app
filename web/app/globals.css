@@ -1,3 +1,4 @@
+/* v1.1 — 🌙 THÈME SOMBRE : couleurs en dur → var(--rôle-couleur, couleur d'origine) ; palette dans app/theme-dark.css. */
 /*globals.css*/
 /* 🔥 AJOUT : import Google Fonts unique et consolidé pour toute l'appli.
    Remplace 8 imports @import dupliqués — Sidebar.tsx, Topbar.tsx,
@@ -28,11 +29,11 @@
 @tailwind utilities;
 
 :root {
-  --bg: #f5f7fb;
+  --bg: var(--bg-f5f7fb, #f5f7fb);
   --card: #ffffff;
-  --text: #151823;
+  --text: var(--fg-151823, #151823);
   --muted: #657085;
-  --border: #e5e9f2;
+  --border: var(--bd-e5e9f2, #e5e9f2);
   --primary: #1d4ed8;
   --primary-hover: #1e40af;
   --danger: #dc2626;
@@ -113,7 +114,7 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   padding: 16px;
   border-bottom: 1px solid var(--border);
-  background: rgba(255,255,255,0.9);
+  background: var(--bgw-90, rgba(255,255,255,0.9));
   backdrop-filter: blur(6px);
   position: sticky;
   top: 0;
@@ -169,7 +170,7 @@ a { color: inherit; text-decoration: none; }
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--bg-ffffff, #fff);
   padding: 10px 12px;
   font-size: 14px;
 }
@@ -186,10 +187,10 @@ textarea.input { min-height: 100px; resize: vertical; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-primary:hover { background: var(--primary-hover); }
-.btn-secondary { background: #e2e8f0; color: #111827; }
+.btn-secondary { background: var(--bg-e2e8f0, #e2e8f0); color: var(--fg-111827, #111827); }
 .btn-danger { background: var(--danger); color: #fff; }
 .btn-danger:hover { background: var(--danger-hover); }
-.btn-ghost { background: transparent; border: 1px solid var(--border); color: #111827; }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--fg-111827, #111827); }
 
 .badge {
   display: inline-flex;
@@ -198,11 +199,11 @@ textarea.input { min-height: 100px; resize: vertical; }
   font-size: 12px;
   font-weight: 600;
 }
-.badge-neutral { background: #eef2ff; color: #3730a3; }
-.badge-success { background: #dcfce7; color: #166534; }
-.badge-warning { background: #fef3c7; color: #92400e; }
-.badge-danger { background: #fee2e2; color: #991b1b; }
-.badge-info { background: #dbeafe; color: #1d4ed8; }
+.badge-neutral { background: var(--bg-eef2ff, #eef2ff); color: var(--fg-3730a3, #3730a3); }
+.badge-success { background: var(--bg-dcfce7, #dcfce7); color: var(--fg-166534, #166534); }
+.badge-warning { background: var(--bg-fef3c7, #fef3c7); color: var(--fg-92400e, #92400e); }
+.badge-danger { background: var(--bg-fee2e2, #fee2e2); color: var(--fg-991b1b, #991b1b); }
+.badge-info { background: var(--bg-dbeafe, #dbeafe); color: var(--fg-1d4ed8, #1d4ed8); }
 
 .table-wrap {
   overflow: auto;
@@ -213,7 +214,7 @@ textarea.input { min-height: 100px; resize: vertical; }
   width: 100%;
   border-collapse: collapse;
   min-width: 720px;
-  background: #fff;
+  background: var(--bg-ffffff, #fff);
 }
 .table th, .table td {
   padding: 10px 12px;
@@ -223,8 +224,8 @@ textarea.input { min-height: 100px; resize: vertical; }
   font-size: 14px;
 }
 .table th {
-  background: #f8fafc;
-  color: #334155;
+  background: var(--bg-f8fafc, #f8fafc);
+  color: var(--fg-334155, #334155);
   font-weight: 700;
 }
 
@@ -250,7 +251,7 @@ textarea.input { min-height: 100px; resize: vertical; }
 }
 
 .error-text {
-  color: #b91c1c;
+  color: var(--fg-b91c1c, #b91c1c);
   font-size: 14px;
   margin: 0;
 }
@@ -316,7 +317,7 @@ textarea.input { min-height: 100px; resize: vertical; }
     gap: 8px;
     position: sticky;
     bottom: 0;
-    background: #fff;
+    background: var(--bg-ffffff, #fff);
     border-top: 1px solid var(--border);
     padding: 8px;
   }
@@ -325,7 +326,7 @@ textarea.input { min-height: 100px; resize: vertical; }
     text-align: center;
     padding: 8px 6px;
     border-radius: 8px;
-    background: #f8fafc;
+    background: var(--bg-f8fafc, #f8fafc);
   }
 }
 
@@ -370,15 +371,15 @@ textarea.input { min-height: 100px; resize: vertical; }
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--bg-f1f5f9, #f1f5f9);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--bg-cbd5e1, #cbd5e1);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--bg-94a3b8, #94a3b8);
 }

@@ -54,17 +54,25 @@ export class NotificationsController {
   @Post('test-push')
   @Throttle({ default: { limit: 3, ttl: 60_000 } })
   async testPushNotifications(@CurrentUser() user: AuthUser) {
-    await this.service.createForUserWithPush({
-      associationId: user.associationId,
+    // 🔥 CORRIGÉ : notification de test neutre (avant : fausse « cotisation validée »
+    // créée dans la liste du membre) ; fonctionne aussi pour le Grand Chef (associationId null).
+    const { pushSent } = await this.service.createForUserWithPush({
+      associationId: user.associationId ?? null,
       userId: user.id,
-      message: 'Votre cotisation a été validée !',
-      type: NotificationType.CONTRIBUTION_VALIDATED,
-      title: 'Cotisation validée',
-      pushTitle: '✅ Cotisation validée',
-      pushBody: 'Votre paiement a été confirmé',
+      message: 'Test réussi : les notifications push fonctionnent sur cet appareil.',
+      type: NotificationType.SYSTEM_ALERT,
+      title: 'Test des notifications',
+      pushTitle: '🔔 Test des notifications',
+      pushBody: 'Les notifications push fonctionnent sur cet appareil.',
     });
 
-    return { message: 'Tests de notifications push envoyés avec succès !' };
+    // pushSent=false : aucun appareil abonné, ou push non configuré côté serveur (clés VAPID).
+    return {
+      pushSent,
+      message: pushSent
+        ? 'Notification de test envoyée.'
+        : "Notification enregistrée, mais aucune push n'a pu être envoyée (aucun appareil abonné ou clés VAPID manquantes).",
+    };
   }
 
   /**

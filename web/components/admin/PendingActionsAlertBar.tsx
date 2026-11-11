@@ -1,3 +1,6 @@
+// v2.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 /**
@@ -289,7 +292,7 @@ export function PendingActionsAlertBar({
 
         .pending-alert-title {
           margin: 0;
-          color: #0f172a;
+          color: var(--fg-0f172a, #0f172a);
 
           font-size: clamp(1.15rem, 2.2vw, 1.65rem);
           font-weight: 800;
@@ -321,7 +324,7 @@ export function PendingActionsAlertBar({
           border: 1px solid rgba(15,23,42,0.08);
           border-radius: 18px;
 
-          background: rgba(255,255,255,0.65);
+          background: var(--bgw-65, rgba(255,255,255,0.65));
           box-shadow:
             inset 0 1px 0 rgba(255,255,255,0.9),
             0 12px 35px rgba(15,23,42,0.08);
@@ -331,7 +334,7 @@ export function PendingActionsAlertBar({
         }
 
         .pending-alert-total-number {
-          color: #0f172a;
+          color: var(--fg-0f172a, #0f172a);
           font-size: 1.35rem;
           font-weight: 900;
           line-height: 1;
@@ -650,7 +653,7 @@ export function PendingActionsAlertBar({
         .pending-alert-card-label {
           margin-top: 0.25rem;
 
-          color: #1f2937;
+          color: var(--fg-1f2937, #1f2937);
 
           font-size: clamp(0.75rem, 1.6vw, 0.86rem);
           font-weight: 750;
@@ -664,7 +667,7 @@ export function PendingActionsAlertBar({
         .pending-alert-card-description {
           margin-top: 0.25rem;
 
-          color: #9ca3af;
+          color: var(--fg-9ca3af, #9ca3af);
 
           font-size: 0.62rem;
           font-weight: 600;

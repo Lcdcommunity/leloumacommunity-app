@@ -1,4 +1,8 @@
 // web/app/(protected)/admin/documents/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
@@ -50,13 +54,13 @@ function FileTypeBadge({ mimeType }: { mimeType?: string | null }) {
 /* ══════════════════════════════════════════════════════ VISIBILITY BADGE */
 function VisibilityBadge({ visibility }: { visibility?: string | null }) {
   if (!visibility || visibility === 'ALL') {
-    return <span style={{ fontSize: '.65rem', fontWeight: 700, color: '#6B7280', background: '#F3F4F6', padding: '.15rem .5rem', borderRadius: '99px', display: 'inline-block' }}>Public</span>;
+    return <span style={{ fontSize: '.65rem', fontWeight: 700, color: 'var(--fg-6b7280, #6B7280)', background: 'var(--bg-f3f4f6, #F3F4F6)', padding: '.15rem .5rem', borderRadius: '99px', display: 'inline-block' }}>Public</span>;
   }
   if (visibility === 'ADMIN') {
-    return <span style={{ fontSize: '.65rem', fontWeight: 700, color: '#DC2626', background: '#FEF2F2', padding: '.15rem .5rem', borderRadius: '99px', border: '1px solid #FECACA', display: 'inline-block' }}>Admins</span>;
+    return <span style={{ fontSize: '.65rem', fontWeight: 700, color: 'var(--fg-dc2626, #DC2626)', background: 'var(--bg-fef2f2, #FEF2F2)', padding: '.15rem .5rem', borderRadius: '99px', border: '1px solid var(--bd-fecaca, #FECACA)', display: 'inline-block' }}>Admins</span>;
   }
   if (visibility === 'MEMBER') {
-    return <span style={{ fontSize: '.65rem', fontWeight: 700, color: '#2563EB', background: '#EFF6FF', padding: '.15rem .5rem', borderRadius: '99px', border: '1px solid #BFDBFE', display: 'inline-block' }}>Membres</span>;
+    return <span style={{ fontSize: '.65rem', fontWeight: 700, color: 'var(--fg-2563eb, #2563EB)', background: 'var(--bg-eff6ff, #EFF6FF)', padding: '.15rem .5rem', borderRadius: '99px', border: '1px solid var(--bd-bfdbfe, #BFDBFE)', display: 'inline-block' }}>Membres</span>;
   }
   return null;
 }
@@ -76,16 +80,16 @@ function DeleteModal({
   return (
     <>
       <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,.45)', backdropFilter: 'blur(4px)', zIndex: 200 }} onClick={onCancel} />
-      <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', zIndex: 201, background: 'rgba(255,255,255,.97)', backdropFilter: 'blur(18px)', borderRadius: 22, padding: 'clamp(1.5rem,4vw,2rem)', width: 'min(440px,calc(100vw - 2rem))', border: '1px solid rgba(37,99,235,.15)', boxShadow: '0 24px 60px rgba(37,99,235,.12)' }}>
-        <div style={{ width: 50, height: 50, borderRadius: '50%', background: '#FEF2F2', border: '1px solid #FECACA', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
-          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#DC2626" strokeWidth="2"><path strokeLinecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+      <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', zIndex: 201, background: 'var(--bgw-97, rgba(255,255,255,.97))', backdropFilter: 'blur(18px)', borderRadius: 22, padding: 'clamp(1.5rem,4vw,2rem)', width: 'min(440px,calc(100vw - 2rem))', border: '1px solid rgba(37,99,235,.15)', boxShadow: '0 24px 60px rgba(37,99,235,.12)' }}>
+        <div style={{ width: 50, height: 50, borderRadius: '50%', background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fecaca, #FECACA)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="var(--fg-dc2626, #DC2626)" strokeWidth="2"><path strokeLinecap="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
         </div>
-        <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.3rem', fontWeight: 700, color: '#111827', textAlign: 'center', marginBottom: '.4rem' }}>Supprimer ce document&nbsp;?</h2>
-        <p style={{ fontSize: '.82rem', color: '#6B7280', textAlign: 'center', marginBottom: '1.5rem', fontWeight: 600, lineHeight: 1.55 }}>
-          <strong style={{ color: '#111827' }}>{fixEncoding(doc.title)}</strong> sera supprim&eacute; d&eacute;finitivement.
+        <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.3rem', fontWeight: 700, color: 'var(--fg-111827, #111827)', textAlign: 'center', marginBottom: '.4rem' }}>Supprimer ce document&nbsp;?</h2>
+        <p style={{ fontSize: '.82rem', color: 'var(--fg-6b7280, #6B7280)', textAlign: 'center', marginBottom: '1.5rem', fontWeight: 600, lineHeight: 1.55 }}>
+          <strong style={{ color: 'var(--fg-111827, #111827)' }}>{fixEncoding(doc.title)}</strong> sera supprim&eacute; d&eacute;finitivement.
         </p>
         <div style={{ display: 'flex', gap: '.6rem', justifyContent: 'center' }}>
-          <button onClick={onCancel} disabled={busy} style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid rgba(37,99,235,.18)', background: 'rgba(249,250,251,.95)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: '#374151', cursor: 'pointer' }}>Annuler</button>
+          <button onClick={onCancel} disabled={busy} style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid rgba(37,99,235,.18)', background: 'rgba(249,250,251,.95)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: 'var(--fg-374151, #374151)', cursor: 'pointer' }}>Annuler</button>
           <button onClick={onConfirm} disabled={busy} style={{ height: 40, padding: '0 1.3rem', borderRadius: 10, border: 'none', background: 'linear-gradient(135deg,#B91C1C,#DC2626)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 800, color: 'white', cursor: 'pointer', boxShadow: '0 4px 14px rgba(220,38,38,.35)', opacity: busy ? .6 : 1, display: 'flex', alignItems: 'center', gap: '.4rem' }}>
             {busy && <div style={{ width: 12, height: 12, border: '2px solid rgba(255,255,255,.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'adspin .7s linear infinite' }} />}
             Supprimer
@@ -107,9 +111,9 @@ function UploadModalWrapper({ onClose, onCreated }: { onClose: () => void, onCre
             <div style={{ width: 38, height: 38, borderRadius: 10, background: 'linear-gradient(135deg,#1D4ED8,#2563EB)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 2px 8px rgba(37,99,235,.3)' }}>
               <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
             </div>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.4rem', fontWeight: 700, color: '#111827', lineHeight: 1, margin:0 }}>Ajouter un document</h2>
+            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.4rem', fontWeight: 700, color: 'var(--fg-111827, #111827)', lineHeight: 1, margin:0 }}>Ajouter un document</h2>
           </div>
-          <button onClick={onClose} style={{ background: '#F3F4F6', border: 'none', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#6B7280', flexShrink: 0 }}>
+          <button onClick={onClose} style={{ background: 'var(--bg-f3f4f6, #F3F4F6)', border: 'none', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--fg-6b7280, #6B7280)', flexShrink: 0 }}>
             <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
@@ -131,7 +135,7 @@ function DocumentDetailsModal({
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', marginBottom: '1.2rem' }}>
           <div>
-            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.6rem', fontWeight: 700, color: '#111827', lineHeight: 1.1, marginBottom: '.5rem' }}>
+            <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.6rem', fontWeight: 700, color: 'var(--fg-111827, #111827)', lineHeight: 1.1, marginBottom: '.5rem' }}>
               {fixEncoding(doc.title)}
             </h2>
             <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', flexWrap: 'wrap' }}>
@@ -141,38 +145,38 @@ function DocumentDetailsModal({
           </div>
           <button
             onClick={onClose}
-            style={{ background: '#F3F4F6', border: 'none', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#6B7280', flexShrink: 0 }}
+            style={{ background: 'var(--bg-f3f4f6, #F3F4F6)', border: 'none', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--fg-6b7280, #6B7280)', flexShrink: 0 }}
           >
             <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
 
         {/* Description */}
-        <div style={{ background: 'rgba(249,250,251,.8)', border: '1px solid #E5E7EB', borderRadius: 14, padding: '1rem', marginBottom: '1.2rem' }}>
-          <h4 style={{ fontSize: '.65rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.08em', color: '#9CA3AF', marginBottom: '.4rem' }}>Description du document</h4>
-          <p style={{ fontSize: '.86rem', color: '#374151', lineHeight: 1.5, whiteSpace: 'pre-wrap', margin: 0, fontWeight: 500 }}>
+        <div style={{ background: 'rgba(249,250,251,.8)', border: '1px solid var(--bd-e5e7eb, #E5E7EB)', borderRadius: 14, padding: '1rem', marginBottom: '1.2rem' }}>
+          <h4 style={{ fontSize: '.65rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--fg-9ca3af, #9CA3AF)', marginBottom: '.4rem' }}>Description du document</h4>
+          <p style={{ fontSize: '.86rem', color: 'var(--fg-374151, #374151)', lineHeight: 1.5, whiteSpace: 'pre-wrap', margin: 0, fontWeight: 500 }}>
             {doc.description
               ? fixEncoding(doc.description)
-              : <span style={{ fontStyle: 'italic', color: '#9CA3AF' }}>Aucune description fournie.</span>}
+              : <span style={{ fontStyle: 'italic', color: 'var(--fg-9ca3af, #9CA3AF)' }}>Aucune description fournie.</span>}
           </p>
         </div>
         {/* Meta */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem', padding: '0 .5rem' }}>
           <div>
-            <div style={{ fontSize: '.65rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.08em', color: '#9CA3AF', marginBottom: '.2rem' }}>Fichier original</div>
-            <div style={{ fontFamily: "'DM Mono',monospace", fontSize: '.8rem', fontWeight: 600, color: '#111827', wordBreak: 'break-all' }}>
+            <div style={{ fontSize: '.65rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--fg-9ca3af, #9CA3AF)', marginBottom: '.2rem' }}>Fichier original</div>
+            <div style={{ fontFamily: "'DM Mono',monospace", fontSize: '.8rem', fontWeight: 600, color: 'var(--fg-111827, #111827)', wordBreak: 'break-all' }}>
               {doc.fileAsset?.fileName ? fixEncoding(doc.fileAsset.fileName) : '—'}
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '.65rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.08em', color: '#9CA3AF', marginBottom: '.2rem' }}>Taille</div>
-            <div style={{ fontFamily: "'DM Mono',monospace", fontSize: '.8rem', fontWeight: 600, color: '#111827' }}>
+            <div style={{ fontSize: '.65rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--fg-9ca3af, #9CA3AF)', marginBottom: '.2rem' }}>Taille</div>
+            <div style={{ fontFamily: "'DM Mono',monospace", fontSize: '.8rem', fontWeight: 600, color: 'var(--fg-111827, #111827)' }}>
               {formatSize(doc.fileAsset?.sizeBytes)}
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '.65rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.08em', color: '#9CA3AF', marginBottom: '.2rem' }}>Ajouté le</div>
-            <div style={{ fontSize: '.8rem', fontWeight: 600, color: '#111827' }}>
+            <div style={{ fontSize: '.65rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--fg-9ca3af, #9CA3AF)', marginBottom: '.2rem' }}>Ajouté le</div>
+            <div style={{ fontSize: '.8rem', fontWeight: 600, color: 'var(--fg-111827, #111827)' }}>
               {formatDateTime(doc.createdAt)}
             </div>
           </div>
@@ -188,8 +192,8 @@ function DocumentDetailsModal({
             aria-label="Supprimer"
             style={{
               width: 42, height: 42, borderRadius: 12,
-              background: '#FEF2F2', border: '1.5px solid #FECACA',
-              color: '#DC2626', cursor: 'pointer',
+              background: 'var(--bg-fef2f2, #FEF2F2)', border: '1.5px solid var(--bd-fecaca, #FECACA)',
+              color: 'var(--fg-dc2626, #DC2626)', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'all .17s', flexShrink: 0,
             }}
@@ -313,51 +317,51 @@ export default function AdminDocumentsPage() {
         .ad-wrap{font-family:'DM Sans',sans-serif;padding:clamp(1rem,3vw,2rem);max-width:1200px;margin:0 auto}
 
         .ad-header{margin-bottom:1.5rem;opacity:0;transform:translateY(10px);animation:adin .5s .04s cubic-bezier(.22,1,.36,1) forwards}
-        .ad-eyebrow{font-size:.67rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#2563EB;margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
+        .ad-eyebrow{font-size:.67rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-2563eb, #2563EB);margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
         .ad-dot{width:6px;height:6px;background:#3B82F6;border-radius:50%;animation:adpulse 2s ease-in-out infinite}
         @keyframes adpulse{0%,100%{opacity:1}50%{opacity:.3}}
-        .ad-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.45rem,3vw,1.9rem);font-weight:700;color:#111827;letter-spacing:-.02em;line-height:1.15}
+        .ad-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.45rem,3vw,1.9rem);font-weight:700;color:var(--fg-111827, #111827);letter-spacing:-.02em;line-height:1.15}
         .ad-title span{background:linear-gradient(135deg,#1D4ED8,#2563EB);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 
         .ad-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:2rem;opacity:0;transform:translateY(10px);animation:adin .5s .08s cubic-bezier(.22,1,.36,1) forwards}
         .ad-stat{background:rgba(253,253,255,.93);border-radius:14px;border:1px solid rgba(37,99,235,.09);border-top:3px solid;box-shadow:0 2px 8px rgba(37,99,235,.04);padding:.7rem .5rem;text-align:center}
         .ad-stat-val{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:700;line-height:1;margin-bottom:.2rem}
-        .ad-stat-lbl{font-size:.58rem;font-weight:900;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+        .ad-stat-lbl{font-size:.58rem;font-weight:900;color:var(--fg-6b7280, #6B7280);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
 
         .ad-section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;animation:adin .5s .10s both}
-        .ad-section-title{font-size:1rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#111827}
+        .ad-section-title{font-size:1rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-111827, #111827)}
         .ad-btn-add{height:38px;padding:0 1rem;border-radius:12px;background:#2563EB;border:none;color:white;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:.45rem;transition:all .18s;white-space:nowrap;box-shadow:0 4px 10px rgba(37,99,235,.25)}
         .ad-btn-add:hover{background:#1D4ED8;transform:translateY(-1px)}
         .ad-btn-add:disabled{opacity:.6;cursor:not-allowed;transform:none}
 
         .ad-search-bar{display:flex;align-items:center;gap:.5rem;margin-bottom:1.5rem;position:relative;animation:adin .5s .12s both}
-        .ad-search-input{flex:1;height:46px;border-radius:16px;border:1px solid rgba(0,0,0,.05);background:white;padding:0 1rem 0 2.8rem;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;color:#111827;outline:none;box-shadow:0 2px 10px rgba(0,0,0,.02);transition:all .2s;width:100%}
+        .ad-search-input{flex:1;height:46px;border-radius:16px;border:1px solid rgba(0,0,0,.05);background:var(--bg-ffffff, white);padding:0 1rem 0 2.8rem;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;color:var(--fg-111827, #111827);outline:none;box-shadow:0 2px 10px rgba(0,0,0,.02);transition:all .2s;width:100%}
         .ad-search-input:focus{border-color:rgba(37,99,235,.3);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
-        .ad-search-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:#9CA3AF;pointer-events:none}
+        .ad-search-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--fg-9ca3af, #9CA3AF);pointer-events:none}
         .ad-search-btn-new{height:46px;width:46px;border-radius:14px;background:#2563EB;border:none;color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(37,99,235,.25);flex-shrink:0;transition:all .2s}
         .ad-search-btn-new:hover{background:#1D4ED8}
 
         .ad-cards-grid{display:flex;flex-direction:column;gap:1rem;animation:adin .5s .14s both}
-        .ad-card{background:white;border-radius:1.5rem;border:1px solid #f3f4f6;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.02);cursor:pointer;transition:all .2s}
+        .ad-card{background:var(--bg-ffffff, white);border-radius:1.5rem;border:1px solid var(--bd-f3f4f6, #f3f4f6);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.02);cursor:pointer;transition:all .2s}
         .ad-card:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(0,0,0,.04)}
-        .ad-card-top{background:#EFF6FF;padding:1.25rem;display:flex;gap:1rem;align-items:flex-start}
-        .ad-card-icon{width:3rem;height:3rem;border-radius:1rem;background:#DBEAFE;border:1px solid #BFDBFE;display:flex;align-items:center;justify-content:center;color:#2563EB;flex-shrink:0;box-shadow:0 2px 4px rgba(37,99,235,.1)}
+        .ad-card-top{background:var(--bg-eff6ff, #EFF6FF);padding:1.25rem;display:flex;gap:1rem;align-items:flex-start}
+        .ad-card-icon{width:3rem;height:3rem;border-radius:1rem;background:var(--bg-dbeafe, #DBEAFE);border:1px solid var(--bd-bfdbfe, #BFDBFE);display:flex;align-items:center;justify-content:center;color:var(--fg-2563eb, #2563EB);flex-shrink:0;box-shadow:0 2px 4px rgba(37,99,235,.1)}
         .ad-card-content{flex:1;padding-top:.1rem;width:100%;overflow:hidden}
         .ad-card-title-row{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;margin-bottom:.5rem}
-        .ad-card-title{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:700;color:#111827;line-height:1.1;word-break:break-word}
-        .ad-card-desc{font-size:.85rem;color:#374151;font-weight:500;margin-top:.5rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-        .ad-card-date{font-size:.85rem;color:#6B7280;margin:.75rem 0}
-        .ad-card-filename{font-family:'DM Mono',monospace;font-size:.75rem;color:#4B5563;background:rgba(255,255,255,.6);padding:.5rem;border-radius:.5rem;border:1px solid #EFF6FF;word-break:break-all}
-        .ad-card-bottom{background:white;padding:.875rem 1.25rem;border-top:1px solid rgba(243,244,246,.8);display:flex;align-items:center}
-        .ad-card-action{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:600;color:#374151}
+        .ad-card-title{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:700;color:var(--fg-111827, #111827);line-height:1.1;word-break:break-word}
+        .ad-card-desc{font-size:.85rem;color:var(--fg-374151, #374151);font-weight:500;margin-top:.5rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .ad-card-date{font-size:.85rem;color:var(--fg-6b7280, #6B7280);margin:.75rem 0}
+        .ad-card-filename{font-family:'DM Mono',monospace;font-size:.75rem;color:var(--fg-4b5563, #4B5563);background:var(--bgw-60, rgba(255,255,255,.6));padding:.5rem;border-radius:.5rem;border:1px solid var(--bd-eff6ff, #EFF6FF);word-break:break-all}
+        .ad-card-bottom{background:var(--bg-ffffff, white);padding:.875rem 1.25rem;border-top:1px solid rgba(243,244,246,.8);display:flex;align-items:center}
+        .ad-card-action{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:600;color:var(--fg-374151, #374151)}
 
-        .ad-error{display:flex;align-items:center;gap:.65rem;padding:.9rem 1.2rem;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;color:#B91C1C;font-size:.82rem;font-weight:800;margin-bottom:1rem}
+        .ad-error{display:flex;align-items:center;gap:.65rem;padding:.9rem 1.2rem;background:var(--bg-fef2f2, #FEF2F2);border:1px solid var(--bd-fecaca, #FECACA);border-radius:12px;color:var(--fg-b91c1c, #B91C1C);font-size:.82rem;font-weight:800;margin-bottom:1rem}
 
-        .ad-loader{display:flex;align-items:center;justify-content:center;padding:3rem;gap:.75rem;color:#6B7280;font-size:.84rem;font-weight:700}
+        .ad-loader{display:flex;align-items:center;justify-content:center;padding:3rem;gap:.75rem;color:var(--fg-6b7280, #6B7280);font-size:.84rem;font-weight:700}
         .ad-ring{width:24px;height:24px;border:2.5px solid rgba(37,99,235,.12);border-top-color:#2563EB;border-radius:50%;animation:adspin .8s linear infinite}
 
-        .ad-empty{display:flex;flex-direction:column;align-items:center;padding:3.5rem 1rem;gap:.75rem;color:#9CA3AF;text-align:center}
-        .ad-empty-title{font-size:.9rem;font-weight:800;color:#374151}
+        .ad-empty{display:flex;flex-direction:column;align-items:center;padding:3.5rem 1rem;gap:.75rem;color:var(--fg-9ca3af, #9CA3AF);text-align:center}
+        .ad-empty-title{font-size:.9rem;font-weight:800;color:var(--fg-374151, #374151)}
         .ad-empty-sub{font-size:.78rem;font-weight:600}
 
         @keyframes adin{to{opacity:1;transform:translateY(0)}}

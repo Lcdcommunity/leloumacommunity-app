@@ -1,4 +1,8 @@
 // web/components/admin/DocumentForm.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { FormEvent, useEffect, useState, useRef } from 'react';
@@ -102,9 +106,9 @@ export function DocumentForm({
         .df-dropzone { border: 2px dashed rgba(37,99,235,0.2); border-radius: 12px; padding: 1.5rem 1rem; text-align: center; cursor: pointer; transition: all 0.2s ease; background: rgba(239,246,255,0.3); }
         .df-dropzone.drag { background: rgba(239,246,255,0.8); border-color: #2563EB; }
         .df-dropzone:hover { background: rgba(239,246,255,0.6); }
-        .df-icon-wrap { width: 42px; height: 42px; border-radius: 10px; background: white; border: 1px solid rgba(37,99,235,0.15); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.8rem; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
-        .df-file-success { background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 12px; padding: 1rem; display: flex; align-items: center; justify-content: space-between; }
-        .df-remove-btn { width: 28px; height: 28px; border-radius: 50%; background: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s; }
+        .df-icon-wrap { width: 42px; height: 42px; border-radius: 10px; background: var(--bg-ffffff, white); border: 1px solid rgba(37,99,235,0.15); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.8rem; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+        .df-file-success { background: var(--bg-ecfdf5, #ECFDF5); border: 1px solid var(--bd-a7f3d0, #A7F3D0); border-radius: 12px; padding: 1rem; display: flex; align-items: center; justify-content: space-between; }
+        .df-remove-btn { width: 28px; height: 28px; border-radius: 50%; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); color: var(--fg-dc2626, #DC2626); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s; }
         .df-remove-btn:hover { transform: scale(1.1); }
       `}</style>
 
@@ -131,8 +135,8 @@ export function DocumentForm({
         />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-          <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#374151' }}>
-            Fichier / Document <span style={{ color: '#DC2626' }}>*</span>
+          <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--fg-374151, #374151)' }}>
+            Fichier / Document <span style={{ color: 'var(--fg-dc2626, #DC2626)' }}>*</span>
           </label>
 
           <input 
@@ -145,16 +149,16 @@ export function DocumentForm({
           {fileName ? (
             <div className="df-file-success">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
-                <div style={{ width: 32, height: 32, borderRadius: 8, background: '#D1FAE5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--bg-d1fae5, #D1FAE5)', color: 'var(--fg-059669, #059669)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
                 <div style={{ overflow: 'hidden', minWidth: 0 }}>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#065F46', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--fg-065f46, #065F46)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
                     {fileName}
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: '#047857' }}>Prêt à être enregistré</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--fg-047857, #047857)' }}>Prêt à être enregistré</div>
                 </div>
               </div>
               <button type="button" onClick={handleRemoveFile} className="df-remove-btn" title="Retirer ce fichier">
@@ -176,14 +180,14 @@ export function DocumentForm({
               onClick={() => fileInputRef.current?.click()}
             >
               <div className="df-icon-wrap">
-                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#2563EB" strokeWidth="2">
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="var(--fg-2563eb, #2563EB)" strokeWidth="2">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
               </div>
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1E3A8A', marginBottom: '0.2rem' }}>
+              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--fg-1e3a8a, #1E3A8A)', marginBottom: '0.2rem' }}>
                 {loadingUpload ? 'Envoi du fichier en cours...' : 'Cliquez ou glissez un fichier ici'}
               </div>
-              <div style={{ fontSize: '0.7rem', color: '#6B7280' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--fg-6b7280, #6B7280)' }}>
                 PDF, Word, Excel, Images...
               </div>
             </div>
@@ -191,7 +195,7 @@ export function DocumentForm({
         </div>
 
         {error && (
-          <div style={{ padding: '0.75rem 1rem', background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '8px', color: '#B91C1C', fontSize: '0.8rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div style={{ padding: '0.75rem 1rem', background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fecaca, #FECACA)', borderRadius: '8px', color: 'var(--fg-b91c1c, #B91C1C)', fontSize: '0.8rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 8v4m0 4h.01" />
             </svg>

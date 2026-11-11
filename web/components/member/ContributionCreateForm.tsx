@@ -1,4 +1,8 @@
 //web/components/member/ContributionCreateForm.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
@@ -130,9 +134,9 @@ function SmartModal({ open, onClose, onConfirm, onCancel, type, title, body, con
   if (!open) return null;
 
   const colors = {
-    info:    { bg: '#EFF6FF', border: '#BFDBFE', icon: '#2563EB', btn: 'linear-gradient(135deg,#1D4ED8,#3B82F6)' },
-    warning: { bg: '#FEF3C7', border: '#FDE68A', icon: '#D97706', btn: 'linear-gradient(135deg,#B45309,#F59E0B)' },
-    confirm: { bg: '#ECFDF5', border: '#A7F3D0', icon: '#059669', btn: 'linear-gradient(135deg,#047857,#10B981)' },
+    info:    { bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)', icon: '#2563EB', btn: 'linear-gradient(135deg,#1D4ED8,#3B82F6)' },
+    warning: { bg: 'var(--bg-fef3c7, #FEF3C7)', border: 'var(--bd-fde68a, #FDE68A)', icon: '#D97706', btn: 'linear-gradient(135deg,#B45309,#F59E0B)' },
+    confirm: { bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)', icon: '#059669', btn: 'linear-gradient(135deg,#047857,#10B981)' },
   }[type];
 
   const icons = {
@@ -165,7 +169,7 @@ function SmartModal({ open, onClose, onConfirm, onCancel, type, title, body, con
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div style={{
-        background: 'white', borderRadius: '20px', padding: '1.75rem',
+        background: 'var(--bg-ffffff, white)', borderRadius: '20px', padding: '1.75rem',
         maxWidth: '400px', width: '100%',
         boxShadow: '0 20px 60px rgba(0,0,0,0.18)',
         animation: 'smPanelIn 0.25s cubic-bezier(.22,1,.36,1)',
@@ -179,10 +183,10 @@ function SmartModal({ open, onClose, onConfirm, onCancel, type, title, body, con
           {icons}
         </div>
 
-        <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', fontWeight: 600, color: '#111827', marginBottom: '0.6rem', lineHeight: 1.3 }}>
+        <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.25rem', fontWeight: 600, color: 'var(--fg-111827, #111827)', marginBottom: '0.6rem', lineHeight: 1.3 }}>
           {title}
         </h3>
-        <div style={{ fontSize: '0.82rem', color: '#4B5563', lineHeight: 1.65, marginBottom: '1.5rem' }}>
+        <div style={{ fontSize: '0.82rem', color: 'var(--fg-4b5563, #4B5563)', lineHeight: 1.65, marginBottom: '1.5rem' }}>
           {body}
         </div>
 
@@ -192,8 +196,8 @@ function SmartModal({ open, onClose, onConfirm, onCancel, type, title, body, con
               type="button"
               onClick={onCancel ?? onClose}
               style={{
-                flex: 1, height: 42, borderRadius: 10, border: '1.5px solid #E5E7EB',
-                background: 'white', color: '#374151', fontFamily: "'DM Sans', sans-serif",
+                flex: 1, height: 42, borderRadius: 10, border: '1.5px solid var(--bd-e5e7eb, #E5E7EB)',
+                background: 'var(--bg-ffffff, white)', color: 'var(--fg-374151, #374151)', fontFamily: "'DM Sans', sans-serif",
                 fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
               }}
             >
@@ -239,10 +243,10 @@ function MonthYearPicker({ month, year, onChange }: MonthYearPickerProps) {
           style={{
             width: '100%', height: 48, borderRadius: 12,
             border: '1px solid rgba(5,150,105,0.25)',
-            background: 'rgba(255,255,255,0.9)',
+            background: 'var(--bgw-90, rgba(255,255,255,0.9))',
             padding: '0 2.5rem 0 1rem',
             fontFamily: "'DM Sans', sans-serif",
-            fontSize: '0.88rem', fontWeight: 600, color: '#111827',
+            fontSize: '0.88rem', fontWeight: 600, color: 'var(--fg-111827, #111827)',
             outline: 'none', cursor: 'pointer',
             backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%23059669' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
             backgroundRepeat: 'no-repeat',
@@ -262,10 +266,10 @@ function MonthYearPicker({ month, year, onChange }: MonthYearPickerProps) {
           style={{
             width: '100%', height: 48, borderRadius: 12,
             border: '1px solid rgba(5,150,105,0.25)',
-            background: 'rgba(255,255,255,0.9)',
+            background: 'var(--bgw-90, rgba(255,255,255,0.9))',
             padding: '0 2.5rem 0 1rem',
             fontFamily: "'DM Sans', sans-serif",
-            fontSize: '0.88rem', fontWeight: 600, color: '#111827',
+            fontSize: '0.88rem', fontWeight: 600, color: 'var(--fg-111827, #111827)',
             outline: 'none', cursor: 'pointer',
             backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%23059669' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
             backgroundRepeat: 'no-repeat',
@@ -470,7 +474,7 @@ function CelebrationOverlay({ purpose, onClose }: { purpose: string; onClose: ()
 
         <p style={{
           fontSize: '0.84rem',
-          color: '#374151',
+          color: 'var(--fg-374151, #374151)',
           lineHeight: 1.65,
           marginBottom: '1.5rem',
           fontFamily: "'DM Sans', sans-serif",
@@ -766,7 +770,7 @@ export function ContributionCreateForm({
           body: (
             <span>
               Le prix de la carte membre est fixé à{' '}
-              <strong style={{ color: '#059669', fontSize: '1rem' }}>
+              <strong style={{ color: 'var(--fg-059669, #059669)', fontSize: '1rem' }}>
                 {cardPriceLocal.toLocaleString('fr-FR')} {selectedCurrency}
               </strong>{' '}
               par l&apos;administrateur. Ce montant sera automatiquement appliqué.
@@ -939,28 +943,28 @@ export function ContributionCreateForm({
         .ccf-form { display: flex; flex-direction: column; gap: 1.25rem; font-family: 'DM Sans', sans-serif; }
 
         .ccf-target-tabs {
-          display: flex; gap: 0.5rem; background: #F3F4F6; padding: 0.35rem; border-radius: 12px; margin-bottom: 0.5rem;
+          display: flex; gap: 0.5rem; background: var(--bg-f3f4f6, #F3F4F6); padding: 0.35rem; border-radius: 12px; margin-bottom: 0.5rem;
         }
         .ccf-target-tab {
           flex: 1; padding: 0.6rem; text-align: center; border-radius: 8px; border: none; background: transparent;
-          font-size: 0.8rem; font-weight: 700; color: #6B7280; cursor: pointer; transition: all 0.2s;
+          font-size: 0.8rem; font-weight: 700; color: var(--fg-6b7280, #6B7280); cursor: pointer; transition: all 0.2s;
         }
-        .ccf-target-tab.active { background: white; color: #059669; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+        .ccf-target-tab.active { background: var(--bg-ffffff, white); color: var(--fg-059669, #059669); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
         .ccf-search-box { position: relative; }
         .ccf-search-results {
-          position: absolute; top: calc(100% + 5px); left: 0; right: 0; background: white; z-index: 20;
-          border-radius: 12px; border: 1px solid #E5E7EB; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+          position: absolute; top: calc(100% + 5px); left: 0; right: 0; background: var(--bg-ffffff, white); z-index: 20;
+          border-radius: 12px; border: 1px solid var(--bd-e5e7eb, #E5E7EB); box-shadow: 0 10px 25px rgba(0,0,0,0.1);
           max-height: 220px; overflow-y: auto; padding: 0.5rem;
         }
         .ccf-search-item {
           padding: 0.6rem 0.8rem; border-radius: 8px; cursor: pointer; transition: background 0.15s;
           display: flex; flex-direction: column; gap: 0.2rem;
         }
-        .ccf-search-item:hover { background: #F3F4F6; }
-        .ccf-search-name { font-size: 0.82rem; font-weight: 700; color: #111827; }
-        .ccf-search-meta { font-size: 0.7rem; color: #6B7280; }
+        .ccf-search-item:hover { background: var(--bg-f3f4f6, #F3F4F6); }
+        .ccf-search-name { font-size: 0.82rem; font-weight: 700; color: var(--fg-111827, #111827); }
+        .ccf-search-meta { font-size: 0.7rem; color: var(--fg-6b7280, #6B7280); }
         .ccf-selected-member {
-          background: #ECFDF5; border: 1px solid #A7F3D0; padding: 0.85rem 1rem; border-radius: 12px;
+          background: var(--bg-ecfdf5, #ECFDF5); border: 1px solid var(--bd-a7f3d0, #A7F3D0); padding: 0.85rem 1rem; border-radius: 12px;
           display: flex; justify-content: space-between; align-items: center;
         }
 
@@ -974,32 +978,32 @@ export function ContributionCreateForm({
           display: flex; flex-direction: column; align-items: center;
           gap: 0.3rem; padding: 0.75rem 0.5rem;
           border-radius: 12px; border: 1.5px solid rgba(5,150,105,0.15);
-          background: rgba(255,255,255,0.7); cursor: pointer;
+          background: var(--bgw-70, rgba(255,255,255,0.7)); cursor: pointer;
           transition: all 0.2s; text-align: center;
           font-family: 'DM Sans', sans-serif; box-sizing: border-box;
         }
-        .ccf-purpose-pill:hover { border-color: rgba(5,150,105,0.4); background: #ECFDF5; }
+        .ccf-purpose-pill:hover { border-color: rgba(5,150,105,0.4); background: var(--bg-ecfdf5, #ECFDF5); }
         .ccf-purpose-pill.active {
-          border-color: #059669; background: #ECFDF5;
+          border-color: #059669; background: var(--bg-ecfdf5, #ECFDF5);
           box-shadow: 0 0 0 3px rgba(5,150,105,0.1);
         }
         .ccf-purpose-pill.disabled { opacity: 0.45; cursor: not-allowed; border-color: rgba(0,0,0,0.08); }
         .ccf-purpose-emoji { font-size: 1.3rem; line-height: 1; }
-        .ccf-purpose-label { font-size: 0.72rem; font-weight: 700; color: #1E293B; line-height: 1.2; }
-        .ccf-purpose-desc { font-size: 0.62rem; color: #94A3B8; }
+        .ccf-purpose-label { font-size: 0.72rem; font-weight: 700; color: var(--fg-1e293b, #1E293B); line-height: 1.2; }
+        .ccf-purpose-desc { font-size: 0.62rem; color: var(--fg-94a3b8, #94A3B8); }
 
         .ccf-field { display: flex; flex-direction: column; gap: 0.4rem; }
         .ccf-label {
           font-size: 0.7rem; font-weight: 800;
-          letter-spacing: 0.08em; text-transform: uppercase; color: #059669;
+          letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-059669, #059669);
           display: flex; align-items: center; justify-content: space-between;
         }
         .ccf-label .ccf-opt {
-          font-weight: 500; color: #94A3B8; text-transform: none;
+          font-weight: 500; color: var(--fg-94a3b8, #94A3B8); text-transform: none;
           letter-spacing: 0; font-size: 0.65rem; margin-left: 0.3rem;
         }
         .ccf-label-badge {
-          background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857;
+          background: var(--bg-ecfdf5, #ECFDF5); border: 1px solid var(--bd-a7f3d0, #A7F3D0); color: var(--fg-047857, #047857);
           font-size: 0.62rem; font-weight: 800; padding: 0.15rem 0.45rem; border-radius: 99px;
           letter-spacing: 0; text-transform: none;
         }
@@ -1007,15 +1011,15 @@ export function ContributionCreateForm({
         .ccf-input {
           height: 48px; border-radius: 12px;
           border: 1px solid rgba(5,150,105,0.25);
-          background: rgba(255,255,255,0.9);
+          background: var(--bgw-90, rgba(255,255,255,0.9));
           padding: 0 1rem; font-family: 'DM Sans', sans-serif;
-          font-size: 0.88rem; color: #111827; outline: none; font-weight: 600;
+          font-size: 0.88rem; color: var(--fg-111827, #111827); outline: none; font-weight: 600;
           transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
           width: 100%; box-sizing: border-box; -webkit-appearance: none;
         }
-        .ccf-input:focus { border-color: #059669; background: white; box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
+        .ccf-input:focus { border-color: #059669; background: var(--bg-ffffff, white); box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
         .ccf-input::placeholder { color: rgba(107,114,128,0.45); font-weight: 500; }
-        .ccf-input:disabled { background: #F3F4F6; color: #6B7280; cursor: not-allowed; border-color: rgba(0,0,0,0.08); }
+        .ccf-input:disabled { background: var(--bg-f3f4f6, #F3F4F6); color: var(--fg-6b7280, #6B7280); cursor: not-allowed; border-color: rgba(0,0,0,0.08); }
 
         .ccf-row-montant-devise {
           display: grid;
@@ -1030,32 +1034,32 @@ export function ContributionCreateForm({
         .ccf-amount-wrap { position: relative; }
         .ccf-amount-prefix {
           position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%);
-          font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: #059669; font-weight: 700;
+          font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--fg-059669, #059669); font-weight: 700;
           pointer-events: none; white-space: nowrap;
         }
         .ccf-amount-input { font-family: 'Cormorant Garamond', serif !important; font-size: 1.1rem !important; font-weight: 700 !important; }
 
         .ccf-price-lock {
-          background: #ECFDF5; border: 1.5px solid #A7F3D0; border-radius: 10px;
+          background: var(--bg-ecfdf5, #ECFDF5); border: 1.5px solid var(--bd-a7f3d0, #A7F3D0); border-radius: 10px;
           padding: 0.7rem 1rem;
           display: flex; align-items: center; gap: 0.6rem;
-          font-size: 0.78rem; color: #047857; font-weight: 700;
+          font-size: 0.78rem; color: var(--fg-047857, #047857); font-weight: 700;
         }
         .ccf-price-lock-icon {
-          width: 28px; height: 28px; border-radius: 8px; background: #D1FAE5;
-          display: flex; align-items: center; justify-content: center; color: #059669; flex-shrink: 0;
+          width: 28px; height: 28px; border-radius: 8px; background: var(--bg-d1fae5, #D1FAE5);
+          display: flex; align-items: center; justify-content: center; color: var(--fg-059669, #059669); flex-shrink: 0;
         }
 
         .ccf-anticipation-box {
-          margin-top: 0.5rem; padding: 0.9rem 1rem; background: #EFF6FF; border: 1px solid #BFDBFE;
-          border-radius: 12px; font-size: 0.76rem; color: #1D4ED8; line-height: 1.6;
+          margin-top: 0.5rem; padding: 0.9rem 1rem; background: var(--bg-eff6ff, #EFF6FF); border: 1px solid var(--bd-bfdbfe, #BFDBFE);
+          border-radius: 12px; font-size: 0.76rem; color: var(--fg-1d4ed8, #1D4ED8); line-height: 1.6;
         }
         .ccf-anticipation-months {
           display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.6rem;
         }
         .ccf-month-pill {
-          background: #DBEAFE; border: 1px solid #BFDBFE; border-radius: 99px;
-          padding: 0.2rem 0.6rem; font-size: 0.68rem; font-weight: 800; color: #1D4ED8;
+          background: var(--bg-dbeafe, #DBEAFE); border: 1px solid var(--bd-bfdbfe, #BFDBFE); border-radius: 99px;
+          padding: 0.2rem 0.6rem; font-size: 0.68rem; font-weight: 800; color: var(--fg-1d4ed8, #1D4ED8);
         }
 
         .ccf-month-ref-section {
@@ -1064,9 +1068,9 @@ export function ContributionCreateForm({
         }
 
         .ccf-info-box {
-          margin-top: 0.5rem; padding: 0.85rem 1rem; background: #EFF6FF; border: 1px solid #BFDBFE;
+          margin-top: 0.5rem; padding: 0.85rem 1rem; background: var(--bg-eff6ff, #EFF6FF); border: 1px solid var(--bd-bfdbfe, #BFDBFE);
           border-radius: 12px; display: flex; gap: 0.65rem; align-items: flex-start;
-          font-size: 0.76rem; color: #1D4ED8; line-height: 1.5;
+          font-size: 0.76rem; color: var(--fg-1d4ed8, #1D4ED8); line-height: 1.5;
         }
 
         .ccf-method-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
@@ -1075,43 +1079,43 @@ export function ContributionCreateForm({
         .ccf-method-btn {
           display: flex; flex-direction: column; align-items: center; justify-content: center;
           gap: 0.35rem; padding: 0.75rem 0.3rem; min-height: 65px;
-          border-radius: 14px; border: 1.5px solid #E2E8F0;
-          background: white; color: #64748B; font-weight: 700; font-size: 0.7rem;
+          border-radius: 14px; border: 1.5px solid var(--bd-e2e8f0, #E2E8F0);
+          background: var(--bg-ffffff, white); color: var(--fg-64748b, #64748B); font-weight: 700; font-size: 0.7rem;
           cursor: pointer; transition: all 0.2s ease;
         }
         .ccf-method-btn svg { width: 22px; height: 22px; transition: transform 0.2s ease; stroke-width: 2; }
 
-        .ccf-method-btn.cash:hover { border-color: #A7F3D0; background: #ECFDF5; color: #059669; }
-        .ccf-method-btn.cash.active { border-color: #10B981; background: rgba(16,185,129,0.08); color: #047857; box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
-        .ccf-method-btn.cash.active svg { transform: scale(1.1); color: #10B981; }
+        .ccf-method-btn.cash:hover { border-color: var(--bd-a7f3d0, #A7F3D0); background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-059669, #059669); }
+        .ccf-method-btn.cash.active { border-color: #10B981; background: rgba(16,185,129,0.08); color: var(--fg-047857, #047857); box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
+        .ccf-method-btn.cash.active svg { transform: scale(1.1); color: var(--fg-10b981, #10B981); }
 
-        .ccf-method-btn.bank:hover { border-color: #BFDBFE; background: #EFF6FF; color: #2563EB; }
-        .ccf-method-btn.bank.active { border-color: #3B82F6; background: rgba(59,130,246,0.08); color: #1D4ED8; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
-        .ccf-method-btn.bank.active svg { transform: scale(1.1); color: #3B82F6; }
+        .ccf-method-btn.bank:hover { border-color: var(--bd-bfdbfe, #BFDBFE); background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-2563eb, #2563EB); }
+        .ccf-method-btn.bank.active { border-color: #3B82F6; background: rgba(59,130,246,0.08); color: var(--fg-1d4ed8, #1D4ED8); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+        .ccf-method-btn.bank.active svg { transform: scale(1.1); color: var(--fg-3b82f6, #3B82F6); }
 
-        .ccf-method-btn.mobile:hover { border-color: #FDE68A; background: #FFFBEB; color: #D97706; }
-        .ccf-method-btn.mobile.active { border-color: #F59E0B; background: rgba(245,158,11,0.08); color: #B45309; box-shadow: 0 0 0 3px rgba(245,158,11,0.15); }
-        .ccf-method-btn.mobile.active svg { transform: scale(1.1); color: #F59E0B; }
+        .ccf-method-btn.mobile:hover { border-color: var(--bd-fde68a, #FDE68A); background: var(--bg-fffbeb, #FFFBEB); color: var(--fg-d97706, #D97706); }
+        .ccf-method-btn.mobile.active { border-color: #F59E0B; background: rgba(245,158,11,0.08); color: var(--fg-b45309, #B45309); box-shadow: 0 0 0 3px rgba(245,158,11,0.15); }
+        .ccf-method-btn.mobile.active svg { transform: scale(1.1); color: var(--fg-f59e0b, #F59E0B); }
 
-        .ccf-method-btn.card:hover { border-color: #99F6E4; background: #F0FDFA; color: #0D9488; }
-        .ccf-method-btn.card.active { border-color: #14B8A6; background: rgba(20,184,166,0.08); color: #0F766E; box-shadow: 0 0 0 3px rgba(20,184,166,0.15); }
-        .ccf-method-btn.card.active svg { transform: scale(1.1); color: #14B8A6; }
+        .ccf-method-btn.card:hover { border-color: var(--bd-99f6e4, #99F6E4); background: var(--bg-f0fdfa, #F0FDFA); color: var(--fg-0d9488, #0D9488); }
+        .ccf-method-btn.card.active { border-color: #14B8A6; background: rgba(20,184,166,0.08); color: var(--fg-0f766e, #0F766E); box-shadow: 0 0 0 3px rgba(20,184,166,0.15); }
+        .ccf-method-btn.card.active svg { transform: scale(1.1); color: var(--fg-14b8a6, #14B8A6); }
 
-        .ccf-card-payment-section { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; padding: 1.25rem; margin-top: 0.5rem; animation: fadeIn 0.3s ease; }
+        .ccf-card-payment-section { background: var(--bg-f8fafc, #F8FAFC); border: 1px solid var(--bd-e2e8f0, #E2E8F0); border-radius: 16px; padding: 1.25rem; margin-top: 0.5rem; animation: fadeIn 0.3s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
         .ccf-wallet-row { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; }
         .ccf-wallet-btn { flex: 1; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer; transition: opacity 0.2s, transform 0.1s; border: none; font-size: 0.9rem; font-weight: 600; }
         .ccf-wallet-btn:active { transform: scale(0.98); }
         .ccf-wallet-btn.apple { background: #000; color: #fff; }
-        .ccf-wallet-btn.google { background: #fff; color: #3c4043; border: 1px solid #dadce0; box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3); }
+        .ccf-wallet-btn.google { background: var(--bg-ffffff, #fff); color: var(--fg-3c4043, #3c4043); border: 1px solid var(--bd-dadce0, #dadce0); box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3); }
         .ccf-wallet-btn:hover { opacity: 0.85; }
-        .ccf-divider { display: flex; align-items: center; text-align: center; margin: 1rem 0; color: #9CA3AF; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
-        .ccf-divider::before, .ccf-divider::after { content: ''; flex: 1; border-bottom: 1px solid #E2E8F0; }
+        .ccf-divider { display: flex; align-items: center; text-align: center; margin: 1rem 0; color: var(--fg-9ca3af, #9CA3AF); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+        .ccf-divider::before, .ccf-divider::after { content: ''; flex: 1; border-bottom: 1px solid var(--bd-e2e8f0, #E2E8F0); }
         .ccf-divider:not(:empty)::before { margin-right: .75em; }
         .ccf-divider:not(:empty)::after { margin-left: .75em; }
         .ccf-card-input-group { position: relative; margin-bottom: 0.75rem; }
-        .ccf-card-input-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #9CA3AF; }
-        .ccf-card-input { width: 100%; height: 46px; border-radius: 10px; border: 1px solid #CBD5E1; padding: 0 1rem 0 2.8rem; font-size: 0.9rem; font-family: 'DM Mono', monospace; outline: none; transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box; }
+        .ccf-card-input-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--fg-9ca3af, #9CA3AF); }
+        .ccf-card-input { width: 100%; height: 46px; border-radius: 10px; border: 1px solid var(--bd-cbd5e1, #CBD5E1); padding: 0 1rem 0 2.8rem; font-size: 0.9rem; font-family: 'DM Mono', monospace; outline: none; transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box; }
         .ccf-card-input:focus { border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,0.1); }
         .ccf-card-input.no-icon { padding-left: 1rem; font-family: 'DM Sans', sans-serif; }
 
@@ -1179,15 +1183,15 @@ export function ContributionCreateForm({
               {selectedMember ? (
                 <div className="ccf-selected-member">
                   <div>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#065F46' }}>{selectedMember.firstName} {selectedMember.lastName}</div>
-                    <div style={{ fontSize: '0.7rem', color: '#047857' }}>{selectedMember.email || selectedMember.phone}</div>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--fg-065f46, #065F46)' }}>{selectedMember.firstName} {selectedMember.lastName}</div>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--fg-047857, #047857)' }}>{selectedMember.email || selectedMember.phone}</div>
                     {selectedMember.antennaName && (
-                      <div style={{ fontSize: '0.68rem', color: '#059669', marginTop: '0.15rem' }}>
+                      <div style={{ fontSize: '0.68rem', color: 'var(--fg-059669, #059669)', marginTop: '0.15rem' }}>
                         Antenne {selectedMember.antennaName}{selectedMember.currency ? ` · devise ${selectedMember.currency}` : ''}
                       </div>
                     )}
                   </div>
-                  <button type="button" onClick={() => { setSelectedMember(null); setSearchQuery(''); setSearchResults([]); }} style={{ background: 'white', border: '1px solid #A7F3D0', padding: '0.4rem 0.7rem', borderRadius: '8px', fontSize: '0.7rem', fontWeight: 700, color: '#059669', cursor: 'pointer' }}>
+                  <button type="button" onClick={() => { setSelectedMember(null); setSearchQuery(''); setSearchResults([]); }} style={{ background: 'var(--bg-ffffff, white)', border: '1px solid var(--bd-a7f3d0, #A7F3D0)', padding: '0.4rem 0.7rem', borderRadius: '8px', fontSize: '0.7rem', fontWeight: 700, color: 'var(--fg-059669, #059669)', cursor: 'pointer' }}>
                     Changer
                   </button>
                 </div>
@@ -1213,7 +1217,7 @@ export function ContributionCreateForm({
                     </div>
                   )}
                   {searchQuery && visibleResults.length === 0 && !isSearching && (
-                    <div className="ccf-search-results" style={{ padding: '1rem', textAlign: 'center', color: '#6B7280', fontSize: '0.8rem' }}>
+                    <div className="ccf-search-results" style={{ padding: '1rem', textAlign: 'center', color: 'var(--fg-6b7280, #6B7280)', fontSize: '0.8rem' }}>
                       Aucun membre actif trouvé
                     </div>
                   )}
@@ -1241,7 +1245,7 @@ export function ContributionCreateForm({
                   <span className="ccf-purpose-label">{p.label}</span>
                   <span className="ccf-purpose-desc">{p.desc}</span>
                   {isLateDisabled && (
-                    <span style={{ fontSize: '0.58rem', color: '#EF4444', fontWeight: 700, marginTop: '0.1rem' }}>Aucun retard</span>
+                    <span style={{ fontSize: '0.58rem', color: 'var(--fg-ef4444, #EF4444)', fontWeight: 700, marginTop: '0.1rem' }}>Aucun retard</span>
                   )}
                 </button>
               );
@@ -1262,7 +1266,7 @@ export function ContributionCreateForm({
                 year={refYear}
                 onChange={(m, y) => { setRefMonth(m); setRefYear(y); }}
               />
-              <p style={{ marginTop: '0.5rem', fontSize: '0.7rem', color: '#6B7280', lineHeight: 1.5 }}>
+              <p style={{ marginTop: '0.5rem', fontSize: '0.7rem', color: 'var(--fg-6b7280, #6B7280)', lineHeight: 1.5 }}>
                 Sélectionnez le mois pour lequel ce paiement est effectué.
                 {showAdvanceNotice && monthsCovered > 1 && (
                   <> Le paiement sera automatiquement réparti sur <strong>{monthsCovered} mois</strong> à partir de ce mois.</>
@@ -1270,7 +1274,7 @@ export function ContributionCreateForm({
               </p>
               {paymentTarget === 'ME' && defaultMonthReference && defaultYearReference &&
                 refMonth === defaultMonthReference && refYear === defaultYearReference && (
-                <p style={{ marginTop: '0.4rem', fontSize: '0.7rem', color: '#D97706', lineHeight: 1.5, fontWeight: 700 }}>
+                <p style={{ marginTop: '0.4rem', fontSize: '0.7rem', color: 'var(--fg-d97706, #D97706)', lineHeight: 1.5, fontWeight: 700 }}>
                   💡 Pré-rempli sur votre plus ancien mois impayé ({MONTHS_FR[defaultMonthReference - 1]} {defaultYearReference}), pour rattraper votre retard en premier. Changez-le si besoin.
                 </p>
               )}
@@ -1296,10 +1300,10 @@ export function ContributionCreateForm({
                   </svg>
                 </div>
                 <div>
-                  <div style={{ fontSize: '1rem', fontFamily: "'Cormorant Garamond', serif", fontWeight: 700, color: '#065F46' }}>
+                  <div style={{ fontSize: '1rem', fontFamily: "'Cormorant Garamond', serif", fontWeight: 700, color: 'var(--fg-065f46, #065F46)' }}>
                     {cardPrice.toLocaleString('fr-FR')} {selectedCurrency}
                   </div>
-                  <div style={{ fontSize: '0.65rem', color: '#059669', marginTop: '0.1rem' }}>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--fg-059669, #059669)', marginTop: '0.1rem' }}>
                     Montant fixé par l&apos;administrateur
                   </div>
                 </div>
@@ -1336,10 +1340,10 @@ export function ContributionCreateForm({
                   </svg>
                 </div>
                 <div>
-                  <div style={{ fontSize: '1rem', fontFamily: "'Cormorant Garamond', serif", fontWeight: 700, color: '#065F46' }}>
+                  <div style={{ fontSize: '1rem', fontFamily: "'Cormorant Garamond', serif", fontWeight: 700, color: 'var(--fg-065f46, #065F46)' }}>
                     {currencyMeta.label}
                   </div>
-                  <div style={{ fontSize: '0.65rem', color: '#059669', marginTop: '0.1rem' }}>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--fg-059669, #059669)', marginTop: '0.1rem' }}>
                     {paymentTarget === 'OTHER' && selectedMember?.antennaName
                       ? `Antenne ${selectedMember.antennaName}`
                       : 'Déterminée par votre antenne'}
@@ -1347,7 +1351,7 @@ export function ContributionCreateForm({
                 </div>
               </div>
             ) : (
-              <div className="ccf-input" style={{ display: 'flex', alignItems: 'center', color: '#9CA3AF', fontWeight: 500 }}>
+              <div className="ccf-input" style={{ display: 'flex', alignItems: 'center', color: 'var(--fg-9ca3af, #9CA3AF)', fontWeight: 500 }}>
                 {paymentTarget === 'OTHER'
                   ? 'Sélectionnez un membre pour déterminer la devise'
                   : 'Devise indisponible — contactez votre administrateur'}
@@ -1372,7 +1376,7 @@ export function ContributionCreateForm({
                 <span key={m} className="ccf-month-pill">{m}</span>
               ))}
               {amountNum % monthlyPrice !== 0 && (
-                <span className="ccf-month-pill" style={{ background: '#FEF3C7', borderColor: '#FDE68A', color: '#B45309' }}>
+                <span className="ccf-month-pill" style={{ background: 'var(--bg-fef3c7, #FEF3C7)', borderColor: 'var(--bd-fde68a, #FDE68A)', color: 'var(--fg-b45309, #B45309)' }}>
                   + reste de {(amountNum % monthlyPrice).toLocaleString('fr-FR')} {selectedCurrency}
                 </span>
               )}
@@ -1418,7 +1422,7 @@ export function ContributionCreateForm({
                 Apple Pay
               </button>
               <button type="button" className="ccf-wallet-btn google">
-                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="var(--fg-4285f4, #4285F4)" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="var(--fg-34a853, #34A853)" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="var(--fg-fbbc05, #FBBC05)" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="var(--fg-ea4335, #EA4335)" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
                 Google Pay
               </button>
             </div>

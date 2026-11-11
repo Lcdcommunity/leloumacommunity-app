@@ -1,31 +1,35 @@
 // web/app/(public)/mentions-legales/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 import React from 'react';
 import Link from 'next/link';
 import PageHero from '../../../components/PageHero';
 
 export default function MentionsLegalesPage() {
   return (
-    <div style={{ fontFamily: "'DM Sans', sans-serif", background: '#FAF7F2', minHeight: '100vh', color: '#334155' }}>
+    <div style={{ fontFamily: "'DM Sans', sans-serif", background: 'var(--bg-faf7f2, #FAF7F2)', minHeight: '100vh', color: 'var(--fg-334155, #334155)' }}>
       <style>{`
         .legal-page-body { padding: 0 1rem clamp(2rem, 5vw, 4rem); }
-        .legal-container { max-width: 800px; margin: -3rem auto 0; position: relative; z-index: 3; background: white; padding: clamp(1.5rem, 4vw, 3rem); border-radius: 24px; box-shadow: 0 10px 40px rgba(15,23,42,0.08); }
+        .legal-container { max-width: 800px; margin: -3rem auto 0; position: relative; z-index: 3; background: var(--bg-ffffff, white); padding: clamp(1.5rem, 4vw, 3rem); border-radius: 24px; box-shadow: 0 10px 40px rgba(15,23,42,0.08); }
         .legal-section { margin-bottom: 2rem; }
-        .legal-h2 { font-size: 1.1rem; font-weight: 800; color: #1D4ED8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
-        .legal-p { font-size: 0.95rem; line-height: 1.7; margin-bottom: 1rem; color: #475569; }
+        .legal-h2 { font-size: 1.1rem; font-weight: 800; color: var(--fg-1d4ed8, #1D4ED8); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+        .legal-p { font-size: 0.95rem; line-height: 1.7; margin-bottom: 1rem; color: var(--fg-475569, #475569); }
         .legal-list { padding-left: 1.5rem; margin-bottom: 1rem; }
-        .legal-list li { font-size: 0.95rem; line-height: 1.7; margin-bottom: 0.5rem; color: #475569; }
-        .legal-strong { color: #0F172A; font-weight: 700; }
-        .legal-link { color: #1D4ED8; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
-        .legal-link:hover { color: #1E40AF; }
-        .legal-divider { border: none; border-top: 1px solid #E2E8F0; margin: 2.5rem 0; }
-        .legal-kicker { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; margin-bottom: 0.5rem; }
-        .legal-motto { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.15rem; color: #1D4ED8; margin-bottom: 1.25rem; }
+        .legal-list li { font-size: 0.95rem; line-height: 1.7; margin-bottom: 0.5rem; color: var(--fg-475569, #475569); }
+        .legal-strong { color: var(--fg-0f172a, #0F172A); font-weight: 700; }
+        .legal-link { color: var(--fg-1d4ed8, #1D4ED8); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+        .legal-link:hover { color: var(--fg-1e40af, #1E40AF); }
+        .legal-divider { border: none; border-top: 1px solid var(--bd-e2e8f0, #E2E8F0); margin: 2.5rem 0; }
+        .legal-kicker { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-64748b, #64748B); margin-bottom: 0.5rem; }
+        .legal-motto { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.15rem; color: var(--fg-1d4ed8, #1D4ED8); margin-bottom: 1.25rem; }
         .commission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
         @media (max-width: 560px) { .commission-grid { grid-template-columns: 1fr; } }
-        .commission-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.9rem 1rem; }
-        .commission-num { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #1D4ED8; margin-bottom: 0.3rem; }
-        .commission-name { font-size: 0.85rem; font-weight: 600; color: #334155; line-height: 1.5; }
-        .legal-highlight { background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 16px; padding: 1.25rem 1.5rem; margin-top: 1rem; }
+        .commission-card { background: var(--bg-f8fafc, #F8FAFC); border: 1px solid var(--bd-e2e8f0, #E2E8F0); border-radius: 12px; padding: 0.9rem 1rem; }
+        .commission-num { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-1d4ed8, #1D4ED8); margin-bottom: 0.3rem; }
+        .commission-name { font-size: 0.85rem; font-weight: 600; color: var(--fg-334155, #334155); line-height: 1.5; }
+        .legal-highlight { background: var(--bg-eff6ff, #EFF6FF); border: 1.5px solid var(--bd-bfdbfe, #BFDBFE); border-radius: 16px; padding: 1.25rem 1.5rem; margin-top: 1rem; }
       `}</style>
 
       <PageHero
@@ -37,7 +41,7 @@ export default function MentionsLegalesPage() {
 
       <div className="legal-page-body">
         <div className="legal-container">
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: '#2563EB', fontWeight: 700, textDecoration: 'none', marginBottom: '1.75rem', fontSize: '0.85rem' }}>
+          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--fg-2563eb, #2563EB)', fontWeight: 700, textDecoration: 'none', marginBottom: '1.75rem', fontSize: '0.85rem' }}>
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
             Retour à l&apos;accueil
           </Link>

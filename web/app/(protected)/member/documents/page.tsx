@@ -1,5 +1,9 @@
 // web/app/(protected)/member/documents/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT : apostrophe du message « Il n'y a pas de document… » échappée
 //   (&apos;) — règle react/no-unescaped-entities. Aucun changement visuel.
 //
@@ -113,45 +117,45 @@ export default function MemberDocumentsPage() {
 
         /* ── Header ── */
         .md-header { margin-bottom: 1.5rem; opacity: 0; transform: translateY(10px); animation: mdin .5s .04s cubic-bezier(.22,1,.36,1) forwards; }
-        .md-eyebrow { font-size: .67rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #16A34A; margin-bottom: .35rem; display: flex; align-items: center; gap: .4rem; }
-        .md-dot { width: 6px; height: 6px; background: #22C55E; border-radius: 50%; animation: mdpulse 2s ease-in-out infinite; }
+        .md-eyebrow { font-size: .67rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-16a34a, #16A34A); margin-bottom: .35rem; display: flex; align-items: center; gap: .4rem; }
+        .md-dot { width: 6px; height: 6px; background: var(--bg-22c55e, #22C55E); border-radius: 50%; animation: mdpulse 2s ease-in-out infinite; }
         @keyframes mdpulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-        .md-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 700; color: #111827; letter-spacing: -.02em; line-height: 1.15; }
+        .md-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 700; color: var(--fg-111827, #111827); letter-spacing: -.02em; line-height: 1.15; }
         .md-title span { background: linear-gradient(135deg, #16A34A, #22C55E); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 
         /* ── Search Bar ── */
         .md-search-bar { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; position: relative; animation: mdin .5s .12s both; }
-        .md-search-input { flex: 1; height: 46px; border-radius: 16px; border: 1px solid rgba(0,0,0,0.05); background: white; padding: 0 1rem 0 2.8rem; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500; color: #111827; outline: none; box-shadow: 0 2px 10px rgba(0,0,0,0.02); transition: all 0.2s; width: 100%; }
+        .md-search-input { flex: 1; height: 46px; border-radius: 16px; border: 1px solid rgba(0,0,0,0.05); background: var(--bg-ffffff, white); padding: 0 1rem 0 2.8rem; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500; color: var(--fg-111827, #111827); outline: none; box-shadow: 0 2px 10px rgba(0,0,0,0.02); transition: all 0.2s; width: 100%; }
         .md-search-input:focus { border-color: rgba(22, 163, 74, 0.3); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.08); }
-        .md-search-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #9CA3AF; pointer-events: none; }
+        .md-search-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--fg-9ca3af, #9CA3AF); pointer-events: none; }
         .md-search-btn-new { height: 46px; width: 46px; border-radius: 14px; background: #16A34A; border: none; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25); flex-shrink: 0; transition: all 0.2s; }
         .md-search-btn-new:hover { background: #15803D; }
 
         /* ── Cards Grid (Fond Vert Transparent) ── */
         .md-cards-grid { display: flex; flex-direction: column; gap: 1rem; animation: mdin .5s .14s both; }
-        .md-card { background: white; border-radius: 1.5rem; border: 1px solid #f3f4f6; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.02); cursor: pointer; transition: all 0.2s; }
+        .md-card { background: var(--bg-ffffff, white); border-radius: 1.5rem; border: 1px solid var(--bd-f3f4f6, #f3f4f6); overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.02); cursor: pointer; transition: all 0.2s; }
         .md-card:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.04); }
         
-        .md-card-top { background: #F0FDF4; padding: 1.25rem; display: flex; gap: 1rem; align-items: flex-start; }
-        .md-card-icon { width: 3rem; height: 3rem; border-radius: 1rem; background: #DCFCE7; border: 1px solid #BBF7D0; display: flex; align-items: center; justify-content: center; color: #16A34A; flex-shrink: 0; box-shadow: 0 2px 4px rgba(22,163,74,0.1); }
+        .md-card-top { background: var(--bg-f0fdf4, #F0FDF4); padding: 1.25rem; display: flex; gap: 1rem; align-items: flex-start; }
+        .md-card-icon { width: 3rem; height: 3rem; border-radius: 1rem; background: var(--bg-dcfce7, #DCFCE7); border: 1px solid var(--bd-bbf7d0, #BBF7D0); display: flex; align-items: center; justify-content: center; color: var(--fg-16a34a, #16A34A); flex-shrink: 0; box-shadow: 0 2px 4px rgba(22,163,74,0.1); }
         
         .md-card-content { flex: 1; padding-top: 0.1rem; width: 100%; overflow: hidden; }
         .md-card-title-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; margin-bottom: 0.5rem; }
-        .md-card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 700; color: #111827; line-height: 1.1; word-break: break-word; }
-        .md-card-desc { font-size: 0.85rem; color: #374151; font-weight: 500; margin-top: 0.5rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .md-card-date { font-size: 0.85rem; color: #6B7280; margin: 0.75rem 0; }
-        .md-card-filename { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: #4B5563; background: rgba(255,255,255,0.7); padding: 0.5rem; border-radius: 0.5rem; border: 1px solid #dcfce7; word-break: break-all; }
+        .md-card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 700; color: var(--fg-111827, #111827); line-height: 1.1; word-break: break-word; }
+        .md-card-desc { font-size: 0.85rem; color: var(--fg-374151, #374151); font-weight: 500; margin-top: 0.5rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .md-card-date { font-size: 0.85rem; color: var(--fg-6b7280, #6B7280); margin: 0.75rem 0; }
+        .md-card-filename { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--fg-4b5563, #4B5563); background: var(--bgw-70, rgba(255,255,255,0.7)); padding: 0.5rem; border-radius: 0.5rem; border: 1px solid var(--bd-dcfce7, #dcfce7); word-break: break-all; }
         
-        .md-card-bottom { background: white; padding: 0.875rem 1.25rem; border-top: 1px solid rgba(243,244,246,0.8); display: flex; align-items: center; justify-content: space-between; }
-        .md-card-action { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; color: #374151; text-decoration: none; }
-        .md-card-action:hover { color: #16A34A; }
+        .md-card-bottom { background: var(--bg-ffffff, white); padding: 0.875rem 1.25rem; border-top: 1px solid rgba(243,244,246,0.8); display: flex; align-items: center; justify-content: space-between; }
+        .md-card-action { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--fg-374151, #374151); text-decoration: none; }
+        .md-card-action:hover { color: var(--fg-16a34a, #16A34A); }
 
         /* ── States ── */
-        .md-error { display: flex; align-items: center; gap: .65rem; padding: .9rem 1.2rem; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; color: #B91C1C; font-size: .82rem; font-weight: 800; margin-bottom: 1rem; }
-        .md-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: .75rem; color: #6B7280; font-size: .84rem; font-weight: 700; }
+        .md-error { display: flex; align-items: center; gap: .65rem; padding: .9rem 1.2rem; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 12px; color: var(--fg-b91c1c, #B91C1C); font-size: .82rem; font-weight: 800; margin-bottom: 1rem; }
+        .md-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: .75rem; color: var(--fg-6b7280, #6B7280); font-size: .84rem; font-weight: 700; }
         .md-ring { width: 24px; height: 24px; border: 2.5px solid rgba(22, 163, 74, 0.12); border-top-color: #16A34A; border-radius: 50%; animation: mdspin .8s linear infinite; }
-        .md-empty { display: flex; flex-direction: column; align-items: center; padding: 3.5rem 1rem; gap: .75rem; color: #9CA3AF; text-align: center; }
-        .md-empty-title { font-size: .9rem; font-weight: 800; color: #374151; }
+        .md-empty { display: flex; flex-direction: column; align-items: center; padding: 3.5rem 1rem; gap: .75rem; color: var(--fg-9ca3af, #9CA3AF); text-align: center; }
+        .md-empty-title { font-size: .9rem; font-weight: 800; color: var(--fg-374151, #374151); }
         .md-empty-sub { font-size: .78rem; font-weight: 600; }
 
         @keyframes mdin { to { opacity: 1; transform: translateY(0) } }
@@ -244,7 +248,7 @@ export default function MemberDocumentsPage() {
                       Détails / Téléchargement
                     </a>
                   ) : (
-                    <span className="md-card-action" style={{ color: '#9CA3AF' }}>
+                    <span className="md-card-action" style={{ color: 'var(--fg-9ca3af, #9CA3AF)' }}>
                       <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                       </svg>

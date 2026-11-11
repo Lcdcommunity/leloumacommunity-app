@@ -1,5 +1,15 @@
 // web/app/(protected)/admin/settings/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
+// v1.1 — 🔥 CORRIGÉ (notifications push) : l'activation passe par hooks/usePushNotifications
+//   (clé VAPID lue auprès du serveur, abonnement recréé si la clé a changé, désabonnement
+//   enregistré côté serveur, messages traduits) au lieu d'une copie locale du code ; ajout du
+//   bouton « Envoyer une notification de test ». Mise en page inchangée.
+//
+//
 // v1.1 — 🔥 SÉCURITÉ : le changement de mot de passe demande désormais le mot de
 //   passe ACTUEL (champ « Mot de passe actuel », envoyé en `currentPassword` à
 //   PATCH /users/me/password). Avant, un access token volé suffisait à prendre
@@ -12,18 +22,8 @@ import { AppShell } from '../../../../components/layout/AppShell';
 import { api } from '../../../../lib/api-client';
 import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
-
-/* ══════════════════════════════════════════════════════ UTILS PUSH NOTIFICATIONS */
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
+import { usePushNotifications } from '../../../../hooks/usePushNotifications';
+import { PushTestButton } from '../../../../components/settings/PushTestButton';
 
 /* ══════════════════════════════════════════════════════ FIELD COMPONENT */
 function Field({
@@ -39,8 +39,8 @@ function Field({
 
   return (
     <div>
-      <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: '#374151', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
-        {label}{required && <span style={{ color: '#2563EB', margin: isRTL ? '0 3px 0 0' : '0 0 0 3px' }}>*</span>}
+      <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
+        {label}{required && <span style={{ color: 'var(--fg-2563eb, #2563EB)', margin: isRTL ? '0 3px 0 0' : '0 0 0 3px' }}>*</span>}
       </label>
       <div style={{ position: 'relative' }}>
         <input
@@ -54,13 +54,13 @@ function Field({
           style={{
             width: '100%', height: 42, borderRadius: 11, boxSizing: 'border-box',
             border: disabled ? '1.5px solid transparent' : `1.5px solid ${focused ? 'rgba(37,99,235,.45)' : 'rgba(37,99,235,.18)'}`,
-            background: disabled ? '#F3F4F6' : focused ? 'white' : 'rgba(255,255,255,.88)',
+            background: disabled ? 'var(--bg-f3f4f6, #F3F4F6)' : focused ? 'var(--bg-ffffff, white)' : 'var(--bgw-88, rgba(255,255,255,.88))',
             padding: '0 .95rem',
             paddingLeft: isPassword && isRTL ? '2.5rem' : '.95rem',
             paddingRight: isPassword && !isRTL ? '2.5rem' : '.95rem',
             fontFamily: mono ? "'DM Mono',monospace" : "'DM Sans',sans-serif",
             fontSize: '.86rem', fontWeight: 700,
-            color: disabled ? '#6B7280' : '#111827',
+            color: disabled ? 'var(--fg-6b7280, #6B7280)' : 'var(--fg-111827, #111827)',
             outline: 'none',
             transition: 'border-color .2s, box-shadow .2s, background .2s',
             boxShadow: focused && !disabled ? '0 0 0 3px rgba(37,99,235,.09)' : 'none',
@@ -79,7 +79,7 @@ function Field({
               right: isRTL ? 'auto' : '0.75rem', 
               left: isRTL ? '0.75rem' : 'auto', 
               top: '50%', transform: 'translateY(-50%)',
-              background: 'transparent', border: 'none', cursor: 'pointer', color: '#9CA3AF',
+              background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--fg-9ca3af, #9CA3AF)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0
             }}
           >
@@ -91,7 +91,7 @@ function Field({
           </button>
         )}
       </div>
-      {hint && <p style={{ marginTop: '.35rem', fontSize: '.71rem', fontWeight: 600, color: '#9CA3AF', lineHeight: 1.4 }}>{hint}</p>}
+      {hint && <p style={{ marginTop: '.35rem', fontSize: '.71rem', fontWeight: 600, color: 'var(--fg-9ca3af, #9CA3AF)', lineHeight: 1.4 }}>{hint}</p>}
     </div>
   );
 }
@@ -162,7 +162,7 @@ export default function AdminSettingsPage() {
       ),
       title: t('settings.rule1Title', 'Admins & Antennes'),
       desc: t('settings.rule1Desc', 'La création d\'antennes et l\'ajout de nouveaux administrateurs sont strictement réservés au Super Admin.'),
-      color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE',
+      color: 'var(--fg-2563eb, #2563EB)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)',
     },
     {
       icon: (
@@ -172,7 +172,7 @@ export default function AdminSettingsPage() {
       ),
       title: t('settings.rule2Title', 'Validation des membres'),
       desc: t('settings.rule2Desc', 'Vous ne pouvez valider que les membres rattachés spécifiquement à votre antenne.'),
-      color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE',
+      color: 'var(--fg-7c3aed, #7C3AED)', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)',
     },
     {
       icon: (
@@ -182,72 +182,17 @@ export default function AdminSettingsPage() {
       ),
       title: t('settings.rule3Title', 'Cotisations'),
       desc: t('settings.rule3Desc', 'Ne validez les cotisations qu\'après confirmation d\'une réception réelle sur les comptes.'),
-      color: '#059669', bg: '#ECFDF5', border: '#A7F3D0',
+      color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)',
     }
   ];
 
   /* ── Gestion des Notifications Push ── */
+  const push = usePushNotifications();
   const togglePushNotifications = async (enable: boolean) => {
-    setPushNotifications(enable); 
-    
-    if (enable) {
-      try {
-        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-          throw new Error("Les notifications push ne sont pas supportées par ce navigateur.");
-        }
-
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') {
-          throw new Error("Permission refusée pour les notifications.");
-        }
-
-        const registration = await navigator.serviceWorker.register('/sw.js');
-        await navigator.serviceWorker.ready;
-
-        const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_KEY;
-        if (!vapidPublicKey) {
-          throw new Error("Clé VAPID manquante dans la configuration (.env.local).");
-        }
-
-        const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
-
-        let subscription = await registration.pushManager.getSubscription();
-        if (!subscription) {
-          subscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: convertedVapidKey
-          });
-        }
-
-        const subJson = subscription.toJSON();
-        if (subJson.endpoint && subJson.keys && subJson.keys.p256dh && subJson.keys.auth) {
-          await api.subscribeToPushNotifications({
-             endpoint: subJson.endpoint,
-             expirationTime: subJson.expirationTime ?? null,
-             keys: {
-               p256dh: subJson.keys.p256dh,
-               auth: subJson.keys.auth
-             }});
-          setPrefMsg({ text: 'Notifications push activées et enregistrées !', ok: true });
-        }
-
-      } catch (error) {
-        console.error('Erreur Push:', error);
-        setPushNotifications(false); 
-        setPrefMsg({ text: error instanceof Error ? error.message : "Erreur d'activation", ok: false });
-      }
-    } else {
-       try {
-         const registration = await navigator.serviceWorker.ready;
-         const subscription = await registration.pushManager.getSubscription();
-         if (subscription) {
-           await subscription.unsubscribe();
-         }
-         setPrefMsg({ text: 'Notifications push désactivées.', ok: true });
-       } catch(e) {
-         console.error('Erreur désactivation push:', e);
-       }
-    }
+    setPushNotifications(enable);
+    const res = enable ? await push.enable() : await push.disable();
+    if (enable && !res.ok) setPushNotifications(false);
+    setPrefMsg({ text: res.message, ok: res.ok });
   };
 
   async function handlePreferencesSubmit(e: FormEvent) {
@@ -323,10 +268,10 @@ export default function AdminSettingsPage() {
 
           /* Header */
           .ast-header { margin-bottom: 1.75rem; opacity: 0; transform: translateY(10px); animation: astin 0.5s 0.04s cubic-bezier(.22,1,.36,1) forwards; }
-          .ast-eyebrow { font-size: 0.67rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: #2563EB; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+          .ast-eyebrow { font-size: 0.67rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
           .ast-eyebrow-dot { width: 6px; height: 6px; background: #3B82F6; border-radius: 50%; animation: astpulse 2s ease-in-out infinite; }
           @keyframes astpulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
-          .ast-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 700; color: #111827; letter-spacing: -0.02em; line-height: 1.15; }
+          .ast-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 700; color: var(--fg-111827, #111827); letter-spacing: -0.02em; line-height: 1.15; }
           .ast-title span { background: linear-gradient(135deg,#1D4ED8,#3B82F6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 
           /* Layout 2-col */
@@ -344,61 +289,61 @@ export default function AdminSettingsPage() {
 
           .ast-panel-head { padding: 1.2rem 1.4rem; border-bottom: 1px solid rgba(37,99,235,0.07); display: flex; align-items: center; gap: 0.6rem; }
           .ast-panel-ico { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-          .ast-panel-title { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #374151; }
+          .ast-panel-title { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-374151, #374151); }
           .ast-panel-body { padding: 1.5rem; }
 
           /* Form stack & Sections */
           .ast-form-stack { display: flex; flex-direction: column; gap: 1.1rem; }
           .ast-section { padding: 1.2rem 1.4rem; border-bottom: 1px solid rgba(37,99,235,0.06); }
           .ast-section:last-child { border-bottom: none; }
-          .ast-section-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #9CA3AF; margin-bottom: 0.85rem; }
+          .ast-section-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-9ca3af, #9CA3AF); margin-bottom: 0.85rem; }
           
           /* Toggles */
           .ast-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid rgba(37,99,235,0.09); background: rgba(249,250,251,0.6); margin-bottom: 0.55rem; gap: 0.75rem; transition: background 0.2s, border-color 0.2s; cursor: pointer; }
           .ast-toggle-row:last-child { margin-bottom: 0; }
-          .ast-toggle-row:hover { background: #EFF6FF; border-color: rgba(37,99,235,0.18); }
-          .ast-toggle-row.active { background: #EFF6FF; border-color: rgba(37,99,235,0.22); }
+          .ast-toggle-row:hover { background: var(--bg-eff6ff, #EFF6FF); border-color: rgba(37,99,235,0.18); }
+          .ast-toggle-row.active { background: var(--bg-eff6ff, #EFF6FF); border-color: rgba(37,99,235,0.22); }
           .ast-toggle-info { display: flex; align-items: center; gap: 0.65rem; flex: 1; min-width: 0; pointer-events: none; }
           .ast-toggle-ico { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-          .ast-toggle-name { font-size: 0.83rem; font-weight: 600; color: #111827; }
-          .ast-toggle-desc { font-size: 0.68rem; color: #9CA3AF; margin-top: 1px; }
+          .ast-toggle-name { font-size: 0.83rem; font-weight: 600; color: var(--fg-111827, #111827); }
+          .ast-toggle-desc { font-size: 0.68rem; color: var(--fg-9ca3af, #9CA3AF); margin-top: 1px; }
           
           .ast-switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
           .ast-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-          .ast-switch-track { position: absolute; inset: 0; border-radius: 99px; background: #E2E8F0; transition: background 0.2s; cursor: pointer; }
+          .ast-switch-track { position: absolute; inset: 0; border-radius: 99px; background: var(--bg-e2e8f0, #E2E8F0); transition: background 0.2s; cursor: pointer; }
           .ast-switch input:checked + .ast-switch-track { background: #2563EB; }
-          .ast-switch-thumb { position: absolute; top: 3px; left: ${isRTL ? 'auto' : '3px'}; right: ${isRTL ? '3px' : 'auto'}; width: 18px; height: 18px; border-radius: 50%; background: white; transition: transform 0.2s cubic-bezier(.22,1,.36,1); box-shadow: 0 1px 4px rgba(0,0,0,0.15); pointer-events: none; }
+          .ast-switch-thumb { position: absolute; top: 3px; left: ${isRTL ? 'auto' : '3px'}; right: ${isRTL ? '3px' : 'auto'}; width: 18px; height: 18px; border-radius: 50%; background: var(--bg-ffffff, white); transition: transform 0.2s cubic-bezier(.22,1,.36,1); box-shadow: 0 1px 4px rgba(0,0,0,0.15); pointer-events: none; }
           .ast-switch input:checked ~ .ast-switch-thumb { transform: translateX(${isRTL ? '-18px' : '18px'}); }
 
           /* Preferences Fields */
           .ast-field-group { display: flex; flex-direction: column; gap: 0.38rem; margin-bottom: 0.7rem; }
           .ast-field-group:last-child { margin-bottom: 0; }
-          .ast-field-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #2563EB; }
+          .ast-field-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-2563eb, #2563EB); }
           .ast-select-wrap { position: relative; }
-          .ast-select { width: 100%; height: 44px; padding: 0 ${isRTL ? '1rem' : '2.2rem'} 0 ${isRTL ? '2.2rem' : '1rem'}; border-radius: 11px; border: 1px solid rgba(37,99,235,0.15); background: rgba(255,255,255,0.85); font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: #111827; outline: none; -webkit-appearance: none; appearance: none; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
-          .ast-select:focus { border-color: rgba(37,99,235,0.5); box-shadow: 0 0 0 3px rgba(37,99,235,0.09); background: white; }
-          .ast-select-chevron { position: absolute; right: ${isRTL ? 'auto' : '0.85rem'}; left: ${isRTL ? '0.85rem' : 'auto'}; top: 50%; transform: translateY(-50%); color: #9CA3AF; pointer-events: none; }
+          .ast-select { width: 100%; height: 44px; padding: 0 ${isRTL ? '1rem' : '2.2rem'} 0 ${isRTL ? '2.2rem' : '1rem'}; border-radius: 11px; border: 1px solid rgba(37,99,235,0.15); background: var(--bgw-85, rgba(255,255,255,0.85)); font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--fg-111827, #111827); outline: none; -webkit-appearance: none; appearance: none; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+          .ast-select:focus { border-color: rgba(37,99,235,0.5); box-shadow: 0 0 0 3px rgba(37,99,235,0.09); background: var(--bg-ffffff, white); }
+          .ast-select-chevron { position: absolute; right: ${isRTL ? 'auto' : '0.85rem'}; left: ${isRTL ? '0.85rem' : 'auto'}; top: 50%; transform: translateY(-50%); color: var(--fg-9ca3af, #9CA3AF); pointer-events: none; }
 
           .ast-theme-row { display: flex; gap: 0.5rem; }
-          .ast-theme-pill { flex: 1; height: 38px; border-radius: 10px; border: 1.5px solid rgba(37,99,235,0.13); background: rgba(255,255,255,0.8); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 600; color: #374151; display: flex; align-items: center; justify-content: center; gap: 0.35rem; transition: all 0.2s; }
-          .ast-theme-pill:hover { border-color: rgba(37,99,235,0.35); background: #EFF6FF; color: #1D4ED8; }
-          .ast-theme-pill.active { border-color: #2563EB; background: #EFF6FF; color: #1D4ED8; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+          .ast-theme-pill { flex: 1; height: 38px; border-radius: 10px; border: 1.5px solid rgba(37,99,235,0.13); background: var(--bgw-80, rgba(255,255,255,0.8)); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 600; color: var(--fg-374151, #374151); display: flex; align-items: center; justify-content: center; gap: 0.35rem; transition: all 0.2s; }
+          .ast-theme-pill:hover { border-color: rgba(37,99,235,0.35); background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8); }
+          .ast-theme-pill.active { border-color: #2563EB; background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
 
           /* Form footer & Messages */
           .ast-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.2rem 1.4rem; border-top: 1px solid rgba(37,99,235,.08); }
-          .ast-msg-success { display: flex; align-items: center; gap: .45rem; font-size: .8rem; font-weight: 800; color: #059669; }
-          .ast-msg-error { display: flex; align-items: center; gap: .45rem; font-size: .8rem; font-weight: 800; color: #DC2626; }
+          .ast-msg-success { display: flex; align-items: center; gap: .45rem; font-size: .8rem; font-weight: 800; color: var(--fg-059669, #059669); }
+          .ast-msg-error { display: flex; align-items: center; gap: .45rem; font-size: .8rem; font-weight: 800; color: var(--fg-dc2626, #DC2626); }
           
           .ast-toast { display: flex; align-items: center; gap: 0.45rem; padding: 0.6rem 0.9rem; border-radius: 10px; font-size: 0.77rem; font-weight: 600; border: 1px solid; animation: astin 0.3s cubic-bezier(.22,1,.36,1); }
-          .ast-toast.ok  { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
-          .ast-toast.err { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+          .ast-toast.ok  { background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-065f46, #065F46); border-color: var(--bd-a7f3d0, #A7F3D0); }
+          .ast-toast.err { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-b91c1c, #B91C1C); border-color: var(--bd-fecaca, #FECACA); }
           
           .ast-submit-btn { height: 42px; padding: 0 1.4rem; border-radius: 11px; background: linear-gradient(135deg,#1D4ED8,#3B82F6); border: none; color: white; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: .84rem; font-weight: 800; display: flex; align-items: center; gap: .45rem; box-shadow: 0 4px 14px rgba(37,99,235,.32); transition: all .18s; white-space: nowrap; }
           .ast-submit-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,.42); }
           .ast-submit-btn:disabled { opacity: .6; cursor: not-allowed; }
 
-          .ast-cancel-btn { height: 42px; padding: 0 1.4rem; border-radius: 11px; background: white; border: 1.5px solid #E5E7EB; color: #4B5563; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: .84rem; font-weight: 800; transition: all .18s; white-space: nowrap; }
-          .ast-cancel-btn:hover { background: #F9FAFB; border-color: #D1D5DB; }
+          .ast-cancel-btn { height: 42px; padding: 0 1.4rem; border-radius: 11px; background: var(--bg-ffffff, white); border: 1.5px solid var(--bd-e5e7eb, #E5E7EB); color: var(--fg-4b5563, #4B5563); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: .84rem; font-weight: 800; transition: all .18s; white-space: nowrap; }
+          .ast-cancel-btn:hover { background: var(--bg-f9fafb, #F9FAFB); border-color: var(--bd-d1d5db, #D1D5DB); }
 
           /* Status steps */
           .ast-steps { display: flex; flex-direction: column; }
@@ -406,8 +351,8 @@ export default function AdminSettingsPage() {
           .ast-step:last-child { border-bottom: none; }
           .ast-step:hover { background: rgba(37,99,235,0.02); }
           .ast-step-ico { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid; }
-          .ast-step-title { font-size: 0.9rem; font-weight: 800; color: #111827; margin-bottom: 4px; }
-          .ast-step-desc { font-size: 0.8rem; color: #6B7280; line-height: 1.55; }
+          .ast-step-title { font-size: 0.9rem; font-weight: 800; color: var(--fg-111827, #111827); margin-bottom: 4px; }
+          .ast-step-desc { font-size: 0.8rem; color: var(--fg-6b7280, #6B7280); line-height: 1.55; }
 
           @keyframes astin { to { opacity: 1; transform: translateY(0); } }
           @keyframes astspin { to { transform: rotate(360deg); } }
@@ -428,7 +373,7 @@ export default function AdminSettingsPage() {
               <form onSubmit={handlePreferencesSubmit}>
                 <div className="ast-panel">
                   <div className="ast-panel-head">
-                    <div className="ast-panel-ico" style={{ background: '#EFF6FF', color: '#2563EB' }}>
+                    <div className="ast-panel-ico" style={{ background: 'var(--bg-eff6ff, #EFF6FF)', color: 'var(--fg-2563eb, #2563EB)' }}>
                       <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
                         <path strokeLinecap="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                       </svg>
@@ -442,19 +387,19 @@ export default function AdminSettingsPage() {
                       {
                         key: 'email', checked: emailNotifications, onChange: (v: boolean) => setEmailNotifications(v),
                         name: t('settings.emailNotif', 'Notifications e-mail'), desc: t('settings.emailNotifDesc', 'Recevez les alertes directement dans votre boîte mail'),
-                        color: '#2563EB', bg: '#EFF6FF',
+                        color: 'var(--fg-2563eb, #2563EB)', bg: 'var(--bg-eff6ff, #EFF6FF)',
                         icon: <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>,
                       },
                       {
                         key: 'sms', checked: smsNotifications, onChange: (v: boolean) => setSmsNotifications(v),
                         name: t('settings.smsNotif', 'Notifications SMS'), desc: t('settings.smsNotifDesc', 'Recevez un SMS pour les alertes importantes'),
-                        color: '#059669', bg: '#ECFDF5',
+                        color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)',
                         icon: <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>,
                       },
                       {
                         key: 'push', checked: pushNotifications, onChange: togglePushNotifications,
                         name: t('settings.pushNotif', 'Notifications push'), desc: t('settings.pushNotifDesc', 'Notifications navigateur si activées sur votre appareil'),
-                        color: '#7C3AED', bg: '#F5F3FF',
+                        color: 'var(--fg-7c3aed, #7C3AED)', bg: 'var(--bg-f5f3ff, #F5F3FF)',
                         icon: <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>,
                       },
                     ].map(row => (
@@ -477,6 +422,7 @@ export default function AdminSettingsPage() {
                         </div>
                       </label>
                     ))}
+                    <PushTestButton />
                   </div>
 
                   <div className="ast-section">
@@ -574,14 +520,14 @@ export default function AdminSettingsPage() {
                         setConfirmPassword('');
                       }}
                       className="ast-cancel-btn"
-                      style={{ color: '#2563EB', borderColor: '#BFDBFE', display: 'flex', alignItems: 'center', gap: '.4rem' }}
+                      style={{ color: 'var(--fg-2563eb, #2563EB)', borderColor: 'var(--bd-bfdbfe, #BFDBFE)', display: 'flex', alignItems: 'center', gap: '.4rem' }}
                     >
                       <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                       </svg>
                       {t('settings.changePasswordBtn', 'Modifier mon mot de passe')}
                     </button>
-                    <p style={{ fontSize: '.75rem', color: '#9CA3AF', marginTop: '1rem' }}>
+                    <p style={{ fontSize: '.75rem', color: 'var(--fg-9ca3af, #9CA3AF)', marginTop: '1rem' }}>
                       {t('settings.passwordSecureDesc', 'Votre mot de passe est sécurisé. Vous pouvez le changer à tout moment.')}
                     </p>
                   </div>
@@ -650,7 +596,7 @@ export default function AdminSettingsPage() {
             {/* ── RIGHT COLUMN : Rules ── */}
             <div className="ast-panel" style={{ animationDelay: '.15s' }}>
               <div className="ast-panel-head">
-                <div className="ast-panel-ico" style={{ background: '#FFFBEB', color: '#D97706' }}>
+                <div className="ast-panel-ico" style={{ background: 'var(--bg-fffbeb, #FFFBEB)', color: 'var(--fg-d97706, #D97706)' }}>
                   <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                   </svg>

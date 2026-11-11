@@ -1,4 +1,8 @@
 // web/app/(protected)/member/contributions/history/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
@@ -225,9 +229,9 @@ export default function MemberContributionsHistoryPage() {
         .ch-wrap { font-family:'DM Sans',sans-serif; padding:clamp(0.75rem,3vw,2rem); max-width:1100px; margin:0 auto; box-sizing:border-box; width:100%; }
 
         .ch-header { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem; padding-bottom:1.25rem; border-bottom:1px solid rgba(37,99,235,0.1); }
-        .ch-eyebrow { font-size:.65rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#2563eb; margin-bottom:.35rem; display:flex; align-items:center; gap:.4rem; }
+        .ch-eyebrow { font-size:.65rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--fg-2563eb, #2563eb); margin-bottom:.35rem; display:flex; align-items:center; gap:.4rem; }
         .ch-eyebrow-dot { width:6px; height:6px; background:#3b82f6; border-radius:50%; }
-        .ch-title { font-family:'Cormorant Garamond',serif; font-size:clamp(1.45rem,4vw,2rem); font-weight:700; color:#111827; line-height:1.15; margin:0; }
+        .ch-title { font-family:'Cormorant Garamond',serif; font-size:clamp(1.45rem,4vw,2rem); font-weight:700; color:var(--fg-111827, #111827); line-height:1.15; margin:0; }
         .ch-title span { background:linear-gradient(135deg,#1d4ed8,#3b82f6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
 
         .ch-actions-group { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
@@ -239,38 +243,38 @@ export default function MemberContributionsHistoryPage() {
         .ch-new-btn:hover { transform:translateY(-2px); }
 
         .ch-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; margin-bottom:1.5rem; }
-        .ch-stat-card { background:white; border-radius:16px; border:1px solid #e2e8f0; padding:1rem .75rem; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; border-bottom:4px solid; box-shadow:0 2px 8px rgba(0,0,0,.03); }
+        .ch-stat-card { background:var(--bg-ffffff, white); border-radius:16px; border:1px solid var(--bd-e2e8f0, #e2e8f0); padding:1rem .75rem; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; border-bottom:4px solid; box-shadow:0 2px 8px rgba(0,0,0,.03); }
         .ch-stat-val { font-family:'Cormorant Garamond',serif; font-size:1.8rem; font-weight:700; }
-        .ch-stat-lbl { font-size:.65rem; font-weight:800; text-transform:uppercase; color:#64748b; }
+        .ch-stat-lbl { font-size:.65rem; font-weight:800; text-transform:uppercase; color:var(--fg-64748b, #64748b); }
 
         .ch-toolbar { display:flex; gap:.6rem; align-items:center; width:100%; margin-bottom:1rem; }
         .ch-search-wrap { position:relative; flex:1; min-width:0; }
-        .ch-search-icon { position:absolute; left:.8rem; top:50%; transform:translateY(-50%); color:#9ca3af; pointer-events:none; }
-        .ch-search,.ch-select,.ch-reload-btn { height:42px; border-radius:10px; border:1px solid #cbd5e1; font-family:'DM Sans',sans-serif; font-size:.85rem; }
+        .ch-search-icon { position:absolute; left:.8rem; top:50%; transform:translateY(-50%); color:var(--fg-9ca3af, #9ca3af); pointer-events:none; }
+        .ch-search,.ch-select,.ch-reload-btn { height:42px; border-radius:10px; border:1px solid var(--bd-cbd5e1, #cbd5e1); font-family:'DM Sans',sans-serif; font-size:.85rem; }
         .ch-search { width:100%; padding:0 .8rem 0 2.2rem; box-sizing:border-box; outline:none; }
-        .ch-select { padding:0 .8rem; font-weight:600; background:white; outline:none; }
-        .ch-reload-btn { padding:0 .9rem; background:white; display:flex; align-items:center; gap:.35rem; cursor:pointer; font-weight:700; }
+        .ch-select { padding:0 .8rem; font-weight:600; background:var(--bg-ffffff, white); outline:none; }
+        .ch-reload-btn { padding:0 .9rem; background:var(--bg-ffffff, white); display:flex; align-items:center; gap:.35rem; cursor:pointer; font-weight:700; }
 
         .ch-panel { background:rgba(253,253,255,.96); border-radius:18px; border:1px solid rgba(37,99,235,.09); overflow:visible; position:relative; z-index:1; box-shadow:0 8px 24px rgba(15,23,42,.04); }
-        .ch-loader { display:flex; align-items:center; justify-content:center; padding:2rem; gap:.75rem; color:#64748b; font-weight:600; }
+        .ch-loader { display:flex; align-items:center; justify-content:center; padding:2rem; gap:.75rem; color:var(--fg-64748b, #64748b); font-weight:600; }
         .ch-ring { width:24px; height:24px; border:2.5px solid rgba(37,99,235,.1); border-top-color:#2563eb; border-radius:50%; animation:spin .8s linear infinite; }
 
         /* Modal export */
         .ch-modal-overlay { position:fixed; inset:0; background:rgba(15,23,42,.5); backdrop-filter:blur(4px); z-index:10000; display:flex; align-items:center; justify-content:center; padding:1rem; animation:fadeIn .2s ease-out; }
-        .ch-modal { width:100%; max-width:480px; background:#FFF; border-radius:20px; display:flex; flex-direction:column; box-shadow:0 25px 50px -12px rgba(0,0,0,.25); animation:slideUp .3s cubic-bezier(.22,1,.36,1); overflow:hidden; }
+        .ch-modal { width:100%; max-width:480px; background:var(--bg-ffffff, #FFF); border-radius:20px; display:flex; flex-direction:column; box-shadow:0 25px 50px -12px rgba(0,0,0,.25); animation:slideUp .3s cubic-bezier(.22,1,.36,1); overflow:hidden; }
         .ch-modal-head { padding:1.5rem; display:flex; justify-content:space-between; align-items:flex-start; }
-        .ch-modal-title { font-family:'Cormorant Garamond',serif; font-size:1.8rem; font-weight:700; color:#0F172A; margin:0; }
-        .ch-modal-close { background:white; border:1px solid #E2E8F0; width:34px; height:34px; border-radius:50%; cursor:pointer; color:#64748B; display:flex; align-items:center; justify-content:center; transition:all .2s; }
-        .ch-modal-close:hover { background:#F1F5F9; color:#0F172A; }
+        .ch-modal-title { font-family:'Cormorant Garamond',serif; font-size:1.8rem; font-weight:700; color:var(--fg-0f172a, #0F172A); margin:0; }
+        .ch-modal-close { background:var(--bg-ffffff, white); border:1px solid var(--bd-e2e8f0, #E2E8F0); width:34px; height:34px; border-radius:50%; cursor:pointer; color:var(--fg-64748b, #64748B); display:flex; align-items:center; justify-content:center; transition:all .2s; }
+        .ch-modal-close:hover { background:var(--bg-f1f5f9, #F1F5F9); color:var(--fg-0f172a, #0F172A); }
         .ch-modal-body { padding:0 1.5rem 1.5rem; }
         .export-flex-row { display:flex; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem; }
         .export-flex-item { flex:1 1 calc(50% - .5rem); min-width:140px; }
         .export-flex-item.full { flex:1 1 100%; }
-        .export-label { font-size:.75rem; font-weight:800; color:#475569; display:block; margin-bottom:.4rem; text-transform:uppercase; letter-spacing:.05em; }
-        .export-input { width:100%; height:44px; border-radius:12px; border:1px solid #CBD5E1; padding:0 1rem; font-family:'DM Sans',sans-serif; font-size:.85rem; outline:none; background:#F8FAFC; box-sizing:border-box; }
+        .export-label { font-size:.75rem; font-weight:800; color:var(--fg-475569, #475569); display:block; margin-bottom:.4rem; text-transform:uppercase; letter-spacing:.05em; }
+        .export-input { width:100%; height:44px; border-radius:12px; border:1px solid var(--bd-cbd5e1, #CBD5E1); padding:0 1rem; font-family:'DM Sans',sans-serif; font-size:.85rem; outline:none; background:var(--bg-f8fafc, #F8FAFC); box-sizing:border-box; }
         .export-input:focus { border-color:#3B82F6; }
         .ch-btn { padding:.75rem .5rem; border-radius:12px; font-family:'DM Sans',sans-serif; font-weight:600; font-size:.85rem; border:none; cursor:pointer; transition:all .2s; flex:1; display:flex; align-items:center; justify-content:center; }
-        .ch-btn-sec { background:transparent; color:#64748B; border:1px solid #E2E8F0; }
+        .ch-btn-sec { background:transparent; color:var(--fg-64748b, #64748B); border:1px solid var(--bd-e2e8f0, #E2E8F0); }
 
         @media print {
           body * { visibility:hidden; }
@@ -300,20 +304,20 @@ export default function MemberContributionsHistoryPage() {
           <h2 style={{ textAlign:'center', marginBottom:20, fontFamily:"'Cormorant Garamond',serif" }}>Mon Historique de Cotisations</h2>
           <table style={{ width:'100%', borderCollapse:'collapse', fontSize:12, fontFamily:"'DM Sans',sans-serif" }}>
             <thead>
-              <tr style={{ background:'#f1f5f9' }}>
+              <tr style={{ background:'var(--bg-f1f5f9, #f1f5f9)' }}>
                 {['Date','Type','Mode de paiement','Montant','Statut'].map(h => (
-                  <th key={h} style={{ border:'1px solid #cbd5e1', padding:8, textAlign:'left' }}>{h}</th>
+                  <th key={h} style={{ border:'1px solid var(--bd-cbd5e1, #cbd5e1)', padding:8, textAlign:'left' }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {pdfData.map(c => (
                 <tr key={c.id}>
-                  <td style={{ border:'1px solid #cbd5e1', padding:8 }}>{formatDate(c.contributionDate || c.createdAt)}</td>
-                  <td style={{ border:'1px solid #cbd5e1', padding:8 }}>{PURPOSE_MAP[c.purpose] || c.purpose || 'Cotisation régulière'}</td>
-                  <td style={{ border:'1px solid #cbd5e1', padding:8 }}>{METHOD_MAP[c.paymentMethod || ''] || c.paymentMethod || '—'}</td>
-                  <td style={{ border:'1px solid #cbd5e1', padding:8, fontFamily:"'DM Mono',monospace", fontWeight:'bold' }}>{formatCurrency(c.amount, c.currency || 'EUR')}</td>
-                  <td style={{ border:'1px solid #cbd5e1', padding:8 }}>{STATUS_MAP[c.status] || c.status}</td>
+                  <td style={{ border:'1px solid var(--bd-cbd5e1, #cbd5e1)', padding:8 }}>{formatDate(c.contributionDate || c.createdAt)}</td>
+                  <td style={{ border:'1px solid var(--bd-cbd5e1, #cbd5e1)', padding:8 }}>{PURPOSE_MAP[c.purpose] || c.purpose || 'Cotisation régulière'}</td>
+                  <td style={{ border:'1px solid var(--bd-cbd5e1, #cbd5e1)', padding:8 }}>{METHOD_MAP[c.paymentMethod || ''] || c.paymentMethod || '—'}</td>
+                  <td style={{ border:'1px solid var(--bd-cbd5e1, #cbd5e1)', padding:8, fontFamily:"'DM Mono',monospace", fontWeight:'bold' }}>{formatCurrency(c.amount, c.currency || 'EUR')}</td>
+                  <td style={{ border:'1px solid var(--bd-cbd5e1, #cbd5e1)', padding:8 }}>{STATUS_MAP[c.status] || c.status}</td>
                 </tr>
               ))}
             </tbody>
@@ -345,19 +349,19 @@ export default function MemberContributionsHistoryPage() {
 
         <div className="ch-stats">
           <div className="ch-stat-card" style={{ borderBottomColor:'#2563EB' }}>
-            <span className="ch-stat-val" style={{ color:'#1D4ED8' }}>{items.length}</span>
+            <span className="ch-stat-val" style={{ color:'var(--fg-1d4ed8, #1D4ED8)' }}>{items.length}</span>
             <span className="ch-stat-lbl">Total</span>
           </div>
           <div className="ch-stat-card" style={{ borderBottomColor:'#059669' }}>
-            <span className="ch-stat-val" style={{ color:'#047857' }}>{validated}</span>
+            <span className="ch-stat-val" style={{ color:'var(--fg-047857, #047857)' }}>{validated}</span>
             <span className="ch-stat-lbl">Validées</span>
           </div>
           <div className="ch-stat-card" style={{ borderBottomColor:'#D97706' }}>
-            <span className="ch-stat-val" style={{ color:'#B45309' }}>{pending}</span>
+            <span className="ch-stat-val" style={{ color:'var(--fg-b45309, #B45309)' }}>{pending}</span>
             <span className="ch-stat-lbl">En attente</span>
           </div>
           <div className="ch-stat-card" style={{ borderBottomColor:'#DC2626' }}>
-            <span className="ch-stat-val" style={{ color:'#B91C1C' }}>{rejected}</span>
+            <span className="ch-stat-val" style={{ color:'var(--fg-b91c1c, #B91C1C)' }}>{rejected}</span>
             <span className="ch-stat-lbl">Rejetées</span>
           </div>
         </div>
@@ -388,7 +392,7 @@ export default function MemberContributionsHistoryPage() {
         </div>
 
         {error && (
-          <div style={{ background:'#FEF2F2', color:'#B91C1C', padding:'1rem', borderRadius:12, marginBottom:'1rem', border:'1px solid #FECACA', fontWeight:700 }}>
+          <div style={{ background:'var(--bg-fef2f2, #FEF2F2)', color:'var(--fg-b91c1c, #B91C1C)', padding:'1rem', borderRadius:12, marginBottom:'1rem', border:'1px solid var(--bd-fecaca, #FECACA)', fontWeight:700 }}>
             {error}
           </div>
         )}
@@ -439,7 +443,7 @@ export default function MemberContributionsHistoryPage() {
                 <button className="ch-btn ch-btn-sec" onClick={() => setExportModalType(null)}>Annuler</button>
                 <button
                   className="ch-btn"
-                  style={{ background: exportModalType === 'EXCEL' ? '#10B981' : '#DC2626', color:'white', fontWeight:800 }}
+                  style={{ background: exportModalType === 'EXCEL' ? 'var(--bg-10b981, #10B981)' : '#DC2626', color:'white', fontWeight:800 }}
                   onClick={() => void executeExport()}
                   disabled={actionBusy}
                 >

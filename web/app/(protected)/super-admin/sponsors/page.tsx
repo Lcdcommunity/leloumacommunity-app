@@ -1,5 +1,9 @@
 //web/app/(protected)/super-admin/sponsors/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -65,8 +69,8 @@ function LogoUploader({ value, onChange }: { value: string; onChange: (v: string
         onClick={() => inputRef.current?.click()}
         style={{
           width: 88, height: 88, borderRadius: 18,
-          background: value ? 'transparent' : '#FEF2F2',
-          border: `2px dashed ${value ? 'transparent' : '#FECACA'}`,
+          background: value ? 'transparent' : 'var(--bg-fef2f2, #FEF2F2)',
+          border: `2px dashed ${value ? 'transparent' : 'var(--bd-fecaca, #FECACA)'}`,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           cursor: 'pointer', overflow: 'hidden', position: 'relative',
           transition: 'all .2s',
@@ -76,7 +80,7 @@ function LogoUploader({ value, onChange }: { value: string; onChange: (v: string
           // eslint-disable-next-line @next/next/no-img-element
           <img src={value} alt="logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
         ) : (
-          <svg width="28" height="28" fill="none" stroke="#DC2626" strokeWidth="1.8" viewBox="0 0 24 24">
+          <svg width="28" height="28" fill="none" stroke="var(--fg-dc2626, #DC2626)" strokeWidth="1.8" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
           </svg>
         )}
@@ -92,7 +96,7 @@ function LogoUploader({ value, onChange }: { value: string; onChange: (v: string
           </div>
         )}
       </div>
-      <span style={{ fontSize: '0.68rem', color: '#9CA3AF', fontWeight: 600, textAlign: 'center' }}>
+      <span style={{ fontSize: '0.68rem', color: 'var(--fg-9ca3af, #9CA3AF)', fontWeight: 600, textAlign: 'center' }}>
         {value ? 'Cliquer pour changer' : 'Uploader un logo'}
       </span>
       <input ref={inputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleFile} />
@@ -178,7 +182,7 @@ function SponsorModal({
 
         <form onSubmit={handleSubmit} className="sas-modal-body">
           {error && (
-            <div style={{ marginBottom: '1rem', padding: '0.8rem', background: '#FEF2F2', color: '#B91C1C', borderRadius: '10px', fontSize: '0.82rem', fontWeight: 600 }}>
+            <div style={{ marginBottom: '1rem', padding: '0.8rem', background: 'var(--bg-fef2f2, #FEF2F2)', color: 'var(--fg-b91c1c, #B91C1C)', borderRadius: '10px', fontSize: '0.82rem', fontWeight: 600 }}>
               {error}
             </div>
           )}
@@ -237,19 +241,19 @@ function SponsorModal({
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginTop: '1rem', background: '#F9FAFB', padding: '0.75rem 1rem', borderRadius: 12, border: '1px solid #E5E7EB' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginTop: '1rem', background: 'var(--bg-f9fafb, #F9FAFB)', padding: '0.75rem 1rem', borderRadius: 12, border: '1px solid var(--bd-e5e7eb, #E5E7EB)' }}>
             <input
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
               style={{ width: 17, height: 17, accentColor: '#DC2626' }}
             />
-            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#374151' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--fg-374151, #374151)' }}>
               Partenaire actif — visible sur la plateforme
             </span>
           </div>
 
-          <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid #E5E7EB', display: 'flex', justifyContent: 'space-between', gap: '0.75rem' }}>
+          <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid var(--bd-e5e7eb, #E5E7EB)', display: 'flex', justifyContent: 'space-between', gap: '0.75rem' }}>
             {sponsor ? (
               <button type="button" className="sas-btn-del" onClick={handleDelete} disabled={saving}>
                 Supprimer
@@ -272,10 +276,10 @@ function SponsorModal({
 
 // ── Tier badge ────────────────────────────────────────────────────────────────
 const TIER_CONFIG: Record<SponsorTier, { label: string; color: string; bg: string; border: string }> = {
-  PLATINUM: { label: '⭐ Platine', color: '#4C1D95', bg: '#EDE9FE', border: '#C4B5FD' },
-  GOLD:     { label: '🥇 Or',      color: '#92400E', bg: '#FEF3C7', border: '#FCD34D' },
-  SILVER:   { label: '🥈 Argent',  color: '#374151', bg: '#F3F4F6', border: '#D1D5DB' },
-  STANDARD: { label: '📌 Standard', color: '#1E40AF', bg: '#EFF6FF', border: '#BFDBFE' },
+  PLATINUM: { label: '⭐ Platine', color: 'var(--fg-4c1d95, #4C1D95)', bg: 'var(--bg-ede9fe, #EDE9FE)', border: 'var(--bd-c4b5fd, #C4B5FD)' },
+  GOLD:     { label: '🥇 Or',      color: 'var(--fg-92400e, #92400E)', bg: 'var(--bg-fef3c7, #FEF3C7)', border: '#FCD34D' },
+  SILVER:   { label: '🥈 Argent',  color: 'var(--fg-374151, #374151)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-d1d5db, #D1D5DB)' },
+  STANDARD: { label: '📌 Standard', color: 'var(--fg-1e40af, #1E40AF)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
 };
 
 function TierBadge({ tier }: { tier?: SponsorTier }) {
@@ -307,7 +311,7 @@ function SponsorCard({ sponsor, onClick }: { sponsor: SponsorExtended; onClick: 
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.5rem' }}>
           <p className="sas-card-name">{sponsor.name}</p>
           <span className={`sas-status ${sponsor.isActive ? 'active' : 'inactive'}`}>
-            <span style={{ width: 5, height: 5, borderRadius: '50%', background: sponsor.isActive ? '#059669' : '#9CA3AF', flexShrink: 0 }} />
+            <span style={{ width: 5, height: 5, borderRadius: '50%', background: sponsor.isActive ? '#059669' : 'var(--bg-9ca3af, #9CA3AF)', flexShrink: 0 }} />
             {sponsor.isActive ? 'Actif' : 'Inactif'}
           </span>
         </div>
@@ -319,7 +323,7 @@ function SponsorCard({ sponsor, onClick }: { sponsor: SponsorExtended; onClick: 
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              style={{ fontSize: '0.68rem', color: '#3B82F6', fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.2rem' }}
+              style={{ fontSize: '0.68rem', color: 'var(--fg-3b82f6, #3B82F6)', fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.2rem' }}
             >
               <svg width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101" />
@@ -329,7 +333,7 @@ function SponsorCard({ sponsor, onClick }: { sponsor: SponsorExtended; onClick: 
             </a>
           )}
           {sponsor.contactEmail && (
-            <span style={{ fontSize: '0.68rem', color: '#6B7280', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 160 }}>
+            <span style={{ fontSize: '0.68rem', color: 'var(--fg-6b7280, #6B7280)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 160 }}>
               {sponsor.contactEmail}
             </span>
           )}
@@ -379,54 +383,54 @@ export default function SuperAdminSponsorsPage() {
 
         .sas-wrap { font-family:'DM Sans',sans-serif; padding:clamp(1.25rem,3vw,2rem); max-width:1100px; margin:0 auto; animation:sasin .4s cubic-bezier(.22,1,.36,1) forwards; }
 
-        .sas-title { font-family:'Cormorant Garamond',serif; font-size:clamp(1.6rem,4vw,2.2rem); font-weight:700; color:#111827; margin:0 0 .25rem; }
-        .sas-title span { color:#DC2626; }
-        .sas-subtitle { font-size:.82rem; color:#9CA3AF; font-weight:600; margin:0 0 1.5rem; }
+        .sas-title { font-family:'Cormorant Garamond',serif; font-size:clamp(1.6rem,4vw,2.2rem); font-weight:700; color:var(--fg-111827, #111827); margin:0 0 .25rem; }
+        .sas-title span { color:var(--fg-dc2626, #DC2626); }
+        .sas-subtitle { font-size:.82rem; color:var(--fg-9ca3af, #9CA3AF); font-weight:600; margin:0 0 1.5rem; }
 
         .sas-stats { display:flex; gap:.75rem; margin-bottom:1.5rem; flex-wrap:wrap; }
-        .sas-stat { background:white; border:1px solid #F3F4F6; border-radius:14px; padding:.6rem 1rem; display:flex; align-items:center; gap:.5rem; box-shadow:0 1px 4px rgba(0,0,0,.04); }
-        .sas-stat-num { font-family:'DM Mono',monospace; font-size:1.2rem; font-weight:700; color:#111827; line-height:1; }
-        .sas-stat-lbl { font-size:.68rem; font-weight:700; color:#9CA3AF; text-transform:uppercase; letter-spacing:.06em; }
+        .sas-stat { background:var(--bg-ffffff, white); border:1px solid var(--bd-f3f4f6, #F3F4F6); border-radius:14px; padding:.6rem 1rem; display:flex; align-items:center; gap:.5rem; box-shadow:0 1px 4px rgba(0,0,0,.04); }
+        .sas-stat-num { font-family:'DM Mono',monospace; font-size:1.2rem; font-weight:700; color:var(--fg-111827, #111827); line-height:1; }
+        .sas-stat-lbl { font-size:.68rem; font-weight:700; color:var(--fg-9ca3af, #9CA3AF); text-transform:uppercase; letter-spacing:.06em; }
 
         .sas-toolbar { display:flex; justify-content:space-between; align-items:center; gap:.75rem; margin-bottom:1rem; flex-wrap:wrap; }
-        .sas-filters { display:flex; gap:.35rem; background:#F3F4F6; padding:.3rem; border-radius:12px; }
-        .sas-filter-btn { border:none; background:transparent; padding:.35rem .85rem; border-radius:9px; font-size:.75rem; font-weight:700; color:#6B7280; cursor:pointer; transition:all .15s; white-space:nowrap; }
-        .sas-filter-btn.active { background:white; color:#DC2626; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+        .sas-filters { display:flex; gap:.35rem; background:var(--bg-f3f4f6, #F3F4F6); padding:.3rem; border-radius:12px; }
+        .sas-filter-btn { border:none; background:transparent; padding:.35rem .85rem; border-radius:9px; font-size:.75rem; font-weight:700; color:var(--fg-6b7280, #6B7280); cursor:pointer; transition:all .15s; white-space:nowrap; }
+        .sas-filter-btn.active { background:var(--bg-ffffff, white); color:var(--fg-dc2626, #DC2626); box-shadow:0 1px 4px rgba(0,0,0,.1); }
         .sas-new-btn { background:linear-gradient(135deg,#991B1B,#DC2626); color:white; border:none; padding:.6rem 1.2rem; border-radius:12px; font-weight:800; font-size:.82rem; cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; box-shadow:0 4px 14px rgba(220,38,38,.28); white-space:nowrap; transition:transform .15s,box-shadow .15s; }
         .sas-new-btn:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(220,38,38,.32); }
 
         .sas-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:.85rem; }
 
-        .sas-card { background:white; border:1px solid #F3F4F6; border-radius:18px; padding:1.1rem 1.1rem 1rem; display:flex; align-items:flex-start; gap:.9rem; cursor:pointer; transition:all .18s cubic-bezier(.22,1,.36,1); position:relative; }
+        .sas-card { background:var(--bg-ffffff, white); border:1px solid var(--bd-f3f4f6, #F3F4F6); border-radius:18px; padding:1.1rem 1.1rem 1rem; display:flex; align-items:flex-start; gap:.9rem; cursor:pointer; transition:all .18s cubic-bezier(.22,1,.36,1); position:relative; }
         .sas-card:hover { border-color:rgba(220,38,38,.25); box-shadow:0 6px 24px rgba(220,38,38,.08); transform:translateY(-2px); }
-        .sas-card-logo { width:56px; height:56px; flex-shrink:0; border-radius:14px; overflow:hidden; background:#F9FAFB; border:1px solid #F3F4F6; display:flex; align-items:center; justify-content:center; }
+        .sas-card-logo { width:56px; height:56px; flex-shrink:0; border-radius:14px; overflow:hidden; background:var(--bg-f9fafb, #F9FAFB); border:1px solid var(--bd-f3f4f6, #F3F4F6); display:flex; align-items:center; justify-content:center; }
         .sas-card-body { flex:1; min-width:0; }
-        .sas-card-name { margin:0; font-size:.92rem; font-weight:800; color:#111827; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .sas-card-name { margin:0; font-size:.92rem; font-weight:800; color:var(--fg-111827, #111827); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .sas-card-arrow { color:#D1D5DB; flex-shrink:0; margin-top:4px; transition:color .15s; }
-        .sas-card:hover .sas-card-arrow { color:#DC2626; }
+        .sas-card:hover .sas-card-arrow { color:var(--fg-dc2626, #DC2626); }
 
         .sas-status { padding:.2rem .55rem; border-radius:99px; font-size:.6rem; font-weight:800; display:inline-flex; align-items:center; gap:.25rem; flex-shrink:0; }
-        .sas-status.active { background:#ECFDF5; color:#059669; border:1px solid #A7F3D0; }
-        .sas-status.inactive { background:#F3F4F6; color:#9CA3AF; border:1px solid #E5E7EB; }
+        .sas-status.active { background:var(--bg-ecfdf5, #ECFDF5); color:var(--fg-059669, #059669); border:1px solid var(--bd-a7f3d0, #A7F3D0); }
+        .sas-status.inactive { background:var(--bg-f3f4f6, #F3F4F6); color:var(--fg-9ca3af, #9CA3AF); border:1px solid var(--bd-e5e7eb, #E5E7EB); }
 
-        .sas-empty { text-align:center; padding:4rem 2rem; color:#9CA3AF; }
+        .sas-empty { text-align:center; padding:4rem 2rem; color:var(--fg-9ca3af, #9CA3AF); }
         .sas-empty svg { margin-bottom:1rem; opacity:.4; }
         .sas-empty p { font-size:.9rem; font-weight:600; margin:0; }
 
         .sas-modal-overlay { position:fixed; inset:0; z-index:100; background:rgba(15,23,42,.55); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:1rem; animation:fadein .2s; }
-        .sas-modal { background:white; width:100%; max-width:520px; border-radius:22px; display:flex; flex-direction:column; overflow:hidden; max-height:90vh; box-shadow:0 24px 64px rgba(0,0,0,.18); }
+        .sas-modal { background:var(--bg-ffffff, white); width:100%; max-width:520px; border-radius:22px; display:flex; flex-direction:column; overflow:hidden; max-height:90vh; box-shadow:0 24px 64px rgba(0,0,0,.18); }
         .sas-modal-hero { background:linear-gradient(135deg,#991B1B,#DC2626); padding:1.25rem 1.5rem; display:flex; align-items:center; gap:1rem; flex-shrink:0; }
         .sas-modal-body { padding:1.5rem; overflow-y:auto; }
         .sas-modal-close { background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.2); width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; color:white; flex-shrink:0; }
         .sas-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:.85rem; }
         .sas-field { display:flex; flex-direction:column; gap:.3rem; }
-        .sas-field label { font-size:.65rem; font-weight:900; text-transform:uppercase; letter-spacing:.07em; color:#B91C1C; }
+        .sas-field label { font-size:.65rem; font-weight:900; text-transform:uppercase; letter-spacing:.07em; color:var(--fg-b91c1c, #B91C1C); }
         .sas-field label span { color:#D1D5DB; }
-        .sas-input { height:42px; border-radius:10px; border:1.5px solid #E5E7EB; padding:0 .9rem; font-family:'DM Sans'; font-size:.85rem; font-weight:600; outline:none; color:#111827; background:white; transition:border-color .15s,box-shadow .15s; width:100%; box-sizing:border-box; }
+        .sas-input { height:42px; border-radius:10px; border:1.5px solid var(--bd-e5e7eb, #E5E7EB); padding:0 .9rem; font-family:'DM Sans'; font-size:.85rem; font-weight:600; outline:none; color:var(--fg-111827, #111827); background:var(--bg-ffffff, white); transition:border-color .15s,box-shadow .15s; width:100%; box-sizing:border-box; }
         .sas-input:focus { border-color:#DC2626; box-shadow:0 0 0 3px rgba(220,38,38,.1); }
         .sas-btn-submit { background:linear-gradient(135deg,#991B1B,#DC2626); color:white; border:none; padding:0 1.2rem; height:42px; border-radius:10px; font-weight:800; font-size:.85rem; cursor:pointer; }
-        .sas-btn-cancel { background:white; border:1.5px solid #E5E7EB; color:#4B5563; padding:0 1.2rem; height:42px; border-radius:10px; font-weight:700; font-size:.85rem; cursor:pointer; }
-        .sas-btn-del { background:#FEF2F2; border:1.5px solid #FECACA; color:#DC2626; padding:0 1.2rem; height:42px; border-radius:10px; font-weight:700; font-size:.85rem; cursor:pointer; }
+        .sas-btn-cancel { background:var(--bg-ffffff, white); border:1.5px solid var(--bd-e5e7eb, #E5E7EB); color:var(--fg-4b5563, #4B5563); padding:0 1.2rem; height:42px; border-radius:10px; font-weight:700; font-size:.85rem; cursor:pointer; }
+        .sas-btn-del { background:var(--bg-fef2f2, #FEF2F2); border:1.5px solid var(--bd-fecaca, #FECACA); color:var(--fg-dc2626, #DC2626); padding:0 1.2rem; height:42px; border-radius:10px; font-weight:700; font-size:.85rem; cursor:pointer; }
         .sas-card:hover .logo-hover-overlay { opacity:1 !important; }
 
         @media(max-width:500px) { .sas-grid-2{grid-template-columns:1fr} .sas-stats{gap:.5rem} }
@@ -448,13 +452,13 @@ export default function SuperAdminSponsorsPage() {
             </div>
             <div className="sas-stat">
               <div>
-                <div className="sas-stat-num" style={{ color: '#059669' }}>{activeCount}</div>
+                <div className="sas-stat-num" style={{ color: 'var(--fg-059669, #059669)' }}>{activeCount}</div>
                 <div className="sas-stat-lbl">Actifs</div>
               </div>
             </div>
             <div className="sas-stat">
               <div>
-                <div className="sas-stat-num" style={{ color: '#9CA3AF' }}>{items.length - activeCount}</div>
+                <div className="sas-stat-num" style={{ color: 'var(--fg-9ca3af, #9CA3AF)' }}>{items.length - activeCount}</div>
                 <div className="sas-stat-lbl">Inactifs</div>
               </div>
             </div>
@@ -482,18 +486,18 @@ export default function SuperAdminSponsorsPage() {
         </div>
 
         {error && (
-          <div style={{ marginBottom: '1rem', padding: '1rem', background: '#FEF2F2', color: '#B91C1C', borderRadius: '12px', fontSize: '.85rem', fontWeight: 600 }}>
+          <div style={{ marginBottom: '1rem', padding: '1rem', background: 'var(--bg-fef2f2, #FEF2F2)', color: 'var(--fg-b91c1c, #B91C1C)', borderRadius: '12px', fontSize: '.85rem', fontWeight: 600 }}>
             {error}
           </div>
         )}
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '4rem', color: '#9CA3AF', fontSize: '.9rem', fontWeight: 600 }}>
+          <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--fg-9ca3af, #9CA3AF)', fontSize: '.9rem', fontWeight: 600 }}>
             Chargement…
           </div>
         ) : filtered.length === 0 ? (
           <div className="sas-empty">
-            <svg width="48" height="48" fill="none" stroke="#DC2626" strokeWidth="1.5" viewBox="0 0 24 24">
+            <svg width="48" height="48" fill="none" stroke="var(--fg-dc2626, #DC2626)" strokeWidth="1.5" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
             </svg>
             <p>Aucun partenaire{filter !== 'ALL' ? ' dans cette catégorie' : ''}.</p>

@@ -1,5 +1,12 @@
 //web/components/layout/AppShell.tsx
 //
+// v1.4 — 🔥 CORRIGÉ (thèmes) : useThemeSync() applique le thème enregistré sur le compte
+//   (Clair / Auto / Sombre) dès l'ouverture de l'appli, y compris sur un nouvel appareil.
+//
+// v1.3 — 🔥 CORRIGÉ (notifications push) : usePushAutoSync() resynchronise en silence
+//   l'abonnement push de l'appareil à chaque ouverture (renouvellement après expiration,
+//   changement de clé VAPID). Aucune demande de permission, mise en page inchangée.
+//
 // v1.2 — 🆕 useTimezoneSync() : synchronise en silence le fuseau horaire de
 //   l'appareil du membre avec son compte, pour que les emails (convocations
 //   d'événements…) soient reçus à son heure locale. Mise en page inchangée.
@@ -19,6 +26,8 @@ import { Topbar } from './Topbar';
 import { MobileNav } from './MobileNav';
 import { IdleLogoutGuard } from '../auth/IdleLogoutGuard';
 import { useTimezoneSync } from '../../hooks/useTimezoneSync';
+import { usePushAutoSync } from '../../hooks/usePushAutoSync';
+import { useThemeSync } from '../../hooks/useThemeSync';
 
 type AppShellProps = {
   title: string;
@@ -30,6 +39,8 @@ export function AppShell({
   children,
 }: AppShellProps) {
   useTimezoneSync();
+  usePushAutoSync();
+  useThemeSync();
 
   return (
     <>

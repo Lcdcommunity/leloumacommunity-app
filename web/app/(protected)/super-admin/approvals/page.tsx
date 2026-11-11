@@ -1,5 +1,9 @@
 //web/app/(protected)/super-admin/approvals/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -36,7 +40,7 @@ function RejectModal({
       />
       <div style={{
         position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)',
-        zIndex: 101, background: 'rgba(255,255,255,.97)', backdropFilter: 'blur(18px)',
+        zIndex: 101, background: 'var(--bgw-97, rgba(255,255,255,.97))', backdropFilter: 'blur(18px)',
         borderRadius: 22, padding: 'clamp(1.5rem,4vw,2rem)',
         width: 'min(460px,calc(100vw - 2rem))',
         border: '1px solid rgba(220,38,38,.15)',
@@ -45,27 +49,27 @@ function RejectModal({
         {/* Icon */}
         <div style={{
           width: 50, height: 50, borderRadius: '50%',
-          background: '#FEF2F2', border: '1px solid #FECACA',
+          background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fecaca, #FECACA)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           margin: '0 auto 1rem',
         }}>
-          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#DC2626" strokeWidth="2">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="var(--fg-dc2626, #DC2626)" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
           </svg>
         </div>
-        <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.35rem', fontWeight: 700, color: '#111827', textAlign: 'center', marginBottom: '.3rem' }}>
+        <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.35rem', fontWeight: 700, color: 'var(--fg-111827, #111827)', textAlign: 'center', marginBottom: '.3rem' }}>
           Rejeter ce compte&nbsp;?
         </h2>
-        <p style={{ fontSize: '.82rem', color: '#6B7280', textAlign: 'center', marginBottom: '1.25rem', fontWeight: 600, lineHeight: 1.55 }}>
-          <strong style={{ color: '#111827' }}>{user.firstName} {user.lastName}</strong>
+        <p style={{ fontSize: '.82rem', color: 'var(--fg-6b7280, #6B7280)', textAlign: 'center', marginBottom: '1.25rem', fontWeight: 600, lineHeight: 1.55 }}>
+          <strong style={{ color: 'var(--fg-111827, #111827)' }}>{user.firstName} {user.lastName}</strong>
           <br />
           <span style={{ fontSize: '.75rem' }}>{user.email}</span>
         </p>
 
         {/* Reason textarea */}
         <div style={{ marginBottom: '1.25rem' }}>
-          <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 800, color: '#374151', letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
-            Motif du rejet <span style={{ fontSize: '.68rem', fontWeight: 600, color: '#9CA3AF', textTransform: 'none', letterSpacing: 0 }}>(optionnel)</span>
+          <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 800, color: 'var(--fg-374151, #374151)', letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
+            Motif du rejet <span style={{ fontSize: '.68rem', fontWeight: 600, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'none', letterSpacing: 0 }}>(optionnel)</span>
           </label>
           <textarea
             value={reason}
@@ -74,9 +78,9 @@ function RejectModal({
             rows={3}
             style={{
               width: '100%', borderRadius: 11, border: '1px solid rgba(220,38,38,.2)',
-              background: 'rgba(255,255,255,.9)', padding: '.75rem .9rem',
+              background: 'var(--bgw-90, rgba(255,255,255,.9))', padding: '.75rem .9rem',
               fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 500,
-              color: '#111827', outline: 'none', resize: 'vertical',
+              color: 'var(--fg-111827, #111827)', outline: 'none', resize: 'vertical',
               transition: 'border-color .2s, box-shadow .2s', boxSizing: 'border-box',
             }}
             onFocus={e => { e.currentTarget.style.borderColor = 'rgba(220,38,38,.45)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(220,38,38,.08)'; }}
@@ -87,7 +91,7 @@ function RejectModal({
         <div style={{ display: 'flex', gap: '.6rem', justifyContent: 'center' }}>
           <button
             onClick={onCancel} disabled={busy}
-            style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid rgba(220,38,38,.18)', background: 'rgba(249,250,251,.95)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: '#374151', cursor: 'pointer' }}
+            style={{ height: 40, padding: '0 1.2rem', borderRadius: 10, border: '1px solid rgba(220,38,38,.18)', background: 'rgba(249,250,251,.95)', fontFamily: "'DM Sans',sans-serif", fontSize: '.82rem', fontWeight: 700, color: 'var(--fg-374151, #374151)', cursor: 'pointer' }}
           >
             Annuler
           </button>
@@ -156,23 +160,23 @@ export default function SuperAdminApprovalsPage() {
 
         /* Header */
         .sp-header{margin-bottom:1.5rem;opacity:0;transform:translateY(10px);animation:spin .5s .04s cubic-bezier(.22,1,.36,1) forwards}
-        .sp-eyebrow{font-size:.67rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#DC2626;margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
+        .sp-eyebrow{font-size:.67rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-dc2626, #DC2626);margin-bottom:.35rem;display:flex;align-items:center;gap:.4rem}
         .sp-dot{width:6px;height:6px;background:#EF4444;border-radius:50%;animation:sppulse 2s ease-in-out infinite}
         @keyframes sppulse{0%,100%{opacity:1}50%{opacity:.3}}
-        .sp-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.45rem,3vw,1.9rem);font-weight:700;color:#111827;letter-spacing:-.02em;line-height:1.15;margin:0}
+        .sp-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.45rem,3vw,1.9rem);font-weight:700;color:var(--fg-111827, #111827);letter-spacing:-.02em;line-height:1.15;margin:0}
         .sp-title span{background:linear-gradient(135deg,#991B1B,#EF4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 
         /* Stats - MAINTEANT SUR UNE LIGNE FIXE */
         .sp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1.4rem;opacity:0;transform:translateY(10px);animation:spin .5s .08s cubic-bezier(.22,1,.36,1) forwards;width:100%}
         .sp-stat{background:rgba(253,253,255,.93);border-radius:14px;border:1px solid rgba(220,38,38,.09);border-top:3px solid;box-shadow:0 2px 8px rgba(220,38,38,.04);padding:.8rem 1rem;display:flex;flex-direction:column;justify-content:center}
         .sp-stat-val{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;line-height:1;margin-bottom:.2rem}
-        .sp-stat-lbl{font-size:.65rem;font-weight:800;color:#6B7280;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .sp-stat-lbl{font-size:.65rem;font-weight:800;color:var(--fg-6b7280, #6B7280);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
         /* Urgency banner */
         .sp-urgent{display:flex;align-items:center;gap:.7rem;padding:.85rem 1.1rem;background:linear-gradient(135deg,rgba(220,38,38,.07),rgba(239,68,68,.04));border:1px solid rgba(220,38,38,.2);border-radius:13px;margin-bottom:1.25rem;opacity:0;transform:translateY(8px);animation:spin .5s .1s cubic-bezier(.22,1,.36,1) forwards}
         .sp-urgent-ico{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#991B1B,#DC2626);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 8px rgba(220,38,38,.3)}
-        .sp-urgent-text strong{font-size:.85rem;font-weight:800;color:#111827;display:block;margin-bottom:.1rem}
-        .sp-urgent-text span{font-size:.75rem;font-weight:600;color:#6B7280}
+        .sp-urgent-text strong{font-size:.85rem;font-weight:800;color:var(--fg-111827, #111827);display:block;margin-bottom:.1rem}
+        .sp-urgent-text span{font-size:.75rem;font-weight:600;color:var(--fg-6b7280, #6B7280)}
 
         /* Panel */
         .sp-panel{background:rgba(253,253,255,.94);backdrop-filter:blur(14px);border-radius:22px;border:1px solid rgba(220,38,38,.09);box-shadow:0 2px 18px rgba(220,38,38,.06),0 0 0 1px rgba(255,255,255,.9) inset;overflow:hidden;opacity:0;transform:translateY(10px);animation:spin .5s .14s cubic-bezier(.22,1,.36,1) forwards}
@@ -181,20 +185,20 @@ export default function SuperAdminApprovalsPage() {
         .sp-panel-head{padding:1rem 1.4rem;border-bottom:1px solid rgba(220,38,38,.07);display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:.5rem}
         .sp-panel-titlerow{display:flex;align-items:center;gap:.55rem;min-width:0;flex:1}
         .sp-panel-ico{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#991B1B,#DC2626);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(220,38,38,.3)}
-        .sp-panel-title{font-size:.75rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#1F2937;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-        .sp-count-chip{font-size:.68rem;font-weight:900;padding:.2rem .6rem;border-radius:99px;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;flex-shrink:0}
+        .sp-panel-title{font-size:.75rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-1f2937, #1F2937);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .sp-count-chip{font-size:.68rem;font-weight:900;padding:.2rem .6rem;border-radius:99px;background:var(--bg-fef2f2, #FEF2F2);color:var(--fg-b91c1c, #B91C1C);border:1px solid var(--bd-fecaca, #FECACA);flex-shrink:0}
 
         /* Reload btn */
-        .sp-reload-btn{flex-shrink:0;height:34px;padding:0 .9rem;border-radius:9px;background:rgba(254,242,242,.7);border:1.5px solid rgba(220,38,38,.18);color:#B91C1C;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:.35rem;transition:all .18s;white-space:nowrap}
-        .sp-reload-btn:hover{background:#FEE2E2;border-color:rgba(220,38,38,.4);transform:translateY(-1px)}
+        .sp-reload-btn{flex-shrink:0;height:34px;padding:0 .9rem;border-radius:9px;background:rgba(254,242,242,.7);border:1.5px solid rgba(220,38,38,.18);color:var(--fg-b91c1c, #B91C1C);font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:.35rem;transition:all .18s;white-space:nowrap}
+        .sp-reload-btn:hover{background:var(--bg-fee2e2, #FEE2E2);border-color:rgba(220,38,38,.4);transform:translateY(-1px)}
 
         /* Error */
-        .sp-error{display:flex;align-items:center;gap:.65rem;padding:.9rem 1.2rem;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;color:#B91C1C;font-size:.82rem;font-weight:800;margin:1rem}
+        .sp-error{display:flex;align-items:center;gap:.65rem;padding:.9rem 1.2rem;background:var(--bg-fef2f2, #FEF2F2);border:1px solid var(--bd-fecaca, #FECACA);border-radius:12px;color:var(--fg-b91c1c, #B91C1C);font-size:.82rem;font-weight:800;margin:1rem}
 
         /* Empty */
-        .sp-empty{display:flex;flex-direction:column;align-items:center;padding:3.5rem 1rem;gap:.75rem;color:#9CA3AF}
-        .sp-empty-title{font-size:.9rem;font-weight:800;color:#374151}
-        .sp-empty-sub{font-size:.78rem;font-weight:600;color:#9CA3AF}
+        .sp-empty{display:flex;flex-direction:column;align-items:center;padding:3.5rem 1rem;gap:.75rem;color:var(--fg-9ca3af, #9CA3AF)}
+        .sp-empty-title{font-size:.9rem;font-weight:800;color:var(--fg-374151, #374151)}
+        .sp-empty-sub{font-size:.78rem;font-weight:600;color:var(--fg-9ca3af, #9CA3AF)}
 
         /* Responsive Mobile Ajustements Chirurgicaux */
         @media(max-width:540px){

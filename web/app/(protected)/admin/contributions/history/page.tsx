@@ -1,4 +1,8 @@
 // web/app/(protected)/admin/contributions/history/page.tsx
+//
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 // v1.1 - Fix: nom du membre non tronqué (liste) + email non tronqué (modal détails)
 'use client';
 
@@ -92,15 +96,15 @@ function formatMonthRef(c: Contribution): string | null {
 
 function StatusBadge({ status }: { status: ContributionStatus | string }) {
   const map: Record<string, { label: string; color: string; bg: string; border: string }> = {
-    VALIDATED: { label: 'Validée', color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-    REJECTED: { label: 'Rejetée', color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
-    PENDING_VALIDATION: { label: 'En attente', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-    PENDING: { label: 'En attente', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-    CANCELLED: { label: 'Annulée', color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
-    SUBMITTED: { label: 'Soumise', color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE' },
-    DRAFT: { label: 'Brouillon', color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
+    VALIDATED: { label: 'Validée', color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+    REJECTED: { label: 'Rejetée', color: 'var(--fg-dc2626, #DC2626)', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
+    PENDING_VALIDATION: { label: 'En attente', color: 'var(--fg-d97706, #D97706)', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+    PENDING: { label: 'En attente', color: 'var(--fg-d97706, #D97706)', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+    CANCELLED: { label: 'Annulée', color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+    SUBMITTED: { label: 'Soumise', color: 'var(--fg-2563eb, #2563EB)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
+    DRAFT: { label: 'Brouillon', color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
   };
-  const s = map[status] || { label: String(status), color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' };
+  const s = map[status] || { label: String(status), color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' };
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.65rem', fontWeight: 800, color: s.color, background: s.bg, border: `1px solid ${s.border}`, borderRadius: 99, padding: '0.25rem 0.6rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
       <span style={{ width: 5, height: 5, borderRadius: '50%', background: s.color }} />{s.label}
@@ -186,9 +190,9 @@ function ContributionDetailModal({
             </div>
 
             {c.submitter && (
-              <div className="ach-info-box" style={{ marginTop: '0.75rem', background: '#ECFDF5', borderColor: '#A7F3D0' }}>
-                <label style={{ color: '#047857' }}>Déclaré / Payé par</label>
-                <span style={{ color: '#065F46', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <div className="ach-info-box" style={{ marginTop: '0.75rem', background: 'var(--bg-ecfdf5, #ECFDF5)', borderColor: 'var(--bd-a7f3d0, #A7F3D0)' }}>
+                <label style={{ color: 'var(--fg-047857, #047857)' }}>Déclaré / Payé par</label>
+                <span style={{ color: 'var(--fg-065f46, #065F46)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                   <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                   {c.submitter.firstName} {c.submitter.lastName}
                 </span>
@@ -235,7 +239,7 @@ function ContributionDetailModal({
 
             <div className="ach-info-box full" style={{ marginTop: '0.75rem', gridColumn: '1 / -1' }}>
               <label>Référence Interne</label>
-              <span className="ach-text-mono" style={{ fontSize: '0.75rem', color: '#64748B' }}>{c.id}</span>
+              <span className="ach-text-mono" style={{ fontSize: '0.75rem', color: 'var(--fg-64748b, #64748B)' }}>{c.id}</span>
             </div>
 
             {note && (
@@ -246,9 +250,9 @@ function ContributionDetailModal({
             )}
 
             {(c.adminComment || c.rejectionReason) && (
-              <div className="ach-info-box" style={{ marginTop: '0.75rem', borderColor: c.status === 'REJECTED' ? '#FECACA' : '#A7F3D0', background: c.status === 'REJECTED' ? '#FEF2F2' : '#ECFDF5' }}>
-                <label style={{ color: c.status === 'REJECTED' ? '#DC2626' : '#059669' }}>Note Administrative</label>
-                <p className="ach-note-text" style={{ color: c.status === 'REJECTED' ? '#B91C1C' : '#065F46' }}>
+              <div className="ach-info-box" style={{ marginTop: '0.75rem', borderColor: c.status === 'REJECTED' ? 'var(--bd-fecaca, #FECACA)' : 'var(--bd-a7f3d0, #A7F3D0)', background: c.status === 'REJECTED' ? 'var(--bg-fef2f2, #FEF2F2)' : 'var(--bg-ecfdf5, #ECFDF5)' }}>
+                <label style={{ color: c.status === 'REJECTED' ? 'var(--fg-dc2626, #DC2626)' : 'var(--fg-059669, #059669)' }}>Note Administrative</label>
+                <p className="ach-note-text" style={{ color: c.status === 'REJECTED' ? 'var(--fg-b91c1c, #B91C1C)' : 'var(--fg-065f46, #065F46)' }}>
                   {c.adminComment || c.rejectionReason}
                 </p>
               </div>
@@ -278,7 +282,7 @@ function ContributionDetailModal({
                     placeholder="Tapez SUPPRIMER pour confirmer"
                   />
                   {inputValue !== 'SUPPRIMER' && inputValue.length > 0 && (
-                    <p style={{ fontSize: '0.7rem', color: '#DC2626', marginTop: '0.4rem', fontWeight: 600 }}>
+                    <p style={{ fontSize: '0.7rem', color: 'var(--fg-dc2626, #DC2626)', marginTop: '0.4rem', fontWeight: 600 }}>
                       Veuillez taper exactement &quot;SUPPRIMER&quot;.
                     </p>
                   )}
@@ -475,10 +479,10 @@ export default function AdminContributionsHistoryPage() {
         
         .ach-header-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
         .ach-header { margin-bottom: 0; }
-        .ach-eyebrow { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #2563EB; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+        .ach-eyebrow { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
         .ach-dot { width: 6px; height: 6px; background: #3B82F6; border-radius: 50%; }
-        .ach-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: 700; color: #0F172A; line-height: 1.2; letter-spacing: -0.02em; margin: 0; }
-        .ach-title span { color: #2563EB; }        
+        .ach-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: 700; color: var(--fg-0f172a, #0F172A); line-height: 1.2; letter-spacing: -0.02em; margin: 0; }
+        .ach-title span { color: var(--fg-2563eb, #2563EB); }        
         
         .ach-export-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
         .btn-export { height: 38px; padding: 0 1.2rem; border-radius: 10px; border: none; color: white; font-weight: 800; font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: transform 0.2s, box-shadow 0.2s; }
@@ -488,12 +492,12 @@ export default function AdminContributionsHistoryPage() {
 
         .ach-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-bottom: 1.5rem; }
         @media(max-width: 640px) { .ach-stats { grid-template-columns: repeat(2, 1fr); } }
-        .ach-stat { background: white; border-radius: 14px; border: 1px solid #E2E8F0; padding: 0.9rem 1rem; border-top: 3px solid; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .ach-stat { background: var(--bg-ffffff, white); border-radius: 14px; border: 1px solid var(--bd-e2e8f0, #E2E8F0); padding: 0.9rem 1rem; border-top: 3px solid; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
         .ach-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 700; line-height: 1; margin-bottom: 0.3rem; }
-        .ach-stat-lbl { font-size: 0.65rem; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; }
+        .ach-stat-lbl { font-size: 0.65rem; font-weight: 800; color: var(--fg-64748b, #64748B); text-transform: uppercase; letter-spacing: 0.05em; }
 
         .ach-toolbar { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: nowrap; width: 100%; box-sizing: border-box; align-items: center; }
-        .ach-select, .ach-search { height: 40px; border-radius: 10px; border: 1px solid #CBD5E1; padding: 0 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; color: #1E293B; outline: none; background: white; transition: border-color 0.2s, box-shadow 0.2s; }
+        .ach-select, .ach-search { height: 40px; border-radius: 10px; border: 1px solid var(--bd-cbd5e1, #CBD5E1); padding: 0 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; color: var(--fg-1e293b, #1E293B); outline: none; background: var(--bg-ffffff, white); transition: border-color 0.2s, box-shadow 0.2s; }
         .ach-select:focus, .ach-search:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
         
         .ach-select { flex: 0 1 auto; min-width: 0; padding-right: 1.8rem; appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.6rem center; }
@@ -505,71 +509,71 @@ export default function AdminContributionsHistoryPage() {
           .ach-select { padding-right: 1.4rem; background-position: right 0.4rem center; }
         }
         
-        .ach-card { background: white; border-radius: 16px; border: 1px solid #E2E8F0; padding: 1.25rem; margin-bottom: 1rem; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
-        .ach-card:hover { border-color: #93C5FD; transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(37,99,235,0.15); }
+        .ach-card { background: var(--bg-ffffff, white); border-radius: 16px; border: 1px solid var(--bd-e2e8f0, #E2E8F0); padding: 1.25rem; margin-bottom: 1rem; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+        .ach-card:hover { border-color: var(--bd-93c5fd, #93C5FD); transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(37,99,235,0.15); }
         
         .ach-card-inner { display: flex; gap: 1rem; align-items: center; }
-        .ach-avatar { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #DBEAFE, #EFF6FF); color: #1D4ED8; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0; border: 1px solid #BFDBFE; }
+        .ach-avatar { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #DBEAFE, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0; border: 1px solid var(--bd-bfdbfe, #BFDBFE); }
         
         .ach-card-content { flex: 1; min-width: 0; }
-        .ach-card-name { font-weight: 700; font-size: 1.05rem; color: #0F172A; margin-bottom: 3px; letter-spacing: -0.01em; line-height: 1.25; overflow-wrap: break-word; }
-        .ach-card-ref { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: #94A3B8; font-weight: 600; margin-bottom: 4px; }
-        .ach-card-purpose { color: #64748B; font-size: 0.8rem; font-weight: 500; }
+        .ach-card-name { font-weight: 700; font-size: 1.05rem; color: var(--fg-0f172a, #0F172A); margin-bottom: 3px; letter-spacing: -0.01em; line-height: 1.25; overflow-wrap: break-word; }
+        .ach-card-ref { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--fg-94a3b8, #94A3B8); font-weight: 600; margin-bottom: 4px; }
+        .ach-card-purpose { color: var(--fg-64748b, #64748B); font-size: 0.8rem; font-weight: 500; }
         
         .ach-card-right { text-align: right; flex-shrink: 0; }
-        .ach-card-amount { font-family: 'DM Mono', monospace; font-weight: 700; color: #0F172A; font-size: 1.15rem; margin-bottom: 6px; }
+        .ach-card-amount { font-family: 'DM Mono', monospace; font-weight: 700; color: var(--fg-0f172a, #0F172A); font-size: 1.15rem; margin-bottom: 6px; }
         
-        .ach-card-footer { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed #E2E8F0; display: flex; justify-content: space-between; align-items: center; }
-        .ach-card-method { font-size: 0.7rem; font-weight: 700; color: #64748B; text-transform: uppercase; display: flex; align-items: center; gap: 5px; letter-spacing: 0.03em; }
+        .ach-card-footer { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed var(--bd-e2e8f0, #E2E8F0); display: flex; justify-content: space-between; align-items: center; }
+        .ach-card-method { font-size: 0.7rem; font-weight: 700; color: var(--fg-64748b, #64748B); text-transform: uppercase; display: flex; align-items: center; gap: 5px; letter-spacing: 0.03em; }
 
         .ach-modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.5); backdrop-filter: blur(4px); z-index: 1000; animation: fadeIn 0.2s ease-out; display: flex; align-items: center; justify-content: center; padding: 1rem; }
-        .ach-modal { width: 100%; max-width: 480px; background: #FFFFFF; border-radius: 20px; display: flex; flex-direction: column; max-height: calc(100vh - 2rem); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); animation: slideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1); position: relative; }
+        .ach-modal { width: 100%; max-width: 480px; background: var(--bg-ffffff, #FFFFFF); border-radius: 20px; display: flex; flex-direction: column; max-height: calc(100vh - 2rem); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); animation: slideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1); position: relative; }
         
-        .ach-modal-head { padding: 1.25rem 1.5rem; border-bottom: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: flex-start; background: #FAFAFA; border-radius: 20px 20px 0 0; }
-        .ach-modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: #0F172A; line-height: 1.2; letter-spacing: -0.02em; }
-        .ach-modal-close { background: white; border: 1px solid #E2E8F0; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; color: #64748B; display: flex; align-items: center; justify-content: center; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
-        .ach-modal-close:hover { background: #F1F5F9; color: #0F172A; transform: scale(1.05); }
+        .ach-modal-head { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9); display: flex; justify-content: space-between; align-items: flex-start; background: var(--bg-fafafa, #FAFAFA); border-radius: 20px 20px 0 0; }
+        .ach-modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: var(--fg-0f172a, #0F172A); line-height: 1.2; letter-spacing: -0.02em; }
+        .ach-modal-close { background: var(--bg-ffffff, white); border: 1px solid var(--bd-e2e8f0, #E2E8F0); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; color: var(--fg-64748b, #64748B); display: flex; align-items: center; justify-content: center; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .ach-modal-close:hover { background: var(--bg-f1f5f9, #F1F5F9); color: var(--fg-0f172a, #0F172A); transform: scale(1.05); }
         
         .ach-modal-body { padding: 1.25rem 1.5rem; overflow-y: auto; flex: 1; }
         
-        .ach-section-title { font-size: 0.65rem; font-weight: 800; color: #64748B; text-transform: uppercase; margin-bottom: 0.85rem; letter-spacing: 0.06em; display: flex; align-items: center; gap: 0.4rem; }
+        .ach-section-title { font-size: 0.65rem; font-weight: 800; color: var(--fg-64748b, #64748B); text-transform: uppercase; margin-bottom: 0.85rem; letter-spacing: 0.06em; display: flex; align-items: center; gap: 0.4rem; }
         .ach-detail-section { margin-bottom: 1.5rem; }
         
         .ach-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
         
-        .ach-info-box { background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 10px; padding: 0.65rem 0.85rem; display: flex; flex-direction: column; justify-content: center; }
-        .ach-box-highlight { background: #EFF6FF; border-color: #DBEAFE; }
+        .ach-info-box { background: var(--bg-f8fafc, #F8FAFC); border: 1px solid var(--bd-f1f5f9, #F1F5F9); border-radius: 10px; padding: 0.65rem 0.85rem; display: flex; flex-direction: column; justify-content: center; }
+        .ach-box-highlight { background: var(--bg-eff6ff, #EFF6FF); border-color: var(--bd-dbeafe, #DBEAFE); }
         
-        .ach-info-box label { font-size: 0.6rem; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.25rem; }
-        .ach-info-box span { font-size: 0.85rem; font-weight: 600; color: #1E293B; line-height: 1.3; }
+        .ach-info-box label { font-size: 0.6rem; font-weight: 700; color: var(--fg-94a3b8, #94A3B8); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.25rem; }
+        .ach-info-box span { font-size: 0.85rem; font-weight: 600; color: var(--fg-1e293b, #1E293B); line-height: 1.3; }
         
-        .ach-text-primary { color: #2563EB !important; }
+        .ach-text-primary { color: var(--fg-2563eb, #2563EB) !important; }
         .ach-text-mono { font-family: 'DM Mono', monospace; font-size: 0.85rem !important; font-weight: 600 !important; }
         
-        .ach-amt-big { font-family: 'DM Mono', monospace; color: #1D4ED8 !important; font-size: 1.15rem !important; font-weight: 700 !important; }
+        .ach-amt-big { font-family: 'DM Mono', monospace; color: var(--fg-1d4ed8, #1D4ED8) !important; font-size: 1.15rem !important; font-weight: 700 !important; }
         
-        .ach-note-text { margin: 0; font-size: 0.85rem; font-weight: 500; color: #475569; line-height: 1.4; font-style: italic; }
+        .ach-note-text { margin: 0; font-size: 0.85rem; font-weight: 500; color: var(--fg-475569, #475569); line-height: 1.4; font-style: italic; }
         
-        .ach-modal-footer { padding: 1.25rem 1.5rem; background: white; border-top: 1px solid #F1F5F9; border-radius: 0 0 20px 20px; display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; }
+        .ach-modal-footer { padding: 1.25rem 1.5rem; background: var(--bg-ffffff, white); border-top: 1px solid var(--bd-f1f5f9, #F1F5F9); border-radius: 0 0 20px 20px; display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; }
         
         .ach-footer-actions { display: flex; gap: 0.5rem; flex: 1; justify-content: flex-end; }
         
         .ach-btn { padding: 0.75rem 0.5rem; border-radius: 10px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; transition: all 0.2s; flex: 1; display: flex; align-items: center; justify-content: center; letter-spacing: -0.01em; gap: 0.4rem; }
         
-        .ach-btn-red { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
-        .ach-btn-red:hover { background: #FEE2E2; }
+        .ach-btn-red { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-dc2626, #DC2626); border: 1px solid var(--bd-fecaca, #FECACA); }
+        .ach-btn-red:hover { background: var(--bg-fee2e2, #FEE2E2); }
         
-        .ach-btn-blue { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
-        .ach-btn-blue:hover { background: #DBEAFE; }
+        .ach-btn-blue { background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-2563eb, #2563EB); border: 1px solid var(--bd-bfdbfe, #BFDBFE); }
+        .ach-btn-blue:hover { background: var(--bg-dbeafe, #DBEAFE); }
         
-        .ach-btn-sec { background: transparent; color: #64748B; font-weight: 600; border: none; font-size: 0.85rem; cursor: pointer; padding: 0.5rem; }
-        .ach-btn-sec:hover { color: #0F172A; }
+        .ach-btn-sec { background: transparent; color: var(--fg-64748b, #64748B); font-weight: 600; border: none; font-size: 0.85rem; cursor: pointer; padding: 0.5rem; }
+        .ach-btn-sec:hover { color: var(--fg-0f172a, #0F172A); }
         
         .ach-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
         
-        .ach-action-form { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1rem; margin-top: 1.5rem; }
-        .ach-form-lbl { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: #0F172A; margin-bottom: 0.5rem; display: block; letter-spacing: 0.02em; }
-        .ach-input { width: 100%; border-radius: 8px; border: 1px solid #CBD5E1; padding: 0.75rem; font-family: 'Inter', sans-serif; font-size: 0.85rem; outline: none; transition: border-color 0.2s; }
+        .ach-action-form { background: var(--bg-f8fafc, #F8FAFC); border: 1px solid var(--bd-e2e8f0, #E2E8F0); border-radius: 12px; padding: 1rem; margin-top: 1.5rem; }
+        .ach-form-lbl { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: var(--fg-0f172a, #0F172A); margin-bottom: 0.5rem; display: block; letter-spacing: 0.02em; }
+        .ach-input { width: 100%; border-radius: 8px; border: 1px solid var(--bd-cbd5e1, #CBD5E1); padding: 0.75rem; font-family: 'Inter', sans-serif; font-size: 0.85rem; outline: none; transition: border-color 0.2s; }
         .ach-input:focus { border-color: #3B82F6; }
         
         .ach-spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
@@ -596,14 +600,14 @@ export default function AdminContributionsHistoryPage() {
           <h2 style={{ textAlign: 'center', marginBottom: '20px', fontFamily: "'Cormorant Garamond', serif" }}>Rapport des Cotisations de l&apos;Antenne</h2>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', fontFamily: "'DM Sans', sans-serif" }}>
             <thead>
-              <tr style={{ background: '#f1f5f9' }}>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Nom & Prénom</th>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Email</th>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Montant</th>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Date</th>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Mois concerné</th>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Type</th>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Statut</th>
+              <tr style={{ background: 'var(--bg-f1f5f9, #f1f5f9)' }}>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Nom & Prénom</th>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Email</th>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Montant</th>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Date</th>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Mois concerné</th>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Type</th>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Statut</th>
               </tr>
             </thead>
             <tbody>
@@ -616,13 +620,13 @@ export default function AdminContributionsHistoryPage() {
                 };
                 return (
                   <tr key={c.id}>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px', fontWeight: 'bold' }}>{m?.firstName} {m?.lastName}</td>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{m?.email}</td>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px', fontFamily: "'DM Mono', monospace", fontWeight: 'bold' }}>{c.amount} {c.currency || 'EUR'}</td>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{formatDate(getDate(c))}</td>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px', color: '#1D4ED8', fontWeight: 700 }}>{formatMonthRef(c) ?? '—'}</td>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{PURPOSE_MAP[c.purpose] || c.purpose}</td>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{sMap[c.status] || c.status}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', fontWeight: 'bold' }}>{m?.firstName} {m?.lastName}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{m?.email}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', fontFamily: "'DM Mono', monospace", fontWeight: 'bold' }}>{c.amount} {c.currency || 'EUR'}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{formatDate(getDate(c))}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', color: 'var(--fg-1d4ed8, #1D4ED8)', fontWeight: 700 }}>{formatMonthRef(c) ?? '—'}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{PURPOSE_MAP[c.purpose] || c.purpose}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{sMap[c.status] || c.status}</td>
                   </tr>
                 );
               })}
@@ -685,12 +689,12 @@ export default function AdminContributionsHistoryPage() {
         </div>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '4rem', color: '#64748B', fontWeight: 600 }}>
+          <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--fg-64748b, #64748B)', fontWeight: 600 }}>
             <div className="ach-spinner" style={{ borderColor: 'rgba(37,99,235,0.2)', borderTopColor: '#2563EB', margin: '0 auto 1rem', width: '24px', height: '24px' }} />
             Chargement des données...
           </div>
         ) : items.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '5rem 2rem', color: '#94A3B8', fontWeight: 600 }}>
+          <div style={{ textAlign: 'center', padding: '5rem 2rem', color: 'var(--fg-94a3b8, #94A3B8)', fontWeight: 600 }}>
             Aucune cotisation trouvée pour ces critères.
           </div>
         ) : items.map((c) => {
@@ -706,13 +710,13 @@ export default function AdminContributionsHistoryPage() {
                 <div className="ach-card-content">
                   <div className="ach-card-name">{name}</div>
                   {c.submitter && (
-                    <div style={{ fontSize: '0.65rem', color: '#059669', fontWeight: 800, textTransform: 'uppercase', marginBottom: '2px' }}>
+                    <div style={{ fontSize: '0.65rem', color: 'var(--fg-059669, #059669)', fontWeight: 800, textTransform: 'uppercase', marginBottom: '2px' }}>
                       Payé par {c.submitter.firstName}
                     </div>
                   )}
                   <div className="ach-card-ref">{c.id.slice(0, 8)}</div>
                   <div className="ach-card-purpose">{PURPOSE_MAP[c.purpose] || c.purpose}</div>
-                  <div style={{ fontSize: '0.72rem', color: formatMonthRef(c) ? '#1D4ED8' : '#94A3B8', fontWeight: 700, marginTop: '0.25rem' }}>
+                  <div style={{ fontSize: '0.72rem', color: formatMonthRef(c) ? 'var(--fg-1d4ed8, #1D4ED8)' : 'var(--fg-94a3b8, #94A3B8)', fontWeight: 700, marginTop: '0.25rem' }}>
                     {formatMonthRef(c) ?? '—'}
                   </div>
                 </div>
@@ -727,7 +731,7 @@ export default function AdminContributionsHistoryPage() {
                   <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
                   {METHOD_MAP[method] || method}
                 </div>
-                <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--fg-64748b, #64748B)', fontWeight: 600 }}>
                   Déposé le {formatDate(getDate(c))}
                 </div>
               </div>
@@ -740,8 +744,8 @@ export default function AdminContributionsHistoryPage() {
         <div className="ach-modal-overlay" onClick={() => !actionBusy && setExportModalType(null)}>
           <div className="ach-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '500px', margin: 'auto', borderRadius: '24px', overflow: 'hidden' }}>
             <div className="ach-modal-head" style={{ borderBottom: 'none', paddingBottom: '0.5rem' }}>
-              <h2 className="ach-modal-title" style={{ fontSize: '1.8rem', color: '#111827' }}>
-                Exporter en <span style={{ color: exportModalType === 'EXCEL' ? '#10B981' : '#DC2626' }}>{exportModalType === 'EXCEL' ? 'Excel' : 'PDF'}</span>
+              <h2 className="ach-modal-title" style={{ fontSize: '1.8rem', color: 'var(--fg-111827, #111827)' }}>
+                Exporter en <span style={{ color: exportModalType === 'EXCEL' ? 'var(--fg-10b981, #10B981)' : 'var(--fg-dc2626, #DC2626)' }}>{exportModalType === 'EXCEL' ? 'Excel' : 'PDF'}</span>
               </h2>
               <button className="ach-modal-close" onClick={() => setExportModalType(null)} style={{ position: 'relative' }}>
                 <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -751,8 +755,8 @@ export default function AdminContributionsHistoryPage() {
             <div className="ach-modal-body" style={{ paddingTop: 0 }}>
               <div className="export-flex-row">
                 <div className="export-flex-item full">
-                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Filtrer par Statut</label>
-                  <select className="ach-select" value={exportStatus} onChange={(e) => setExportStatus(e.target.value)} style={{ width: '100%', height: '44px', background: '#F8FAFC' }}>
+                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--fg-475569, #475569)', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Filtrer par Statut</label>
+                  <select className="ach-select" value={exportStatus} onChange={(e) => setExportStatus(e.target.value)} style={{ width: '100%', height: '44px', background: 'var(--bg-f8fafc, #F8FAFC)' }}>
                     <option value="">Tous les statuts</option>
                     <option value="DRAFT">Brouillon</option>
                     <option value="SUBMITTED">Soumise</option>
@@ -763,20 +767,20 @@ export default function AdminContributionsHistoryPage() {
                   </select>
                 </div>
                 <div className="export-flex-item">
-                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Période (Début)</label>
-                  <input type="month" className="ach-input" value={exportStartMonth} onChange={(e) => setExportStartMonth(e.target.value)} style={{ width: '100%', height: '44px', background: '#F8FAFC', border: '1px solid #CBD5E1' }} />
+                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--fg-475569, #475569)', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Période (Début)</label>
+                  <input type="month" className="ach-input" value={exportStartMonth} onChange={(e) => setExportStartMonth(e.target.value)} style={{ width: '100%', height: '44px', background: 'var(--bg-f8fafc, #F8FAFC)', border: '1px solid var(--bd-cbd5e1, #CBD5E1)' }} />
                 </div>
                 <div className="export-flex-item">
-                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Période (Fin)</label>
-                  <input type="month" className="ach-input" value={exportEndMonth} onChange={(e) => setExportEndMonth(e.target.value)} style={{ width: '100%', height: '44px', background: '#F8FAFC', border: '1px solid #CBD5E1' }} />
+                  <label style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--fg-475569, #475569)', display: 'block', marginBottom: '0.4rem', textTransform: 'uppercase' }}>Période (Fin)</label>
+                  <input type="month" className="ach-input" value={exportEndMonth} onChange={(e) => setExportEndMonth(e.target.value)} style={{ width: '100%', height: '44px', background: 'var(--bg-f8fafc, #F8FAFC)', border: '1px solid var(--bd-cbd5e1, #CBD5E1)' }} />
                 </div>
               </div>
 
               <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
-                <button className="ach-btn ach-btn-sec" style={{ flex: 1, border: '1px solid #E2E8F0', borderRadius: '12px' }} onClick={() => setExportModalType(null)} disabled={actionBusy}>Annuler</button>
+                <button className="ach-btn ach-btn-sec" style={{ flex: 1, border: '1px solid var(--bd-e2e8f0, #E2E8F0)', borderRadius: '12px' }} onClick={() => setExportModalType(null)} disabled={actionBusy}>Annuler</button>
                 <button
                   className="ach-btn"
-                  style={{ flex: 1.5, background: exportModalType === 'EXCEL' ? '#10B981' : '#DC2626', color: 'white', border: 'none', borderRadius: '12px' }}
+                  style={{ flex: 1.5, background: exportModalType === 'EXCEL' ? 'var(--bg-10b981, #10B981)' : '#DC2626', color: 'white', border: 'none', borderRadius: '12px' }}
                   onClick={() => void executeExport()}
                   disabled={actionBusy}
                 >

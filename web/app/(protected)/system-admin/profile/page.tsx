@@ -1,4 +1,8 @@
 // web/app/(protected)/system-admin/profile/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import React, { useEffect, useState, useCallback, type FormEvent } from 'react';
@@ -23,7 +27,7 @@ const CSS = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
   :root {
-    --bg: #F8FAFC;
+    --bg: var(--bg-f8fafc, #F8FAFC);
     --surface: #FFFFFF;
     --surface-2: #F1F5F9;
     --border: rgba(15, 23, 42, 0.08);
@@ -71,8 +75,8 @@ const CSS = `
     padding: 0.8rem 1rem; border-radius: 12px; margin-bottom: 1.5rem; 
     font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;
   }
-  .prof-alert-success { background: #ECFDF5; color: var(--green); border: 1px solid rgba(16,185,129,0.2); }
-  .prof-alert-error { background: #FEF2F2; color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+  .prof-alert-success { background: var(--bg-ecfdf5, #ECFDF5); color: var(--green); border: 1px solid rgba(16,185,129,0.2); }
+  .prof-alert-error { background: var(--bg-fef2f2, #FEF2F2); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
 
   /* ─── MAIN GRID ─── */
   .prof-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
@@ -145,7 +149,7 @@ const CSS = `
     background: var(--surface-2); border-radius: 10px; border: 1px solid transparent; 
     outline: none; transition: all 0.2s;
   }
-  .prof-input::placeholder { color: #94A3B8; font-weight: 500; }
+  .prof-input::placeholder { color: var(--fg-94a3b8, #94A3B8); font-weight: 500; }
   .prof-input:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
   .prof-input:disabled { color: var(--text-3); cursor: not-allowed; opacity: 0.8; }
   .prof-input.editing { background: var(--surface); border: 1px solid var(--border); }
@@ -437,7 +441,7 @@ export default function SystemAdminProfile() {
                   <h4 style={{ margin: 0, fontWeight: 800, color: 'var(--text-1)', fontSize: '0.9rem' }}>Sécurité et Accès</h4>
                   <p style={{ margin: '0.2rem 0 0', fontSize: '0.75rem', color: 'var(--text-3)' }}>Gérez votre mot de passe et vos clés d&apos;API.</p>
                 </div>
-                <button type="button" className="btn-edit-toggle" style={{ background: 'white' }} onClick={() => window.location.href='/system-admin/settings'}>
+                <button type="button" className="btn-edit-toggle" style={{ background: 'var(--bg-ffffff, white)' }} onClick={() => window.location.href='/system-admin/settings'}>
                   Accéder aux réglages
                 </button>
               </div>

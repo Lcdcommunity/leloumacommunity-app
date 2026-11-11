@@ -1,4 +1,8 @@
 // web/components/admin/MemberCardPreviewModal.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -71,12 +75,12 @@ export function MemberCardPreviewModal({ memberId, memberName, scope, onClose }:
 
       <style>{`
         .mcpm-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 1rem; }
-        .mcpm-content { background: white; width: 100%; max-width: 640px; border-radius: 24px; max-height: 90vh; overflow-y: auto; padding: 1.25rem; }
+        .mcpm-content { background: var(--bg-ffffff, white); width: 100%; max-width: 640px; border-radius: 24px; max-height: 90vh; overflow-y: auto; padding: 1.25rem; }
         .mcpm-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-        .mcpm-title { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 700; color: #111827; }
-        .mcpm-close { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; background: white; flex-shrink: 0; }
-        .mcpm-loading, .mcpm-error { padding: 2rem 1rem; text-align: center; font-size: 0.85rem; font-weight: 600; color: #64748b; }
-        .mcpm-error { color: #b91c1c; }
+        .mcpm-title { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 700; color: var(--fg-111827, #111827); }
+        .mcpm-close { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--bd-e2e8f0, #e2e8f0); display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--bg-ffffff, white); flex-shrink: 0; }
+        .mcpm-loading, .mcpm-error { padding: 2rem 1rem; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--fg-64748b, #64748b); }
+        .mcpm-error { color: var(--fg-b91c1c, #b91c1c); }
       `}</style>
     </div>
   );

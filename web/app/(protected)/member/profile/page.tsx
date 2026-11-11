@@ -1,4 +1,8 @@
 // web/app/(protected)/member/profile/page.tsx
+//
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 // v1.1 - Fix: "Commune d'origine" passe d'une liste déroulante codée en dur
 // à un champ texte libre ("Origine ou ville d'origine") — les membres
 // saisissent eux-mêmes leur commune/secteur/district, plus de valeurs
@@ -308,10 +312,10 @@ export default function MemberProfilePage() {
         <div style={{ padding: '4rem', textAlign: 'center' }}>
           <div style={{
             width: 48, height: 48, borderRadius: '50%',
-            border: '3px solid #E2E8F0', borderTopColor: '#2D6A4F',
+            border: '3px solid var(--bd-e2e8f0, #E2E8F0)', borderTopColor: '#2D6A4F',
             animation: 'mpr-spin 0.8s linear infinite', margin: '0 auto 1rem',
           }} />
-          <p style={{ color: '#64748B', fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: '0.85rem' }}>
+          <p style={{ color: 'var(--fg-64748b, #64748B)', fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: '0.85rem' }}>
             Chargement de votre profil…
           </p>
           <style>{`@keyframes mpr-spin { to { transform: rotate(360deg); } }`}</style>
@@ -343,7 +347,7 @@ export default function MemberProfilePage() {
         }
         .mpr-guinea-stripe span { flex: 1; }
         .mpr-guinea-stripe span:nth-child(1) { background: #CE1126; }
-        .mpr-guinea-stripe span:nth-child(2) { background: #FCD116; }
+        .mpr-guinea-stripe span:nth-child(2) { background: var(--bg-fcd116, #FCD116); }
         .mpr-guinea-stripe span:nth-child(3) { background: #009460; }
 
         .mpr-avatar-wrap { position: relative; flex-shrink: 0; }
@@ -359,8 +363,8 @@ export default function MemberProfilePage() {
         .mpr-edit-photo {
           position: absolute; bottom: -8px; right: -8px;
           width: 32px; height: 32px; border-radius: 50%;
-          border: 2.5px solid #0f3d2e; background: #FCD116;
-          color: #0f3d2e; display: flex; align-items: center; justify-content: center;
+          border: 2.5px solid #0f3d2e; background: var(--bg-fcd116, #FCD116);
+          color: var(--fg-0f3d2e, #0f3d2e); display: flex; align-items: center; justify-content: center;
           cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
           transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
@@ -372,12 +376,12 @@ export default function MemberProfilePage() {
           font-size: 1.85rem; font-weight: 700; line-height: 1;
           color: #fffdf6; margin-bottom: 0.15rem;
         }
-        .mpr-hero-name em { font-style: normal; color: #FCD116; }
+        .mpr-hero-name em { font-style: normal; color: var(--fg-fcd116, #FCD116); }
         
         .mpr-hero-id {
           font-family: 'DM Mono', monospace;
           font-size: 0.75rem;
-          color: #FCD116;
+          color: var(--fg-fcd116, #FCD116);
           font-weight: 600;
           letter-spacing: 0.05em;
           margin-bottom: 0.25rem;
@@ -394,7 +398,7 @@ export default function MemberProfilePage() {
 
         .mpr-card-lock-banner {
           position: relative; overflow: hidden;
-          background: #F8FAFC; border: 1px solid #E2E8F0;
+          background: var(--bg-f8fafc, #F8FAFC); border: 1px solid var(--bd-e2e8f0, #E2E8F0);
           border-radius: 20px; margin-bottom: 1.25rem;
           box-shadow: 0 8px 24px rgba(15,23,42,0.06);
         }
@@ -408,22 +412,22 @@ export default function MemberProfilePage() {
           padding: 1.75rem 1.5rem;
           display: flex; flex-direction: column; align-items: center;
           gap: 0.75rem; text-align: center;
-          background: rgba(255,255,255,0.7);
+          background: var(--bgw-70, rgba(255,255,255,0.7));
           backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
         }
         .mpr-lock-icon-wrap {
           width: 56px; height: 56px; border-radius: 50%;
-          background: #FFFFFF; border: 1px solid #E2E8F0;
+          background: var(--bg-ffffff, #FFFFFF); border: 1px solid var(--bd-e2e8f0, #E2E8F0);
           box-shadow: 0 8px 20px rgba(0,0,0,0.06);
           display: flex; align-items: center; justify-content: center;
         }
         .mpr-lock-title {
           font-family: 'Cormorant Garamond', serif;
-          font-size: 1.3rem; font-weight: 600; color: #0F172A; line-height: 1.2;
+          font-size: 1.3rem; font-weight: 600; color: var(--fg-0f172a, #0F172A); line-height: 1.2;
         }
         .mpr-lock-sub {
           max-width: 280px; font-size: 0.76rem;
-          line-height: 1.55; color: #475569; font-weight: 500;
+          line-height: 1.55; color: var(--fg-475569, #475569); font-weight: 500;
         }
         .mpr-lock-cta {
           display: inline-flex; align-items: center; gap: 0.5rem;
@@ -456,7 +460,7 @@ export default function MemberProfilePage() {
         .mpr-card-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(15,61,46,0.3); }
 
         .mpr-panel {
-          background: white; border-radius: 20px; padding: 1.5rem;
+          background: var(--bg-ffffff, white); border-radius: 20px; padding: 1.5rem;
           box-shadow: 0 2px 16px rgba(15,23,42,0.05); margin-bottom: 1rem;
           border: 1px solid rgba(226,232,240,0.8);
           transition: box-shadow 0.2s ease;
@@ -464,24 +468,24 @@ export default function MemberProfilePage() {
         .mpr-panel:hover { box-shadow: 0 4px 24px rgba(15,23,42,0.08); }
 
         .mpr-section-title {
-          font-size: 0.65rem; font-weight: 800; color: #1D4ED8;
+          font-size: 0.65rem; font-weight: 800; color: var(--fg-1d4ed8, #1D4ED8);
           text-transform: uppercase; letter-spacing: 0.1em;
           margin-bottom: 1.1rem;
           display: flex; align-items: center; gap: 0.6rem;
         }
         .mpr-section-icon {
           width: 28px; height: 28px; border-radius: 8px;
-          background: #EFF6FF; display: flex; align-items: center; justify-content: center;
-          color: #1D4ED8; flex-shrink: 0;
+          background: var(--bg-eff6ff, #EFF6FF); display: flex; align-items: center; justify-content: center;
+          color: var(--fg-1d4ed8, #1D4ED8); flex-shrink: 0;
         }
-        .mpr-section-title::after { content: ''; flex: 1; height: 1px; background: #DBEAFE; }
+        .mpr-section-title::after { content: ''; flex: 1; height: 1px; background: var(--bg-dbeafe, #DBEAFE); }
 
         .mpr-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin-bottom: 0.85rem; }
         .mpr-grid-1 { display: grid; grid-template-columns: 1fr; gap: 0.85rem; margin-bottom: 0.85rem; }
         .mpr-grid-num { display: grid; grid-template-columns: 90px 1fr; gap: 0.85rem; margin-bottom: 0.85rem; }
         .mpr-field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
         .mpr-label {
-          font-size: 0.63rem; font-weight: 700; color: #94A3B8;
+          font-size: 0.63rem; font-weight: 700; color: var(--fg-94a3b8, #94A3B8);
           text-transform: uppercase; letter-spacing: 0.06em;
         }
         .mpr-label .opt {
@@ -489,19 +493,19 @@ export default function MemberProfilePage() {
         }
         .mpr-input, .mpr-select {
           width: 100%; height: 44px; border-radius: 12px;
-          border: 1.5px solid #E2E8F0; padding: 0 0.85rem;
+          border: 1.5px solid var(--bd-e2e8f0, #E2E8F0); padding: 0 0.85rem;
           font-size: 0.875rem; font-family: 'DM Sans', sans-serif;
-          color: #0F172A; outline: none; background: #FAFAFA;
+          color: var(--fg-0f172a, #0F172A); outline: none; background: var(--bg-fafafa, #FAFAFA);
           transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
           -webkit-appearance: none; appearance: none;
         }
         .mpr-input:focus, .mpr-select:focus {
-          border-color: #2D6A4F; background: white;
+          border-color: #2D6A4F; background: var(--bg-ffffff, white);
           box-shadow: 0 0 0 3px rgba(45,106,79,0.1);
         }
         .mpr-input:disabled, .mpr-select:disabled {
-          background: #F8FAFC; color: #94A3B8;
-          cursor: not-allowed; border-color: #F1F5F9;
+          background: var(--bg-f8fafc, #F8FAFC); color: var(--fg-94a3b8, #94A3B8);
+          cursor: not-allowed; border-color: var(--bd-f1f5f9, #F1F5F9);
         }
         .mpr-select { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2'><path d='m6 9 6 6 6-6'/></svg>"); background-repeat: no-repeat; background-position: right 0.75rem center; padding-right: 2.5rem; }
 
@@ -519,12 +523,12 @@ export default function MemberProfilePage() {
         .mpr-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
         .mpr-btn-cancel {
           flex: 1; height: 48px;
-          background: #F1F5F9; color: #475569; border: none; border-radius: 14px;
+          background: var(--bg-f1f5f9, #F1F5F9); color: var(--fg-475569, #475569); border: none; border-radius: 14px;
           font-weight: 700; font-size: 0.9rem; cursor: pointer;
           display: flex; align-items: center; justify-content: center;
           transition: background 0.15s ease;
         }
-        .mpr-btn-cancel:hover { background: #E2E8F0; }
+        .mpr-btn-cancel:hover { background: var(--bg-e2e8f0, #E2E8F0); }
 
         .mpr-flash {
           margin-top: 1rem; padding: 0.9rem 1rem; border-radius: 14px;
@@ -532,8 +536,8 @@ export default function MemberProfilePage() {
           display: flex; align-items: center; justify-content: center; gap: 0.5rem;
           animation: mpr-fadein 0.25s ease;
         }
-        .mpr-flash.ok { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
-        .mpr-flash.err { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+        .mpr-flash.ok { background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-065f46, #065F46); border: 1px solid var(--bd-a7f3d0, #A7F3D0); }
+        .mpr-flash.err { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-b91c1c, #B91C1C); border: 1px solid var(--bd-fecaca, #FECACA); }
         @keyframes mpr-fadein { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
         @media (max-width: 520px) {
@@ -603,7 +607,7 @@ export default function MemberProfilePage() {
             <div className="mpr-lock-bg" />
             <div className="mpr-lock-overlay">
               <div className="mpr-lock-icon-wrap">
-                <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="#0F172A" strokeWidth="1.8">
+                <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="var(--fg-0f172a, #0F172A)" strokeWidth="1.8">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
               </div>

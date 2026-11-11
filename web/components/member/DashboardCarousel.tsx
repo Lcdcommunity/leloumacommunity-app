@@ -1,4 +1,8 @@
 // web/components/member/DashboardCarousel.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -215,9 +219,9 @@ export function DashboardCarousel({
 
   const getTypeConfig = (type: string) => {
     switch (type) {
-      case 'PROJECT': return { color: '#1D4ED8', bg: 'rgba(239,246,255,0.92)' };
-      case 'EVENT':   return { color: '#059669', bg: 'rgba(236,253,245,0.92)' };
-      default:        return { color: '#7C3AED', bg: 'rgba(245,243,255,0.92)' };
+      case 'PROJECT': return { color: 'var(--fg-1d4ed8, #1D4ED8)', bg: 'rgba(239,246,255,0.92)' };
+      case 'EVENT':   return { color: 'var(--fg-059669, #059669)', bg: 'rgba(236,253,245,0.92)' };
+      default:        return { color: 'var(--fg-7c3aed, #7C3AED)', bg: 'rgba(245,243,255,0.92)' };
     }
   };
 

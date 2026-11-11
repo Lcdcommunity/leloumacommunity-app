@@ -1,4 +1,8 @@
 // web/app/(protected)/super-admin/admins/[id]/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -249,7 +253,7 @@ export default function AdminDetailPage() {
     return (
       <AppShell title="Chargement...">
         <style>{`@keyframes saddspin { to { transform: rotate(360deg); } }`}</style>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4rem 2rem', gap: '.75rem', color: '#B91C1C', fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: '.85rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4rem 2rem', gap: '.75rem', color: 'var(--fg-b91c1c, #B91C1C)', fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: '.85rem' }}>
           <div style={{ width: 22, height: 22, border: '2.5px solid rgba(220,38,38,.12)', borderTopColor: '#DC2626', borderRadius: '50%', animation: 'saddspin .8s linear infinite' }} />
           Récupération du profil…
         </div>
@@ -261,11 +265,11 @@ export default function AdminDetailPage() {
     return (
       <AppShell title="Erreur">
         <div style={{ padding: '2rem', maxWidth: 700, margin: '0 auto' }}>
-          <Link href="/super-admin/admins" style={{ display: 'inline-flex', alignItems: 'center', gap: '.4rem', fontSize: '.78rem', fontWeight: 700, color: '#DC2626', textDecoration: 'none', marginBottom: '1.5rem' }}>
+          <Link href="/super-admin/admins" style={{ display: 'inline-flex', alignItems: 'center', gap: '.4rem', fontSize: '.78rem', fontWeight: 700, color: 'var(--fg-dc2626, #DC2626)', textDecoration: 'none', marginBottom: '1.5rem' }}>
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
             Retour aux administrateurs
           </Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem', padding: '.9rem 1.1rem', background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 12, color: '#B91C1C', fontSize: '.82rem', fontWeight: 800 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem', padding: '.9rem 1.1rem', background: 'var(--bg-fef2f2, #FEF2F2)', border: '1px solid var(--bd-fecaca, #FECACA)', borderRadius: 12, color: 'var(--fg-b91c1c, #B91C1C)', fontSize: '.82rem', fontWeight: 800 }}>
             <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 8v4m0 4h.01" /></svg>
             {error ?? 'Administrateur introuvable'}
           </div>
@@ -288,26 +292,26 @@ export default function AdminDetailPage() {
 
         .sadd-wrap { font-family: 'DM Sans', sans-serif; padding: clamp(1.25rem, 3vw, 2rem); max-width: 960px; margin: 0 auto; }
 
-        .sadd-back { display: inline-flex; align-items: center; gap: .4rem; font-size: .78rem; font-weight: 700; color: #DC2626; text-decoration: none; margin-bottom: 1.25rem; opacity: 0; transform: translateY(8px); animation: saddin .4s .02s cubic-bezier(.22,1,.36,1) forwards; transition: color .15s; }
-        .sadd-back:hover { color: #991B1B; }
+        .sadd-back { display: inline-flex; align-items: center; gap: .4rem; font-size: .78rem; font-weight: 700; color: var(--fg-dc2626, #DC2626); text-decoration: none; margin-bottom: 1.25rem; opacity: 0; transform: translateY(8px); animation: saddin .4s .02s cubic-bezier(.22,1,.36,1) forwards; transition: color .15s; }
+        .sadd-back:hover { color: var(--fg-991b1b, #991B1B); }
 
-        .sadd-eyebrow { font-size: .67rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #B91C1C; margin-bottom: .4rem; display: flex; align-items: center; gap: .45rem; opacity: 0; transform: translateY(8px); animation: saddin .45s .05s cubic-bezier(.22,1,.36,1) forwards; }
+        .sadd-eyebrow { font-size: .67rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-b91c1c, #B91C1C); margin-bottom: .4rem; display: flex; align-items: center; gap: .45rem; opacity: 0; transform: translateY(8px); animation: saddin .45s .05s cubic-bezier(.22,1,.36,1) forwards; }
         .sadd-dot { width: 6px; height: 6px; background: #DC2626; border-radius: 50%; animation: saddpulse 2s ease-in-out infinite; }
 
-        .sadd-page-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 3.5vw, 2.1rem); font-weight: 600; color: #991B1B; letter-spacing: -0.025em; line-height: 1.1; margin-bottom: 1rem; opacity: 0; transform: translateY(8px); animation: saddin .45s .06s cubic-bezier(.22,1,.36,1) forwards; }
-        .sadd-page-title span { color: #DC2626; }
+        .sadd-page-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 3.5vw, 2.1rem); font-weight: 600; color: var(--fg-991b1b, #991B1B); letter-spacing: -0.025em; line-height: 1.1; margin-bottom: 1rem; opacity: 0; transform: translateY(8px); animation: saddin .45s .06s cubic-bezier(.22,1,.36,1) forwards; }
+        .sadd-page-title span { color: var(--fg-dc2626, #DC2626); }
 
-        .sadd-hero { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: rgba(255,255,255,.95); backdrop-filter: blur(16px); border-radius: 22px; border: 1px solid rgba(220,38,38,.12); box-shadow: 0 4px 24px rgba(220,38,38,.08), 0 1px 2px rgba(0,0,0,.04); padding: 1.5rem; margin-bottom: 1rem; opacity: 0; transform: translateY(10px); animation: saddin .5s .08s cubic-bezier(.22,1,.36,1) forwards; position: relative; overflow: hidden; }
+        .sadd-hero { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: var(--bgw-95, rgba(255,255,255,.95)); backdrop-filter: blur(16px); border-radius: 22px; border: 1px solid rgba(220,38,38,.12); box-shadow: 0 4px 24px rgba(220,38,38,.08), 0 1px 2px rgba(0,0,0,.04); padding: 1.5rem; margin-bottom: 1rem; opacity: 0; transform: translateY(10px); animation: saddin .5s .08s cubic-bezier(.22,1,.36,1) forwards; position: relative; overflow: hidden; }
         .sadd-hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #991B1B, #DC2626, #FCA5A5); border-radius: 22px 22px 0 0; }
         .sadd-hero-left { display: flex; align-items: center; gap: 1rem; min-width: 0; flex: 1; }
         .sadd-hero-content { min-width: 0; flex: 1; }
         .sadd-avatar { width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(145deg, #991B1B, #DC2626); display: flex; align-items: center; justify-content: center; color: white; font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; box-shadow: 0 6px 18px rgba(220,38,38,.28); flex-shrink: 0; }
-        .sadd-hero-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 700; color: #991B1B; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: .35rem; word-break: normal; overflow-wrap: anywhere; }
+        .sadd-hero-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 700; color: var(--fg-991b1b, #991B1B); letter-spacing: -0.02em; line-height: 1.15; margin-bottom: .35rem; word-break: normal; overflow-wrap: anywhere; }
         .sadd-hero-meta { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-        .sadd-role-tag { display: inline-flex; align-items: center; gap: .35rem; font-size: .63rem; font-weight: 800; background: #EFF6FF; color: #1D4ED8; padding: .25rem .7rem; border-radius: 99px; border: 1px solid #BFDBFE; letter-spacing: .04em; text-transform: uppercase; }
-        .sadd-status-active { display: inline-flex; align-items: center; gap: .35rem; font-size: .63rem; font-weight: 800; background: #ECFDF5; color: #059669; padding: .25rem .7rem; border-radius: 99px; border: 1px solid #A7F3D0; letter-spacing: .04em; text-transform: uppercase; }
-        .sadd-status-suspended { display: inline-flex; align-items: center; gap: .35rem; font-size: .63rem; font-weight: 800; background: #FEF2F2; color: #DC2626; padding: .25rem .7rem; border-radius: 99px; border: 1px solid #FECACA; letter-spacing: .04em; text-transform: uppercase; }
-        .sadd-hero-email { margin-top: .45rem; font-size: .8rem; color: #6B7280; font-weight: 600; overflow-wrap: anywhere; }
+        .sadd-role-tag { display: inline-flex; align-items: center; gap: .35rem; font-size: .63rem; font-weight: 800; background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8); padding: .25rem .7rem; border-radius: 99px; border: 1px solid var(--bd-bfdbfe, #BFDBFE); letter-spacing: .04em; text-transform: uppercase; }
+        .sadd-status-active { display: inline-flex; align-items: center; gap: .35rem; font-size: .63rem; font-weight: 800; background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-059669, #059669); padding: .25rem .7rem; border-radius: 99px; border: 1px solid var(--bd-a7f3d0, #A7F3D0); letter-spacing: .04em; text-transform: uppercase; }
+        .sadd-status-suspended { display: inline-flex; align-items: center; gap: .35rem; font-size: .63rem; font-weight: 800; background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-dc2626, #DC2626); padding: .25rem .7rem; border-radius: 99px; border: 1px solid var(--bd-fecaca, #FECACA); letter-spacing: .04em; text-transform: uppercase; }
+        .sadd-hero-email { margin-top: .45rem; font-size: .8rem; color: var(--fg-6b7280, #6B7280); font-weight: 600; overflow-wrap: anywhere; }
 
         .sadd-actions-desktop { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; flex-shrink: 0; }
         .sadd-actions-mobile { display: none; gap: .5rem; align-items: center; flex-wrap: wrap; }
@@ -315,24 +319,24 @@ export default function AdminDetailPage() {
         .sadd-btn-edit, .sadd-btn-suspend, .sadd-btn-del, .sadd-btn-cancel-edit { height: 38px; padding: 0 1rem; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: .78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; transition: all .15s; white-space: nowrap; }
         .sadd-btn-edit { border: none; background: linear-gradient(135deg, #991B1B, #DC2626); color: white; box-shadow: 0 4px 14px rgba(220,38,38,.28); }
         .sadd-btn-edit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(220,38,38,.38); }
-        .sadd-btn-cancel-edit { border: 1.5px solid rgba(220,38,38,.22); background: #ffffff; color: #991B1B; }
-        .sadd-btn-cancel-edit:hover { background: #FEF2F2; border-color: rgba(220,38,38,.38); }
-        .sadd-btn-suspend { border: 1.5px solid rgba(217,119,6,.25); background: #FFFBEB; color: #B45309; }
-        .sadd-btn-suspend:hover:not(:disabled) { background: #FEF3C7; border-color: rgba(217,119,6,.45); transform: translateY(-1px); }
-        .sadd-btn-del { border: 1.5px solid rgba(220,38,38,.22); background: #ffffff; color: #DC2626; }
-        .sadd-btn-del:hover:not(:disabled) { background: #FEF2F2; border-color: rgba(220,38,38,.4); transform: translateY(-1px); }
+        .sadd-btn-cancel-edit { border: 1.5px solid rgba(220,38,38,.22); background: var(--bg-ffffff, #ffffff); color: var(--fg-991b1b, #991B1B); }
+        .sadd-btn-cancel-edit:hover { background: var(--bg-fef2f2, #FEF2F2); border-color: rgba(220,38,38,.38); }
+        .sadd-btn-suspend { border: 1.5px solid rgba(217,119,6,.25); background: var(--bg-fffbeb, #FFFBEB); color: var(--fg-b45309, #B45309); }
+        .sadd-btn-suspend:hover:not(:disabled) { background: var(--bg-fef3c7, #FEF3C7); border-color: rgba(217,119,6,.45); transform: translateY(-1px); }
+        .sadd-btn-del { border: 1.5px solid rgba(220,38,38,.22); background: var(--bg-ffffff, #ffffff); color: var(--fg-dc2626, #DC2626); }
+        .sadd-btn-del:hover:not(:disabled) { background: var(--bg-fef2f2, #FEF2F2); border-color: rgba(220,38,38,.4); transform: translateY(-1px); }
         .sadd-btn-edit:disabled, .sadd-btn-suspend:disabled, .sadd-btn-del:disabled, .sadd-btn-cancel-edit:disabled { opacity: .55; cursor: not-allowed; }
 
         .sadd-btn-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s; flex-shrink: 0; }
         .sadd-btn-icon:disabled { opacity: .55; cursor: not-allowed; }
         .sadd-icon-edit { background: linear-gradient(135deg, #991B1B, #DC2626); color: white; border: none; box-shadow: 0 4px 12px rgba(220,38,38,.28); }
-        .sadd-icon-cancel { background: #ffffff; color: #991B1B; border: 1.5px solid rgba(220,38,38,.22); }
-        .sadd-icon-suspend { background: #FFFBEB; color: #B45309; border: 1.5px solid rgba(217,119,6,.25); }
-        .sadd-icon-del { background: #ffffff; color: #DC2626; border: 1.5px solid rgba(220,38,38,.22); }
+        .sadd-icon-cancel { background: var(--bg-ffffff, #ffffff); color: var(--fg-991b1b, #991B1B); border: 1.5px solid rgba(220,38,38,.22); }
+        .sadd-icon-suspend { background: var(--bg-fffbeb, #FFFBEB); color: var(--fg-b45309, #B45309); border: 1.5px solid rgba(217,119,6,.25); }
+        .sadd-icon-del { background: var(--bg-ffffff, #ffffff); color: var(--fg-dc2626, #DC2626); border: 1.5px solid rgba(220,38,38,.22); }
 
-        .sadd-save-ok { display: flex; align-items: center; gap: .5rem; padding: .7rem .95rem; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 11px; color: #065F46; font-size: .8rem; font-weight: 700; margin-bottom: 1rem; animation: saddin .3s cubic-bezier(.22,1,.36,1); }
+        .sadd-save-ok { display: flex; align-items: center; gap: .5rem; padding: .7rem .95rem; background: var(--bg-ecfdf5, #ECFDF5); border: 1px solid var(--bd-a7f3d0, #A7F3D0); border-radius: 11px; color: var(--fg-065f46, #065F46); font-size: .8rem; font-weight: 700; margin-bottom: 1rem; animation: saddin .3s cubic-bezier(.22,1,.36,1); }
 
-        .sadd-edit-panel, .sadd-card { background: rgba(255,255,255,.95); backdrop-filter: blur(16px); border-radius: 22px; border: 1px solid rgba(220,38,38,.10); box-shadow: 0 4px 24px rgba(220,38,38,.06), 0 1px 2px rgba(0,0,0,.03); overflow: hidden; margin-bottom: 1rem; opacity: 0; transform: translateY(10px); }
+        .sadd-edit-panel, .sadd-card { background: var(--bgw-95, rgba(255,255,255,.95)); backdrop-filter: blur(16px); border-radius: 22px; border: 1px solid rgba(220,38,38,.10); box-shadow: 0 4px 24px rgba(220,38,38,.06), 0 1px 2px rgba(0,0,0,.03); overflow: hidden; margin-bottom: 1rem; opacity: 0; transform: translateY(10px); }
         .sadd-edit-panel { animation: saddin .45s .12s cubic-bezier(.22,1,.36,1) forwards; }
         .sadd-card.d1 { animation: saddin .5s .12s cubic-bezier(.22,1,.36,1) forwards; }
         .sadd-card.d2 { animation: saddin .5s .17s cubic-bezier(.22,1,.36,1) forwards; }
@@ -342,7 +346,7 @@ export default function AdminDetailPage() {
         .sadd-card-h, .sadd-edit-head { padding: .95rem 1.4rem; border-bottom: 1px solid rgba(220,38,38,.07); display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
         .sadd-edit-head { justify-content: space-between; background: rgba(254,242,242,.35); }
         .sadd-card-ico { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .sadd-card-title, .sadd-edit-title { font-family: 'Cormorant Garamond', serif; font-size: 1.02rem; font-weight: 600; color: #991B1B; letter-spacing: -0.01em; }
+        .sadd-card-title, .sadd-edit-title { font-family: 'Cormorant Garamond', serif; font-size: 1.02rem; font-weight: 600; color: var(--fg-991b1b, #991B1B); letter-spacing: -0.01em; }
         .sadd-section-divider { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(220,38,38,.18), transparent); min-width: 60px; }
 
         .sadd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; padding: 1.25rem 1.4rem; }
@@ -350,50 +354,50 @@ export default function AdminDetailPage() {
         .sadd-edit-body { padding: 1.4rem; }
         .sadd-edit-section { margin-bottom: 1.25rem; }
         .sadd-edit-section:last-of-type { margin-bottom: 0; }
-        .sadd-edit-section-title { font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #9CA3AF; margin-bottom: .8rem; display: flex; align-items: center; gap: .5rem; }
+        .sadd-edit-section-title { font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-9ca3af, #9CA3AF); margin-bottom: .8rem; display: flex; align-items: center; gap: .5rem; }
         .sadd-edit-section-title::after { content: ''; flex: 1; height: 1px; background: rgba(220,38,38,.10); }
 
         .sadd-field, .sadd-edit-field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
-        .sadd-field-label { font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #B91C1C; }
-        .sadd-field-value { font-size: .88rem; font-weight: 600; color: #000000; word-break: break-word; }
+        .sadd-field-label { font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-b91c1c, #B91C1C); }
+        .sadd-field-value { font-size: .88rem; font-weight: 600; color: var(--fg-000000, #000000); word-break: break-word; }
         .sadd-field-value.empty { color: #D1D5DB; }
-        .sadd-edit-label { font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #B91C1C; }
+        .sadd-edit-label { font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-b91c1c, #B91C1C); }
 
-        .sadd-edit-input, .sadd-edit-select { width: 100%; min-height: 46px; border-radius: 11px; border: 1.5px solid rgba(220,38,38,.16); background: #ffffff; padding: 0 .95rem; font-family: 'DM Sans', sans-serif; font-size: .875rem; font-weight: 500; color: #000000; outline: none; transition: border-color .18s, box-shadow .18s; box-sizing: border-box; }
-        .sadd-edit-input:focus, .sadd-edit-select:focus { border-color: rgba(220,38,38,.5); box-shadow: 0 0 0 3px rgba(220,38,38,.08); background: #ffffff; }
+        .sadd-edit-input, .sadd-edit-select { width: 100%; min-height: 46px; border-radius: 11px; border: 1.5px solid rgba(220,38,38,.16); background: var(--bg-ffffff, #ffffff); padding: 0 .95rem; font-family: 'DM Sans', sans-serif; font-size: .875rem; font-weight: 500; color: var(--fg-000000, #000000); outline: none; transition: border-color .18s, box-shadow .18s; box-sizing: border-box; }
+        .sadd-edit-input:focus, .sadd-edit-select:focus { border-color: rgba(220,38,38,.5); box-shadow: 0 0 0 3px rgba(220,38,38,.08); background: var(--bg-ffffff, #ffffff); }
         .sadd-edit-input::placeholder { color: rgba(0,0,0,.35); }
         .sadd-edit-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%23B91C1C' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
 
         /* ── Antenne chips (vue) ── */
         .sadd-antenna-chips { display: flex; flex-wrap: wrap; gap: .5rem; padding: 1.1rem 1.4rem; }
-        .sadd-antenna-chip { display: inline-flex; align-items: center; gap: .45rem; background: rgba(254,242,242,.7); border: 1px solid rgba(220,38,38,.18); border-radius: 10px; padding: .4rem .75rem; font-size: .78rem; font-weight: 700; color: #111827; }
-        .sadd-antenna-chip-code { font-family: 'DM Mono', monospace; font-size: .7rem; color: #DC2626; background: rgba(220,38,38,.08); padding: .1rem .35rem; border-radius: 5px; }
-        .sadd-antenna-chip-currency { font-size: .68rem; color: #6B7280; font-weight: 600; }
+        .sadd-antenna-chip { display: inline-flex; align-items: center; gap: .45rem; background: rgba(254,242,242,.7); border: 1px solid rgba(220,38,38,.18); border-radius: 10px; padding: .4rem .75rem; font-size: .78rem; font-weight: 700; color: var(--fg-111827, #111827); }
+        .sadd-antenna-chip-code { font-family: 'DM Mono', monospace; font-size: .7rem; color: var(--fg-dc2626, #DC2626); background: rgba(220,38,38,.08); padding: .1rem .35rem; border-radius: 5px; }
+        .sadd-antenna-chip-currency { font-size: .68rem; color: var(--fg-6b7280, #6B7280); font-weight: 600; }
         .sadd-antenna-empty { padding: 1.1rem 1.4rem; font-size: .82rem; color: #D1D5DB; font-weight: 600; }
 
         /* ── Antenne cards (édition) ── */
         .sadd-ant-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .6rem; }
         .sadd-ant-card { display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; border-radius: 11px; border: 2px solid; cursor: pointer; transition: all .18s; }
         .sadd-ant-card.active { border-color: rgba(220,38,38,.6); background: rgba(254,242,242,.6); box-shadow: 0 4px 12px rgba(220,38,38,.08); }
-        .sadd-ant-card.idle { border-color: rgba(229,231,235,1); background: white; }
+        .sadd-ant-card.idle { border-color: rgba(229,231,235,1); background: var(--bg-ffffff, white); }
         .sadd-ant-card.disabled { border-color: rgba(229,231,235,.5); background: rgba(243,244,246,.5); opacity: 0.5; cursor: not-allowed; }
         .sadd-ant-card:hover:not(.disabled):not(.active) { border-color: rgba(220,38,38,.3); transform: translateY(-1px); }
         .sadd-ant-chk { width: 18px; height: 18px; border-radius: 6px; border: 2px solid; display: flex; align-items: center; justify-content: center; transition: all .2s; flex-shrink: 0; }
         .sadd-ant-card.active .sadd-ant-chk { background: #DC2626; border-color: #DC2626; color: white; }
-        .sadd-ant-card.idle .sadd-ant-chk, .sadd-ant-card.disabled .sadd-ant-chk { border-color: #D1D5DB; }
-        .sadd-currency-filter { background: #FEF2F2; color: #DC2626; padding: 2px 8px; border-radius: 6px; border: 1px solid #FECACA; font-size: .6rem; font-weight: 800; }
+        .sadd-ant-card.idle .sadd-ant-chk, .sadd-ant-card.disabled .sadd-ant-chk { border-color: var(--bd-d1d5db, #D1D5DB); }
+        .sadd-currency-filter { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-dc2626, #DC2626); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--bd-fecaca, #FECACA); font-size: .6rem; font-weight: 800; }
 
-        .sadd-tech { padding: 1rem 1.4rem; background: rgba(254,242,242,.28); border-top: 1px solid rgba(220,38,38,.06); font-size: .76rem; color: #6B7280; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-        .sadd-tech code { color: #4B5563; font-weight: 700; font-family: 'DM Sans', sans-serif; background: #ffffff; border: 1px solid rgba(220,38,38,.10); padding: .18rem .45rem; border-radius: 8px; }
+        .sadd-tech { padding: 1rem 1.4rem; background: rgba(254,242,242,.28); border-top: 1px solid rgba(220,38,38,.06); font-size: .76rem; color: var(--fg-6b7280, #6B7280); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+        .sadd-tech code { color: var(--fg-4b5563, #4B5563); font-weight: 700; font-family: 'DM Sans', sans-serif; background: var(--bg-ffffff, #ffffff); border: 1px solid rgba(220,38,38,.10); padding: .18rem .45rem; border-radius: 8px; }
 
         .sadd-edit-footer { display: flex; gap: .65rem; align-items: center; padding-top: 1rem; border-top: 1px solid rgba(220,38,38,.08); flex-wrap: wrap; margin-top: 1rem; }
         .sadd-btn-save, .sadd-btn-cancel-save { min-height: 44px; padding: 0 1.25rem; border-radius: 11px; font-family: 'DM Sans', sans-serif; font-size: .84rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: .45rem; transition: all .15s; }
         .sadd-btn-save { background: linear-gradient(135deg, #991B1B, #DC2626); border: none; color: white; box-shadow: 0 4px 14px rgba(220,38,38,.28); }
         .sadd-btn-save:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(220,38,38,.36); }
-        .sadd-btn-cancel-save { background: #ffffff; border: 1.5px solid rgba(220,38,38,.22); color: #991B1B; }
-        .sadd-btn-cancel-save:hover:not(:disabled) { background: #FEF2F2; border-color: rgba(220,38,38,.38); }
+        .sadd-btn-cancel-save { background: var(--bg-ffffff, #ffffff); border: 1.5px solid rgba(220,38,38,.22); color: var(--fg-991b1b, #991B1B); }
+        .sadd-btn-cancel-save:hover:not(:disabled) { background: var(--bg-fef2f2, #FEF2F2); border-color: rgba(220,38,38,.38); }
         .sadd-btn-save:disabled, .sadd-btn-cancel-save:disabled { opacity: .6; cursor: not-allowed; }
-        .sadd-save-error { display: flex; align-items: center; gap: .5rem; padding: .7rem .95rem; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 11px; color: #B91C1C; font-size: .78rem; font-weight: 700; width: 100%; }
+        .sadd-save-error { display: flex; align-items: center; gap: .5rem; padding: .7rem .95rem; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 11px; color: var(--fg-b91c1c, #B91C1C); font-size: .78rem; font-weight: 700; width: 100%; }
         .sadd-col-span-2 { grid-column: span 2; }
 
         @media (max-width: 640px) {
@@ -532,7 +536,7 @@ export default function AdminDetailPage() {
           <div className="sadd-edit-panel">
             <div className="sadd-edit-head">
               <div style={{ display: 'flex', alignItems: 'center', gap: '.55rem' }}>
-                <div style={{ width: 26, height: 26, borderRadius: 8, background: 'rgba(220,38,38,.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626', flexShrink: 0 }}>
+                <div style={{ width: 26, height: 26, borderRadius: 8, background: 'rgba(220,38,38,.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--fg-dc2626, #DC2626)', flexShrink: 0 }}>
                   <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                   </svg>
@@ -552,7 +556,7 @@ export default function AdminDetailPage() {
                   )}
                 </div>
                 {loadingAntennas ? (
-                  <div style={{ fontSize: '.8rem', color: '#6B7280', fontWeight: 600 }}>Chargement des antennes…</div>
+                  <div style={{ fontSize: '.8rem', color: 'var(--fg-6b7280, #6B7280)', fontWeight: 600 }}>Chargement des antennes…</div>
                 ) : (
                   <div className="sadd-ant-grid">
                     {allAntennas.map(a => {
@@ -573,8 +577,8 @@ export default function AdminDetailPage() {
                             )}
                           </div>
                           <div style={{ minWidth: 0, flex: 1 }}>
-                            <div style={{ fontSize: '.82rem', fontWeight: 800, color: '#111827', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.name}</div>
-                            <div style={{ fontSize: '.68rem', fontWeight: 600, color: isBlocked ? '#DC2626' : '#6B7280' }}>Devise : {a.defaultCurrency}</div>
+                            <div style={{ fontSize: '.82rem', fontWeight: 800, color: 'var(--fg-111827, #111827)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.name}</div>
+                            <div style={{ fontSize: '.68rem', fontWeight: 600, color: isBlocked ? 'var(--fg-dc2626, #DC2626)' : 'var(--fg-6b7280, #6B7280)' }}>Devise : {a.defaultCurrency}</div>
                           </div>
                         </div>
                       );
@@ -698,7 +702,7 @@ export default function AdminDetailPage() {
         {/* ── CARD : Antennes affiliées ── */}
         <div className="sadd-card d1">
           <div className="sadd-card-h">
-            <div className="sadd-card-ico" style={{ background: 'rgba(254,242,242,.8)', color: '#DC2626' }}>
+            <div className="sadd-card-ico" style={{ background: 'rgba(254,242,242,.8)', color: 'var(--fg-dc2626, #DC2626)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
               </svg>
@@ -726,7 +730,7 @@ export default function AdminDetailPage() {
         {/* ── CARD : Informations du compte ── */}
         <div className="sadd-card d2">
           <div className="sadd-card-h">
-            <div className="sadd-card-ico" style={{ background: 'rgba(254,242,242,.8)', color: '#DC2626' }}>
+            <div className="sadd-card-ico" style={{ background: 'rgba(254,242,242,.8)', color: 'var(--fg-dc2626, #DC2626)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
@@ -757,7 +761,7 @@ export default function AdminDetailPage() {
         {/* ── CARD : Localisation, Origine & Poste ── */}
         <div className="sadd-card d3">
           <div className="sadd-card-h">
-            <div className="sadd-card-ico" style={{ background: 'rgba(254,242,242,.8)', color: '#DC2626' }}>
+            <div className="sadd-card-ico" style={{ background: 'rgba(254,242,242,.8)', color: 'var(--fg-dc2626, #DC2626)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -799,7 +803,7 @@ export default function AdminDetailPage() {
         {/* ── CARD : Informations techniques ── */}
         <div className="sadd-card d4">
           <div className="sadd-card-h">
-            <div className="sadd-card-ico" style={{ background: 'rgba(254,242,242,.8)', color: '#DC2626' }}>
+            <div className="sadd-card-ico" style={{ background: 'rgba(254,242,242,.8)', color: 'var(--fg-dc2626, #DC2626)' }}>
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.3">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>

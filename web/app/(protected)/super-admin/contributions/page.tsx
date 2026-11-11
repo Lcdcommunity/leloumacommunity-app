@@ -1,4 +1,8 @@
 // web/app/(protected)/super-admin/contributions/page.tsx
+//
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 // v1.1 - Fix: titre panneau + nom/email membre non tronqués (cartes mobile + tableau desktop)
 'use client';
 
@@ -11,13 +15,13 @@ import { formatCurrency, formatDate } from '../../../../lib/format';
 type CurrencyBucket = Record<string, number>;
 
 const STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  PENDING: { label: 'En attente', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-  PENDING_VALIDATION: { label: 'En attente', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-  VALIDATED: { label: 'Validée', color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-  REJECTED: { label: 'Rejetée', color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
-  CANCELLED: { label: 'Annulée', color: '#9CA3AF', bg: '#F9FAFB', border: '#E5E7EB' },
-  DRAFT: { label: 'Brouillon', color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE' },
-  SUBMITTED: { label: 'Soumise', color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE' },
+  PENDING: { label: 'En attente', color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+  PENDING_VALIDATION: { label: 'En attente', color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+  VALIDATED: { label: 'Validée', color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+  REJECTED: { label: 'Rejetée', color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
+  CANCELLED: { label: 'Annulée', color: '#9CA3AF', bg: 'var(--bg-f9fafb, #F9FAFB)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+  DRAFT: { label: 'Brouillon', color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
+  SUBMITTED: { label: 'Soumise', color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
 };
 
 const METHOD_LABELS: Record<string, string> = {
@@ -327,16 +331,16 @@ export default function SuperAdminContributionsPage() {
         .btn-excel { background: linear-gradient(135deg, #059669, #10B981); box-shadow: 0 4px 12px rgba(16,185,129,0.2); }
 
         .sc-header { opacity: 0; transform: translateY(10px); animation: scin .5s .04s cubic-bezier(.22,1,.36,1) forwards; }
-        .sc-eyebrow { font-size: .67rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #DC2626; margin-bottom: .35rem; display: flex; align-items: center; gap: .4rem; }
+        .sc-eyebrow { font-size: .67rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-dc2626, #DC2626); margin-bottom: .35rem; display: flex; align-items: center; gap: .4rem; }
         .sc-dot { width: 6px; height: 6px; background: #EF4444; border-radius: 50%; animation: scpulse 2s ease-in-out infinite; }
         @keyframes scpulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
-        .sc-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 700; color: #111827; letter-spacing: -.02em; line-height: 1.15; margin: 0; }
+        .sc-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 700; color: var(--fg-111827, #111827); letter-spacing: -.02em; line-height: 1.15; margin: 0; }
         .sc-title span { background: linear-gradient(135deg, #991B1B, #EF4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 
         .sc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin-bottom: 1.4rem; opacity: 0; transform: translateY(10px); animation: scin 0.5s 0.08s cubic-bezier(.22,1,.36,1) forwards; }
         .stat-card { background: rgba(253,253,255,.93); border-radius: 14px; border: 1px solid rgba(220,38,38,.09); box-shadow: 0 2px 8px rgba(220,38,38,.04); padding: 0.8rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
         .stat-val { font-family: 'Cormorant Garamond',serif; font-size: 1.55rem; font-weight: 700; line-height: 1; margin-bottom: 0.3rem; }
-        .stat-lbl { font-size: 0.64rem; font-weight: 900; color: #6B7280; text-transform: uppercase; letter-spacing: 0.07em; line-height: 1.2; }
+        .stat-lbl { font-size: 0.64rem; font-weight: 900; color: var(--fg-6b7280, #6B7280); text-transform: uppercase; letter-spacing: 0.07em; line-height: 1.2; }
         .stat-ico { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
         @media(max-width: 600px) {
@@ -351,23 +355,23 @@ export default function SuperAdminContributionsPage() {
         .sc-urgent { display: flex; align-items: center; gap: .75rem; padding: .85rem 1.1rem; background: linear-gradient(135deg,rgba(217,119,6,.07),rgba(245,158,11,.04)); border: 1px solid rgba(217,119,6,.2); border-radius: 13px; margin-bottom: 1.25rem; opacity: 0; transform: translateY(8px); animation: scin .5s .12s cubic-bezier(.22,1,.36,1) forwards; }
         .sc-urgent-ico { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg,#92400E,#D97706); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 3px 8px rgba(217,119,6,.3); }
         .sc-urgent-text { display: flex; flex-direction: column; gap: .2rem; }
-        .sc-urgent-text strong { font-size: .85rem; font-weight: 800; color: #111827; }
-        .sc-urgent-text span { font-size: .75rem; font-weight: 600; color: #6B7280; }
+        .sc-urgent-text strong { font-size: .85rem; font-weight: 800; color: var(--fg-111827, #111827); }
+        .sc-urgent-text span { font-size: .75rem; font-weight: 600; color: var(--fg-6b7280, #6B7280); }
 
         .sc-panel { background: rgba(253,253,255,.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(220,38,38,.09); box-shadow: 0 2px 18px rgba(220,38,38,.06), 0 0 0 1px rgba(255,255,255,.9) inset; overflow: hidden; opacity: 0; transform: translateY(10px); animation: scin .5s .16s cubic-bezier(.22,1,.36,1) forwards; }
         .sc-panel-head { padding: 1rem 1.4rem; border-bottom: 1px solid rgba(220,38,38,.07); display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: nowrap; overflow: hidden; }
         .sc-panel-titlerow { display: flex; align-items: center; gap: .55rem; min-width: 0; }
         .sc-panel-ico { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg,#991B1B,#DC2626); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(220,38,38,.3); }
         
-        .sc-panel-title { font-size: clamp(0.7rem, 2.5vw, 0.75rem); font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: #1F2937; overflow-wrap: break-word; line-height: 1.3; }
-        .sc-count-chip { font-size: .68rem; font-weight: 900; padding: .2rem .6rem; border-radius: 99px; background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; flex-shrink: 0; }
+        .sc-panel-title { font-size: clamp(0.7rem, 2.5vw, 0.75rem); font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--fg-1f2937, #1F2937); overflow-wrap: break-word; line-height: 1.3; }
+        .sc-count-chip { font-size: .68rem; font-weight: 900; padding: .2rem .6rem; border-radius: 99px; background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-b91c1c, #B91C1C); border: 1px solid var(--bd-fecaca, #FECACA); flex-shrink: 0; }
 
         /* 🔥 NOUVEAU : toolbar en flex-wrap pour accueillir 2 champs de filtre supplémentaires sans casser sur mobile */
         .sc-toolbar { display: flex; flex-direction: row; gap: 0.6rem; align-items: center; flex-wrap: wrap; padding: 0.9rem 1.4rem; border-bottom: 1px solid rgba(220,38,38,.07); }
         .sc-field { display: flex; flex-direction: row; align-items: center; gap: 0.5rem; flex: 1 1 190px; min-width: 0; }
         .sc-field-search { flex: 2 1 220px; }
-        .sc-label { font-size: 0.7rem; font-weight: 900; color: #374151; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
-        .sc-select { flex: 1; height: 40px; border-radius: 11px; border: 1px solid rgba(220,38,38,.18); background: rgba(255,255,255,.9); padding: 0 1.8rem 0 .85rem; font-family: 'DM Sans',sans-serif; font-size: .84rem; font-weight: 700; color: #111827; outline: none; appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .65rem center; transition: border-color .2s,box-shadow .2s; min-width: 0; text-overflow: ellipsis; }
+        .sc-label { font-size: 0.7rem; font-weight: 900; color: var(--fg-374151, #374151); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+        .sc-select { flex: 1; height: 40px; border-radius: 11px; border: 1px solid rgba(220,38,38,.18); background: var(--bgw-90, rgba(255,255,255,.9)); padding: 0 1.8rem 0 .85rem; font-family: 'DM Sans',sans-serif; font-size: .84rem; font-weight: 700; color: var(--fg-111827, #111827); outline: none; appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .65rem center; transition: border-color .2s,box-shadow .2s; min-width: 0; text-overflow: ellipsis; }
         .sc-select:focus { border-color: rgba(220,38,38,.42); box-shadow: 0 0 0 3px rgba(220,38,38,.09); }
         /* 🔥 NOUVEAU : le champ recherche texte réutilise .sc-select mais sans le style "dropdown" (pas de flèche, curseur texte) */
         input.sc-select { cursor: text; background-image: none; padding: 0 .85rem; }
@@ -390,11 +394,11 @@ export default function SuperAdminContributionsPage() {
         .sc-chip { display: inline-flex; align-items: center; gap: 0.15rem; font-size: clamp(0.5rem, 2.5vw, 0.68rem); font-weight: 800; border-radius: 99px; padding: 0.15rem clamp(0.25rem, 1.5vw, 0.6rem); border: 1px solid; cursor: pointer; transition: all 0.15s; white-space: nowrap; flex-shrink: 1; min-width: 0; }
         .sc-chip span:last-child { font-family: 'DM Mono', monospace; font-size: clamp(0.5rem, 2.5vw, 0.68rem); margin-left: 0.1rem; }
 
-        .sc-error { display: flex; align-items: center; gap: .65rem; padding: .9rem 1.2rem; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; color: #B91C1C; font-size: .82rem; font-weight: 800; margin: 1rem; }
-        .sc-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: .75rem; color: #6B7280; font-size: .84rem; font-weight: 700; }
+        .sc-error { display: flex; align-items: center; gap: .65rem; padding: .9rem 1.2rem; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 12px; color: var(--fg-b91c1c, #B91C1C); font-size: .82rem; font-weight: 800; margin: 1rem; }
+        .sc-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: .75rem; color: var(--fg-6b7280, #6B7280); font-size: .84rem; font-weight: 700; }
         .sc-ring { width: 24px; height: 24px; border: 2.5px solid rgba(220,38,38,.12); border-top-color: #DC2626; border-radius: 50%; animation: scspin .8s linear infinite; }
-        .sc-empty { display: flex; flex-direction: column; align-items: center; padding: 3.5rem 1rem; gap: .75rem; color: #9CA3AF; }
-        .sc-empty-title { font-size: .9rem; font-weight: 800; color: #374151; }
+        .sc-empty { display: flex; flex-direction: column; align-items: center; padding: 3.5rem 1rem; gap: .75rem; color: var(--fg-9ca3af, #9CA3AF); }
+        .sc-empty-title { font-size: .9rem; font-weight: 800; color: var(--fg-374151, #374151); }
         .sc-empty-sub { font-size: .78rem; font-weight: 600; }
 
         @keyframes scin { to { opacity: 1; transform: translateY(0); } }
@@ -402,21 +406,21 @@ export default function SuperAdminContributionsPage() {
 
         .sct-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
         .sct-table thead tr { border-bottom: 1px solid rgba(220,38,38,.08); }
-        .sct-table thead th { padding: .85rem 1.1rem; text-align: left; font-size: .66rem; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: #6B7280; background: rgba(254,242,242,.22); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sct-table thead th { padding: .85rem 1.1rem; text-align: left; font-size: .66rem; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: var(--fg-6b7280, #6B7280); background: rgba(254,242,242,.22); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         
         .sct-row { border-bottom: 1px solid rgba(220,38,38,.06); transition: background .15s ease; cursor: pointer; }
         .sct-row:hover { background: rgba(220,38,38,.03); }
         .sct-row:last-child { border-bottom: none; }
-        .sct-table td { padding: .9rem 1.1rem; font-size: .82rem; color: #374151; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; }
+        .sct-table td { padding: .9rem 1.1rem; font-size: .82rem; color: var(--fg-374151, #374151); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; }
 
         .sct-member-cell { display: flex; align-items: center; gap: 0.75rem; }
         .sct-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #DC2626, #991B1B); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900; color: white; flex-shrink: 0; }
         .sct-member { display: flex; flex-direction: column; gap: .18rem; min-width: 0; }
-        .sct-member-name { font-size: .87rem; font-weight: 800; color: #111827; overflow-wrap: break-word; line-height: 1.3; }
-        .sct-member-email { font-size: .72rem; color: #9CA3AF; font-weight: 500; overflow-wrap: anywhere; }
+        .sct-member-name { font-size: .87rem; font-weight: 800; color: var(--fg-111827, #111827); overflow-wrap: break-word; line-height: 1.3; }
+        .sct-member-email { font-size: .72rem; color: var(--fg-9ca3af, #9CA3AF); font-weight: 500; overflow-wrap: anywhere; }
         
-        .sct-amount { font-family: 'DM Mono', monospace; font-size: .84rem; font-weight: 800; color: #111827; white-space: nowrap; }
-        .sct-date { white-space: nowrap; font-size: .78rem; font-weight: 600; color: #374151; }
+        .sct-amount { font-family: 'DM Mono', monospace; font-size: .84rem; font-weight: 800; color: var(--fg-111827, #111827); white-space: nowrap; }
+        .sct-date { white-space: nowrap; font-size: .78rem; font-weight: 600; color: var(--fg-374151, #374151); }
         .sct-status { display: inline-flex; align-items: center; gap: .32rem; padding: .25rem .62rem; border-radius: 999px; font-size: .7rem; font-weight: 800; white-space: nowrap; }
         .sct-status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 
@@ -426,23 +430,23 @@ export default function SuperAdminContributionsPage() {
           .sct-table { display: none; } 
           
           .sct-cards { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.8rem 1rem; }
-          .sct-card { background: white; border-radius: 16px; border: 1px solid rgba(220,38,38,.08); padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: transform 0.1s, background 0.15s; }
-          .sct-card:active { transform: scale(0.98); background: #FDF2F2; }
+          .sct-card { background: var(--bg-ffffff, white); border-radius: 16px; border: 1px solid rgba(220,38,38,.08); padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: transform 0.1s, background 0.15s; }
+          .sct-card:active { transform: scale(0.98); background: var(--bg-fdf2f2, #FDF2F2); }
           .sct-card-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
           .sct-card-member { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
           .sct-card-member .sct-avatar { width: 28px; height: 28px; font-size: 0.6rem; }
           .sct-card-member .sct-member-name { font-size: 0.8rem; }
           
           .sct-card-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 0.6rem; border-top: 1px solid rgba(0,0,0,0.04); }
-          .sct-card-date { font-size: 0.7rem; color: #9CA3AF; font-weight: 600; }
+          .sct-card-date { font-size: 0.7rem; color: var(--fg-9ca3af, #9CA3AF); font-weight: 600; }
         }
 
         .export-flex-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
         .export-flex-item { flex: 1 1 calc(50% - 0.5rem); min-width: 140px; }
         .export-flex-item.full { flex: 1 1 100%; }
 
-        .btn-cancel { height: 42px; padding: 0 1.2rem; border: 1.5px solid #e2e8f0; border-radius: 12px; font-weight: 700; cursor: pointer; background: white; color: #475569; transition: all 0.2s; }
-        .btn-cancel:hover { background: #F8FAFC; border-color: #CBD5E1; color: #0F172A; }
+        .btn-cancel { height: 42px; padding: 0 1.2rem; border: 1.5px solid var(--bd-e2e8f0, #e2e8f0); border-radius: 12px; font-weight: 700; cursor: pointer; background: var(--bg-ffffff, white); color: var(--fg-475569, #475569); transition: all 0.2s; }
+        .btn-cancel:hover { background: var(--bg-f8fafc, #F8FAFC); border-color: var(--bd-cbd5e1, #CBD5E1); color: var(--fg-0f172a, #0F172A); }
         .btn-save { height: 42px; color: white; border: none; border-radius: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         .btn-save:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); filter: brightness(1.1); }
         .btn-save:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
@@ -456,24 +460,24 @@ export default function SuperAdminContributionsPage() {
         .printable-export-area { display: none; }
 
         .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; animation: fadeIn 0.25s ease-out forwards; }
-        .modal-content { background: white; width: 100%; max-width: 500px; border-radius: 24px; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        .modal-header { padding: 1.5rem; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: white; z-index: 10; }
-        .modal-title { font-family: 'Cormorant Garamond',serif; font-size: 1.6rem; font-weight: 700; color: #111827; margin: 0; letter-spacing: -0.02em; }
-        .modal-close { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; background: white; color: #64748b; transition: all 0.2s; }
-        .modal-close:hover { background: #f8fafc; color: #0F172A; border-color: #CBD5E1; }
+        .modal-content { background: var(--bg-ffffff, white); width: 100%; max-width: 500px; border-radius: 24px; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .modal-header { padding: 1.5rem; border-bottom: 1px solid var(--bd-f1f5f9, #f1f5f9); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--bg-ffffff, white); z-index: 10; }
+        .modal-title { font-family: 'Cormorant Garamond',serif; font-size: 1.6rem; font-weight: 700; color: var(--fg-111827, #111827); margin: 0; letter-spacing: -0.02em; }
+        .modal-close { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--bd-e2e8f0, #e2e8f0); display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--bg-ffffff, white); color: var(--fg-64748b, #64748b); transition: all 0.2s; }
+        .modal-close:hover { background: var(--bg-f8fafc, #f8fafc); color: var(--fg-0f172a, #0F172A); border-color: var(--bd-cbd5e1, #CBD5E1); }
         
         .modal-body { padding: 1.5rem; }
 
-        .sc-modal-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; background: linear-gradient(to bottom, #ECFDF5, #F0FDF4); border-radius: 16px; border: 1px dashed #A7F3D0; margin-bottom: 1.5rem; }
-        .sc-modal-hero-label { font-size: 0.7rem; font-weight: 800; color: #059669; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
-        .sc-modal-hero-amount { font-family: 'DM Mono', monospace; font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; color: #047857; line-height: 1; text-align: center; word-break: break-word; }
+        .sc-modal-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; background: linear-gradient(to bottom, #ECFDF5, #F0FDF4); border-radius: 16px; border: 1px dashed var(--bd-a7f3d0, #A7F3D0); margin-bottom: 1.5rem; }
+        .sc-modal-hero-label { font-size: 0.7rem; font-weight: 800; color: var(--fg-059669, #059669); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+        .sc-modal-hero-amount { font-family: 'DM Mono', monospace; font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; color: var(--fg-047857, #047857); line-height: 1; text-align: center; word-break: break-word; }
 
-        .sm-section-divider { font-size: 0.75rem; font-weight: 800; color: #059669; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #A7F3D0; padding-bottom: 0.5rem; margin: 0 0 1rem 0; }
+        .sm-section-divider { font-size: 0.75rem; font-weight: 800; color: var(--fg-059669, #059669); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--bd-a7f3d0, #A7F3D0); padding-bottom: 0.5rem; margin: 0 0 1rem 0; }
         .sm-dp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 2rem; }
         .sm-dp-field { display: flex; flex-direction: column; gap: 6px; }
         .sm-dp-field.full { grid-column: span 2; }
-        .sm-dp-field label { font-size: .7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
-        .sm-dp-value { font-size: .95rem; font-weight: 600; color: #1e293b; word-break: break-word; }
+        .sm-dp-field label { font-size: .7rem; font-weight: 800; color: var(--fg-94a3b8, #94a3b8); text-transform: uppercase; letter-spacing: 0.05em; }
+        .sm-dp-value { font-size: .95rem; font-weight: 600; color: var(--fg-1e293b, #1e293b); word-break: break-word; }
 
         .sc-modal-user { display: flex; align-items: center; gap: 0.8rem; }
         .sc-modal-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg,#059669,#047857); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 900; color: white; flex-shrink: 0; box-shadow: 0 4px 10px rgba(5,150,105,0.2); }
@@ -484,14 +488,14 @@ export default function SuperAdminContributionsPage() {
           <h2 style={{ textAlign: 'center', marginBottom: '20px', fontFamily: "'Cormorant Garamond', serif" }}>Rapport des Cotisations</h2>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', fontFamily: "'DM Sans', sans-serif" }}>
             <thead>
-              <tr style={{ background: '#f1f5f9' }}>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Nom & Prénom</th>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Email</th>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Antenne</th>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Montant</th>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Date / Mois</th>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Type</th>
-                <th style={{ border: '1px solid #cbd5e1', padding: '8px', textAlign: 'left' }}>Statut</th>
+              <tr style={{ background: 'var(--bg-f1f5f9, #f1f5f9)' }}>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Nom & Prénom</th>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Email</th>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Antenne</th>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Montant</th>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Date / Mois</th>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Type</th>
+                <th style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', textAlign: 'left' }}>Statut</th>
               </tr>
             </thead>
             <tbody>
@@ -508,13 +512,13 @@ export default function SuperAdminContributionsPage() {
 
                 return (
                   <tr key={c.id}>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px', fontWeight: 'bold' }}>{prenom} {nom}</td>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{email}</td>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{antenne}</td>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px', fontFamily: "'DM Mono', monospace" }}>{montant}</td>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{date}</td>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{type}</td>
-                    <td style={{ border: '1px solid #cbd5e1', padding: '8px' }}>{statut}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', fontWeight: 'bold' }}>{prenom} {nom}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{email}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{antenne}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px', fontFamily: "'DM Mono', monospace" }}>{montant}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{date}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{type}</td>
+                    <td style={{ border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '8px' }}>{statut}</td>
                   </tr>
                 );
               })}
@@ -639,7 +643,7 @@ export default function SuperAdminContributionsPage() {
               {hasActiveFilter && (
                 <button
                   className="sc-chip"
-                  style={{ color: '#6B7280', background: '#F9FAFB', borderColor: '#E5E7EB' }}
+                  style={{ color: 'var(--fg-6b7280, #6B7280)', background: 'var(--bg-f9fafb, #F9FAFB)', borderColor: 'var(--bd-e5e7eb, #E5E7EB)' }}
                   onClick={() => {
                     setStatus('');
                     setAntennaFilter('');
@@ -734,12 +738,12 @@ export default function SuperAdminContributionsPage() {
                             Le {formatDate(contribution.contributionDate || contribution.createdAt)}
                           </span>
                           {formatMonthRef(contribution as ContributionWithMonthRef) && (
-                            <span style={{ width: 'fit-content', fontSize: '0.68rem', fontWeight: 800, background: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', borderRadius: 99, padding: '0.15rem 0.5rem' }}>
+                            <span style={{ width: 'fit-content', fontSize: '0.68rem', fontWeight: 800, background: 'var(--bg-eff6ff, #EFF6FF)', color: 'var(--fg-1d4ed8, #1D4ED8)', border: '1px solid var(--bd-bfdbfe, #BFDBFE)', borderRadius: 99, padding: '0.15rem 0.5rem' }}>
                               📅 {formatMonthRef(contribution as ContributionWithMonthRef)}
                             </span>
                           )}
                         </div>
-                        <span style={{ fontSize: '0.7rem', color: '#6B7280', fontWeight: 600 }}>
+                        <span style={{ fontSize: '0.7rem', color: 'var(--fg-6b7280, #6B7280)', fontWeight: 600 }}>
                           Détails ➔
                         </span>
                       </div>
@@ -757,7 +761,7 @@ export default function SuperAdminContributionsPage() {
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ padding: '2.5rem', maxWidth: '540px' }}>
             <div className="modal-header" style={{ padding: 0, border: 'none', position: 'relative', marginBottom: '2rem' }}>
               <h2 className="modal-title" style={{ fontSize: '2rem' }}>
-                Exporter en <span style={{ color: exportModalType === 'EXCEL' ? '#10B981' : '#DC2626' }}>{exportModalType === 'EXCEL' ? 'Excel' : 'PDF'}</span>
+                Exporter en <span style={{ color: exportModalType === 'EXCEL' ? 'var(--fg-10b981, #10B981)' : 'var(--fg-dc2626, #DC2626)' }}>{exportModalType === 'EXCEL' ? 'Excel' : 'PDF'}</span>
               </h2>
               <button className="modal-close" onClick={() => setExportModalType(null)} style={{ position: 'absolute', right: 0, top: 0 }}>
                 <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -766,19 +770,19 @@ export default function SuperAdminContributionsPage() {
 
             <div className="export-flex-row">
               <div className="export-flex-item full">
-                <label style={{ fontSize: '.75rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '.5rem', textTransform: 'uppercase' }}>Filtrer par Antenne</label>
-                <select className="sc-select" value={exportAntenna} onChange={(e) => setExportAntenna(e.target.value)} style={{ width: '100%', height: '46px', background: '#f8fafc', paddingRight: '0.85rem', backgroundImage: 'none' }}>
+                <label style={{ fontSize: '.75rem', fontWeight: 800, color: 'var(--fg-475569, #475569)', display: 'block', marginBottom: '.5rem', textTransform: 'uppercase' }}>Filtrer par Antenne</label>
+                <select className="sc-select" value={exportAntenna} onChange={(e) => setExportAntenna(e.target.value)} style={{ width: '100%', height: '46px', background: 'var(--bg-f8fafc, #f8fafc)', paddingRight: '0.85rem', backgroundImage: 'none' }}>
                   <option value="">Toutes les antennes (Global)</option>
                   {antennas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                 </select>
               </div>
               <div className="export-flex-item">
-                <label style={{ fontSize: '.75rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '.5rem', textTransform: 'uppercase' }}>Période (Début)</label>
-                <input type="month" className="sc-select" value={exportStartMonth} onChange={(e) => setExportStartMonth(e.target.value)} style={{ width: '100%', height: '46px', background: '#f8fafc', paddingRight: '0.85rem', backgroundImage: 'none' }} />
+                <label style={{ fontSize: '.75rem', fontWeight: 800, color: 'var(--fg-475569, #475569)', display: 'block', marginBottom: '.5rem', textTransform: 'uppercase' }}>Période (Début)</label>
+                <input type="month" className="sc-select" value={exportStartMonth} onChange={(e) => setExportStartMonth(e.target.value)} style={{ width: '100%', height: '46px', background: 'var(--bg-f8fafc, #f8fafc)', paddingRight: '0.85rem', backgroundImage: 'none' }} />
               </div>
               <div className="export-flex-item">
-                <label style={{ fontSize: '.75rem', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '.5rem', textTransform: 'uppercase' }}>Période (Fin)</label>
-                <input type="month" className="sc-select" value={exportEndMonth} onChange={(e) => setExportEndMonth(e.target.value)} style={{ width: '100%', height: '46px', background: '#f8fafc', paddingRight: '0.85rem', backgroundImage: 'none' }} />
+                <label style={{ fontSize: '.75rem', fontWeight: 800, color: 'var(--fg-475569, #475569)', display: 'block', marginBottom: '.5rem', textTransform: 'uppercase' }}>Période (Fin)</label>
+                <input type="month" className="sc-select" value={exportEndMonth} onChange={(e) => setExportEndMonth(e.target.value)} style={{ width: '100%', height: '46px', background: 'var(--bg-f8fafc, #f8fafc)', paddingRight: '0.85rem', backgroundImage: 'none' }} />
               </div>
             </div>
 
@@ -786,7 +790,7 @@ export default function SuperAdminContributionsPage() {
               <button className="btn-cancel" style={{ flex: 1 }} onClick={() => setExportModalType(null)} disabled={actionBusy}>Annuler</button>
               <button
                 className="btn-save"
-                style={{ flex: 1.5, background: exportModalType === 'EXCEL' ? '#10B981' : '#DC2626' }}
+                style={{ flex: 1.5, background: exportModalType === 'EXCEL' ? 'var(--bg-10b981, #10B981)' : '#DC2626' }}
                 onClick={() => void executeExport()}
                 disabled={actionBusy}
               >
@@ -826,7 +830,7 @@ export default function SuperAdminContributionsPage() {
                       <div className="sm-dp-value" style={{ padding: 0 }}>
                         {`${selectedItem.member?.firstName ?? ''} ${selectedItem.member?.lastName ?? ''}`.trim() || '—'}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: '#6B7280', fontWeight: 500 }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--fg-6b7280, #6B7280)', fontWeight: 500 }}>
                         {selectedItem.member?.email ?? 'N/A'}
                       </div>
                     </div>
@@ -872,7 +876,7 @@ export default function SuperAdminContributionsPage() {
                 </div>
                 <div className="sm-dp-field full">
                   <label>Référence Interne</label>
-                  <div className="sm-dp-value" style={{ fontFamily: "'DM Mono', monospace", fontSize: '0.8rem', color: '#6B7280' }}>
+                  <div className="sm-dp-value" style={{ fontFamily: "'DM Mono', monospace", fontSize: '0.8rem', color: 'var(--fg-6b7280, #6B7280)' }}>
                     {selectedItem.id}
                   </div>
                 </div>

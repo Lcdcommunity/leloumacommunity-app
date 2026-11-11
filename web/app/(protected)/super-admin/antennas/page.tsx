@@ -1,5 +1,9 @@
 /////// web/app/(protected)/super-admin/antennas/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -22,9 +26,9 @@ function StatusBadge({ active }: { active: boolean }) {
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: '.28rem',
       fontSize: '.68rem', fontWeight: 900,
-      color:    active ? '#059669' : '#DC2626',
-      background: active ? '#ECFDF5' : '#FEF2F2',
-      border: `1px solid ${active ? '#A7F3D0' : '#FECACA'}`,
+      color:    active ? 'var(--fg-059669, #059669)' : 'var(--fg-dc2626, #DC2626)',
+      background: active ? 'var(--bg-ecfdf5, #ECFDF5)' : 'var(--bg-fef2f2, #FEF2F2)',
+      border: `1px solid ${active ? 'var(--bd-a7f3d0, #A7F3D0)' : 'var(--bd-fecaca, #FECACA)'}`,
       borderRadius: 99, padding: '.2rem .6rem', whiteSpace: 'nowrap',
       letterSpacing: '.04em',
     }}>
@@ -95,10 +99,10 @@ export default function SuperAdminAntennasPage() {
           opacity: 0; transform: translateY(10px); animation: sain .5s .04s cubic-bezier(.22,1,.36,1) forwards;
         }
         .sa-header-text { display: flex; flex-direction: column; }
-        .sa-eyebrow { font-size: .67rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #2563EB; margin-bottom: .35rem; display: flex; align-items: center; gap: .4rem; }
+        .sa-eyebrow { font-size: .67rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: .35rem; display: flex; align-items: center; gap: .4rem; }
         .sa-dot { width: 6px; height: 6px; background: #3B82F6; border-radius: 50%; animation: sapulse 2s ease-in-out infinite; }
         @keyframes sapulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-        .sa-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; color: #111827; letter-spacing: -.02em; line-height: 1.15; margin: 0; }
+        .sa-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; color: var(--fg-111827, #111827); letter-spacing: -.02em; line-height: 1.15; margin: 0; }
         .sa-title span { background: linear-gradient(135deg,#1D4ED8,#3B82F6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 
         /* 🚀 BOUTON CRÉATION ULTRA-VISIBLE */
@@ -121,52 +125,52 @@ export default function SuperAdminAntennasPage() {
         }
         .sa-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(253,253,255,.93); border-radius: 14px; border: 1px solid rgba(0,0,0,0.05); border-top: 3px solid; box-shadow: 0 2px 8px rgba(0,0,0,0.04); padding: .8rem .5rem; }
         .sa-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; line-height: 1; margin-bottom: .3rem; }
-        .sa-stat-lbl { font-size: .65rem; font-weight: 800; color: #6B7280; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .sa-stat-lbl { font-size: .65rem; font-weight: 800; color: var(--fg-6b7280, #6B7280); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
         .sa-panel { background: rgba(253,253,255,.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(0,0,0,.05); box-shadow: 0 2px 18px rgba(0,0,0,0.06), 0 0 0 1px rgba(255,255,255,.9) inset; overflow: hidden; opacity: 0; transform: translateY(10px); animation: sain .5s .13s cubic-bezier(.22,1,.36,1) forwards; }
         .sa-panel-head { padding: 1rem 1.4rem; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
         .sa-panel-titlerow { display: flex; align-items: center; gap: .55rem; }
         .sa-panel-ico { width: 28px; height: 28px; border-radius: 8px; background: #1E3A8A; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: white; }
-        .sa-panel-title { font-size: .75rem; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: #1F2937; }
-        .sa-count-chip { font-size: .68rem; font-weight: 900; padding: .2rem .6rem; border-radius: 99px; background: #F3F4F6; color: #111827; border: 1px solid #E5E7EB; }
+        .sa-panel-title { font-size: .75rem; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: var(--fg-1f2937, #1F2937); }
+        .sa-count-chip { font-size: .68rem; font-weight: 900; padding: .2rem .6rem; border-radius: 99px; background: var(--bg-f3f4f6, #F3F4F6); color: var(--fg-111827, #111827); border: 1px solid var(--bd-e5e7eb, #E5E7EB); }
 
-        .sa-toolbar { padding: .9rem 1.4rem; border-bottom: 1px solid #F3F4F6; width: 100%; box-sizing: border-box; }
+        .sa-toolbar { padding: .9rem 1.4rem; border-bottom: 1px solid var(--bd-f3f4f6, #F3F4F6); width: 100%; box-sizing: border-box; }
         .sa-search-row { display: flex; align-items: center; gap: .65rem; width: 100%; flex-wrap: nowrap; }
         .sa-sw { position: relative; flex: 1 1 auto; min-width: 0; }
-        .sa-si { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: #9CA3AF; pointer-events: none; }
-        .sa-search { width: 100%; height: 42px; border-radius: 11px; border: 1px solid #E5E7EB; background: rgba(255,255,255,.9); padding: 0 .9rem 0 2.4rem; font-family: 'DM Sans', sans-serif; font-size: .84rem; font-weight: 500; color: #111827; outline: none; transition: all .2s; box-sizing: border-box; }
-        .sa-search:focus { border-color: #1E3A8A; box-shadow: 0 0 0 3px rgba(30,58,138,0.05); background: white; }
+        .sa-si { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: var(--fg-9ca3af, #9CA3AF); pointer-events: none; }
+        .sa-search { width: 100%; height: 42px; border-radius: 11px; border: 1px solid var(--bd-e5e7eb, #E5E7EB); background: var(--bgw-90, rgba(255,255,255,.9)); padding: 0 .9rem 0 2.4rem; font-family: 'DM Sans', sans-serif; font-size: .84rem; font-weight: 500; color: var(--fg-111827, #111827); outline: none; transition: all .2s; box-sizing: border-box; }
+        .sa-search:focus { border-color: #1E3A8A; box-shadow: 0 0 0 3px rgba(30,58,138,0.05); background: var(--bg-ffffff, white); }
         
         .sa-search-btn { flex: 0 0 auto; height: 42px; padding: 0 1.2rem; border-radius: 11px; background: #111827; border: none; color: white; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: .82rem; font-weight: 800; display: flex; align-items: center; gap: .4rem; transition: all .18s; white-space: nowrap; }
 
         /* 🎨 ICONS & DRAPEAUX */
-        .sa-icon-flag { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: #F8FAFC; border: 1px solid #E2E8F0; flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
+        .sa-icon-flag { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: var(--bg-f8fafc, #F8FAFC); border: 1px solid var(--bd-e2e8f0, #E2E8F0); flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
         .sa-icon-box { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-family: 'Cormorant Garamond', serif; font-size: .85rem; font-weight: 700; flex-shrink: 0; background: #64748B; box-shadow: 0 3px 8px rgba(0,0,0,0.1); }
         .sa-icon-box.is-continent { background: linear-gradient(135deg, #1D4ED8, #3B82F6); box-shadow: 0 3px 10px rgba(29,78,216,0.3); }
 
         .sa-tw { overflow-x: auto; }
         .sa-table { width: 100%; border-collapse: collapse; min-width: 520px; }
-        .sa-table th { padding: .8rem 1.2rem; font-size: .65rem; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; color: #9CA3AF; text-align: left; white-space: nowrap; border-bottom: 1px solid #F3F4F6; }
-        .sa-table tbody tr { border-bottom: 1px solid #F9FAFB; transition: background .15s; cursor: pointer; }
+        .sa-table th { padding: .8rem 1.2rem; font-size: .65rem; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; color: var(--fg-9ca3af, #9CA3AF); text-align: left; white-space: nowrap; border-bottom: 1px solid var(--bd-f3f4f6, #F3F4F6); }
+        .sa-table tbody tr { border-bottom: 1px solid var(--bd-f9fafb, #F9FAFB); transition: background .15s; cursor: pointer; }
         .sa-table tbody tr:hover { background: rgba(0,0,0,0.02); }
-        .sa-table td { padding: .9rem 1.2rem; font-size: .82rem; color: #111827; vertical-align: middle; }
+        .sa-table td { padding: .9rem 1.2rem; font-size: .82rem; color: var(--fg-111827, #111827); vertical-align: middle; }
 
-        .sa-row-arrow { opacity: 0; transform: translateX(-4px); transition: all .2s; color: #1E3A8A; }
+        .sa-row-arrow { opacity: 0; transform: translateX(-4px); transition: all .2s; color: var(--fg-1e3a8a, #1E3A8A); }
         .sa-table tr:hover .sa-row-arrow { opacity: 1; transform: translateX(0); }
 
-        .sa-code { font-family: 'DM Mono', monospace; font-size: .82rem; font-weight: 700; color: #111827; background: #F3F4F6; padding: .18rem .5rem; border-radius: 6px; white-space: nowrap; }
-        .sa-name { font-weight: 800; font-size: .88rem; color: #0F172A; }
-        .sa-sub { font-size: .72rem; color: #6B7280; font-weight: 600; margin-top: 2px; }
-        .sa-date { font-size: .75rem; font-weight: 700; color: #6B7280; }
+        .sa-code { font-family: 'DM Mono', monospace; font-size: .82rem; font-weight: 700; color: var(--fg-111827, #111827); background: var(--bg-f3f4f6, #F3F4F6); padding: .18rem .5rem; border-radius: 6px; white-space: nowrap; }
+        .sa-name { font-weight: 800; font-size: .88rem; color: var(--fg-0f172a, #0F172A); }
+        .sa-sub { font-size: .72rem; color: var(--fg-6b7280, #6B7280); font-weight: 600; margin-top: 2px; }
+        .sa-date { font-size: .75rem; font-weight: 700; color: var(--fg-6b7280, #6B7280); }
 
         .sa-mob { display: none; flex-direction: column; }
         @media (max-width: 680px) { .sa-tw { display: none; } .sa-mob { display: flex; } }
-        .sa-mc { padding: 1rem 1.2rem; border-bottom: 1px solid #F3F4F6; animation: sain .4s cubic-bezier(.22,1,.36,1) both; cursor: pointer; }
+        .sa-mc { padding: 1rem 1.2rem; border-bottom: 1px solid var(--bd-f3f4f6, #F3F4F6); animation: sain .4s cubic-bezier(.22,1,.36,1) both; cursor: pointer; }
 
-        .sa-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: .75rem; color: #6B7280; font-size: .84rem; font-weight: 700; }
+        .sa-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: .75rem; color: var(--fg-6b7280, #6B7280); font-size: .84rem; font-weight: 700; }
         .sa-ring { width: 24px; height: 24px; border: 2.5px solid rgba(0,0,0,0.1); border-top-color: #1E3A8A; border-radius: 50%; animation: saspin .8s linear infinite; }
-        .sa-error { display: flex; align-items: center; gap: .65rem; padding: .9rem 1.2rem; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; color: #B91C1C; font-size: .82rem; font-weight: 800; margin: 1rem; }
-        .sa-empty { display: flex; flex-direction: column; align-items: center; padding: 3rem 1rem; gap: .7rem; color: #9CA3AF; }
+        .sa-error { display: flex; align-items: center; gap: .65rem; padding: .9rem 1.2rem; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 12px; color: var(--fg-b91c1c, #B91C1C); font-size: .82rem; font-weight: 800; margin: 1rem; }
+        .sa-empty { display: flex; flex-direction: column; align-items: center; padding: 3rem 1rem; gap: .7rem; color: var(--fg-9ca3af, #9CA3AF); }
 
         @keyframes sain { to { opacity: 1; transform: translateY(0); } }
         @keyframes saspin { to { transform: rotate(360deg); } }
@@ -189,7 +193,7 @@ export default function SuperAdminAntennasPage() {
 
         <div className="sa-stats">
           {([
-            { label: 'Total antennes', value: items.length,  color: '#374151' },
+            { label: 'Total antennes', value: items.length,  color: 'var(--fg-374151, #374151)' },
             { label: 'Actives',         value: activeCount,   color: '#059669' },
             { label: 'Inactives',       value: inactiveCount, color: '#DC2626' },
           ] as const).map(s => (

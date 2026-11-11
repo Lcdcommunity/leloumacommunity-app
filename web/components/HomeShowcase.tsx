@@ -1,4 +1,8 @@
 // web/components/HomeShowcase.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 // Page d'accueil affichée aux visiteurs qui ont déjà vu l'onboarding (au lieu
 // d'une redirection automatique vers /login). Contenu de la section "Projets"
 // INVENTÉ à la demande de Doniko en attendant de vraies données — structuré
@@ -106,16 +110,16 @@ function ProjectIcon({ type }: { type: Project['icon'] }) {
 }
 
 const STATUS_COLORS: Record<Project['status'], { bg: string; text: string }> = {
-  'En cours': { bg: '#DCFCE7', text: '#166534' },
-  'À venir': { bg: '#FEF3C7', text: '#92400E' },
-  'Terminé': { bg: '#E0E7FF', text: '#3730A3' },
+  'En cours': { bg: 'var(--bg-dcfce7, #DCFCE7)', text: 'var(--fg-166534, #166534)' },
+  'À venir': { bg: 'var(--bg-fef3c7, #FEF3C7)', text: 'var(--fg-92400e, #92400E)' },
+  'Terminé': { bg: 'var(--bg-e0e7ff, #E0E7FF)', text: 'var(--fg-3730a3, #3730A3)' },
 };
 
 export default function HomeShowcase({ theme }: HomeShowcaseProps) {
   return (
     <div className="hs-root">
       <style>{`
-        .hs-root { font-family: 'DM Sans', sans-serif; min-height: 100vh; background: #FAF7F2; color: #334155; }
+        .hs-root { font-family: 'DM Sans', sans-serif; min-height: 100vh; background: var(--bg-faf7f2, #FAF7F2); color: var(--fg-334155, #334155); }
 
         /* ── Nav ─────────────────────────────────────────────────────────── */
         .hs-nav {
@@ -123,7 +127,7 @@ export default function HomeShowcase({ theme }: HomeShowcaseProps) {
           padding: 1.1rem 1.5rem; background: #06103A;
         }
         .hs-nav-brand { display: flex; align-items: center; gap: 0.6rem; }
-        .hs-nav-logo { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: #fff; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.25); }
+        .hs-nav-logo { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: var(--bg-ffffff, #fff); flex-shrink: 0; border: 2px solid rgba(255,255,255,0.25); }
         .hs-nav-name { color: #fff; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.02em; max-width: 40vw; }
         .hs-nav-actions { display: flex; align-items: center; gap: 0.6rem; }
         .hs-nav-login { color: rgba(255,255,255,0.85); font-size: 0.82rem; font-weight: 700; text-decoration: none; padding: 0.5rem 0.9rem; }
@@ -154,7 +158,7 @@ export default function HomeShowcase({ theme }: HomeShowcaseProps) {
         .hs-hero-desc { color: rgba(255,255,255,0.72); font-size: 1rem; line-height: 1.7; max-width: 540px; margin: 0 auto 2rem; }
         .hs-hero-cta { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
         .hs-btn-primary {
-          background: #fff; color: #06103A; font-weight: 800; font-size: 0.9rem;
+          background: var(--bg-ffffff, #fff); color: var(--fg-06103a, #06103A); font-weight: 800; font-size: 0.9rem;
           padding: 0.85rem 1.6rem; border-radius: 14px; text-decoration: none;
           box-shadow: 0 8px 26px rgba(0,0,0,0.3); transition: transform 0.15s, box-shadow 0.15s;
         }
@@ -173,16 +177,16 @@ export default function HomeShowcase({ theme }: HomeShowcaseProps) {
         /* ── Section Projets ─────────────────────────────────────────────── */
         .hs-projects { max-width: 1080px; margin: 0.5rem auto 0; padding: 0 1.5rem 4rem; position: relative; z-index: 3; }
         .hs-projects-head { text-align: center; margin-bottom: 2rem; }
-        .hs-projects-kicker { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #1D4ED8; margin-bottom: 0.5rem; }
-        .hs-projects-title { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.3rem); color: #0F172A; }
+        .hs-projects-kicker { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-1d4ed8, #1D4ED8); margin-bottom: 0.5rem; }
+        .hs-projects-title { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.3rem); color: var(--fg-0f172a, #0F172A); }
 
         .hs-grid { display: grid; grid-template-columns: 1fr; gap: 1.1rem; }
         @media (min-width: 620px) { .hs-grid { grid-template-columns: repeat(2, 1fr); } }
         @media (min-width: 960px) { .hs-grid { grid-template-columns: repeat(3, 1fr); gap: 1.3rem; } }
 
         .hs-card {
-          background: #fff; border-radius: 20px; padding: 1.4rem 1.3rem;
-          box-shadow: 0 8px 28px rgba(15,23,42,0.07); border: 1px solid #EEF1F5;
+          background: var(--bg-ffffff, #fff); border-radius: 20px; padding: 1.4rem 1.3rem;
+          box-shadow: 0 8px 28px rgba(15,23,42,0.07); border: 1px solid var(--bd-eef1f5, #EEF1F5);
           transition: transform 0.25s cubic-bezier(.22,1,.36,1), box-shadow 0.25s;
         }
         .hs-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(15,23,42,0.12); }
@@ -196,16 +200,16 @@ export default function HomeShowcase({ theme }: HomeShowcaseProps) {
           display: inline-block; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.04em;
           text-transform: uppercase; padding: 0.22rem 0.6rem; border-radius: 99px; margin-bottom: 0.6rem;
         }
-        .hs-card-title { font-size: 0.95rem; font-weight: 800; color: #0F172A; line-height: 1.35; margin-bottom: 0.4rem; }
-        .hs-card-category { font-size: 0.7rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.6rem; }
+        .hs-card-title { font-size: 0.95rem; font-weight: 800; color: var(--fg-0f172a, #0F172A); line-height: 1.35; margin-bottom: 0.4rem; }
+        .hs-card-category { font-size: 0.7rem; font-weight: 700; color: var(--fg-64748b, #64748B); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.6rem; }
         .hs-card-desc {
-          font-size: 0.8rem; line-height: 1.55; color: #64748B;
+          font-size: 0.8rem; line-height: 1.55; color: var(--fg-64748b, #64748B);
           display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
         }
 
         /* ── Footer ──────────────────────────────────────────────────────── */
-        .hs-footer { text-align: center; padding: 2rem 1.5rem 3rem; font-size: 0.8rem; color: #94A3B8; }
-        .hs-footer a { color: #1D4ED8; font-weight: 700; text-decoration: none; }
+        .hs-footer { text-align: center; padding: 2rem 1.5rem 3rem; font-size: 0.8rem; color: var(--fg-94a3b8, #94A3B8); }
+        .hs-footer a { color: var(--fg-1d4ed8, #1D4ED8); font-weight: 700; text-decoration: none; }
         .hs-footer a:hover { text-decoration: underline; }
 
         .hs-reveal { opacity: 0; animation: hsFadeUp 0.65s cubic-bezier(.22,1,.36,1) forwards; }

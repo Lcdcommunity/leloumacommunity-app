@@ -1,4 +1,8 @@
 // web/app/(protected)/admin/expenses/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -19,10 +23,10 @@ const CATEGORY_MAP: Record<string, string> = {
 };
 
 const STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  PENDING_VALIDATION: { label: 'En attente', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-  VALIDATED:          { label: 'Validée',    color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-  REJECTED:           { label: 'Rejetée',    color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
-  CANCELLED:          { label: 'Annulée',    color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
+  PENDING_VALIDATION: { label: 'En attente', color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+  VALIDATED:          { label: 'Validée',    color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+  REJECTED:           { label: 'Rejetée',    color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
+  CANCELLED:          { label: 'Annulée',    color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
 };
 
 const METHOD_MAP: Record<string, string> = {
@@ -85,12 +89,12 @@ function CreateExpenseModal({ onClose, onSuccess, availableBalance }: { onClose:
       <div className="ae-modal" onClick={(e) => e.stopPropagation()}>
         <div className="ae-modal-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: '#EFF6FF', color: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--bg-eff6ff, #EFF6FF)', color: 'var(--fg-2563eb, #2563EB)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4"/>
               </svg>
             </div>
-            <h2 style={{ fontSize: '1rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+            <h2 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)', margin: 0 }}>
               Nouvelle Dépense
             </h2>
           </div>
@@ -164,7 +168,7 @@ function CreateExpenseModal({ onClose, onSuccess, availableBalance }: { onClose:
 /* ══════════════════════════════════════════════════════ MODALE DE DÉTAILS (LECTURE SEULE) */
 
 function ExpenseDetailModal({ expense, onClose }: { expense: Expense; onClose: () => void; }) {
-  const s = STATUS_MAP[expense.status] || { label: expense.status, color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' };
+  const s = STATUS_MAP[expense.status] || { label: expense.status, color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' };
 
   return (
     <div className="ae-modal-overlay" onClick={onClose}>
@@ -176,7 +180,7 @@ function ExpenseDetailModal({ expense, onClose }: { expense: Expense; onClose: (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.65rem', fontWeight: 800, color: s.color, background: s.bg, border: `1px solid ${s.border}`, borderRadius: 99, padding: '0.3rem 0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: s.color }} />{s.label}
           </span>
-          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.6rem', fontWeight: 700, color: '#0F172A', marginTop: '0.75rem', marginBottom: 0, lineHeight: 1.2 }}>{expense.title}</h2>
+          <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.6rem', fontWeight: 700, color: 'var(--fg-0f172a, #0F172A)', marginTop: '0.75rem', marginBottom: 0, lineHeight: 1.2 }}>{expense.title}</h2>
 
           <button className="ae-modal-close" onClick={onClose} style={{ position: 'absolute', right: '1.25rem', top: '1.25rem' }}>
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -213,7 +217,7 @@ function ExpenseDetailModal({ expense, onClose }: { expense: Expense; onClose: (
             <div className="ae-detail-block full-width">
               <span className="ae-label">Description / Justificatif</span>
               <span className="ae-value" style={{ whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
-                {expense.description || <span style={{ color: '#9CA3AF', fontStyle: 'italic' }}>Aucune description fournie.</span>}
+                {expense.description || <span style={{ color: 'var(--fg-9ca3af, #9CA3AF)', fontStyle: 'italic' }}>Aucune description fournie.</span>}
               </span>
             </div>
 
@@ -224,7 +228,7 @@ function ExpenseDetailModal({ expense, onClose }: { expense: Expense; onClose: (
               </div>
               <div className="ae-detail-block">
                 <span className="ae-label">ID Dépense</span>
-                <span className="ae-value mono" style={{ fontSize: '0.75rem', color: '#64748B', wordBreak: 'break-all' }}>{expense.id}</span>
+                <span className="ae-value mono" style={{ fontSize: '0.75rem', color: 'var(--fg-64748b, #64748B)', wordBreak: 'break-all' }}>{expense.id}</span>
               </div>
             </div>
           </div>
@@ -304,43 +308,43 @@ export default function AntennaAdminExpensesPage() {
         /* ── HEADER MODIFIÉ ── */
         .ae-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; opacity: 0; transform: translateY(10px); animation: aein 0.5s cubic-bezier(.22,1,.36,1) forwards; }
         .ae-header-text { display: flex; flex-direction: column; }
-        .ae-eyebrow { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #2563EB; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.4rem; }
+        .ae-eyebrow { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.4rem; }
         .ae-eyebrow-dot { width: 6px; height: 6px; background: #3B82F6; border-radius: 50%; }
-        .ae-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; color: #0F172A; letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
-        .ae-title span { color: #2563EB; }        .ae-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; opacity: 0; transform: translateY(10px); animation: aein 0.5s 0.05s cubic-bezier(.22,1,.36,1) forwards; }
-        .ae-stat { background: white; border-radius: 16px; border: 1px solid #E2E8F0; padding: 1.25rem 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02); display: flex; flex-direction: column; justify-content: center; }
-        .ae-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; line-height: 1; margin-bottom: 0.4rem; color: #0F172A; }
-        .ae-stat-lbl { font-size: 0.7rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; }
+        .ae-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; color: var(--fg-0f172a, #0F172A); letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+        .ae-title span { color: var(--fg-2563eb, #2563EB); }        .ae-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; opacity: 0; transform: translateY(10px); animation: aein 0.5s 0.05s cubic-bezier(.22,1,.36,1) forwards; }
+        .ae-stat { background: var(--bg-ffffff, white); border-radius: 16px; border: 1px solid var(--bd-e2e8f0, #E2E8F0); padding: 1.25rem 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02); display: flex; flex-direction: column; justify-content: center; }
+        .ae-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; line-height: 1; margin-bottom: 0.4rem; color: var(--fg-0f172a, #0F172A); }
+        .ae-stat-lbl { font-size: 0.7rem; font-weight: 700; color: var(--fg-64748b, #64748B); text-transform: uppercase; letter-spacing: 0.05em; }
 
-        .ae-panel { background: white; border-radius: 20px; border: 1px solid #E2E8F0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); overflow: hidden; opacity: 0; transform: translateY(10px); animation: aein 0.5s 0.1s cubic-bezier(.22,1,.36,1) forwards; }
+        .ae-panel { background: var(--bg-ffffff, white); border-radius: 20px; border: 1px solid var(--bd-e2e8f0, #E2E8F0); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); overflow: hidden; opacity: 0; transform: translateY(10px); animation: aein 0.5s 0.1s cubic-bezier(.22,1,.36,1) forwards; }
         
-        .ae-panel-head { padding: 1.25rem 1.5rem; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: #F8FAFC; }
+        .ae-panel-head { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9); display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: var(--bg-f8fafc, #F8FAFC); }
         .ae-panel-titlerow { display: flex; align-items: center; gap: 0.6rem; }
         .ae-panel-ico { width: 36px; height: 36px; border-radius: 10px; background: #2563EB; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 4px 10px rgba(37,99,235,0.2); }
-        .ae-panel-title { font-size: 0.9rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #0F172A; }
+        .ae-panel-title { font-size: 0.9rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg-0f172a, #0F172A); }
 
         .ae-new-btn { height: 42px; padding: 0 1.25rem; border-radius: 10px; background: #2563EB; border: none; color: white; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 12px rgba(37,99,235,0.2); transition: all 0.2s; }
         .ae-new-btn:hover { background: #1D4ED8; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,0.3); }
 
-        .ae-toolbar { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; padding: 1.25rem 1.5rem; border-bottom: 1px solid #F1F5F9; }
+        .ae-toolbar { display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9); }
         .ae-filter-field { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; min-width: 180px; }
-        .ae-filter-lbl { font-size: 0.65rem; font-weight: 800; color: #475569; letter-spacing: 0.05em; text-transform: uppercase; }
-        .ae-filter-input, .ae-filter-select { height: 44px; border-radius: 10px; border: 1px solid #CBD5E1; background: white; padding: 0 1rem; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500; color: #0F172A; outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%; box-sizing: border-box; }
+        .ae-filter-lbl { font-size: 0.65rem; font-weight: 800; color: var(--fg-475569, #475569); letter-spacing: 0.05em; text-transform: uppercase; }
+        .ae-filter-input, .ae-filter-select { height: 44px; border-radius: 10px; border: 1px solid var(--bd-cbd5e1, #CBD5E1); background: var(--bg-ffffff, white); padding: 0 1rem; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500; color: var(--fg-0f172a, #0F172A); outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%; box-sizing: border-box; }
         .ae-filter-input:focus, .ae-filter-select:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
         .ae-filter-select { appearance: none; padding-right: 2.2rem; background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.8rem center; cursor: pointer; }
 
         /* Styles Tableau Bureau (Desktop) */
         .ae-table { width: 100%; border-collapse: collapse; }
-        .ae-table thead tr { border-bottom: 1px solid #E2E8F0; }
-        .ae-table th { padding: 1rem 1.5rem; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #64748B; background: #F8FAFC; text-align: left; white-space: nowrap; }
-        .ae-row { border-bottom: 1px solid #F1F5F9; transition: background 0.15s; cursor: pointer; }
-        .ae-row:hover { background: #F8FAFC; }
+        .ae-table thead tr { border-bottom: 1px solid var(--bd-e2e8f0, #E2E8F0); }
+        .ae-table th { padding: 1rem 1.5rem; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg-64748b, #64748B); background: var(--bg-f8fafc, #F8FAFC); text-align: left; white-space: nowrap; }
+        .ae-row { border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9); transition: background 0.15s; cursor: pointer; }
+        .ae-row:hover { background: var(--bg-f8fafc, #F8FAFC); }
         .ae-row:last-child { border-bottom: none; }
-        .ae-table td { padding: 1rem 1.5rem; font-size: 0.85rem; color: #1E293B; vertical-align: middle; }
-        .ae-td-title { font-weight: 700; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 350px; font-size: 0.95rem; }
-        .ae-td-cat { font-size: 0.75rem; color: #64748B; font-weight: 500; margin-top: 0.2rem; }
+        .ae-table td { padding: 1rem 1.5rem; font-size: 0.85rem; color: var(--fg-1e293b, #1E293B); vertical-align: middle; }
+        .ae-td-title { font-weight: 700; color: var(--fg-0f172a, #0F172A); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 350px; font-size: 0.95rem; }
+        .ae-td-cat { font-size: 0.75rem; color: var(--fg-64748b, #64748B); font-weight: 500; margin-top: 0.2rem; }
         .ae-td-amount { font-family: 'DM Mono', monospace; font-weight: 700; font-size: 1rem; }
-        .ae-td-date { font-size: 0.8rem; font-weight: 500; color: #475569; }
+        .ae-td-date { font-size: 0.8rem; font-weight: 500; color: var(--fg-475569, #475569); }
 
         /* ── CORRECTIONS MOBILE ── */
         .ae-cards-mobile { display: none; }
@@ -375,19 +379,19 @@ export default function AntennaAdminExpensesPage() {
             .ae-stat-val { font-size: 1rem !important; margin-bottom: 0.2rem; }
             .ae-stat-lbl { font-size: 0.5rem !important; }
 
-            .ae-cards-mobile { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; background: #F8FAFC; }
+            .ae-cards-mobile { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; background: var(--bg-f8fafc, #F8FAFC); }
 
-            .ae-m-card { display: flex; align-items: center; gap: 1rem; background: white; padding: 1rem; border-radius: 16px; border: 1px solid #E2E8F0; box-shadow: 0 2px 4px rgba(0,0,0,0.02); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+            .ae-m-card { display: flex; align-items: center; gap: 1rem; background: var(--bg-ffffff, white); padding: 1rem; border-radius: 16px; border: 1px solid var(--bd-e2e8f0, #E2E8F0); box-shadow: 0 2px 4px rgba(0,0,0,0.02); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
             .ae-m-card:active { transform: scale(0.98); }
             
-            .ae-m-icon { width: 44px; height: 44px; border-radius: 12px; background: #F1F5F9; color: #64748B; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+            .ae-m-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--bg-f1f5f9, #F1F5F9); color: var(--fg-64748b, #64748B); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
             
             .ae-m-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
-            .ae-m-title { font-weight: 700; font-size: 0.95rem; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .ae-m-date { font-size: 0.75rem; font-weight: 500; color: #64748B; }
+            .ae-m-title { font-weight: 700; font-size: 0.95rem; color: var(--fg-0f172a, #0F172A); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .ae-m-date { font-size: 0.75rem; font-weight: 500; color: var(--fg-64748b, #64748B); }
             
             .ae-m-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; flex-shrink: 0; }
-            .ae-m-amount { font-family: 'DM Mono', monospace; font-weight: 700; font-size: 1rem; color: #0F172A; }
+            .ae-m-amount { font-family: 'DM Mono', monospace; font-weight: 700; font-size: 1rem; color: var(--fg-0f172a, #0F172A); }
 
             .ae-toolbar { flex-wrap: nowrap; gap: 0.5rem; padding: 1rem; overflow-x: auto; scrollbar-width: none; }
             .ae-toolbar::-webkit-scrollbar { display: none; }
@@ -399,41 +403,41 @@ export default function AntennaAdminExpensesPage() {
 
         /* ── MODALES (Correction fusion textes) ── */
         .ae-modal-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(15,23,42,0.5); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 1rem; animation: aefade 0.2s ease; }
-        .ae-modal { background: white; width: 100%; max-width: 520px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: hidden; animation: aescale 0.3s cubic-bezier(.22,1,.36,1); display: flex; flex-direction: column; max-height: calc(100vh - 2rem); position: relative; }
+        .ae-modal { background: var(--bg-ffffff, white); width: 100%; max-width: 520px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: hidden; animation: aescale 0.3s cubic-bezier(.22,1,.36,1); display: flex; flex-direction: column; max-height: calc(100vh - 2rem); position: relative; }
         
-        .ae-modal-head { padding: 1.25rem 1.5rem; border-bottom: 1px solid #F1F5F9; background: white; }
-        .ae-modal-close { background: white; border: 1px solid #E2E8F0; width: 34px; height: 34px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; color: #64748B; transition: all 0.2s; }
-        .ae-modal-close:hover { background: #F1F5F9; color: #0F172A; }
+        .ae-modal-head { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9); background: var(--bg-ffffff, white); }
+        .ae-modal-close { background: var(--bg-ffffff, white); border: 1px solid var(--bd-e2e8f0, #E2E8F0); width: 34px; height: 34px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; color: var(--fg-64748b, #64748B); transition: all 0.2s; }
+        .ae-modal-close:hover { background: var(--bg-f1f5f9, #F1F5F9); color: var(--fg-0f172a, #0F172A); }
         
         .ae-modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
         
         .ae-details-sections { display: flex; flex-direction: column; gap: 0.75rem; }
-        .ae-detail-block { background: white; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
-        .ae-label { font-size: 0.65rem; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em; display: block; }
-        .ae-value { font-size: 0.9rem; font-weight: 600; color: #0F172A; display: block; }
+        .ae-detail-block { background: var(--bg-ffffff, white); border: 1px solid var(--bd-e2e8f0, #E2E8F0); border-radius: 12px; padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+        .ae-label { font-size: 0.65rem; font-weight: 800; color: var(--fg-94a3b8, #94A3B8); text-transform: uppercase; letter-spacing: 0.05em; display: block; }
+        .ae-value { font-size: 0.9rem; font-weight: 600; color: var(--fg-0f172a, #0F172A); display: block; }
 
         .ae-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
         .full-width { grid-column: 1 / -1; }
 
         .ae-field { display: flex; flex-direction: column; gap: 0.4rem; }
-        .ae-field label { font-size: 0.75rem; font-weight: 700; color: #1E293B; }
-        .ae-field label span { color: #DC2626; margin-left: 0.2rem; }
-        .ae-input, .ae-select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid #CBD5E1; background: white; padding: 0 1rem; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 500; color: #0F172A; outline: none; transition: border-color 0.2s; box-sizing: border-box; }
+        .ae-field label { font-size: 0.75rem; font-weight: 700; color: var(--fg-1e293b, #1E293B); }
+        .ae-field label span { color: var(--fg-dc2626, #DC2626); margin-left: 0.2rem; }
+        .ae-input, .ae-select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--bd-cbd5e1, #CBD5E1); background: var(--bg-ffffff, white); padding: 0 1rem; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 500; color: var(--fg-0f172a, #0F172A); outline: none; transition: border-color 0.2s; box-sizing: border-box; }
         .ae-input:focus, .ae-select:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
         .ae-input.mono { font-family: 'DM Mono', monospace; font-size: 1rem; font-weight: 600; }
         .ae-select { appearance: none; padding-right: 2.2rem; background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.8rem center; cursor: pointer; }
 
-        .ae-modal-footer { padding: 1.25rem 1.5rem; border-top: 1px solid #F1F5F9; display: flex; justify-content: flex-end; gap: 0.75rem; background: white; }
+        .ae-modal-footer { padding: 1.25rem 1.5rem; border-top: 1px solid var(--bd-f1f5f9, #F1F5F9); display: flex; justify-content: flex-end; gap: 0.75rem; background: var(--bg-ffffff, white); }
         
         .ae-btn-submit { height: 44px; padding: 0 1.5rem; border-radius: 10px; background: #2563EB; border: none; color: white; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; box-shadow: 0 4px 12px rgba(37,99,235,0.2); display: flex; align-items: center; gap: 0.5rem; transition: background 0.2s; }
         .ae-btn-submit:hover:not(:disabled) { background: #1D4ED8; }
         .ae-btn-submit:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
         
-        .ae-btn-cancel { height: 44px; padding: 0 1.25rem; border-radius: 10px; background: white; border: 1px solid #CBD5E1; color: #475569; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; transition: background 0.2s; }
-        .ae-btn-cancel:hover:not(:disabled) { background: #F8FAFC; color: #0F172A; }
+        .ae-btn-cancel { height: 44px; padding: 0 1.25rem; border-radius: 10px; background: var(--bg-ffffff, white); border: 1px solid var(--bd-cbd5e1, #CBD5E1); color: var(--fg-475569, #475569); cursor: pointer; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; transition: background 0.2s; }
+        .ae-btn-cancel:hover:not(:disabled) { background: var(--bg-f8fafc, #F8FAFC); color: var(--fg-0f172a, #0F172A); }
         .ae-spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: aespin 0.8s linear infinite; }
-        .ae-error { display: flex; align-items: center; gap: 0.5rem; padding: 0.85rem 1rem; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; color: #B91C1C; font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; }
-        .ae-loader { display: flex; align-items: center; justify-content: center; padding: 4rem; gap: 0.75rem; color: #64748B; font-size: 0.9rem; font-weight: 600; }
+        .ae-error { display: flex; align-items: center; gap: 0.5rem; padding: 0.85rem 1rem; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 10px; color: var(--fg-b91c1c, #B91C1C); font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; }
+        .ae-loader { display: flex; align-items: center; justify-content: center; padding: 4rem; gap: 0.75rem; color: var(--fg-64748b, #64748B); font-size: 0.9rem; font-weight: 600; }
         .ae-ring { width: 24px; height: 24px; border: 2.5px solid rgba(37,99,235,0.2); border-top-color: #2563EB; border-radius: 50%; animation: aespin 0.8s linear infinite; }
 
         @keyframes aein { to { opacity: 1; transform: translateY(0); } }
@@ -456,15 +460,15 @@ export default function AntennaAdminExpensesPage() {
 
         <div className="ae-stats">
           <div className="ae-stat" style={{ borderBottomColor: '#2563EB' }}>
-            <div className="ae-stat-val" style={{ color: '#1E3A8A' }}>{items.length}</div>
+            <div className="ae-stat-val" style={{ color: 'var(--fg-1e3a8a, #1E3A8A)' }}>{items.length}</div>
             <div className="ae-stat-lbl">Enregistrées</div>
           </div>
           <div className="ae-stat" style={{ borderBottomColor: '#059669' }}>
-            <div className="ae-stat-val" style={{ color: '#047857' }}>{formatCurrency(totalAmount, items[0]?.currency || 'EUR')}</div>
+            <div className="ae-stat-val" style={{ color: 'var(--fg-047857, #047857)' }}>{formatCurrency(totalAmount, items[0]?.currency || 'EUR')}</div>
             <div className="ae-stat-lbl">Total Validé</div>
           </div>
           <div className="ae-stat" style={{ borderBottomColor: '#D97706' }}>
-            <div className="ae-stat-val" style={{ color: '#B45309' }}>{pendingCount}</div>
+            <div className="ae-stat-val" style={{ color: 'var(--fg-b45309, #B45309)' }}>{pendingCount}</div>
             <div className="ae-stat-lbl">En attente</div>
           </div>
         </div>
@@ -514,9 +518,9 @@ export default function AntennaAdminExpensesPage() {
           {loading ? (
             <div className="ae-loader"><div className="ae-ring" />Chargement...</div>
           ) : items.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '4rem 1rem', color: '#9CA3AF' }}>
+            <div style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--fg-9ca3af, #9CA3AF)' }}>
               <svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" style={{ margin: '0 auto 0.75rem', opacity: 0.5 }}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-              <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#64748B' }}>Aucune dépense trouvée</div>
+              <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--fg-64748b, #64748B)' }}>Aucune dépense trouvée</div>
             </div>
           ) : (
             <>
@@ -532,7 +536,7 @@ export default function AntennaAdminExpensesPage() {
                 </thead>
                 <tbody>
                   {items.map((expense) => {
-                    const s = STATUS_MAP[expense.status] || { label: expense.status, color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' };
+                    const s = STATUS_MAP[expense.status] || { label: expense.status, color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' };
                     return (
                       <tr key={expense.id} className="ae-row" onClick={() => setSelectedExpense(expense)}>
                         <td>
@@ -556,7 +560,7 @@ export default function AntennaAdminExpensesPage() {
               {/* Design Mobile Fintech Épuré */}
               <div className="ae-cards-mobile">
                 {items.map((expense) => {
-                  const s = STATUS_MAP[expense.status] || { label: expense.status, color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' };
+                  const s = STATUS_MAP[expense.status] || { label: expense.status, color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' };
                   return (
                     <div key={expense.id} className="ae-m-card" onClick={() => setSelectedExpense(expense)}>
                       <div className="ae-m-icon">

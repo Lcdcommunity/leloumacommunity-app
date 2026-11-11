@@ -1,4 +1,8 @@
 // web/app/(protected)/super-admin/antennas/new/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -53,22 +57,22 @@ export default function NewAntennaPage() {
         
         .cpa-back {
           display: inline-flex; align-items: center; gap: .4rem; font-size: .78rem; font-weight: 700;
-          color: #2563EB; text-decoration: none; margin-bottom: 1.25rem; transition: color .15s;
+          color: var(--fg-2563eb, #2563EB); text-decoration: none; margin-bottom: 1.25rem; transition: color .15s;
         }
-        .cpa-back:hover { color: #1D4ED8; }
+        .cpa-back:hover { color: var(--fg-1d4ed8, #1D4ED8); }
         
         .cpa-title {
           font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 700;
-          color: #111827; line-height: 1.1; margin-bottom: .5rem; letter-spacing: -0.02em;
+          color: var(--fg-111827, #111827); line-height: 1.1; margin-bottom: .5rem; letter-spacing: -0.02em;
         }
         .cpa-title span { background: linear-gradient(135deg,#1D4ED8,#3B82F6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         
-        .cpa-sub { font-size: .9rem; font-weight: 500; color: #6B7280; margin-bottom: 2rem; }
+        .cpa-sub { font-size: .9rem; font-weight: 500; color: var(--fg-6b7280, #6B7280); margin-bottom: 2rem; }
         
         .cpa-err {
           display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem;
-          background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px;
-          color: #B91C1C; font-size: .82rem; font-weight: 700; margin-bottom: 1.5rem;
+          background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 12px;
+          color: var(--fg-b91c1c, #B91C1C); font-size: .82rem; font-weight: 700; margin-bottom: 1.5rem;
         }
       `}</style>
 

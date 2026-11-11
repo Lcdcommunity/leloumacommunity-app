@@ -1,4 +1,8 @@
 // web/components/OnboardingClient.tsx
+//
+// v3.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 // v3.1.0 — Ajout d'un sceau décoratif discret (composant partagé HeroSeal, importé
 //          depuis PageHero.tsx — pas de duplication de SVG) en filigrane dans la
 //          zone haute du hero, pour un echo visuel léger avec les autres pages
@@ -401,7 +405,7 @@ export default function OnboardingClient() {
         }
         .ob-logo-wrap {
           width: 38px; height: 38px; border-radius: 50%;
-          overflow: hidden; background: #fff; flex-shrink: 0;
+          overflow: hidden; background: var(--bg-ffffff, #fff); flex-shrink: 0;
           border: 2px solid rgba(255,255,255,0.28);
           box-shadow: 0 2px 10px rgba(0,0,0,0.25);
         }
@@ -470,14 +474,14 @@ export default function OnboardingClient() {
           height: 4px; border-radius: 99px; cursor: pointer;
           transition: width .38s cubic-bezier(.22,1,.36,1), background .38s;
         }
-        .ob-dot-on  { width: 28px; background: #fff; }
+        .ob-dot-on  { width: 28px; background: var(--bg-ffffff, #fff); }
         .ob-dot-off { width: 8px;  background: rgba(255,255,255,0.28); }
-        .ob-dot-off:hover { background: rgba(255,255,255,0.5); }
+        .ob-dot-off:hover { background: var(--bgw-50, rgba(255,255,255,0.5)); }
 
         /* ── Bouton « Suivant » ─────────────────────────────────────────────── */
         .ob-btn-next {
           width: 100%; height: 54px;
-          background: #fff; color: #0A1E5A;
+          background: var(--bg-ffffff, #fff); color: var(--fg-0a1e5a, #0A1E5A);
           border: none; border-radius: 14px;
           font-family: 'DM Sans', sans-serif;
           font-size: 0.97rem; font-weight: 800;

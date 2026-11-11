@@ -1,5 +1,9 @@
 // web/components/communications/RecipientPicker.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -165,14 +169,14 @@ export function RecipientPicker({
         .rp-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
         .rp-select {
           padding: 0.55rem 0.8rem; border-radius: 10px; border: 1px solid ${dimBorder};
-          background: #fff; font-size: 0.82rem; font-weight: 600; color: #374151;
+          background: var(--bg-ffffff, #fff); font-size: 0.82rem; font-weight: 600; color: var(--fg-374151, #374151);
           font-family: 'DM Sans', sans-serif; cursor: pointer; min-width: 180px;
         }
-        .rp-toggle { display: inline-flex; border-radius: 99px; background: #F1F5F9; padding: 3px; gap: 2px; }
+        .rp-toggle { display: inline-flex; border-radius: 99px; background: var(--bg-f1f5f9, #F1F5F9); padding: 3px; gap: 2px; }
         .rp-toggle-btn {
           padding: 0.5rem 1rem; border-radius: 99px; border: none; cursor: pointer;
           font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 700;
-          color: #64748B; background: transparent; transition: all 0.18s;
+          color: var(--fg-64748b, #64748B); background: transparent; transition: all 0.18s;
         }
         .rp-toggle-btn.active { background: ${accent}; color: #fff; box-shadow: 0 2px 8px ${dim}; }
         .rp-count-chip {
@@ -180,7 +184,7 @@ export function RecipientPicker({
           border: 1px solid ${dimBorder}; border-radius: 99px; padding: 0.3rem 0.75rem;
         }
         .rp-search {
-          width: 100%; padding: 0.65rem 0.9rem; border-radius: 10px; border: 1px solid #E5E7EB;
+          width: 100%; padding: 0.65rem 0.9rem; border-radius: 10px; border: 1px solid var(--bd-e5e7eb, #E5E7EB);
           font-size: 0.85rem; font-family: 'DM Sans', sans-serif; box-sizing: border-box;
         }
         .rp-search:focus { outline: none; border-color: ${accent}; }
@@ -191,7 +195,7 @@ export function RecipientPicker({
           display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0.7rem;
           border-radius: 10px; cursor: pointer; transition: background 0.15s;
         }
-        .rp-row-item:hover { background: #F8FAFC; }
+        .rp-row-item:hover { background: var(--bg-f8fafc, #F8FAFC); }
         .rp-row-item.checked { background: ${dim}; }
         .rp-avatar {
           width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
@@ -200,12 +204,12 @@ export function RecipientPicker({
           background: linear-gradient(135deg, ${accent}, ${accent}99);
         }
         .rp-meta { min-width: 0; flex: 1; }
-        .rp-name { font-size: 0.82rem; font-weight: 700; color: #111827; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .rp-sub { font-size: 0.7rem; color: #9CA3AF; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .rp-late-badge { font-size: 0.65rem; font-weight: 800; color: #DC2626; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 99px; padding: 0.15rem 0.5rem; flex-shrink: 0; }
-        .rp-empty { text-align: center; padding: 1.5rem; color: #9CA3AF; font-size: 0.8rem; }
+        .rp-name { font-size: 0.82rem; font-weight: 700; color: var(--fg-111827, #111827); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rp-sub { font-size: 0.7rem; color: var(--fg-9ca3af, #9CA3AF); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rp-late-badge { font-size: 0.65rem; font-weight: 800; color: var(--fg-dc2626, #DC2626); background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 99px; padding: 0.15rem 0.5rem; flex-shrink: 0; }
+        .rp-empty { text-align: center; padding: 1.5rem; color: var(--fg-9ca3af, #9CA3AF); font-size: 0.8rem; }
         .rp-preview { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-        .rp-preview-pill { font-size: 0.72rem; font-weight: 600; color: #374151; background: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 99px; padding: 0.25rem 0.65rem; }
+        .rp-preview-pill { font-size: 0.72rem; font-weight: 600; color: var(--fg-374151, #374151); background: var(--bg-f8fafc, #F8FAFC); border: 1px solid var(--bd-e5e7eb, #E5E7EB); border-radius: 99px; padding: 0.25rem 0.65rem; }
       `}</style>
 
       {scope === 'super-admin' && (

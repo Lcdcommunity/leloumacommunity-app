@@ -1,5 +1,9 @@
 // web/app/(protected)/super-admin/admins/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -33,13 +37,13 @@ function AvatarIcon({ firstName, lastName }: { firstName: string; lastName: stri
 }
 
 const STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  ACTIVE: { label: 'Actif', color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-  SUSPENDED: { label: 'Suspendu', color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
-  PENDING_APPROVAL: { label: 'En attente', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
+  ACTIVE: { label: 'Actif', color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+  SUSPENDED: { label: 'Suspendu', color: 'var(--fg-dc2626, #DC2626)', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
+  PENDING_APPROVAL: { label: 'En attente', color: 'var(--fg-d97706, #D97706)', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
 };
 
 function StatusBadge({ status }: { status: string }) {
-  const s = STATUS_MAP[status] || { label: status, color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' };
+  const s = STATUS_MAP[status] || { label: status, color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' };
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.28rem', fontSize: '.68rem', fontWeight: 900, color: s.color, background: s.bg, border: `1px solid ${s.border}`, borderRadius: 99, padding: '.2rem .6rem', whiteSpace: 'nowrap', letterSpacing: '.04em' }}>
       <span style={{ width: 5, height: 5, borderRadius: '50%', background: s.color, flexShrink: 0 }} />
@@ -96,10 +100,10 @@ export default function SuperAdminAdminsPage() {
           opacity: 0; transform: translateY(10px); animation: sadin .5s .04s cubic-bezier(.22,1,.36,1) forwards;
         }
         .sad-header-text { display: flex; flex-direction: column; }
-        .sad-eyebrow { font-size: .67rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #DC2626; margin-bottom: .35rem; display: flex; align-items: center; gap: .4rem; }
+        .sad-eyebrow { font-size: .67rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-dc2626, #DC2626); margin-bottom: .35rem; display: flex; align-items: center; gap: .4rem; }
         .sad-dot { width: 6px; height: 6px; background: #EF4444; border-radius: 50%; animation: sadpulse 2s ease-in-out infinite; }
         @keyframes sadpulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-        .sad-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; color: #111827; letter-spacing: -.02em; line-height: 1.15; margin: 0; }
+        .sad-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; color: var(--fg-111827, #111827); letter-spacing: -.02em; line-height: 1.15; margin: 0; }
         .sad-title span { background: linear-gradient(135deg,#991B1B,#EF4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 
         .sad-new-btn { height: 40px; padding: 0 1.2rem; border-radius: 11px; background: linear-gradient(135deg,#991B1B,#DC2626); border: none; color: white; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: .8rem; font-weight: 800; display: flex; align-items: center; gap: .4rem; box-shadow: 0 4px 14px rgba(220,38,38,.32); transition: all .18s; text-decoration: none; white-space: nowrap; flex-shrink: 0; }
@@ -114,23 +118,23 @@ export default function SuperAdminAdminsPage() {
         }
         .sad-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(253,253,255,.93); border-radius: 14px; border: 1px solid rgba(220,38,38,.09); border-top: 3px solid; box-shadow: 0 2px 8px rgba(220,38,38,.04); padding: .8rem .5rem; }
         .sad-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; line-height: 1; margin-bottom: .3rem; }
-        .sad-stat-lbl { font-size: .65rem; font-weight: 800; color: #6B7280; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .sad-stat-lbl { font-size: .65rem; font-weight: 800; color: var(--fg-6b7280, #6B7280); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
         .sad-panel { background: rgba(253,253,255,.94); backdrop-filter: blur(14px); border-radius: 22px; border: 1px solid rgba(220,38,38,.09); box-shadow: 0 2px 18px rgba(220,38,38,.06), 0 0 0 1px rgba(255,255,255,.9) inset; overflow: hidden; opacity: 0; transform: translateY(10px); animation: sadin .5s .13s cubic-bezier(.22,1,.36,1) forwards; }
         .sad-panel-head { padding: 1rem 1.4rem; border-bottom: 1px solid rgba(220,38,38,.07); display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
         .sad-panel-titlerow { display: flex; align-items: center; gap: .55rem; }
         .sad-panel-ico { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg,#991B1B,#DC2626); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(220,38,38,.3); }
-        .sad-panel-title { font-size: .75rem; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: #1F2937; }
-        .sad-count-chip { font-size: .68rem; font-weight: 900; padding: .2rem .6rem; border-radius: 99px; background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+        .sad-panel-title { font-size: .75rem; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: var(--fg-1f2937, #1F2937); }
+        .sad-count-chip { font-size: .68rem; font-weight: 900; padding: .2rem .6rem; border-radius: 99px; background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-b91c1c, #B91C1C); border: 1px solid var(--bd-fecaca, #FECACA); }
 
         /* ── Toolbar (Recherche) sur UNE ligne ── */
         .sad-toolbar { padding: .9rem 1.4rem; border-bottom: 1px solid rgba(220,38,38,.07); width: 100%; box-sizing: border-box; }
         .sad-search-row { display: flex; align-items: center; gap: .65rem; width: 100%; flex-wrap: nowrap; }
         
         .sad-sw { position: relative; flex: 1 1 auto; min-width: 0; }
-        .sad-si { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: #9CA3AF; pointer-events: none; }
-        .sad-search { width: 100%; height: 42px; border-radius: 11px; border: 1px solid rgba(220,38,38,.15); background: rgba(255,255,255,.9); padding: 0 .9rem 0 2.4rem; font-family: 'DM Sans', sans-serif; font-size: .84rem; font-weight: 500; color: #111827; outline: none; transition: border-color .2s, box-shadow .2s; box-sizing: border-box; }
-        .sad-search:focus { border-color: rgba(220,38,38,.4); box-shadow: 0 0 0 3px rgba(220,38,38,.08); background: white; }
+        .sad-si { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: var(--fg-9ca3af, #9CA3AF); pointer-events: none; }
+        .sad-search { width: 100%; height: 42px; border-radius: 11px; border: 1px solid rgba(220,38,38,.15); background: var(--bgw-90, rgba(255,255,255,.9)); padding: 0 .9rem 0 2.4rem; font-family: 'DM Sans', sans-serif; font-size: .84rem; font-weight: 500; color: var(--fg-111827, #111827); outline: none; transition: border-color .2s, box-shadow .2s; box-sizing: border-box; }
+        .sad-search:focus { border-color: rgba(220,38,38,.4); box-shadow: 0 0 0 3px rgba(220,38,38,.08); background: var(--bg-ffffff, white); }
         .sad-search::placeholder { color: rgba(107,114,128,.45); font-weight: 400; }
         
         .sad-search-btn { flex: 0 0 auto; height: 42px; padding: 0 1.2rem; border-radius: 11px; background: linear-gradient(135deg,#1D4ED8,#2563EB); border: none; color: white; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: .82rem; font-weight: 800; display: flex; align-items: center; gap: .4rem; box-shadow: 0 3px 10px rgba(37,99,235,.3); transition: all .18s; white-space: nowrap; }
@@ -139,15 +143,15 @@ export default function SuperAdminAdminsPage() {
         .sad-tw { overflow-x: auto; }
         .sad-table { width: 100%; border-collapse: collapse; min-width: 820px; }
         .sad-table thead tr { border-bottom: 2px solid rgba(220,38,38,.1); }
-        .sad-table th { padding: .8rem 1.2rem; font-size: .65rem; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; color: #374151; background: rgba(254,242,242,.35); text-align: left; white-space: nowrap; }
+        .sad-table th { padding: .8rem 1.2rem; font-size: .65rem; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; color: var(--fg-374151, #374151); background: rgba(254,242,242,.35); text-align: left; white-space: nowrap; }
         .sad-table tbody tr { border-bottom: 1px solid rgba(220,38,38,.05); transition: background .15s; animation: sadin .4s cubic-bezier(.22,1,.36,1) both; cursor: pointer; }
         .sad-table tbody tr:last-child { border-bottom: none; }
         .sad-table tbody tr:hover { background: rgba(220,38,38,.04); }
-        .sad-table td { padding: .9rem 1.2rem; font-size: .82rem; color: #111827; vertical-align: middle; }
-        .sad-name { font-weight: 800; font-size: .88rem; color: #0F172A; }
-        .sad-email { font-size: .72rem; color: #6B7280; font-weight: 500; margin-top: 2px; }
-        .sad-role { font-family: 'DM Mono', monospace; font-size: .72rem; font-weight: 700; color: #2563EB; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 6px; padding: .15rem .45rem; }
-        .sad-date { font-size: .75rem; font-weight: 700; color: #6B7280; }
+        .sad-table td { padding: .9rem 1.2rem; font-size: .82rem; color: var(--fg-111827, #111827); vertical-align: middle; }
+        .sad-name { font-weight: 800; font-size: .88rem; color: var(--fg-0f172a, #0F172A); }
+        .sad-email { font-size: .72rem; color: var(--fg-6b7280, #6B7280); font-weight: 500; margin-top: 2px; }
+        .sad-role { font-family: 'DM Mono', monospace; font-size: .72rem; font-weight: 700; color: var(--fg-2563eb, #2563EB); background: var(--bg-eff6ff, #EFF6FF); border: 1px solid var(--bd-bfdbfe, #BFDBFE); border-radius: 6px; padding: .15rem .45rem; }
+        .sad-date { font-size: .75rem; font-weight: 700; color: var(--fg-6b7280, #6B7280); }
         
         .sad-mob { display: none; flex-direction: column; }
         @media (max-width: 760px) { .sad-tw { display: none; } .sad-mob { display: flex; } }
@@ -158,10 +162,10 @@ export default function SuperAdminAdminsPage() {
         .sad-mc-info { flex: 1; min-width: 0; }
         .sad-mc-row2 { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
         
-        .sad-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: .75rem; color: #6B7280; font-size: .84rem; font-weight: 700; }
+        .sad-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: .75rem; color: var(--fg-6b7280, #6B7280); font-size: .84rem; font-weight: 700; }
         .sad-ring { width: 24px; height: 24px; border: 2.5px solid rgba(220,38,38,.12); border-top-color: #DC2626; border-radius: 50%; animation: sadspin .8s linear infinite; }
-        .sad-error { display: flex; align-items: center; gap: .65rem; padding: .9rem 1.2rem; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; color: #B91C1C; font-size: .82rem; font-weight: 800; margin: 1rem; }
-        .sad-empty { display: flex; flex-direction: column; align-items: center; padding: 3rem 1rem; gap: .7rem; color: #9CA3AF; }
+        .sad-error { display: flex; align-items: center; gap: .65rem; padding: .9rem 1.2rem; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 12px; color: var(--fg-b91c1c, #B91C1C); font-size: .82rem; font-weight: 800; margin: 1rem; }
+        .sad-empty { display: flex; flex-direction: column; align-items: center; padding: 3rem 1rem; gap: .7rem; color: var(--fg-9ca3af, #9CA3AF); }
         .sad-empty p { font-size: .84rem; font-weight: 700; }
 
         /* ── RESPONSIVE MOBILE ── */
@@ -209,7 +213,7 @@ export default function SuperAdminAdminsPage() {
         {/* STATISTIQUES (4 CARTES SUR UNE LIGNE) */}
         <div className="sad-stats">
           {([
-            { label: 'Total', value: total, color: '#374151' },
+            { label: 'Total', value: total, color: 'var(--fg-374151, #374151)' },
             { label: 'Actifs', value: activeCount, color: '#059669' },
             { label: 'Suspendus', value: suspendedCount, color: '#DC2626' },
             { label: 'En attente', value: pendingCount, color: '#D97706' },
@@ -310,7 +314,7 @@ export default function SuperAdminAdminsPage() {
                         <td><StatusBadge status={u.status} /></td>
                         <td><span className="sad-date">{formatDate(u.createdAt)}</span></td>
                         <td style={{ textAlign: 'right' }}>
-                          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#9CA3AF" strokeWidth="2.5">
+                          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--fg-9ca3af, #9CA3AF)" strokeWidth="2.5">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                           </svg>
                         </td>
@@ -336,7 +340,7 @@ export default function SuperAdminAdminsPage() {
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '.4rem' }}>
                         <StatusBadge status={u.status} />
-                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#9CA3AF" strokeWidth="2.5">
+                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="var(--fg-9ca3af, #9CA3AF)" strokeWidth="2.5">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                         </svg>
                       </div>

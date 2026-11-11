@@ -1,3 +1,6 @@
+// v3.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 // web/app/(protected)/admin/contributions/new/page.tsx
 //
@@ -61,7 +64,7 @@ export default function AdminNewContributionForMemberPage() {
         }
         .amc-eyebrow {
           font-size: 0.67rem; font-weight: 700; letter-spacing: 0.12em;
-          text-transform: uppercase; color: #2563EB; margin-bottom: 0.35rem;
+          text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: 0.35rem;
           display: flex; align-items: center; gap: 0.4rem;
         }
         .amc-eyebrow-dot { width: 6px; height: 6px; background: #3B82F6; border-radius: 50%; animation: amcpulse 2s ease-in-out infinite; }
@@ -69,7 +72,7 @@ export default function AdminNewContributionForMemberPage() {
         .amc-title {
           font-family: 'Cormorant Garamond', serif;
           font-size: clamp(1.5rem, 3vw, 1.9rem);
-          font-weight: 500; color: #111827;
+          font-weight: 500; color: var(--fg-111827, #111827);
           letter-spacing: -0.02em; line-height: 1.15;
         }
         .amc-title span {
@@ -98,12 +101,12 @@ export default function AdminNewContributionForMemberPage() {
           display: flex; align-items: center; gap: 0.5rem;
         }
         .amc-panel-ico {
-          width: 28px; height: 28px; background: #ECFDF5;
-          border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #059669;
+          width: 28px; height: 28px; background: var(--bg-ecfdf5, #ECFDF5);
+          border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--fg-059669, #059669);
         }
         .amc-panel-title {
           font-size: 0.75rem; font-weight: 700;
-          letter-spacing: 0.08em; text-transform: uppercase; color: #374151;
+          letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-374151, #374151);
         }
         .amc-panel-body { padding: 1.4rem; }
 
@@ -122,7 +125,7 @@ export default function AdminNewContributionForMemberPage() {
         .amc-info-title {
           font-size: 0.72rem; font-weight: 700;
           letter-spacing: 0.08em; text-transform: uppercase;
-          color: #374151; margin-bottom: 0.9rem;
+          color: var(--fg-374151, #374151); margin-bottom: 0.9rem;
           display: flex; align-items: center; gap: 0.4rem;
         }
         .amc-info-ico {
@@ -136,26 +139,26 @@ export default function AdminNewContributionForMemberPage() {
         .amc-step:last-child { border-bottom: none; padding-bottom: 0; }
         .amc-step-num {
           width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
-          background: #ECFDF5; border: 1.5px solid #A7F3D0;
+          background: var(--bg-ecfdf5, #ECFDF5); border: 1.5px solid var(--bd-a7f3d0, #A7F3D0);
           display: flex; align-items: center; justify-content: center;
-          font-size: 0.62rem; font-weight: 700; color: #059669;
+          font-size: 0.62rem; font-weight: 700; color: var(--fg-059669, #059669);
           margin-top: 1px;
         }
-        .amc-step-text { font-size: 0.78rem; color: #374151; line-height: 1.55; }
-        .amc-step-text strong { color: #111827; }
+        .amc-step-text { font-size: 0.78rem; color: var(--fg-374151, #374151); line-height: 1.55; }
+        .amc-step-text strong { color: var(--fg-111827, #111827); }
 
         .amc-notice {
-          background: #FFFBEB; border: 1px solid #FDE68A;
+          background: var(--bg-fffbeb, #FFFBEB); border: 1px solid var(--bd-fde68a, #FDE68A);
           border-radius: 12px; padding: 0.85rem 1rem;
           display: flex; gap: 0.6rem; align-items: flex-start;
         }
-        .amc-notice p { font-size: 0.76rem; color: #78350F; line-height: 1.55; }
+        .amc-notice p { font-size: 0.76rem; color: var(--fg-78350f, #78350F); line-height: 1.55; }
 
         /* ── Toast : position fixe, visible quel que soit le scroll ── */
         .amc-toast {
           position: fixed; bottom: 24px; right: 24px; z-index: 9999;
           max-width: min(380px, calc(100vw - 2rem));
-          background: white; border-radius: 14px;
+          background: var(--bg-ffffff, white); border-radius: 14px;
           box-shadow: 0 16px 40px rgba(0,0,0,0.18);
           padding: 1rem 1.1rem; display: flex; gap: 0.7rem; align-items: flex-start;
           animation: amcToastIn 0.35s cubic-bezier(.22,1,.36,1) forwards;
@@ -167,12 +170,12 @@ export default function AdminNewContributionForMemberPage() {
           width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
         }
-        .amc-toast.success .amc-toast-icon { background: #ECFDF5; color: #059669; }
-        .amc-toast.error .amc-toast-icon { background: #FEF2F2; color: #DC2626; }
-        .amc-toast-text { font-size: 0.83rem; font-weight: 600; color: #111827; line-height: 1.45; }
+        .amc-toast.success .amc-toast-icon { background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-059669, #059669); }
+        .amc-toast.error .amc-toast-icon { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-dc2626, #DC2626); }
+        .amc-toast-text { font-size: 0.83rem; font-weight: 600; color: var(--fg-111827, #111827); line-height: 1.45; }
         .amc-toast-close {
           margin-left: auto; flex-shrink: 0; background: none; border: none;
-          color: #9CA3AF; cursor: pointer; padding: 0.1rem;
+          color: var(--fg-9ca3af, #9CA3AF); cursor: pointer; padding: 0.1rem;
         }
         @keyframes amcToastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -228,7 +231,7 @@ export default function AdminNewContributionForMemberPage() {
           <div className="amc-info">
             <div className="amc-info-card">
               <div className="amc-info-title">
-                <div className="amc-info-ico" style={{ background: '#EFF6FF', color: '#2563EB' }}>
+                <div className="amc-info-ico" style={{ background: 'var(--bg-eff6ff, #EFF6FF)', color: 'var(--fg-2563eb, #2563EB)' }}>
                   <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -250,7 +253,7 @@ export default function AdminNewContributionForMemberPage() {
             </div>
 
             <div className="amc-notice">
-              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#D97706" strokeWidth="1.8" style={{ flexShrink: 0, marginTop: 1 }}>
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--fg-d97706, #D97706)" strokeWidth="1.8" style={{ flexShrink: 0, marginTop: 1 }}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
               <p>

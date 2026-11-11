@@ -1,5 +1,9 @@
 // web/app/login/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔒 Message « déconnecté pour inactivité » : /login?reason=idle (redirection
 //   de la déconnexion automatique) affiche un avis dans le bandeau d'erreur existant.
 //
@@ -235,7 +239,7 @@ export default function LoginPage() {
         .lp-card {
           position: relative; z-index: 10;
           width: 100%; max-width: 480px;
-          background: rgba(255,255,255,0.96);
+          background: var(--bgw-96, rgba(255,255,255,0.96));
           backdrop-filter: blur(28px);
           border-radius: 32px;
           padding: clamp(2rem, 5vw, 3.5rem);
@@ -268,7 +272,7 @@ export default function LoginPage() {
           border-radius: 50%;
           box-shadow: 0 8px 24px rgba(59,130,246,0.35);
         }
-        .lp-logo-inner { width: 100%; height: 100%; background: white; border-radius: 50%; overflow: hidden; position: relative; }
+        .lp-logo-inner { width: 100%; height: 100%; background: var(--bg-ffffff, white); border-radius: 50%; overflow: hidden; position: relative; }
 
         .lp-title {
           font-family: 'Cormorant Garamond', serif;
@@ -295,8 +299,8 @@ export default function LoginPage() {
           direction: ${isRTL ? 'rtl' : 'ltr'};
           transition: border-color .2s, box-shadow .2s;
         }
-        .lp-input:focus { border-color: var(--floa-mid); box-shadow: 0 0 0 4px rgba(59,130,246,0.1); background: white; }
-        .lp-input::placeholder { color: #94A3B8; }
+        .lp-input:focus { border-color: var(--floa-mid); box-shadow: 0 0 0 4px rgba(59,130,246,0.1); background: var(--bg-ffffff, white); }
+        .lp-input::placeholder { color: var(--fg-94a3b8, #94A3B8); }
         .lp-toggle-btn {
           position: absolute; top: 50%; transform: translateY(-50%);
           ${isRTL ? 'left: 1rem;' : 'right: 1rem;'}
@@ -321,7 +325,7 @@ export default function LoginPage() {
         .lp-btn:disabled { opacity: 0.7; cursor: not-allowed; }
 
         .lp-error {
-          background: #FEF2F2; border: 1px solid #FECACA; padding: 0.8rem 1rem;
+          background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); padding: 0.8rem 1rem;
           color: var(--error); font-size: 0.82rem; border-radius: 12px; margin-bottom: 1.5rem;
           display: flex; align-items: center; gap: 0.6rem;
         }
@@ -429,7 +433,7 @@ export default function LoginPage() {
         .tc-emblem--fade { opacity: 0; transform: scale(1.15); }
         .tc-logo-wrap {
           width: 140px; height: 140px;
-          background: white; border-radius: 50%; padding: 12px;
+          background: var(--bg-ffffff, white); border-radius: 50%; padding: 12px;
           box-shadow: 0 15px 40px rgba(0,0,0,0.5), inset 0 0 10px rgba(0,0,0,0.1);
           border: 4px solid var(--gold-accent); position: relative;
         }
@@ -473,7 +477,7 @@ export default function LoginPage() {
 
         @media (max-width: 480px) {
           .lp-root { padding: 2rem 0 3rem; background: linear-gradient(160deg, var(--floa-sky) 0%, #BFDBFE 50%, #93C5FD 100%); }
-          .lp-card { border-radius: 28px; background: rgba(255,255,255,0.95); box-shadow: none; margin: 0 1rem; }
+          .lp-card { border-radius: 28px; background: var(--bgw-95, rgba(255,255,255,0.95)); box-shadow: none; margin: 0 1rem; }
           .lp-orb { display: none; }
           .tc-logo-wrap { width: 110px; height: 110px; }
           .tc-text { font-size: 2.2rem; }

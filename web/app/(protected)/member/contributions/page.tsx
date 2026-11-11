@@ -1,4 +1,8 @@
 //web/app/(protected)/member/contributions/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useEffect } from 'react';
@@ -28,13 +32,13 @@ export default function MemberContributionsIndexPage() {
         .ci-header { margin-bottom: 2rem; }
         .ci-eyebrow {
           font-size: 0.67rem; font-weight: 700; letter-spacing: 0.12em;
-          text-transform: uppercase; color: #2563EB; margin-bottom: 0.35rem;
+          text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: 0.35rem;
           display: flex; align-items: center; gap: 0.4rem;
         }
         .ci-eyebrow-dot { width: 6px; height: 6px; background: #3B82F6; border-radius: 50%; }
         .ci-title {
           font-family: 'Cormorant Garamond', serif;
-          font-size: clamp(1.5rem, 3vw, 1.9rem); font-weight: 500; color: #111827;
+          font-size: clamp(1.5rem, 3vw, 1.9rem); font-weight: 500; color: var(--fg-111827, #111827);
           letter-spacing: -0.02em;
         }
         .ci-title span {
@@ -63,8 +67,8 @@ export default function MemberContributionsIndexPage() {
           width: 44px; height: 44px; border-radius: 12px;
           display: flex; align-items: center; justify-content: center;
         }
-        .ci-card-title { font-size: 0.95rem; font-weight: 700; color: #111827; }
-        .ci-card-desc { font-size: 0.78rem; color: #6B7280; line-height: 1.5; }
+        .ci-card-title { font-size: 0.95rem; font-weight: 700; color: var(--fg-111827, #111827); }
+        .ci-card-desc { font-size: 0.78rem; color: var(--fg-6b7280, #6B7280); line-height: 1.5; }
         .ci-card-arrow {
           display: flex; align-items: center; gap: 0.3rem;
           font-size: 0.73rem; font-weight: 700; margin-top: auto;
@@ -81,14 +85,14 @@ export default function MemberContributionsIndexPage() {
 
         <div className="ci-cards">
           <Link href="/member/contributions/history" className="ci-card">
-            <div className="ci-card-ico" style={{ background: '#EFF6FF', color: '#2563EB' }}>
+            <div className="ci-card-ico" style={{ background: 'var(--bg-eff6ff, #EFF6FF)', color: 'var(--fg-2563eb, #2563EB)' }}>
               <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 14l-4-4 4-4m6 8l4-4-4-4"/>
               </svg>
             </div>
             <div className="ci-card-title">Historique</div>
             <p className="ci-card-desc">Consultez tous vos versements passés et leur statut de validation.</p>
-            <span className="ci-card-arrow" style={{ color: '#2563EB' }}>
+            <span className="ci-card-arrow" style={{ color: 'var(--fg-2563eb, #2563EB)' }}>
               Voir l&apos;historique
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -97,14 +101,14 @@ export default function MemberContributionsIndexPage() {
           </Link>
 
           <Link href="/member/contributions/new" className="ci-card">
-            <div className="ci-card-ico" style={{ background: '#ECFDF5', color: '#059669' }}>
+            <div className="ci-card-ico" style={{ background: 'var(--bg-ecfdf5, #ECFDF5)', color: 'var(--fg-059669, #059669)' }}>
               <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4"/>
               </svg>
             </div>
             <div className="ci-card-title">Nouveau dépôt</div>
             <p className="ci-card-desc">Déclarez un versement : cotisation, carte membre ou don libre.</p>
-            <span className="ci-card-arrow" style={{ color: '#059669' }}>
+            <span className="ci-card-arrow" style={{ color: 'var(--fg-059669, #059669)' }}>
               Faire un dépôt
               <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>

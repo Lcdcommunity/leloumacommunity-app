@@ -1,5 +1,9 @@
 // web/app/(protected)/admin/approvals/page.tsx
 //
+// v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.1 — 🔥 LINT (react-hooks/set-state-in-effect, React 19) : un useEffect appelait
 //   setState (directement ou via load()) de façon synchrone dans son corps, ce que
 //   la règle signale comme source de rendus en cascade. L'appel est différé via
@@ -54,12 +58,12 @@ function BigInitials({ firstName, lastName, color = '#2563EB' }: { firstName: st
 
 /* ══════════════════════════════════════════════════════ USER STATUS BADGE */
 const USER_STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  ACTIVE:           { label: 'Actif',              color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
-  PENDING_APPROVAL: { label: 'En attente',         color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
-  EMAIL_UNVERIFIED: { label: 'Email non vérif.',   color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB' },
-  SUSPENDED:        { label: 'Suspendu',           color: '#DC2626', bg: '#FEF2F2', border: '#FECACA' },
-  REJECTED:         { label: 'Rejeté',             color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE' },
-  DELETED:          { label: 'Supprimé',           color: '#9CA3AF', bg: '#F9FAFB', border: '#E5E7EB' },
+  ACTIVE:           { label: 'Actif',              color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
+  PENDING_APPROVAL: { label: 'En attente',         color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+  EMAIL_UNVERIFIED: { label: 'Email non vérif.',   color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
+  SUSPENDED:        { label: 'Suspendu',           color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
+  REJECTED:         { label: 'Rejeté',             color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)' },
+  DELETED:          { label: 'Supprimé',           color: '#9CA3AF', bg: 'var(--bg-f9fafb, #F9FAFB)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
 };
 
 function UserStatusBadge({ status }: { status: string }) {
@@ -136,7 +140,7 @@ export default function AdminApprovalsPage() {
   /* ── Helper pour afficher les valeurs vides ── */
   const renderInfoValue = (value: string | null | undefined) => {
     if (!value || value.trim() === '') {
-      return <span style={{ color: '#9CA3AF', fontStyle: 'italic', fontWeight: 500 }}>Non renseigné</span>;
+      return <span style={{ color: 'var(--fg-9ca3af, #9CA3AF)', fontStyle: 'italic', fontWeight: 500 }}>Non renseigné</span>;
     }
     return value;
   };
@@ -168,10 +172,10 @@ export default function AdminApprovalsPage() {
           flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem;
           animation: aaFadeInUp 0.5s 0.04s cubic-bezier(.22,1,.36,1) both;
         }
-        .aa-eyebrow { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #2563EB; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+        .aa-eyebrow { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-2563eb, #2563EB); margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
         .aa-eyebrow-dot { width: 6px; height: 6px; background: #3B82F6; border-radius: 50%; animation: aapulse 2s ease-in-out infinite; }
         @keyframes aapulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
-        .aa-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.45rem, 3vw, 1.85rem); font-weight: 600; color: #111827; letter-spacing: -0.02em; line-height: 1.15; }
+        .aa-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.45rem, 3vw, 1.85rem); font-weight: 600; color: var(--fg-111827, #111827); letter-spacing: -0.02em; line-height: 1.15; }
         .aa-title span { background: linear-gradient(135deg,#1D4ED8,#3B82F6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
 
         /* Stats chips */
@@ -189,26 +193,26 @@ export default function AdminApprovalsPage() {
           animation: aaFadeInUp 0.5s 0.1s cubic-bezier(.22,1,.36,1) both;
         }
         .aa-search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 340px; }
-        .aa-search-ico { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: #9CA3AF; pointer-events: none; }
+        .aa-search-ico { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--fg-9ca3af, #9CA3AF); pointer-events: none; }
         .aa-search {
           width: 100%; height: 42px; border-radius: 11px;
           border: 1px solid rgba(37,99,235,0.15);
-          background: rgba(255,255,255,0.85);
+          background: var(--bgw-85, rgba(255,255,255,0.85));
           padding: 0 1rem 0 2.4rem;
-          font-family: 'DM Sans', sans-serif; font-size: 0.84rem; color: #111827;
+          font-family: 'DM Sans', sans-serif; font-size: 0.84rem; color: var(--fg-111827, #111827);
           outline: none; transition: border-color 0.2s, box-shadow 0.2s;
         }
-        .aa-search:focus { border-color: rgba(37,99,235,0.45); box-shadow: 0 0 0 3px rgba(37,99,235,0.09); background: white; }
+        .aa-search:focus { border-color: rgba(37,99,235,0.45); box-shadow: 0 0 0 3px rgba(37,99,235,0.09); background: var(--bg-ffffff, white); }
         .aa-search::placeholder { color: rgba(107,114,128,0.5); }
 
         .aa-reload-btn {
           height: 42px; padding: 0 1rem; border-radius: 11px;
-          border: 1px solid rgba(37,99,235,0.15); background: rgba(255,255,255,0.85);
-          display: flex; align-items: center; gap: 0.4rem; cursor: pointer; color: #374151;
+          border: 1px solid rgba(37,99,235,0.15); background: var(--bgw-85, rgba(255,255,255,0.85));
+          display: flex; align-items: center; gap: 0.4rem; cursor: pointer; color: var(--fg-374151, #374151);
           font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 600;
           transition: all 0.18s; white-space: nowrap;
         }
-        .aa-reload-btn:hover { background: #EFF6FF; border-color: rgba(37,99,235,0.3); color: #1D4ED8; }
+        .aa-reload-btn:hover { background: var(--bg-eff6ff, #EFF6FF); border-color: rgba(37,99,235,0.3); color: var(--fg-1d4ed8, #1D4ED8); }
 
         /* Panel */
         .aa-panel {
@@ -226,7 +230,7 @@ export default function AdminApprovalsPage() {
         .aa-table thead th {
           padding: 0.85rem 1.25rem;
           font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em;
-          text-transform: uppercase; color: #374151; text-align: left;
+          text-transform: uppercase; color: var(--fg-374151, #374151); text-align: left;
           background: rgba(248,250,252,0.6);
         }
         .aa-table tbody tr {
@@ -241,23 +245,23 @@ export default function AdminApprovalsPage() {
 
         /* Member info */
         .aa-member { display: flex; align-items: center; gap: 0.75rem; }
-        .aa-member-name { font-size: 0.88rem; font-weight: 700; color: #0F172A; }
-        .aa-member-email { font-size: 0.72rem; color: #6B7280; font-weight: 500; margin-top: 1px; }
+        .aa-member-name { font-size: 0.88rem; font-weight: 700; color: var(--fg-0f172a, #0F172A); }
+        .aa-member-email { font-size: 0.72rem; color: var(--fg-6b7280, #6B7280); font-weight: 500; margin-top: 1px; }
 
         /* Date column */
-        .aa-date { font-size: 0.78rem; color: #4B5563; font-weight: 600; }
-        .aa-date-ago { font-size: 0.68rem; color: #9CA3AF; font-weight: 500; margin-top: 2px; }
+        .aa-date { font-size: 0.78rem; color: var(--fg-4b5563, #4B5563); font-weight: 600; }
+        .aa-date-ago { font-size: 0.68rem; color: var(--fg-9ca3af, #9CA3AF); font-weight: 500; margin-top: 2px; }
 
         /* Empty / loader */
-        .aa-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3.5rem 1rem; gap: 0.75rem; color: #9CA3AF; }
-        .aa-empty-ico { width: 52px; height: 52px; border-radius: 50%; background: #F3F4F6; border: 1px solid #E5E7EB; display: flex; align-items: center; justify-content: center; }
+        .aa-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3.5rem 1rem; gap: 0.75rem; color: var(--fg-9ca3af, #9CA3AF); }
+        .aa-empty-ico { width: 52px; height: 52px; border-radius: 50%; background: var(--bg-f3f4f6, #F3F4F6); border: 1px solid var(--bd-e5e7eb, #E5E7EB); display: flex; align-items: center; justify-content: center; }
         .aa-empty p { font-size: 0.82rem; font-weight: 600; text-align: center; }
 
-        .aa-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: 0.75rem; color: #6B7280; font-size: 0.82rem; font-weight: 600; }
+        .aa-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: 0.75rem; color: var(--fg-6b7280, #6B7280); font-size: 0.82rem; font-weight: 600; }
         .aa-ring { width: 24px; height: 24px; border: 2.5px solid rgba(37,99,235,0.1); border-top-color: #2563EB; border-radius: 50%; animation: aaspin 0.8s linear infinite; }
 
         /* Error */
-        .aa-error { display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 1.1rem; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; color: #B91C1C; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+        .aa-error { display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 1.1rem; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 12px; color: var(--fg-b91c1c, #B91C1C); font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
 
         /* Mobile card layout */
         .aa-mobile-cards { display: none; }
@@ -277,29 +281,29 @@ export default function AdminApprovalsPage() {
         
         .aa-mcard-content { flex: 1; min-width: 0; }
         .aa-mcard-top { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
-        .aa-mcard-meta { font-size: 0.72rem; color: #6B7280; font-weight: 500; display: flex; gap: 1rem; flex-wrap: wrap; }
-        .aa-mcard-chevron { flex-shrink: 0; color: #9CA3AF; margin-left: 1rem; }
+        .aa-mcard-meta { font-size: 0.72rem; color: var(--fg-6b7280, #6B7280); font-weight: 500; display: flex; gap: 1rem; flex-wrap: wrap; }
+        .aa-mcard-chevron { flex-shrink: 0; color: var(--fg-9ca3af, #9CA3AF); margin-left: 1rem; }
 
         /* ── MODAL STYLES (Repris à l'identique de la page members) ── */
         .aa-modal-overlay { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 1rem; animation: aaFadeIn 0.25s forwards cubic-bezier(.22,1,.36,1) both; }
-        .aa-modal-content { background: white; border-radius: 24px; width: 100%; max-width: 540px; box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255,255,255,.9) inset; overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; animation: aaScaleUp 0.3s forwards cubic-bezier(.22,1,.36,1) both; }
-        .aa-modal-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; }
-        .aa-modal-title { font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.03em; color: #111827; }
-        .aa-modal-close { background: white; border: 1px solid #E2E8F0; color: #64748B; cursor: pointer; padding: 0.4rem; border-radius: 50%; transition: all 0.2s; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
-        .aa-modal-close:hover { background: #F1F5F9; color: #111827; }
+        .aa-modal-content { background: var(--bg-ffffff, white); border-radius: 24px; width: 100%; max-width: 540px; box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255,255,255,.9) inset; overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; animation: aaScaleUp 0.3s forwards cubic-bezier(.22,1,.36,1) both; }
+        .aa-modal-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; background: var(--bg-f8fafc, #F8FAFC); }
+        .aa-modal-title { font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.03em; color: var(--fg-111827, #111827); }
+        .aa-modal-close { background: var(--bg-ffffff, white); border: 1px solid var(--bd-e2e8f0, #E2E8F0); color: var(--fg-64748b, #64748B); cursor: pointer; padding: 0.4rem; border-radius: 50%; transition: all 0.2s; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .aa-modal-close:hover { background: var(--bg-f1f5f9, #F1F5F9); color: var(--fg-111827, #111827); }
         .aa-modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
         
-        .aa-user-hero { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed #E2E8F0; }
+        .aa-user-hero { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--bd-e2e8f0, #E2E8F0); }
         .aa-user-hero-info { display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-start; min-width: 0; }
-        .aa-user-hero-name { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; color: #111827; line-height: 1.1; word-break: break-word; }
-        .aa-user-hero-email { font-size: 0.85rem; color: #64748B; font-weight: 500; word-break: break-all; }
+        .aa-user-hero-name { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; color: var(--fg-111827, #111827); line-height: 1.1; word-break: break-word; }
+        .aa-user-hero-email { font-size: 0.85rem; color: var(--fg-64748b, #64748B); font-weight: 500; word-break: break-all; }
 
         .aa-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
         .aa-info-item { display: flex; flex-direction: column; gap: 0.35rem; }
-        .aa-info-label { font-size: 0.68rem; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.08em; }
-        .aa-info-value { font-size: 0.88rem; font-weight: 600; color: #1E293B; background: #F8FAFC; padding: 0.65rem 0.85rem; border-radius: 12px; border: 1px solid #F1F5F9; }
+        .aa-info-label { font-size: 0.68rem; font-weight: 800; color: var(--fg-94a3b8, #94A3B8); text-transform: uppercase; letter-spacing: 0.08em; }
+        .aa-info-value { font-size: 0.88rem; font-weight: 600; color: var(--fg-1e293b, #1E293B); background: var(--bg-f8fafc, #F8FAFC); padding: 0.65rem 0.85rem; border-radius: 12px; border: 1px solid var(--bd-f1f5f9, #F1F5F9); }
 
-        .aa-modal-footer { padding: 1rem 1.25rem; border-top: 1px solid rgba(0,0,0,0.06); display: flex; flex-wrap: nowrap; gap: 0.5rem; justify-content: center; background: #F8FAFC; }
+        .aa-modal-footer { padding: 1rem 1.25rem; border-top: 1px solid rgba(0,0,0,0.06); display: flex; flex-wrap: nowrap; gap: 0.5rem; justify-content: center; background: var(--bg-f8fafc, #F8FAFC); }
         .aa-btn { flex: 1; min-width: 0; height: 44px; border-radius: 12px; font-size: clamp(0.7rem, 2vw, 0.82rem); font-weight: 800; letter-spacing: 0.03em; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; font-family: 'DM Sans', sans-serif; border: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 0.5rem; }
         .aa-btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .aa-btn svg { flex-shrink: 0; }
@@ -310,8 +314,8 @@ export default function AdminApprovalsPage() {
         .aa-btn-reject { background: linear-gradient(135deg, #D97706, #F59E0B); color: white; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25); }
         .aa-btn-reject:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(217, 119, 6, 0.35); }
         
-        .aa-btn-delete { background: white; color: #DC2626; border: 1.5px solid #FECACA; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.05); }
-        .aa-btn-delete:hover:not(:disabled) { background: #FEF2F2; border-color: #F87171; }
+        .aa-btn-delete { background: var(--bg-ffffff, white); color: var(--fg-dc2626, #DC2626); border: 1.5px solid var(--bd-fecaca, #FECACA); box-shadow: 0 2px 6px rgba(220, 38, 38, 0.05); }
+        .aa-btn-delete:hover:not(:disabled) { background: var(--bg-fef2f2, #FEF2F2); border-color: #F87171; }
         
         .aa-btn-ring { width: 14px; height: 14px; border: 2.5px solid; border-radius: 50%; animation: aaspin 0.8s linear infinite; flex-shrink: 0; }
 
@@ -337,7 +341,7 @@ export default function AdminApprovalsPage() {
             <h1 className="aa-title">Comptes <span>en attente</span></h1>
           </div>
           <div className="aa-chips">
-            <span className="aa-chip" style={{ background:'#FFFBEB', color:'#D97706', borderColor:'#FDE68A' }}>
+            <span className="aa-chip" style={{ background:'var(--bg-fffbeb, #FFFBEB)', color:'var(--fg-d97706, #D97706)', borderColor:'var(--bd-fde68a, #FDE68A)' }}>
               <span style={{ width:7, height:7, borderRadius:'50%', background:'#D97706' }} />
               {items.length} en attente
             </span>
@@ -420,7 +424,7 @@ export default function AdminApprovalsPage() {
                           <div className="aa-date-ago">{timeAgo(u.createdAt)}</div>
                         </td>
                         <td style={{ textAlign: 'right' }}>
-                          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#9CA3AF" strokeWidth="2">
+                          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="var(--fg-9ca3af, #9CA3AF)" strokeWidth="2">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                           </svg>
                         </td>

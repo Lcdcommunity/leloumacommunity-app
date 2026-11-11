@@ -1,4 +1,8 @@
 //web/components/admin/ProjectionForm.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useState } from 'react';
@@ -114,9 +118,9 @@ export function ProjectionForm() {
 
         /* ── Left card (inputs) ── */
         .pf-card {
-          background: white;
+          background: var(--bg-ffffff, white);
           border-radius: 20px;
-          border: 1px solid #E2E8F0;
+          border: 1px solid var(--bd-e2e8f0, #E2E8F0);
           box-shadow: 0 2px 12px rgba(15,118,110,.05);
           overflow: hidden;
           opacity: 0;
@@ -127,7 +131,7 @@ export function ProjectionForm() {
         }
         .pf-card-head {
           padding: .9rem 1.3rem;
-          border-bottom: 1px solid #F1F5F9;
+          border-bottom: 1px solid var(--bd-f1f5f9, #F1F5F9);
           display: flex;
           align-items: center;
           gap: .55rem;
@@ -141,7 +145,7 @@ export function ProjectionForm() {
         }
         .pf-card-title {
           font-size: .65rem; font-weight: 900; letter-spacing: .1em;
-          text-transform: uppercase; color: #334155;
+          text-transform: uppercase; color: var(--fg-334155, #334155);
         }
         .pf-card-body { 
           padding: 1.3rem; 
@@ -155,21 +159,21 @@ export function ProjectionForm() {
         /* ── Field ── */
         .pf-field { display: flex; flex-direction: column; gap: .35rem; width: 100%; }
         .pf-label {
-          font-size: .67rem; font-weight: 800; color: #475569;
+          font-size: .67rem; font-weight: 800; color: var(--fg-475569, #475569);
           text-transform: uppercase; letter-spacing: .07em;
           display: flex; align-items: center; justify-content: space-between;
           flex-wrap: wrap; gap: 0.4rem;
         }
         .pf-badge {
           font-family: 'DM Mono', monospace; font-size: .72rem; font-weight: 700;
-          color: #0F766E; background: #F0FDF9; border: 1px solid #A7F3D0;
+          color: var(--fg-0f766e, #0F766E); background: var(--bg-f0fdf9, #F0FDF9); border: 1px solid var(--bd-a7f3d0, #A7F3D0);
           padding: .15rem .5rem; border-radius: 7px;
         }
 
         /* ── Number input ── */
         .pf-num-wrap {
           display: flex; align-items: center; gap: .4rem;
-          height: 44px; background: #FAFAFA; border: 1.5px solid #E2E8F0;
+          height: 44px; background: var(--bg-fafafa, #FAFAFA); border: 1.5px solid var(--bd-e2e8f0, #E2E8F0);
           border-radius: 11px; padding: 0 .85rem;
           transition: border-color .18s, box-shadow .18s;
           width: 100%; box-sizing: border-box;
@@ -177,13 +181,13 @@ export function ProjectionForm() {
         .pf-num-wrap:focus-within {
           border-color: #14B8A6;
           box-shadow: 0 0 0 3px rgba(20,184,166,.12);
-          background: white;
+          background: var(--bg-ffffff, white);
         }
-        .pf-num-prefix { font-size: .78rem; font-weight: 700; color: #94A3B8; flex-shrink: 0; }
+        .pf-num-prefix { font-size: .78rem; font-weight: 700; color: var(--fg-94a3b8, #94A3B8); flex-shrink: 0; }
         .pf-num {
           flex: 1; border: none; outline: none; background: transparent;
           font-family: 'DM Mono', monospace; font-size: .92rem; font-weight: 700;
-          color: #0F172A; min-width: 0; width: 100%;
+          color: var(--fg-0f172a, #0F172A); min-width: 0; width: 100%;
         }
         .pf-num::-webkit-outer-spin-button,
         .pf-num::-webkit-inner-spin-button { -webkit-appearance: none; }
@@ -217,12 +221,12 @@ export function ProjectionForm() {
           gap: 0.2rem;
         }
         .pf-mark {
-          font-size: .59rem; font-weight: 700; color: #94A3B8; cursor: pointer;
+          font-size: .59rem; font-weight: 700; color: var(--fg-94a3b8, #94A3B8); cursor: pointer;
           transition: color .15s; background: none; border: none; padding: 0;
           font-family: 'DM Sans', sans-serif; white-space: nowrap; /* Empêcher la coupure des mots */
         }
-        .pf-mark:hover { color: #0F766E; }
-        .pf-mark.active { color: #0F766E; font-weight: 900; }
+        .pf-mark:hover { color: var(--fg-0f766e, #0F766E); }
+        .pf-mark.active { color: var(--fg-0f766e, #0F766E); font-weight: 900; }
 
         /* ── Preset pills ── */
         /* 👇 Correction pour les boutons de scénarios */
@@ -236,15 +240,15 @@ export function ProjectionForm() {
           flex: 1 1 auto; /* Permet aux boutons de s'adapter ou rétrécir */
           min-width: 0; /* Permet un meilleur écrasement si nécessaire */
           height: 32px; border-radius: 8px;
-          border: 1.5px solid #E2E8F0; background: white;
+          border: 1.5px solid var(--bd-e2e8f0, #E2E8F0); background: var(--bg-ffffff, white);
           font-family: 'DM Sans', sans-serif; font-size: .7rem; font-weight: 800;
-          color: #64748B; cursor: pointer; transition: all .17s;
+          color: var(--fg-64748b, #64748B); cursor: pointer; transition: all .17s;
           padding: 0 0.5rem;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
         }
-        .pf-preset:hover { background: #F0FDF9; border-color: #A7F3D0; color: #0F766E; }
+        .pf-preset:hover { background: var(--bg-f0fdf9, #F0FDF9); border-color: var(--bd-a7f3d0, #A7F3D0); color: var(--fg-0f766e, #0F766E); }
         .pf-preset.active {
           background: linear-gradient(135deg,#0F766E,#14B8A6);
           color: white; border-color: transparent;
@@ -403,7 +407,7 @@ export function ProjectionForm() {
                   <span className="pf-badge">{totalMembers}</span>
                 </label>
                 <div className="pf-num-wrap">
-                  <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" strokeWidth="2">
+                  <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="var(--fg-94a3b8, #94A3B8)" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
                   <input type="number" min="1" max="9999" className="pf-num"

@@ -1,4 +1,8 @@
 // web/app/(protected)/member/late-members/page.tsx
+//
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -14,10 +18,10 @@ type LateMemberVisible = {
 };
 
 function getSeverity(months?: number) {
-  if (!months) return { color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB', bar: '#D1D5DB' };
-  if (months >= 12) return { color: '#DC2626', bg: '#FEF2F2', border: '#FECACA', bar: '#EF4444' };
-  if (months >= 6)  return { color: '#D97706', bg: '#FFFBEB', border: '#FDE68A', bar: '#F59E0B' };
-  return { color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE', bar: '#3B82F6' };
+  if (!months) return { color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)', bar: '#D1D5DB' };
+  if (months >= 12) return { color: 'var(--fg-dc2626, #DC2626)', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)', bar: '#EF4444' };
+  if (months >= 6)  return { color: 'var(--fg-d97706, #D97706)', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)', bar: '#F59E0B' };
+  return { color: 'var(--fg-2563eb, #2563EB)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)', bar: '#3B82F6' };
 }
 
 function getInitials(first: string, last: string) {
@@ -79,22 +83,22 @@ export default function MemberLateMembersPage() {
           opacity: 0; transform: translateY(10px);
           animation: lmin 0.5s 0.04s cubic-bezier(.22,1,.36,1) forwards;
         }
-        .lm-eyebrow { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #DC2626; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
+        .lm-eyebrow { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-dc2626, #DC2626); margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem; }
         .lm-eyebrow-dot { width: 6px; height: 6px; background: #EF4444; border-radius: 50%; animation: lmpulse 2s ease-in-out infinite; }
         @keyframes lmpulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
-        .lm-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 700; color: #111827; letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+        .lm-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 700; color: var(--fg-111827, #111827); letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
         .lm-title span { background: linear-gradient(135deg,#DC2626,#F97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 
         /* Notice */
         .lm-notice {
           display: flex; gap: 0.65rem; align-items: flex-start;
-          background: rgba(255,251,235,0.9); border: 1px solid #FDE68A;
+          background: rgba(255,251,235,0.9); border: 1px solid var(--bd-fde68a, #FDE68A);
           border-radius: 14px; padding: 0.9rem 1.1rem;
           margin-bottom: 1.5rem;
           opacity: 0; transform: translateY(10px);
           animation: lmin 0.5s 0.08s cubic-bezier(.22,1,.36,1) forwards;
         }
-        .lm-notice p { font-size: 0.78rem; color: #78350F; line-height: 1.6; margin: 0; }
+        .lm-notice p { font-size: 0.78rem; color: var(--fg-78350f, #78350F); line-height: 1.6; margin: 0; }
 
         /* ── NOUVELLES CARTES STATISTIQUES ── */
         .lm-stats {
@@ -106,13 +110,13 @@ export default function MemberLateMembersPage() {
           animation: lmin 0.5s 0.12s cubic-bezier(.22,1,.36,1) forwards;
         }
         .lm-stat-card {
-          background: white; border-radius: 16px; border: 1px solid #E2E8F0;
+          background: var(--bg-ffffff, white); border-radius: 16px; border: 1px solid var(--bd-e2e8f0, #E2E8F0);
           padding: 1.2rem 1rem; display: flex; flex-direction: column; 
           align-items: center; justify-content: center; text-align: center; 
           border-bottom: 4px solid; box-shadow: 0 2px 4px rgba(0,0,0,0.02);
         }
         .lm-stat-val { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 700; line-height: 1; margin-bottom: 0.3rem; }
-        .lm-stat-lbl { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; }
+        .lm-stat-lbl { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-64748b, #64748B); }
 
         /* Toolbar REVISITÉE */
         .lm-toolbar {
@@ -129,15 +133,15 @@ export default function MemberLateMembersPage() {
         }
 
         .lm-search-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
-        .lm-search-ico { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: #9CA3AF; pointer-events: none; }
+        .lm-search-ico { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--fg-9ca3af, #9CA3AF); pointer-events: none; }
         .lm-search-input {
           width: 100%; height: 42px; padding: 0 0.9rem 0 2.5rem;
           border-radius: 11px; border: 1px solid rgba(220,38,38,0.14);
-          background: rgba(255,255,255,0.88); font-family: 'DM Sans', sans-serif;
-          font-size: 0.83rem; color: #111827; outline: none;
+          background: var(--bgw-88, rgba(255,255,255,0.88)); font-family: 'DM Sans', sans-serif;
+          font-size: 0.83rem; color: var(--fg-111827, #111827); outline: none;
           transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box;
         }
-        .lm-search-input:focus { border-color: rgba(220,38,38,0.4); box-shadow: 0 0 0 3px rgba(220,38,38,0.08); background: white; }
+        .lm-search-input:focus { border-color: rgba(220,38,38,0.4); box-shadow: 0 0 0 3px rgba(220,38,38,0.08); background: var(--bg-ffffff, white); }
         .lm-search-input::placeholder { color: rgba(107,114,128,0.45); }
 
         .lm-search-btn {
@@ -155,7 +159,7 @@ export default function MemberLateMembersPage() {
         .lm-count-row {
           display: flex; justify-content: flex-end; width: 100%;
         }
-        .lm-count-chip { font-size: 0.72rem; font-weight: 700; padding: 0.28rem 0.7rem; border-radius: 99px; background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; white-space: nowrap; }
+        .lm-count-chip { font-size: 0.72rem; font-weight: 700; padding: 0.28rem 0.7rem; border-radius: 99px; background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-b91c1c, #B91C1C); border: 1px solid var(--bd-fecaca, #FECACA); white-space: nowrap; }
 
         /* Panel */
         .lm-panel {
@@ -175,7 +179,7 @@ export default function MemberLateMembersPage() {
           padding: 0.65rem 1.2rem; gap: 0.75rem;
           border-bottom: 1px solid rgba(220,38,38,0.07);
         }
-        .lm-list-head span { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #9CA3AF; }
+        .lm-list-head span { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-9ca3af, #9CA3AF); }
 
         /* Row */
         .lm-row {
@@ -196,11 +200,11 @@ export default function MemberLateMembersPage() {
         }
 
         /* Name + antenna */
-        .lm-name { font-size: 0.85rem; font-weight: 700; color: #111827; }
-        .lm-antenna { font-size: 0.7rem; color: #9CA3AF; margin-top: 1px; }
+        .lm-name { font-size: 0.85rem; font-weight: 700; color: var(--fg-111827, #111827); }
+        .lm-antenna { font-size: 0.7rem; color: var(--fg-9ca3af, #9CA3AF); margin-top: 1px; }
 
         /* Antenna col */
-        .lm-antenna-col { font-size: 0.78rem; color: #374151; }
+        .lm-antenna-col { font-size: 0.78rem; color: var(--fg-374151, #374151); }
 
         /* Late months col */
         .lm-months-col { display: flex; flex-direction: column; gap: 4px; }
@@ -209,17 +213,17 @@ export default function MemberLateMembersPage() {
           font-size: 0.82rem; font-weight: 600;
           display: flex; align-items: center; gap: 0.3rem;
         }
-        .lm-months-label { font-size: 0.65rem; color: #9CA3AF; }
-        .lm-bar-track { height: 4px; border-radius: 99px; background: #F1F5F9; overflow: hidden; }
+        .lm-months-label { font-size: 0.65rem; color: var(--fg-9ca3af, #9CA3AF); }
+        .lm-bar-track { height: 4px; border-radius: 99px; background: var(--bg-f1f5f9, #F1F5F9); overflow: hidden; }
         .lm-bar-fill { height: 100%; border-radius: 99px; transition: width 0.8s cubic-bezier(.22,1,.36,1); }
 
         /* States */
-        .lm-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: 0.75rem; color: #6B7280; font-size: 0.82rem; }
+        .lm-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: 0.75rem; color: var(--fg-6b7280, #6B7280); font-size: 0.82rem; }
         .lm-ring { width: 24px; height: 24px; border: 2.5px solid rgba(220,38,38,0.1); border-top-color: #DC2626; border-radius: 50%; animation: lmspin 0.8s linear infinite; }
         @keyframes lmspin { to { transform: rotate(360deg); } }
-        .lm-error { display: flex; align-items: center; gap: 0.6rem; padding: 1rem; color: #B91C1C; font-size: 0.8rem; background: #FEF2F2; border-radius: 12px; border: 1px solid #FECACA; margin-bottom: 1rem; }
-        .lm-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 1rem; gap: 0.8rem; color: #9CA3AF; }
-        .lm-empty-ico { width: 52px; height: 52px; border-radius: 50%; background: #F9FAFB; border: 1px solid #E5E7EB; display: flex; align-items: center; justify-content: center; }
+        .lm-error { display: flex; align-items: center; gap: 0.6rem; padding: 1rem; color: var(--fg-b91c1c, #B91C1C); font-size: 0.8rem; background: var(--bg-fef2f2, #FEF2F2); border-radius: 12px; border: 1px solid var(--bd-fecaca, #FECACA); margin-bottom: 1rem; }
+        .lm-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 1rem; gap: 0.8rem; color: var(--fg-9ca3af, #9CA3AF); }
+        .lm-empty-ico { width: 52px; height: 52px; border-radius: 50%; background: var(--bg-f9fafb, #F9FAFB); border: 1px solid var(--bd-e5e7eb, #E5E7EB); display: flex; align-items: center; justify-content: center; }
         .lm-empty p { font-size: 0.82rem; font-weight: 500; margin: 0; }
 
         /* ── RESPONSIVE MOBILE ── */
@@ -263,7 +267,7 @@ export default function MemberLateMembersPage() {
 
         {/* Notice */}
         <div className="lm-notice">
-          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#D97706" strokeWidth="1.8" style={{ flexShrink: 0, marginTop: 1 }}>
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--fg-d97706, #D97706)" strokeWidth="1.8" style={{ flexShrink: 0, marginTop: 1 }}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
           <p>Affichage informatif pour la <strong>transparence communautaire</strong>. Cette liste est en lecture seule et visible uniquement par les membres actifs.</p>
@@ -273,19 +277,19 @@ export default function MemberLateMembersPage() {
         {!loading && (
           <div className="lm-stats">
             <div className="lm-stat-card" style={{ borderBottomColor: '#6B7280' }}>
-              <span className="lm-stat-val" style={{ color: '#374151' }}>{items.length}</span>
+              <span className="lm-stat-val" style={{ color: 'var(--fg-374151, #374151)' }}>{items.length}</span>
               <span className="lm-stat-lbl">Total</span>
             </div>
             <div className="lm-stat-card" style={{ borderBottomColor: '#2563EB' }}>
-              <span className="lm-stat-val" style={{ color: '#1D4ED8' }}>{slight}</span>
+              <span className="lm-stat-val" style={{ color: 'var(--fg-1d4ed8, #1D4ED8)' }}>{slight}</span>
               <span className="lm-stat-lbl">3-5 mois</span>
             </div>
             <div className="lm-stat-card" style={{ borderBottomColor: '#D97706' }}>
-              <span className="lm-stat-val" style={{ color: '#B45309' }}>{moderate}</span>
+              <span className="lm-stat-val" style={{ color: 'var(--fg-b45309, #B45309)' }}>{moderate}</span>
               <span className="lm-stat-lbl">6-11 mois</span>
             </div>
             <div className="lm-stat-card" style={{ borderBottomColor: '#DC2626' }}>
-              <span className="lm-stat-val" style={{ color: '#B91C1C' }}>{critical}</span>
+              <span className="lm-stat-val" style={{ color: 'var(--fg-b91c1c, #B91C1C)' }}>{critical}</span>
               <span className="lm-stat-lbl">12+ mois</span>
             </div>
           </div>
@@ -331,7 +335,7 @@ export default function MemberLateMembersPage() {
         {/* Error */}
         {error && (
           <div className="lm-error">
-            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="#DC2626" strokeWidth="2" style={{ flexShrink: 0 }}>
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="var(--fg-dc2626, #DC2626)" strokeWidth="2" style={{ flexShrink: 0 }}>
               <circle cx="12" cy="12" r="10"/><path strokeLinecap="round" d="M12 8v4m0 4h.01"/>
             </svg>
             {error}

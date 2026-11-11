@@ -1,0 +1,202 @@
+/* web/app/theme-dark.css
+ *
+ * v1.0 — 🆕 NOUVEAU : palette du mode SOMBRE de toute l'application (Lelouma Community
+ *   et Grand Chef).
+ *
+ *   Principe : chaque couleur « en dur » des pages est écrite var(--rôle-couleur, couleur
+ *   d'origine). En mode clair ces variables n'existent pas → la couleur d'origine est
+ *   utilisée, rien ne change. Dès que next-themes pose la classe .dark sur <html>
+ *   (choix « Sombre », ou « Auto » avec un appareil en mode sombre), les variables
+ *   ci-dessous prennent le relais.
+ *
+ *   Rôles : --bg-* fonds · --fg-* textes/icônes · --bd-* bordures · --bgw-* fonds blancs
+ *   translucides. Les couleurs d'accent (violet, rouge, vert…) gardent leur teinte ; les
+ *   fonds clairs deviennent des fonds sombres teintés, les textes foncés deviennent clairs.
+ *
+ *   ⚠️ Fichier généré : pour ajuster une couleur sombre, modifie simplement sa valeur ici.
+ */
+.dark {
+  color-scheme: dark;
+
+  /* Fonds (background) */
+  --bg-10b981: #0fb27c;
+  --bg-14b8a6: #13af9e;
+  --bg-22c55e: #1da54f;
+  --bg-34d399: #239f72;
+  --bg-8b5cf6: #8b5cf6;
+  --bg-93c5fd: #045cbe;
+  --bg-94a3b8: #4d5e74;
+  --bg-9ca3af: #9ca3af;
+  --bg-cbd5e1: #1a1e22;
+  --bg-d1d5db: #1c1e20;
+  --bg-d1fae5: #142e21;
+  --bg-dbeafe: #142235;
+  --bg-dcfce7: #153420;
+  --bg-e0e7ff: #151d37;
+  --bg-e2e8f0: #1d2228;
+  --bg-e5e7eb: #151c2a;
+  --bg-ecfdf5: #1a3c2c;
+  --bg-ecfeff: #183e40;
+  --bg-ede9fe: #1e173c;
+  --bg-eef2f8: #202731;
+  --bg-eef2ff: #192343;
+  --bg-eff6ff: #1a2c44;
+  --bg-f0f9ff: #1a3445;
+  --bg-f0fdf4: #1c3f27;
+  --bg-f0fdf9: #1c3f35;
+  --bg-f0fdfa: #1c3f37;
+  --bg-f1f5f9: #232c34;
+  --bg-f3e8ff: #29173c;
+  --bg-f3f4f6: #1b2336;
+  --bg-f59e0b: #ba7808;
+  --bg-f5f3ff: #231b48;
+  --bg-f5f7fb: #1f283d;
+  --bg-f8fafc: #212a41;
+  --bg-f9fafb: #212a41;
+  --bg-f9fefb: #232d45;
+  --bg-faf7f2: #373023;
+  --bg-faf9ff: #232e46;
+  --bg-fafafa: #212a41;
+  --bg-fafbfd: #232d45;
+  --bg-fafbff: #242f47;
+  --bg-fca5a5: #2a1010;
+  --bg-fcd116: #bf9c02;
+  --bg-fdf2f2: #411e1e;
+  --bg-fdf2f8: #411e31;
+  --bg-fdfdff: #26314b;
+  --bg-fecaca: #301212;
+  --bg-fee2e2: #381515;
+  --bg-fef2f2: #451c1c;
+  --bg-fef3c7: #2f2912;
+  --bg-fef9c3: #2f2c12;
+  --bg-fff1f1: #461a1a;
+  --bg-fff5f5: #4a1c1c;
+  --bg-fff7ed: #412f19;
+  --bg-fffbeb: #3f3718;
+  --bg-ffffff: #27334e;
+
+  /* Textes / icônes (color, fill, stroke) */
+  --fg-000000: #f7f7f7;
+  --fg-0369a1: #97d2f2;
+  --fg-047857: #aef3e0;
+  --fg-059669: #9ef1d7;
+  --fg-06103a: #d2d9f5;
+  --fg-064e3b: #c6f4e8;
+  --fg-065f46: #bdf4e4;
+  --fg-0a1e5a: #c0ccf1;
+  --fg-0d9488: #9fece5;
+  --fg-0e7490: #a1dcec;
+  --fg-0f172a: #dce2ef;
+  --fg-0f3d2e: #d1efe5;
+  --fg-0f766e: #b0ece8;
+  --fg-10b981: #8ae8c9;
+  --fg-111827: #dee3ee;
+  --fg-134e4a: #c7ece9;
+  --fg-14b8a6: #8be6dc;
+  --fg-151823: #e1e3eb;
+  --fg-15803d: #aae8c1;
+  --fg-166534: #bae9cc;
+  --fg-16a34a: #96e6b4;
+  --fg-1b5e42: #bee6d5;
+  --fg-1d4ed8: #7893de;
+  --fg-1e293b: #d3dae5;
+  --fg-1e3a8a: #a5b4e2;
+  --fg-1e40af: #90a2e0;
+  --fg-1f2937: #d5dbe4;
+  --fg-244434: #cde1d7;
+  --fg-2563eb: #739bf2;
+  --fg-334155: #c3cbd7;
+  --fg-34a853: #93d3a4;
+  --fg-34d399: #81e4c0;
+  --fg-3730a3: #9a96d6;
+  --fg-374151: #c6cbd5;
+  --fg-3b82f6: #6da2f8;
+  --fg-3c4043: #ced0d2;
+  --fg-4285f4: #6ea2f7;
+  --fg-475569: #b7bfca;
+  --fg-4b5563: #bbc0c8;
+  --fg-4c1d95: #b99ee2;
+  --fg-64748b: #a3abb8;
+  --fg-6b7280: #a9adb4;
+  --fg-6d28d9: #a77de8;
+  --fg-78350f: #ecc5af;
+  --fg-7c2d12: #eabcac;
+  --fg-7c3aed: #a273f2;
+  --fg-854d0e: #eccca7;
+  --fg-92400e: #ecbda0;
+  --fg-94a3b8: #a3b0c2;
+  --fg-991b1b: #e39c9c;
+  --fg-9ca3af: #aab0bb;
+  --fg-b45309: #edb68d;
+  --fg-b91c1c: #e18a8a;
+  --fg-c2410c: #eaa285;
+  --fg-d97706: #ecb678;
+  --fg-dc2626: #ea7b7b;
+  --fg-ea4335: #f17e74;
+  --fg-ef4444: #f37272;
+  --fg-f43f5e: #f76e86;
+  --fg-f59e0b: #f9c56c;
+  --fg-fbbc05: #fdd768;
+  --fg-fcd116: #fde168;
+
+  /* Bordures */
+  --bd-93c5fd: #385474;
+  --bd-99f6e4: #387469;
+  --bd-a5f3fc: #35696f;
+  --bd-a7f3d0: #367156;
+  --bd-bae6fd: #325668;
+  --bd-bbf7d0: #336a46;
+  --bd-bfdbfe: #314966;
+  --bd-c4b5fd: #3e336a;
+  --bd-cbd5e1: #3a4e65;
+  --bd-d1d5db: #464e59;
+  --bd-d1fae5: #2f6248;
+  --bd-dadce0: #394560;
+  --bd-dbeafe: #2d425e;
+  --bd-dcfce7: #2d5e3e;
+  --bd-ddd6fe: #372e5f;
+  --bd-e0e7ff: #2c375c;
+  --bd-e2e8f0: #30445e;
+  --bd-e5e7eb: #3e4451;
+  --bd-e5e9f2: #2f3d5d;
+  --bd-ede9fe: #342b5a;
+  --bd-eef1f5: #324155;
+  --bd-eff6ff: #2a3e57;
+  --bd-f0fdf4: #2a5838;
+  --bd-f1f5f9: #2b4259;
+  --bd-f3f4f6: #393f4b;
+  --bd-f5f3ff: #312a56;
+  --bd-f8fafc: #293f56;
+  --bd-f9fafb: #333f4c;
+  --bd-fca5a5: #6f3535;
+  --bd-fde68a: #756938;
+  --bd-fecaca: #633030;
+  --bd-fed7aa: #6d5334;
+  --bd-fef2f2: #572a2a;
+  --bd-fff5f5: #562929;
+  --bd-ffffff: #2e374c;
+
+  /* Fonds blancs translucides (rgba(255,255,255,a)) */
+  --bgw-45: rgba(39, 51, 78, 0.45);
+  --bgw-50: rgba(39, 51, 78, 0.5);
+  --bgw-55: rgba(39, 51, 78, 0.55);
+  --bgw-60: rgba(39, 51, 78, 0.6);
+  --bgw-62: rgba(39, 51, 78, 0.62);
+  --bgw-65: rgba(39, 51, 78, 0.65);
+  --bgw-70: rgba(39, 51, 78, 0.7);
+  --bgw-75: rgba(39, 51, 78, 0.75);
+  --bgw-80: rgba(39, 51, 78, 0.8);
+  --bgw-82: rgba(39, 51, 78, 0.82);
+  --bgw-85: rgba(39, 51, 78, 0.85);
+  --bgw-88: rgba(39, 51, 78, .88);
+  --bgw-90: rgba(39, 51, 78, 0.9);
+  --bgw-95: rgba(39, 51, 78, 0.95);
+  --bgw-96: rgba(39, 51, 78, 0.96);
+  --bgw-97: rgba(39, 51, 78, 0.97);
+  --bgw-98: rgba(39, 51, 78, 0.98);
+
+}
+
+/* Éléments natifs qui n'héritent pas des variables ci-dessus */
+.dark ::placeholder { color: #64748b; opacity: 1; }
+.dark input, .dark select, .dark textarea { color-scheme: dark; }

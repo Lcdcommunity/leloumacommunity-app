@@ -1,5 +1,9 @@
 // web/app/(protected)/system-admin/hub/page.tsx
 //
+// v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
+//   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+//
+//
 // v1.0 — 🆕 Hub de la console du Grand Chef : choix de l'univers à piloter.
 //   • « Consulter les associations » → back-office LCD (/system-admin), couleurs violettes.
 //   • « Consulter les sociétés de transfert » → back-office Direct Transf'air (/transfert), couleurs vertes,
@@ -18,24 +22,24 @@ const LCD = { main: '#7C3AED', soft: '#F5F3FF', border: '#DDD6FE', dark: '#4C1D9
 const DT = { main: '#0B7A5B', soft: '#ECFDF5', border: '#A7F3D0', dark: '#064E3B' };
 
 const css = `
-.hub-wrap{min-height:100vh;background:linear-gradient(160deg,#F8FAFC 0%,#EEF2FF 55%,#ECFDF5 100%);padding:clamp(1rem,4vw,2.5rem);box-sizing:border-box;font-family:inherit;color:#0F172A}
+.hub-wrap{min-height:100vh;background:linear-gradient(160deg,#F8FAFC 0%,#EEF2FF 55%,#ECFDF5 100%);padding:clamp(1rem,4vw,2.5rem);box-sizing:border-box;font-family:inherit;color:var(--fg-0f172a, #0F172A)}
 .hub-inner{max-width:980px;margin:0 auto}
 .hub-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:clamp(1.5rem,5vw,3rem)}
 .hub-title{font-size:clamp(1.35rem,4vw,2rem);font-weight:900;letter-spacing:-.02em;margin:0}
-.hub-sub{margin:.35rem 0 0;color:#64748B;font-size:.95rem;font-weight:500}
+.hub-sub{margin:.35rem 0 0;color:var(--fg-64748b, #64748B);font-size:.95rem;font-weight:500}
 .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,3vw,1.75rem)}
-.hub-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1rem;text-align:left;width:100%;box-sizing:border-box;background:#fff;border:1.5px solid rgba(15,23,42,.05);border-radius:24px;padding:clamp(1.25rem,3vw,2rem);box-shadow:0 4px 24px rgba(15,23,42,.08);cursor:pointer;font-family:inherit;color:inherit;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.hub-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1rem;text-align:left;width:100%;box-sizing:border-box;background:var(--bg-ffffff, #fff);border:1.5px solid rgba(15,23,42,.05);border-radius:24px;padding:clamp(1.25rem,3vw,2rem);box-shadow:0 4px 24px rgba(15,23,42,.08);cursor:pointer;font-family:inherit;color:inherit;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
 .hub-card:hover:not([aria-disabled="true"]){transform:translateY(-3px);box-shadow:0 12px 34px rgba(15,23,42,.14)}
 .hub-card:focus-visible{outline:3px solid var(--hub-main);outline-offset:3px}
 .hub-card[aria-disabled="true"]{cursor:not-allowed;opacity:.62}
 .hub-logo{width:76px;height:76px;border-radius:20px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
 .hub-name{font-size:1.25rem;font-weight:900;margin:0}
-.hub-desc{margin:0;color:#475569;font-size:.9rem;line-height:1.5;font-weight:500}
+.hub-desc{margin:0;color:var(--fg-475569, #475569);font-size:.9rem;line-height:1.5;font-weight:500}
 .hub-chips{display:flex;flex-wrap:wrap;gap:.4rem}
 .hub-chip{font-size:.72rem;font-weight:800;border-radius:999px;padding:.25rem .65rem}
 .hub-cta{margin-top:auto;display:inline-flex;align-items:center;gap:.5rem;border-radius:14px;padding:.75rem 1.2rem;font-weight:800;font-size:.92rem;color:#fff;background:var(--hub-main)}
 .hub-note{margin-top:1.25rem;font-size:.82rem;font-weight:600;border-radius:14px;padding:.8rem 1rem}
-.hub-out{border:1.5px solid #E2E8F0;background:#fff;color:#334155;border-radius:12px;padding:.55rem 1rem;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit}
+.hub-out{border:1.5px solid var(--bd-e2e8f0, #E2E8F0);background:var(--bg-ffffff, #fff);color:var(--fg-334155, #334155);border-radius:12px;padding:.55rem 1rem;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit}
 @media (max-width:720px){.hub-grid{grid-template-columns:1fr}.hub-logo{width:64px;height:64px}}
 `;
 
@@ -129,13 +133,13 @@ export default function SystemAdminHubPage() {
         </div>
 
         {configured === false && (
-          <div className="hub-note" style={{ background: '#FFFBEB', color: '#92400E', border: '1px solid #FCD34D' }}>
+          <div className="hub-note" style={{ background: 'var(--bg-fffbeb, #FFFBEB)', color: 'var(--fg-92400e, #92400E)', border: '1px solid #FCD34D' }}>
             La connexion unique vers les sociétés de transfert n&apos;est pas encore configurée (variable{' '}
             <code>PLATFORM_SSO_SECRET</code> à définir sur les deux serveurs).
           </div>
         )}
         {error && (
-          <div className="hub-note" role="alert" style={{ background: '#FEF2F2', color: '#991B1B', border: '1px solid #FCA5A5' }}>
+          <div className="hub-note" role="alert" style={{ background: 'var(--bg-fef2f2, #FEF2F2)', color: 'var(--fg-991b1b, #991B1B)', border: '1px solid var(--bd-fca5a5, #FCA5A5)' }}>
             {error}
           </div>
         )}
