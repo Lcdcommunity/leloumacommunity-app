@@ -1,5 +1,10 @@
 // web/app/login/page.tsx
 //
+// v1.4 — 🌙 MODE SOMBRE (page de connexion) : la page avait sa propre palette (--text-deep, --text-muted,
+//   --floa-*, dégradé de fond en bleus clairs) qui ne suivait pas le mode sombre : titres et libellés
+//   sombres sur la carte sombre, champs clairs au texte illisible. Ajout d'une palette .dark locale
+//   (textes clairs, champs translucides, fond sombre, remplissage automatique lisible). Mode clair inchangé.
+//
 // v1.3 — 🌍 LANGUES : fr · en · pt · ff (espagnol et arabe retirés, plus de mode RTL). Le choix
 //   passe par changeAppLanguage() (mémorisé sur l'appareil, appliqué à toute l'application,
 //   saisies conservées) ; liste des langues centralisée dans lib/languages.ts.
@@ -211,6 +216,8 @@ export default function LoginPage() {
           --floa-sky:    color-mix(in srgb, ${theme.primary} 25%, white);
           --floa-bg:     color-mix(in srgb, ${theme.primary} 18%, white);
           --floa-light:  color-mix(in srgb, ${theme.primary} 8%, white);
+          --floa-accent:       var(--floa-blue);
+          --floa-accent-hover: var(--floa-dark);
           --font-main:   ${theme.fontFamily};
           --text-deep:   #1E3A8A;
           --text-muted:  #64748B;
@@ -274,7 +281,7 @@ export default function LoginPage() {
           font-size: clamp(1.9rem, 4vw, 2.3rem);
           font-weight: 700; color: var(--text-deep); text-align: center; line-height: 1.25;
         }
-        .lp-title span { display: block; color: var(--floa-blue); font-size: 0.9em; margin-top: 0.4rem; font-weight: 600; font-family: var(--font-main); }
+        .lp-title span { display: block; color: var(--floa-accent); font-size: 0.9em; margin-top: 0.4rem; font-weight: 600; font-family: var(--font-main); }
 
         .lp-field { margin-bottom: 1.25rem; }
         .lp-label {
@@ -303,7 +310,7 @@ export default function LoginPage() {
         }
 
         .lp-forgot { text-align: ${isRTL ? 'left' : 'right'}; margin-top: 0.5rem; }
-        .lp-forgot a { font-size: 0.75rem; color: var(--floa-blue); text-decoration: none; font-weight: 600; }
+        .lp-forgot a { font-size: 0.75rem; color: var(--floa-accent); text-decoration: none; font-weight: 600; }
         .lp-forgot a:hover { text-decoration: underline; }
 
         .lp-btn {
@@ -333,10 +340,10 @@ export default function LoginPage() {
         .lp-footer p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.8rem; }
         .lp-signup-link {
           display: inline-flex; align-items: center; gap: 0.5rem;
-          color: var(--floa-blue); font-weight: 700; text-decoration: none;
+          color: var(--floa-accent); font-weight: 700; text-decoration: none;
           font-size: 0.92rem; transition: color .15s;
         }
-        .lp-signup-link:hover { color: var(--floa-dark); }
+        .lp-signup-link:hover { color: var(--floa-accent-hover); }
 
         .lp-help-section {
           margin-top: 1.5rem;
@@ -366,7 +373,7 @@ export default function LoginPage() {
         .lp-help-toggle.open {
           background: rgba(59,130,246,0.1);
           border-color: rgba(59,130,246,0.3);
-          color: var(--floa-blue);
+          color: var(--floa-accent);
         }
         .lp-help-chevron {
           transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
@@ -401,14 +408,14 @@ export default function LoginPage() {
           width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
           background: rgba(59,130,246,0.1);
           display: flex; align-items: center; justify-content: center;
-          color: var(--floa-blue);
+          color: var(--floa-accent);
         }
         .lp-contact-link {
           color: var(--text-deep); font-weight: 600; text-decoration: none;
           font-size: 0.78rem;
           transition: color .15s;
         }
-        .lp-contact-link:hover { color: var(--floa-blue); }
+        .lp-contact-link:hover { color: var(--floa-accent); }
 
         .spinner {
           width: 20px; height: 20px;
@@ -469,6 +476,36 @@ export default function LoginPage() {
           45%  { transform: scaleX(0.4) translateX(15vw) skewX(-8deg);    opacity: 0.9; }
           100% { transform: scaleX(0.04) translateX(120vw) skewX(-15deg); opacity: 0; }
         }
+
+
+        /* ── 🌙 MODE SOMBRE : palette locale de la page (la classe .dark est posée sur <html>) ── */
+        .dark {
+          --floa-sky:    color-mix(in srgb, ${theme.primary} 30%, #0B1220);
+          --floa-bg:     color-mix(in srgb, ${theme.primary} 20%, #0B1220);
+          --floa-light:  rgba(255,255,255,0.07);
+          --floa-accent:       color-mix(in srgb, ${theme.primary} 30%, #9EC5FF);
+          --floa-accent-hover: color-mix(in srgb, ${theme.primary} 15%, #D3E5FF);
+          --text-deep:   #E8EEFB;
+          --text-muted:  #A5B1C8;
+          --error:       #F87171;
+        }
+        .dark .lp-root { background: linear-gradient(160deg, var(--floa-sky) 0%, var(--floa-bg) 45%, #0B1220 100%); }
+        .dark .lp-orb-1 { background: radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%); }
+        .dark .lp-orb-2 { background: radial-gradient(circle, rgba(30,64,175,0.22) 0%, transparent 70%); }
+        .dark .lp-orb-3 { background: radial-gradient(circle, rgba(147,197,253,0.10) 0%, transparent 70%); }
+        .dark .lp-lang-select { background: rgba(255,255,255,0.08); border-color: rgba(147,197,253,0.3); }
+        .dark .lp-input { border-color: rgba(147,197,253,0.25); caret-color: var(--text-deep); }
+        .dark .lp-input:focus { border-color: var(--floa-accent); box-shadow: 0 0 0 4px rgba(147,197,253,0.15); }
+        /* Remplissage automatique du navigateur : texte lisible (sinon texte clair sur fond clair) */
+        .dark .lp-input:-webkit-autofill,
+        .dark .lp-input:-webkit-autofill:hover,
+        .dark .lp-input:-webkit-autofill:focus {
+          -webkit-text-fill-color: var(--text-deep);
+          box-shadow: 0 0 0 1000px #1B2438 inset;
+          transition: background-color 9999s ease-out 0s;
+        }
+        /* vague du bandeau (PageHero) : se fond dans le fond sombre */
+        .dark path[fill="#EFF6FF"] { fill: var(--floa-sky); }
 
         @media (max-width: 480px) {
           .lp-root { padding: 2rem 0 3rem; background: linear-gradient(160deg, var(--floa-sky) 0%, #BFDBFE 50%, #93C5FD 100%); }
