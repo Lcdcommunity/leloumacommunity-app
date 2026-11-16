@@ -1,5 +1,8 @@
 // backend/src/app.module.ts
 //
+// v+ — 🆕 SUIVI DE PROJET : ProjectTrackingModule (fiches de suivi — reboisement, etc. — saisies par les membres,
+//   consultables par les admins). Module isolé, aucun autre module modifié.
+//
 // v+ — 🆕 CONTRAT : ContractsModule (contrat Grand Chef ⇄ association, signature par code e-mail).
 //
 // Wallet plateforme — 🆕 AJOUT : PlatformWalletModule (wallet du Grand Chef + virements de commission des
@@ -48,6 +51,7 @@ import { PlatformWalletModule } from './modules/platform-wallet/platform-wallet.
 import { ConsoleSsoModule } from './modules/console-sso/console-sso.module';
 import { PublicModule } from './modules/public/public.module';
 import { ContractsModule } from './modules/contracts/contracts.module';
+import { ProjectTrackingModule } from './modules/project-tracking/project-tracking.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { MemberModule } from './modules/member/member.module';
 import { SuperAdminModule } from './modules/super-admin/super-admin.module';
@@ -118,6 +122,7 @@ import { MemberActivityModule } from './modules/member-activity/member-activity.
     TransfersModule,
     SuperAdminTransfersModule, // 🔥 NOUVEAU
     SystemAdminModule,
+    ProjectTrackingModule, // 🆕 suivi de projet (fiches de suivi)
     ContractsModule, // 🆕 contrats Grand Chef ⇄ association (signature par code e-mail)
     PlatformWalletModule, // 🆕 wallet du Grand Chef + virements de commission
     ConsoleSsoModule, // 🆕 connexion unique vers Direct Transf'air

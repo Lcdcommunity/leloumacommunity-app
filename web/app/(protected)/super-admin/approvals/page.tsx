@@ -1,5 +1,9 @@
 //web/app/(protected)/super-admin/approvals/page.tsx
 //
+// v1.3 — 🔥 CORRIGÉ (mobile) : le titre du panneau « Comptes en attente d'approbation » était tronqué
+//   (« …D'A… ») : il passe désormais à la ligne sur petit écran. La liste des comptes (composant
+//   PendingAccountsTable) est devenue une liste de cartes au lieu d'un tableau coupé.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -210,7 +214,7 @@ export default function SuperAdminApprovalsPage() {
           .sp-stat-lbl{font-size:0.5rem;}
           
           .sp-panel-head{padding:0.8rem 0.6rem; gap:0.4rem;}
-          .sp-panel-title{font-size:0.65rem;}
+          .sp-panel-title{font-size:0.65rem;white-space:normal;line-height:1.25;overflow:visible;text-overflow:clip;}
           .sp-reload-btn{padding:0 0.6rem; height:32px; font-size:0.7rem;}
           .btn-text{display:none;} /* Cache le mot 'Actualiser' */
         }

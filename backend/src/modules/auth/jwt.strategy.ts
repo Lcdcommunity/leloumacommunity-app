@@ -14,6 +14,14 @@
 //   utilisateur et par 15 s : un blocage prend donc effet en 15 s au plus.
 //   Coupe-circuit : JWT_VERIFY_USER=false rétablit l'ancien comportement.
 //
+// v1.2 — 🔥 CORRIGÉ : `req.user.antennaId` n'était JAMAIS renseigné alors que contributions, ledger,
+//   audit et projects le lisent pour borner un ANTENNA_ADMIN à son antenne : le filtre valait undefined,
+//   donc l'admin voyait les données de TOUTES les antennes de l'association. validate() renvoie
+//   maintenant `antennaIds` (ANTENNA_ADMIN : affectations actives — jamais son adhésion ; MEMBER :
+//   adhésions APPROUVÉES non quittées, principale d'abord) et `antennaId` (la première, ou null).
+//   Lecture faite UNE fois par 15 s et par utilisateur (même cache que le reste). SUPER_ADMIN et
+//   SYSTEM_ADMIN : aucune antenne, aucun filtre. Avec JWT_VERIFY_USER=false, ces champs restent absents.
+//
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
@@ -34,6 +42,7 @@ type CachedUser = {
   role: string;
   status: string;
   email: string;
+  antennaIds: string[];
 } | null;
 
 const USER_CACHE_TTL_MS = 15_000;
@@ -66,6 +75,24 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       select: { id: true, associationId: true, role: true, status: true, email: true, deletedAt: true },
     });
 
+    let antennaIds: string[] = [];
+    if (user && !user.deletedAt && user.associationId) {
+      if (user.role === 'ANTENNA_ADMIN') {
+        const rows = await this.prisma.antennaAdminAssignment.findMany({
+          where: { adminUserId: user.id, isActive: true, antenna: { associationId: user.associationId } },
+          select: { antennaId: true },
+        });
+        antennaIds = rows.map((r) => r.antennaId);
+      } else if (user.role === 'MEMBER') {
+        const rows = await this.prisma.membership.findMany({
+          where: { userId: user.id, associationId: user.associationId, status: 'APPROVED', leftAt: null },
+          orderBy: { isPrimary: 'desc' },
+          select: { antennaId: true },
+        });
+        antennaIds = Array.from(new Set(rows.map((r) => r.antennaId)));
+      }
+    }
+
     const value: CachedUser =
       user && !user.deletedAt
         ? {
@@ -74,6 +101,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
             role: user.role,
             status: user.status,
             email: user.email,
+            antennaIds,
           }
         : null;
 
@@ -110,6 +138,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       role: user.role,
       status: user.status,
       email: user.email,
+      antennaId: user.antennaIds[0] ?? null,
+      antennaIds: user.antennaIds,
     };
   }
 }

@@ -1,4 +1,10 @@
 // src/modules/contributions/contributions.controller.ts
+//
+// v1.1 — 🔥 CORRIGÉ (cloisonnement par antenne) : GET /contributions et GET /contributions/late-members
+//   bornaient un ANTENNA_ADMIN avec `user.antennaId`, jamais renseigné par JwtStrategy (undefined) : il
+//   recevait les cotisations / retardataires de TOUTES les antennes. Le périmètre vient maintenant de
+//   resolveAntennaScope() (ses antennes affectées ; ?antennaId= ne peut que restreindre).
+//
 import {
   Body,
   Controller,
@@ -16,6 +22,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthUser } from '../../common/types/auth-user.type';
 import { ContributionsService } from './contributions.service';
+import { resolveAntennaScope } from '../../common/utils/antenna-scope.util';
 import { CreateContributionDto } from './dto/create-contribution.dto';
 import { ValidateContributionDto } from './dto/validate-contribution.dto';
 import { RejectContributionDto } from './dto/reject-contribution.dto';
@@ -41,11 +48,7 @@ export class ContributionsController {
     @Query('antennaId')
     antennaId?: string,
   ) {
-    const targetAntennaId =
-      user.role ===
-      UserRole.ANTENNA_ADMIN
-        ? user.antennaId
-        : antennaId;
+    const targetAntennaId = resolveAntennaScope(user, antennaId);
 
     return this.service.findAll(
       user.associationId,
@@ -148,11 +151,7 @@ export class ContributionsController {
     @Query('thresholdMonths')
     thresholdMonths?: string,
   ) {
-    const targetAntennaId =
-      user.role ===
-      UserRole.ANTENNA_ADMIN
-        ? user.antennaId
-        : antennaId;
+    const targetAntennaId = resolveAntennaScope(user, antennaId);
 
     const n =
       thresholdMonths

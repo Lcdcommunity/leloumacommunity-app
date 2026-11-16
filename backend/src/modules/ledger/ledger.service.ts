@@ -1,8 +1,13 @@
 // backend/src/modules/ledger/ledger.service.ts
+//
+// v1.1 — 🔥 CORRIGÉ (cloisonnement par antenne) : getBalances() accepte une LISTE d'antennes (un
+//   ANTENNA_ADMIN peut en gérer plusieurs) en plus d'une seule. Appelants existants inchangés.
+//
 import { Injectable } from '@nestjs/common';
 import { LedgerEntryType, NotificationType, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { toNumberDecimal } from '../../common/utils/decimal.util';
+import { antennaWhere } from '../../common/utils/antenna-scope.util';
 import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
@@ -15,9 +20,9 @@ export class LedgerService {
   /**
    * Calcule les soldes par devise pour une association ou une antenne spécifique
    */
-  async getBalances(associationId: string, antennaId?: string) {
+  async getBalances(associationId: string, antennaId?: string | string[]) {
     const rows = await this.prisma.ledgerEntry.findMany({
-      where: { associationId, antennaId: antennaId ?? undefined },
+      where: { associationId, antennaId: antennaWhere(antennaId) },
       select: { type: true, amount: true, currency: true },
     });
 

@@ -1,4 +1,10 @@
 // backend/src/modules/projects/projects.service.ts
+//
+// v1.1 — 🔥 CORRIGÉ (cloisonnement par antenne) : listProjects() accepte une LISTE d'antennes ; approveProposal()
+//   / rejectProposal() acceptent un périmètre d'antennes (ANTENNA_ADMIN → 404 hors périmètre) ; createProject()
+//   vérifie que l'antenne indiquée appartient à l'association (plus de rattachement à l'antenne d'une autre
+//   association). Appelants existants (sans périmètre) inchangés.
+//
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -10,6 +16,7 @@ import {
   UserRole 
 } from '@prisma/client';
 import { memberMapper } from '../member/member.mapper';
+import { antennaWhere } from '../../common/utils/antenna-scope.util';
 
 @Injectable()
 export class ProjectsService {
@@ -45,12 +52,15 @@ export class ProjectsService {
     return proposal;
   }
 
-  async approveProposal(proposalId: string, associationId: string, adminId: string, reviewComment?: string) {
+  async approveProposal(proposalId: string, associationId: string, adminId: string, reviewComment?: string, antennaScope?: string[]) {
     const proposal = await this.prisma.projectProposal.findUnique({
       where: { id: proposalId, associationId },
     });
 
     if (!proposal) throw new NotFoundException("Proposition introuvable ou vous n'avez pas les droits.");
+    if (antennaScope && (!proposal.antennaId || !antennaScope.includes(proposal.antennaId))) {
+      throw new NotFoundException("Proposition introuvable ou vous n'avez pas les droits.");
+    }
 
     return this.prisma.$transaction(async (tx) => {
       const updated = await tx.projectProposal.update({
@@ -87,12 +97,15 @@ export class ProjectsService {
     });
   }
 
-  async rejectProposal(proposalId: string, associationId: string, adminId: string, reviewComment: string) {
+  async rejectProposal(proposalId: string, associationId: string, adminId: string, reviewComment: string, antennaScope?: string[]) {
     const proposal = await this.prisma.projectProposal.findUnique({
       where: { id: proposalId, associationId },
     });
 
     if (!proposal) throw new NotFoundException("Proposition introuvable ou vous n'avez pas les droits.");
+    if (antennaScope && (!proposal.antennaId || !antennaScope.includes(proposal.antennaId))) {
+      throw new NotFoundException("Proposition introuvable ou vous n'avez pas les droits.");
+    }
 
     const updated = await this.prisma.projectProposal.update({
       where: { id: proposalId },
@@ -116,7 +129,7 @@ export class ProjectsService {
 
   // ─── GESTION DES PROJETS (ADMIN / SUPER-ADMIN / MEMBER) ───────────────
 
-  async listProjects(params: { associationId: string; antennaId?: string; q?: string; status?: ProjectStatus; page: number; pageSize: number }) {
+  async listProjects(params: { associationId: string; antennaId?: string | string[]; q?: string; status?: ProjectStatus; page: number; pageSize: number }) {
     const skip = (params.page - 1) * params.pageSize;
     
     const where: Prisma.ProjectWhereInput = {
@@ -127,10 +140,10 @@ export class ProjectsService {
     const andConditions: Prisma.ProjectWhereInput[] = [];
 
     // 🔥 CORRECTION : Règle de visibilité partagée
-    if (params.antennaId) {
+    if (Array.isArray(params.antennaId) || params.antennaId) {
       andConditions.push({
         OR: [
-          { antennaId: params.antennaId },
+          { antennaId: antennaWhere(params.antennaId) },
           { status: { notIn: [ProjectStatus.PROPOSED, ProjectStatus.UNDER_REVIEW] } }
         ]
       });
@@ -169,6 +182,10 @@ export class ProjectsService {
   }
 
   async createProject(adminId: string, associationId: string, antennaId: string, data: any) {
+    if (antennaId) {
+      const antenna = await this.prisma.antenna.findFirst({ where: { id: antennaId, associationId }, select: { id: true } });
+      if (!antenna) throw new BadRequestException("Antenne introuvable dans votre association.");
+    }
     const project = await this.prisma.project.create({
       data: {
         ...data,

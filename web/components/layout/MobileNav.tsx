@@ -2,6 +2,9 @@
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
+// v1.6 — 🆕 AJOUT (suivi de projet) : « Suivi de projets » (🌱) pour les 3 rôles, vers
+//   /{member|admin|super-admin}/project-tracking. Pages neuves, rien d'existant modifié.
+//
 // v1.5 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -118,6 +121,7 @@ const superAdminItems: NavItem[] = [
   { href: '/super-admin/transfers',     label: 'Virements',           ico: E.send,         section: 'Gestion'   },
   { href: '/super-admin/commissions',   label: 'Commissions plateforme', ico: E.contribution, section: 'Gestion' },
   { href: '/super-admin/projects',      label: 'Projets',             ico: E.project,      section: 'Gestion'   },
+  { href: '/super-admin/project-tracking', label: 'Suivi de projets', ico: '🌱', section: 'Gestion' },
   { href: '/super-admin/project-proposals', label: 'Propositions membres', ico: E.project,   section: 'Gestion'   },
   { href: '/super-admin/elections',     label: 'Élections',           ico: E.vote,         section: 'Gestion'   },
   { href: '/super-admin/events',        label: 'Événements',          ico: E.calendar,     section: 'Gestion'   },
@@ -151,6 +155,7 @@ const adminItems: NavItem[] = [
   { href: '/admin/transfers',             label: 'Virements',              ico: E.send,         section: 'Finances'  },
   { href: '/admin/commissions',           label: 'Commissions plateforme', ico: E.contribution, section: 'Finances'  },
   { href: '/admin/projects',              label: 'Projets',                ico: E.project,      section: 'Contenu'   },
+  { href: '/admin/project-tracking', label: 'Suivi de projets', ico: '🌱', section: 'Contenu' },
   { href: '/admin/project-proposals',     label: 'Propositions membres',   ico: E.project,      section: 'Contenu'   },
   { href: '/admin/elections',             label: 'Élections',              ico: E.vote,         section: 'Contenu'   },
   { href: '/admin/events',                label: 'Événements',             ico: E.calendar,     section: 'Contenu'   },
@@ -176,6 +181,7 @@ const memberItems: NavItem[] = [
   { href: '/member/association',           label: 'Vue d\'ensemble',       ico: E.chart,        section: 'Principal'  },
   { href: '/member/expenses',              label: 'Dépenses',              ico: E.creditCard,   section: 'Principal'  },
   { href: '/member/projects',              label: 'Projets',               ico: E.project,      section: 'Communauté' },
+  { href: '/member/project-tracking', label: 'Suivi de projets', ico: '🌱', section: 'Communauté' },
   { href: '/member/projects/propose',      label: 'Proposer un projet',    ico: E.project,      section: 'Communauté' },
   { href: '/member/projects/projection',   label: 'Simulation financière', ico: E.trending,     section: 'Communauté' },
   { href: '/member/elections',             label: 'Espace Élections',      ico: E.vote,         section: 'Communauté' },

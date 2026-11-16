@@ -17,6 +17,10 @@
 //   solde. L'annulation est maintenant réservée de façon atomique (updateMany
 //   conditionné à PENDING_VALIDATION) ; 409 clair si elle vient d'être traitée.
 //
+// v1.3 — 🔥 CORRIGÉ (cloisonnement par antenne) : findAll() et lateMembers() acceptent désormais une LISTE
+//   d'antennes (un ANTENNA_ADMIN peut en gérer plusieurs) en plus d'une seule ; liste vide = aucun résultat.
+//   Appelants existants (une seule antenne ou undefined) inchangés.
+//
 import {
   BadRequestException,
   ConflictException,
@@ -32,6 +36,7 @@ import {
   NotificationType,
 } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { antennaWhere } from '../../common/utils/antenna-scope.util';
 import { AuthUser } from '../../common/types/auth-user.type';
 import { CreateContributionDto } from './dto/create-contribution.dto';
 import { ValidateContributionDto } from './dto/validate-contribution.dto';
@@ -658,13 +663,12 @@ export class ContributionsService {
 
   async findAll(
     associationId: string,
-    antennaId?: string,
+    antennaId?: string | string[],
   ) {
     return this.prisma.contribution.findMany({
       where: {
         associationId,
-        antennaId:
-          antennaId || undefined,
+        antennaId: antennaWhere(antennaId),
       },
       include: {
         member: true,
@@ -758,13 +762,13 @@ export class ContributionsService {
 
   async lateMembers(
     associationId: string,
-    antennaId?: string,
+    antennaId?: string | string[],
     thresholdMonths = 3,
   ) {
     const memberships = await this.prisma.membership.findMany({
       where: {
         associationId,
-        antennaId: antennaId || undefined,
+        antennaId: antennaWhere(antennaId),
         status: 'APPROVED',
         isPrimary: true,
       },

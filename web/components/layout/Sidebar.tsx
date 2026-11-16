@@ -2,6 +2,10 @@
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
+// v1.6 — 🆕 AJOUT (suivi de projet) : lien « Suivi de projets » (fiches de suivi, ex. reboisement) pour les
+//   3 rôles : /member/project-tracking (saisie), /admin/project-tracking et /super-admin/project-tracking
+//   (consultation). Pages neuves, rien d'existant modifié.
+//
 // v1.5 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -50,6 +54,7 @@ const ICO = {
   check:      'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
   coin:       'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
   creditCard: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z',
+  leaf:       'M11 20A7 7 0 019.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10zM2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12',
   clip:       'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2',
   doc:        'M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z',
   bell:       'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9',
@@ -93,6 +98,7 @@ const superAdminItems: NavItem[] = [
   { href: '/super-admin/transfers',       label: 'Virements',              icon: <Ico d={ICO.send} /> },
   { href: '/super-admin/commissions',     label: 'Commissions plateforme', icon: <Ico d={ICO.coin} /> },
   { href: '/super-admin/projects',        label: 'Projets',                icon: <Ico d={ICO.clip} /> },
+  { href: '/super-admin/project-tracking', label: 'Suivi de projets', icon: <Ico d={ICO.leaf} /> },
   { href: '/super-admin/project-proposals', label: 'Propositions membres',   icon: <Ico d={ICO.lightbulb} /> },
   { href: '/super-admin/elections',       label: 'Élections',              icon: <Ico d={ICO.vote} /> },
   { href: '/super-admin/events',          label: 'Événements',             icon: <Ico d={ICO.calendar} /> },
@@ -124,6 +130,7 @@ const adminItems: NavItem[] = [
   { href: '/admin/expenses',                  label: 'Dépenses',               icon: <Ico d={ICO.creditCard} /> },
   { href: '/admin/projections',               label: 'Projections',            icon: <Ico d={ICO.chart} /> },
   { href: '/admin/projects',                  label: 'Projets',                icon: <Ico d={ICO.clip} /> },
+  { href: '/admin/project-tracking', label: 'Suivi de projets', icon: <Ico d={ICO.leaf} /> },
   // 🔥 NOUVEAU : Propositions de projets reçues des membres
   { href: '/admin/project-proposals',         label: 'Propositions membres',   icon: <Ico d={ICO.lightbulb} /> },
   { href: '/admin/transfers',                 label: 'Virements',              icon: <Ico d={ICO.send} /> },
@@ -153,6 +160,7 @@ const memberItems: NavItem[] = [
   { href: '/member/association',               label: 'Vue d\'ensemble',        icon: <Ico d={ICO.chart} /> },
   { href: '/member/expenses',                 label: 'Dépenses',               icon: <Ico d={ICO.creditCard} /> },
   { href: '/member/projects',                  label: 'Projets',                icon: <Ico d={ICO.clip} /> },
+  { href: '/member/project-tracking', label: 'Suivi de projets', icon: <Ico d={ICO.leaf} /> },
   { href: '/member/projects/propose',          label: 'Proposer un projet',     icon: <Ico d={ICO.edit} /> },
   // 🔥 NOUVEAU : Simulation financière (ProjectionForm identique à l'admin)
   { href: '/member/projects/projection',       label: 'Simulation financière',  icon: <Ico d={ICO.trendingUp} /> },

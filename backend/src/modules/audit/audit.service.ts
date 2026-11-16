@@ -1,7 +1,12 @@
 // backend/src/modules/audit/audit.service.ts
+//
+// v1.1 — 🔥 CORRIGÉ (cloisonnement par antenne) : list() accepte une LISTE d'antennes (un ANTENNA_ADMIN peut
+//   en gérer plusieurs) ; liste vide = aucun résultat. Appelant avec une seule antenne / undefined inchangé.
+//
 import { Injectable } from '@nestjs/common';
 import { AuditAction, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { antennaWhere } from '../../common/utils/antenna-scope.util';
 
 export type AuditLogInput = {
   associationId?: string;
@@ -46,7 +51,7 @@ export class AuditService {
    */
   async list(filters: { 
     associationId: string; 
-    antennaId?: string; 
+    antennaId?: string | string[]; 
     page: number; 
     pageSize: number 
   }) {
@@ -55,7 +60,9 @@ export class AuditService {
     // Construction du filtre strict : Toujours filtrer par associationId
     const where: Prisma.AuditLogWhereInput = {
       associationId: filters.associationId,
-      ...(filters.antennaId ? { antennaId: filters.antennaId } : {}),
+      ...(Array.isArray(filters.antennaId) || filters.antennaId
+        ? { antennaId: antennaWhere(filters.antennaId) }
+        : {}),
     };
 
     const [items, total] = await Promise.all([

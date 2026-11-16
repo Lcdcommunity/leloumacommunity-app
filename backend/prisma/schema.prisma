@@ -430,6 +430,10 @@ model Association {
   newsPosts                        NewsPost[]
   documents                        Document[]
   projects                         Project[]
+  followUpTemplates                FollowUpTemplate[]
+  projectFollowUps                 ProjectFollowUp[]
+  followUpRecords                  FollowUpRecord[]
+  followUpReminderLogs             FollowUpReminderLog[]
   projectProposals                 ProjectProposal[]
   ledgerEntries                    LedgerEntry[]
   projections                      FinancialProjection[]
@@ -492,6 +496,7 @@ model Antenna {
   contributions                Contribution[]
   expenses                     Expense[]
   projects                     Project[]
+  followUpRecords              FollowUpRecord[]
   projectProposals             ProjectProposal[]
   events                       Event[]      @relation("EventToAntenna")
   newsPosts                    NewsPost[]
@@ -612,6 +617,11 @@ model User {
   projectProposalsReviewed       ProjectProposal[]        @relation("ProjectProposalReviewedBy")
   projectProposalComments        ProjectProposalComment[] @relation("ProjectProposalCommentAuthor")
   projectsCreated                Project[]                @relation("ProjectCreatedByUser")
+  followUpTemplatesCreated       FollowUpTemplate[]       @relation("FollowUpTemplateCreator")
+  projectFollowUpsCreated        ProjectFollowUp[]        @relation("ProjectFollowUpCreator")
+  followUpRecordsCreated         FollowUpRecord[]         @relation("FollowUpRecordCreator")
+  followUpEntriesRecorded        FollowUpEntry[]          @relation("FollowUpEntryRecorder")
+  followUpReminderLogs           FollowUpReminderLog[]    @relation("FollowUpReminderUser")
 
   contributions                  Contribution[] @relation("ContributionMember")
   contributionsValidated         Contribution[] @relation("ContributionValidatedBy")
@@ -1163,6 +1173,7 @@ model Project {
   voteSessions         VoteSession[]
   ledgerEntries        LedgerEntry[]
   documents            Document[]    @relation("ProjectDocuments")
+  followUp             ProjectFollowUp?
 
   @@unique([associationId, slug])
   @@index([associationId, status, createdAt])
@@ -1531,6 +1542,7 @@ model FileAsset {
   associationLogoFor       Association[]               @relation("AssociationLogo")
   userProfilePhotoFor      User[]                      @relation("UserProfilePhoto")
   contributionProofFor     Contribution[]              @relation("ContributionProofFile")
+  followUpEntryPhotos      FollowUpEntryPhoto[]        @relation("FollowUpEntryPhotoFile")
   expenseProofFor          Expense[]                   @relation("ExpenseProofFile")
   projectCoverFor          Project[]                   @relation("ProjectCoverImage")
   newsCoverFor             NewsPost[]                  @relation("NewsPostCoverImage")
@@ -2113,4 +2125,159 @@ model AssociationContract {
   @@index([associationId, createdAt])
   @@index([status, createdAt])
   @@map("association_contracts")
+}
+
+
+/// =========================
+/// SUIVI DE PROJET (fiches de suivi : reboisement, etc.)
+/// 100 % additif : nouvelles tables uniquement.
+/// =========================
+
+enum FollowUpRecordStatus {
+  ACTIVE
+  COMPLETED
+  CLOSED
+}
+
+/// Bibliothèque de modèles de fiche (champs + calendrier de relevés), par association.
+model FollowUpTemplate {
+  id              String   @id @default(cuid())
+  associationId   String
+  code            String
+  name            String
+  description     String?
+  subjectLabel    String   @default("Fiche")
+  config          Json
+  isActive        Boolean  @default(true)
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  association     Association       @relation(fields: [associationId], references: [id], onDelete: Cascade)
+  createdByUser   User?             @relation("FollowUpTemplateCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  projectFollowUps ProjectFollowUp[]
+
+  @@unique([associationId, code])
+  @@index([associationId, isActive])
+  @@map("follow_up_templates")
+}
+
+/// Suivi activé sur un projet : copie figée (config) du modèle au moment de l'activation.
+model ProjectFollowUp {
+  id              String   @id @default(cuid())
+  associationId   String
+  projectId       String   @unique
+  templateId      String?
+  name            String
+  subjectLabel    String   @default("Fiche")
+  config          Json
+  isActive        Boolean  @default(true)
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  association     Association      @relation(fields: [associationId], references: [id], onDelete: Cascade)
+  project         Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  template        FollowUpTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  createdByUser   User?            @relation("ProjectFollowUpCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  records         FollowUpRecord[]
+  reminderLogs    FollowUpReminderLog[]
+
+  @@index([associationId, isActive])
+  @@map("project_follow_ups")
+}
+
+/// Une fiche (ex. un arbre / un élève). Compteurs dénormalisés pour des listes rapides à grande échelle.
+model FollowUpRecord {
+  id                String               @id @default(cuid())
+  associationId     String
+  antennaId         String
+  projectFollowUpId String
+  createdByUserId   String?
+
+  referenceDate     DateTime
+  info              Json
+  searchText        String               @default("")
+  status            FollowUpRecordStatus @default(ACTIVE)
+
+  totalCheckpoints  Int                  @default(0)
+  entriesCount      Int                  @default(0)
+  lastState         String?
+  lastStateTone     String?
+  lastEntryAt       DateTime?
+  nextDueAt         DateTime?
+
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  association       Association          @relation(fields: [associationId], references: [id], onDelete: Cascade)
+  antenna           Antenna              @relation(fields: [antennaId], references: [id], onDelete: Cascade)
+  followUp          ProjectFollowUp      @relation(fields: [projectFollowUpId], references: [id], onDelete: Cascade)
+  createdByUser     User?                @relation("FollowUpRecordCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  entries           FollowUpEntry[]
+
+  @@index([projectFollowUpId, antennaId, status])
+  @@index([projectFollowUpId, createdAt])
+  @@index([associationId, antennaId, nextDueAt])
+  @@map("follow_up_records")
+}
+
+/// Un relevé (ex. « 3 mois ») d'une fiche. Unique par (fiche, point de contrôle).
+model FollowUpEntry {
+  id               String   @id @default(cuid())
+  recordId         String
+  checkpointKey    String
+  dueDate          DateTime
+  observedAt       DateTime
+  data             Json
+  recordedByUserId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  record           FollowUpRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  recordedByUser   User?          @relation("FollowUpEntryRecorder", fields: [recordedByUserId], references: [id], onDelete: SetNull)
+  photos           FollowUpEntryPhoto[]
+
+  @@unique([recordId, checkpointKey])
+  @@index([recordId, dueDate])
+  @@map("follow_up_entries")
+}
+
+/// Photo jointe à un relevé (ex. photo de l'arbre à 3 mois). Le fichier vit dans FileAsset.
+model FollowUpEntryPhoto {
+  id          String        @id @default(cuid())
+  entryId     String
+  fileAssetId String
+  position    Int           @default(0)
+  createdAt   DateTime      @default(now())
+
+  entry       FollowUpEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  fileAsset   FileAsset     @relation("FollowUpEntryPhotoFile", fields: [fileAssetId], references: [id], onDelete: Cascade)
+
+  @@unique([entryId, fileAssetId])
+  @@index([entryId, position])
+  @@index([fileAssetId])
+  @@map("follow_up_entry_photos")
+}
+
+/// Journal des rappels de relevés en retard : une ligne par (suivi, destinataire, période) rend
+/// l'envoi idempotent (cron interne + cron externe, ou relance du job, ne doublonnent jamais).
+model FollowUpReminderLog {
+  id                String          @id @default(cuid())
+  associationId     String
+  projectFollowUpId String
+  userId            String
+  periodKey         String
+  overdueCount      Int             @default(0)
+  soonCount         Int             @default(0)
+  channels          String          @default("")
+  sentAt            DateTime        @default(now())
+
+  association       Association     @relation(fields: [associationId], references: [id], onDelete: Cascade)
+  followUp          ProjectFollowUp @relation(fields: [projectFollowUpId], references: [id], onDelete: Cascade)
+  user              User            @relation("FollowUpReminderUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectFollowUpId, userId, periodKey])
+  @@index([associationId, sentAt])
+  @@map("follow_up_reminder_logs")
 }

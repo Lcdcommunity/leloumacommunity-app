@@ -1,0 +1,39 @@
+SUIVI DE PROJET v2 — correctif antenne + photos, rappels, PDF, Excel
+=====================================================================
+
+1) Copier le contenu du zip à la racine du dépôt (les chemins sont ceux du dépôt).
+
+2) Backend (dans backend/) :
+     pnpm prisma:generate
+     pnpm prisma:migrate:deploy
+   Deux migrations 100 % additives (aucune table/colonne/donnée existante touchée) :
+     20261116100000_add_project_follow_up                 (1 enum + 4 tables)
+     20261116120000_add_follow_up_photos_and_reminders    (2 tables : photos des relevés, journal des rappels)
+   IMPORTANT : ces SQL ont été écrits à la main (téléchargement des moteurs Prisma bloqué dans
+   l'environnement de dev). Avant la prod, vérifie qu'ils correspondent au schéma :
+     pnpm exec prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url <URL_BASE_VIDE>
+   (doit répondre « No difference detected »). Sinon : supprime le dossier fautif et génère le tien avec
+     pnpm prisma:migrate:dev --name <nom>
+   Aucune nouvelle dépendance npm (le fichier Excel est généré sans librairie) : package.json et
+   pnpm-lock.yaml ne changent pas.
+
+3) CORRECTIF antenne (important) : le JWT ne portait pas l'antenne des admins d'antenne, donc leurs
+   filtres étaient vides (cotisations, grand livre, audit, projets, propositions). Corrigé à la racine
+   dans jwt.strategy.ts + common/utils/antenna-scope.util.ts. Un admin d'antenne ne voit désormais que
+   SES antennes affectées (liste vide = aucun résultat).
+   => À vérifier après déploiement : un admin d'antenne voit bien ses cotisations / projets.
+
+4) Rappels des relevés en retard :
+   - cron interne tous les jours à 08:00 UTC (si SCHEDULER_ENABLED=true) ET/OU cron externe :
+       GET /api/jobs/run-follow-up-reminders   avec  Authorization: Bearer <JOBS_SECRET>  (JOBS_ENABLED=true)
+     Les deux peuvent coexister : un même destinataire n'est relancé qu'une fois par période.
+   - Réglages par association (Prisma Studio → association_settings, clé projectTracking.reminders) :
+       {"enabled":true,"intervalDays":7,"dueSoonDays":7,"email":true,"push":true,"notifyAdmins":false}
+   - Coupe-circuit global : FOLLOW_UP_REMINDERS_ENABLED=false
+
+5) Photos : réglage « Photos par relevé » dans l'éditeur de modèle (0 = désactivées, défaut 4).
+   Téléchargements : « Fiche PDF » (page d'une fiche), « Fiche vierge (PDF) » et « Export Excel »
+   (page d'un projet suivi).
+
+6) Droits : les MEMBRES de l'antenne saisissent ; ADMIN D'ANTENNE et SUPER ADMIN consultent seulement
+   (PDF / Excel inclus, dans leur périmètre).
