@@ -1,4 +1,6 @@
 // backend/src/modules/super-admin/super-admin.module.ts
+// v1.2 — 🔥 AJOUT : AuditModule importé (journal d'audit des actions sur les scrutins, cf.
+//   super-admin-elections.service.ts v1.1).
 // v1.1 — 🔥 AJOUT : SuperAdminProjectsController (POST /super-admin/projects,
 //   route manquante — création de projet depuis le compte Super Admin).
 // 🔥 AJOUT : ProjectProposalsAdminController/Service déclarés ici (module
@@ -14,6 +16,7 @@ import { SuperAdminService } from './super-admin.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthMailerService } from '../auth/auth.mailer.service';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { AuditModule } from '../audit/audit.module';
 
 // ⚡ IMPORTS CHIRURGICAUX POUR LES ÉLECTIONS
 import { SuperAdminElectionsController } from './super-admin-elections.controller';
@@ -31,7 +34,7 @@ import { SuperAdminLateMembersService } from './super-admin-late-members.service
 import { SuperAdminProjectsController } from './super-admin-projects.controller';
 
 @Module({
-  imports: [NotificationsModule],
+  imports: [NotificationsModule, AuditModule],
   controllers: [
     SuperAdminController,
     SuperAdminElectionsController, // ⚡ Ajout du contrôleur des élections

@@ -22,6 +22,14 @@
 //   Lecture faite UNE fois par 15 s et par utilisateur (même cache que le reste). SUPER_ADMIN et
 //   SYSTEM_ADMIN : aucune antenne, aucun filtre. Avec JWT_VERIFY_USER=false, ces champs restent absents.
 //
+// v1.3 — 🔥 CORRIGÉ : un membre ACTIF n'avait AUCUNE antenne dans `antennaIds` (⇒ « Votre adhésion n'est
+//   rattachée à aucune antenne active », et listes filtrées par antenne vides côté membre). Cause : la v1.2
+//   exigeait `Membership.status = APPROVED`, or l'inscription crée la Membership en PENDING (défaut Prisma) et
+//   la validation du compte (admin / super-admin `approveUser`) ne passe QUE `User.status` à ACTIVE : la
+//   Membership d'un membre pourtant validé reste PENDING. Le reste de l'application ne filtre d'ailleurs pas
+//   sur ce statut (`MemberService.getMeOrThrow`). On retient donc les adhésions APPROVED **ou** PENDING non
+//   quittées (le compte, lui, est déjà vérifié ACTIF plus haut) ; REJECTED / SUSPENDED restent exclues.
+//
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
@@ -85,7 +93,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         antennaIds = rows.map((r) => r.antennaId);
       } else if (user.role === 'MEMBER') {
         const rows = await this.prisma.membership.findMany({
-          where: { userId: user.id, associationId: user.associationId, status: 'APPROVED', leftAt: null },
+          // v1.3 : PENDING accepté (la validation du compte ne met pas à jour Membership.status).
+          where: {
+            userId: user.id,
+            associationId: user.associationId,
+            status: { in: ['APPROVED', 'PENDING'] },
+            leftAt: null,
+          },
           orderBy: { isPrimary: 'desc' },
           select: { antennaId: true },
         });

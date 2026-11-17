@@ -1,0 +1,24 @@
+AUDIT & REFONTE DES PROJETS (statuts + budget prévu / réalisé)
+================================================================
+
+ORDRE DE DÉPLOIEMENT
+1. Applique les fichiers du zip en conservant l'arborescence.
+2. Dans backend/ :
+     pnpm prisma:generate
+     pnpm prisma:migrate:deploy      (migration 20261117180000_add_expense_project_link :
+                                      ajoute expenses.projectId, nullable → rétro-compatible)
+3. Redéploie le backend (Render), puis le web (Vercel).
+4. OPTIONNEL : backend/prisma/scripts/corriger-devise-projets.sql
+   (snapshot Neon avant ; lis l'aperçu, puis décommente la partie UPDATE).
+   Les anciens projets sont en EUR alors que les montants sont en GNF.
+
+CE QUI CHANGE POUR TOI
+- « Budget réalisé » apparaît à côté du « Budget prévu » (barre de comparaison, reste, taux).
+  Réalisé = dépenses VALIDÉES rattachées au projet ; à défaut, le « budget dépensé » saisi à la main.
+- Une dépense peut être rattachée à un projet (admins) : le réalisé se met à jour tout seul.
+- 9 statuts avec transitions contrôlées par le serveur + boutons d'action selon le statut.
+- « 3 Projets à valider » : le filtre par statut était ignoré côté serveur → le compteur
+  ressortait tous les projets. Corrigé.
+- Devise correcte partout (plus de EUR par défaut).
+
+PAS DE COMMIT / PUSH : fait-le toi-même.

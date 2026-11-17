@@ -1,0 +1,52 @@
+VIE DES PROJETS + VOTE DES MEMBRES — mise en service
+=====================================================
+
+Contenu (v2 : + condition « à jour de cotisation » pour le vote + fonds reçus comptabilisables dans la caisse) : journal d'avancement + %, jalons, financeurs / fonds collectés,
+rattachement d'une dépense à un projet dès sa création, parcours de vote des
+membres pour les projets "MEMBER_APPROVAL_PENDING".
+
+1) Appliquer les fichiers du zip (même arborescence que le dépôt).
+
+2) Base de données (migration 100 % additive : 2 enums + 4 tables, rien d'existant modifié)
+     cd backend
+     pnpm prisma:generate
+     pnpm prisma:migrate:deploy      # migrations 20261117200000_add_project_life puis
+                                     # 20261117220000_add_vote_late_months_and_funding_ledger (2 colonnes NULLABLES)
+   -> Pense à un snapshot Neon avant, par principe.
+
+3) Redéployer le backend, PUIS le web.
+
+4) Réglages facultatifs (table association_settings, par association) :
+     projects.insights   = {"budgetAheadPoints":20,"scheduleBehindPoints":20,"staleJournalDays":30}
+     projects.memberVote = {"durationDays":7,"quorumPercent":null,"approvalPercent":50,
+                            "allowAbstain":true,"resultsVisibility":"LIVE"}
+     projects.fundingLedger = {"enabled":true,"defaultChecked":false,"excludedTypes":["ANTENNA"]}
+   (projects.memberVote accepte aussi "maxLateMonths": null | 0 | 1..24)
+   Sans ligne, les valeurs par défaut ci-dessus s'appliquent (aucune condition de cotisation,
+   comptabilisation possible mais décochée par défaut).
+
+5) Coupe-circuits (variables d'environnement backend, facultatives) :
+     PROJECT_LIFE_NOTIFICATIONS_ENABLED=false   # plus de notification du journal
+     PROJECT_VOTES_NOTIFICATIONS_ENABLED=false  # plus de notification de vote
+
+Parcours du vote :
+  Projet -> statut "Approbation des membres" -> bureau : "Ouvrir le vote"
+  -> les membres votent (anonyme) -> clôture (manuelle ou à l'échéance)
+  -> bureau : "Appliquer le résultat" (Approuvé / À valider / Annulé).
+
+Condition « à jour de cotisation » (vote des projets) :
+  À l'ouverture : « Cotisations des votants » = réglage de l'association / aucune condition /
+  à jour / retard toléré 1-6 mois. Les membres en retard voient le motif AVANT de cliquer
+  (403 côté serveur), l'électorat compte uniquement les éligibles, seuls eux sont notifiés.
+
+Fonds reçus -> caisse :
+  Case « Comptabiliser dans la caisse de l'antenne » (financeur reçu) ou bouton « Comptabiliser ».
+  Crée un DONATION_IN (solde de l'antenne augmenté) dans la même transaction que le financement.
+  Droit : bureau, ou admin d'antenne avec le droit « valider les cotisations ». Les fonds de type
+  « Antenne » ne sont jamais comptabilisés. Supprimer le financement retire l'écriture.
+  Un projet avec des écritures de caisse ne peut plus être supprimé (archiver).
+
+Points d'attention :
+  - Sans case cochée, un financement reste un suivi INFORMATIF (comportement précédent).
+  - Le vote est anonyme en base (émargement séparé du bulletin).
+  - Le calcul de retard est identique à celui des élections (cotisations REGULAR/LATE_QUOTA validées).

@@ -1,0 +1,20 @@
+SCRUTIN — LIVRAISON COMPLÈTE (vote anonyme, vote blanc, conditions, quorum, PV, résultats en direct)
+
+ORDRE DE DÉPLOIEMENT
+1. Copier les fichiers du zip à leur place (même arborescence).
+2. backend :  pnpm prisma:generate  puis  pnpm prisma:migrate:deploy
+   (migration 20261117120000_add_election_anonymous_ballots : 100 % additive, sans risque pour la prod).
+3. Redéployer le backend, puis le web.
+
+ANCIENS VOTES (OPTIONNEL, IRRÉVERSIBLE)
+Les anciens votes restent lisibles et comptés dans les résultats. Pour les anonymiser réellement :
+  - faire un snapshot Neon ;
+  - psql "$DIRECT_URL" -f backend/prisma/scripts/anonymiser-anciens-votes.sql
+Le script copie dans l'ordre aléatoire, vérifie les totaux, puis vide election_votes (annulé si un total diffère).
+
+NOUVEAUX RÉGLAGES (par scrutin, à la création ou en brouillon via « Configurer »)
+  - Vote blanc autorisé (défaut : oui)
+  - Quorum de participation en % (défaut : aucun)
+  - Qui peut voter : tous, ou membres à jour avec retard toléré en mois (défaut : tous)
+
+RÉSULTATS EN DIRECT : participation, classement, candidat en tête / égalité, blancs, quorum. Jamais les votants.

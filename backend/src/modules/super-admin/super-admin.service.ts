@@ -6,6 +6,14 @@
 // à admin.service.ts) : un SUPER_ADMIN voit tous les membres de son
 // association, seul associationId sert de garde-fou.
 //
+// v1.5 — 🔥 CORRIGÉ (audit des projets) : (1) listProjects() ignorait le paramètre `status` : le filtre de statut de
+//   la page Projets ET le compteur « Projets à valider » de l'accueil Super Admin (GET /super-admin/projects?status=
+//   UNDER_REVIEW) renvoyaient le total de TOUS les projets ; (2) updateProject() : statut validé (400 si inconnu) et
+//   transition contrôlée (409), montants / dates via moneyPatch/datePatch (0 et « effacer » enfin pris en compte,
+//   montant invalide = 400 et non 500), `archivedAt` renseigné à l'archivage, fonds collectés modifiables, projet
+//   introuvable = 404 ; (3) deleteProject() refuse (409) un projet portant fiches de suivi / votes / écritures /
+//   dépenses / actualités (la suppression en CASCADE détruisait l'historique) → archiver.
+//
 // 🔥 CORRIGÉ (updateProject) : deux bugs distincts.
 //   1) photoIds n'était pas du tout géré ici (contrairement à
 //      admin.service.ts::updateProject) — aucune photo ajoutée ou
@@ -44,6 +52,7 @@ import { AuthMailerService } from '../auth/auth.mailer.service';
 import { CreateAntennaDto } from './dto/create-antenna.dto';
 import { CreateAntennaAdminDto } from './dto/create-antenna-admin.dto';
 import { memberMapper } from '../member/member.mapper';
+import { assertProjectDeletable, assertProjectTransition, archivedAtFor, datePatch, moneyPatch, normalizeProjectStatus } from '../project-finance/projects-policy';
 import { NotificationsService } from '../notifications/notifications.service';
 
 const WELCOME_SET_PASSWORD_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -717,10 +726,12 @@ export class SuperAdminService {
 
   /* ── PROJECTS ── */
 
-  async listProjects(associationId: string, page: number, pageSize: number, q?: string) {
+  async listProjects(associationId: string, page: number, pageSize: number, q?: string, status?: string) {
     const skip = (page - 1) * pageSize;
+    const wantedStatus = normalizeProjectStatus(status);
     const where: Prisma.ProjectWhereInput = {
       associationId,
+      ...(wantedStatus ? { status: wantedStatus } : {}),
       ...(q ? { title: { contains: q, mode: 'insensitive' } } : {})
     };
 
@@ -853,13 +864,14 @@ export class SuperAdminService {
   //    fourni, même vide (toutes les photos retirées) — même correctif que
   //    admin.service.ts::updateProject.
   async updateProject(id: string, data: any, associationId: string) {
-    let safeStatus = data.status;
-    if (safeStatus === 'DRAFT')            safeStatus = ProjectStatus.PROPOSED;
-    if (safeStatus === 'PENDING_APPROVAL') safeStatus = ProjectStatus.UNDER_REVIEW;
-    if (safeStatus === 'SUSPENDED')        safeStatus = ProjectStatus.ON_HOLD;
+    const current = await this.prisma.project.findFirst({ where: { id, associationId }, select: { id: true, status: true } });
+    if (!current) throw new NotFoundException('Projet introuvable.');
+
+    const safeStatus = normalizeProjectStatus(data.status);
+    assertProjectTransition(current.status, safeStatus);
 
     const updated = await this.prisma.project.update({
-      where: { id, associationId },
+      where: { id },
       data: {
         title:                data.title,
         summary:              data.summary,
@@ -875,10 +887,12 @@ export class SuperAdminService {
         expectedResults:      data.expectedResults,
         successIndicators:    data.successIndicators,
         status: safeStatus,
-        startDate: data.startsAt !== undefined ? (data.startsAt ? new Date(data.startsAt) : null) : undefined,
-        endDate:   data.endsAt   !== undefined ? (data.endsAt   ? new Date(data.endsAt)   : null) : undefined,
-        budgetAmount: data.budgetPlanned !== undefined ? (data.budgetPlanned ? new Prisma.Decimal(data.budgetPlanned) : null) : undefined,
-        amountSpent:  data.budgetSpent   !== undefined ? (data.budgetSpent   ? new Prisma.Decimal(data.budgetSpent)   : null) : undefined,
+        archivedAt: archivedAtFor(safeStatus, current.status),
+        startDate: datePatch(data.startsAt, 'Date de début'),
+        endDate:   datePatch(data.endsAt, 'Date de fin'),
+        budgetAmount: moneyPatch(data.budgetPlanned, 'Budget prévu'),
+        amountSpent:  moneyPatch(data.budgetSpent, 'Budget dépensé'),
+        amountRaised: moneyPatch(data.budgetRaised, 'Fonds collectés'),
       },
     });
 
@@ -895,7 +909,10 @@ export class SuperAdminService {
   }
 
   async deleteProject(id: string, associationId: string) {
-    return this.prisma.project.delete({ where: { id, associationId } });
+    const project = await this.prisma.project.findFirst({ where: { id, associationId }, select: { id: true } });
+    if (!project) throw new NotFoundException('Projet introuvable.');
+    await assertProjectDeletable(this.prisma, id);
+    return this.prisma.project.delete({ where: { id } });
   }
 
   /* ── DOCUMENTS ── */

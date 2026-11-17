@@ -1,5 +1,12 @@
 // web/app/(protected)/member/projects/page.tsx
 //
+// v1.5 — 🆕 ENRICHISSEMENT (vie du projet) : la fiche affiche `ProjectLifePanel` (avancement, journal, jalons, financeurs et,
+//   lorsque le projet est soumis au vote, le bulletin du membre) ; mini-barre d'avancement sur les cartes.
+//
+// v1.4 — 🔥 CORRIGÉ + AJOUT (audit des projets) : (1) BUDGET RÉALISÉ à côté du budget prévu (cartes, liste et fiche :
+//   `BudgetCompare`, `ProjectFinanceCard` — réalisé = dépenses validées rattachées au projet, à défaut le montant
+//   saisi) ; (2) devise réelle du projet (les montants GNF s'affichaient en euros) ; (3) les 9 statuts de projet.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v2.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -18,6 +25,13 @@ import { AppShell } from '../../../../components/layout/AppShell';
 import { api } from '../../../../lib/api-client';
 import type { Project } from '../../../../types/project';
 import { formatCurrency, formatDate } from '../../../../lib/format';
+import { PROJECT_STATUS_FILTER_OPTIONS, projectStatusStyle } from '../../../../components/projects/project-status';
+import { BudgetCompare } from '../../../../components/projects/BudgetCompare';
+import { ProjectFinanceCard } from '../../../../components/projects/ProjectFinanceCard';
+import { useProjectFinance } from '../../../../components/projects/useProjectFinance';
+import { ProjectLifePanel } from '../../../../components/project-life/ProjectLifePanel';
+import { ProgressMini } from '../../../../components/project-life/ProgressMini';
+import { useProjectProgress } from '../../../../components/project-life/useProjectProgress';
 
 /* ─────────────────────────────────────────────────────────────────────────────
    RichProject : on étend le type Project avec les champs avancés que l'admin
@@ -49,39 +63,29 @@ interface RichProject extends Project {
 }
 
 /* ─── helpers ─────────────────────────────────────────────────────────────── */
-const STATUS_OPTIONS = [
-  { value: '',             label: 'Tous les projets' },
-  { value: 'PROPOSED',     label: 'Brouillons' },
-  { value: 'APPROVED',     label: 'Approuvés' },
-  { value: 'IN_PROGRESS',  label: 'En cours' },
-  { value: 'COMPLETED',    label: 'Terminés' },
-];
+// 🔥 v1.4 : les 9 statuts viennent de la configuration partagée (avant : 4 seulement, « Suspendu » / « Annulé » /
+// « Archivé » s'affichaient avec leur code brut ou comme brouillon).
+const STATUS_OPTIONS = PROJECT_STATUS_FILTER_OPTIONS.map((o) => (o.value === '' ? { ...o, label: 'Tous les projets' } : o));
 
 function getStatusCfg(status: string) {
-  const map: Record<string, { label: string; color: string; bg: string; border: string; bar: string }> = {
-    PROPOSED:    { label: 'Brouillon', color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)', bar: '#9CA3AF' },
-    APPROVED:    { label: 'Approuvé',  color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)', bar: '#10B981' },
-    IN_PROGRESS: { label: 'En cours',  color: 'var(--fg-2563eb, #2563EB)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)', bar: '#3B82F6' },
-    COMPLETED:   { label: 'Terminé',   color: 'var(--fg-7c3aed, #7C3AED)', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)', bar: '#8B5CF6' },
-  };
-  return map[status] ?? { label: status, color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)', bar: '#9CA3AF' };
+  return projectStatusStyle(status);
 }
 
 /* ─── BudgetBar ───────────────────────────────────────────────────────────── */
-function BudgetBar({ planned, spent }: { planned?: number | null; spent?: number | null }) {
+function BudgetBar({ planned, spent, currency }: { planned?: number | null; spent?: number | null; currency?: string | null }) {
   if (!planned || planned === 0) return <span style={{ color: '#CBD5E1', fontSize: '0.72rem' }}>—</span>;
   const pct  = Math.min(((spent ?? 0) / planned) * 100, 100);
   const over = (spent ?? 0) > planned;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 90 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: 'var(--fg-6b7280, #6B7280)', fontWeight: 600 }}>
-        <span>{formatCurrency(spent ?? 0)}</span>
+        <span>{formatCurrency(spent ?? 0, currency ?? undefined)}</span>
         <span style={{ color: over ? 'var(--fg-dc2626, #DC2626)' : 'var(--fg-94a3b8, #94A3B8)' }}>{Math.round(pct)}%</span>
       </div>
       <div style={{ height: 5, borderRadius: 99, background: 'var(--bg-f1f5f9, #F1F5F9)', overflow: 'hidden' }}>
         <div style={{ height: '100%', borderRadius: 99, width: `${pct}%`, background: over ? 'linear-gradient(90deg,#F97316,#DC2626)' : pct > 75 ? 'var(--bg-f59e0b, #F59E0B)' : '#3B82F6', transition: 'width 0.8s cubic-bezier(.22,1,.36,1)' }} />
       </div>
-      <div style={{ fontSize: '0.62rem', color: '#CBD5E1' }}>/ {formatCurrency(planned)}</div>
+      <div style={{ fontSize: '0.62rem', color: '#CBD5E1' }}>/ {formatCurrency(planned, currency ?? undefined)}</div>
     </div>
   );
 }
@@ -125,10 +129,6 @@ function InfoSection({
 ══════════════════════════════════════════════════════════════════════════════ */
 function ProjectDetailModal({ project, onClose }: { project: RichProject; onClose: () => void }) {
   const cfg      = getStatusCfg(project.status);
-  const budgetPct  = project.budgetPlanned && project.budgetPlanned > 0
-    ? Math.min(((project.budgetSpent ?? 0) / project.budgetPlanned) * 100, 100) : 0;
-  const budgetOver = (project.budgetSpent ?? 0) > (project.budgetPlanned ?? 0);
-  const budgetCol  = budgetOver ? '#DC2626' : budgetPct > 80 ? '#D97706' : '#2563EB';
 
   /* ── Sources multimédias ─────────────────────────────────────────────────
      L'admin peut uploader des photos via PhotoDropZone (→ project.photos[])
@@ -329,34 +329,17 @@ function ProjectDetailModal({ project, onClose }: { project: RichProject; onClos
                 {project.endsAt ? formatDate(project.endsAt) : <span style={{ color: '#D1D5DB' }}>—</span>}
               </div>
             </div>
-            <div style={{ background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 14, padding: '0.85rem 1rem', border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
-              <div style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--fg-94a3b8, #94A3B8)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.45rem' }}>Budget prévu</div>
-              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', fontWeight: 700, color: 'var(--fg-111827, #111827)' }}>
-                {project.budgetPlanned != null ? formatCurrency(project.budgetPlanned) : <span style={{ color: '#D1D5DB' }}>—</span>}
-              </div>
-            </div>
-            <div style={{ background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 14, padding: '0.85rem 1rem', border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
-              <div style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--fg-94a3b8, #94A3B8)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '0.45rem' }}>Budget dépensé</div>
-              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: '1.1rem', fontWeight: 700, color: budgetOver ? 'var(--fg-dc2626, #DC2626)' : 'var(--fg-111827, #111827)' }}>
-                {project.budgetSpent != null ? formatCurrency(project.budgetSpent) : <span style={{ color: '#D1D5DB' }}>—</span>}
-              </div>
-            </div>
           </div>
 
-          {/* Barre budget */}
-          {project.budgetPlanned != null && project.budgetPlanned > 0 && (
-            <div style={{ marginBottom: '1rem', background: 'var(--bg-f8fafc, #F8FAFC)', borderRadius: 14, padding: '0.9rem 1rem', border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                <div style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--fg-94a3b8, #94A3B8)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Avancement budgétaire</div>
-                <span style={{ fontSize: '0.74rem', fontWeight: 800, color: budgetCol }}>
-                  {Math.round(budgetPct)}%{budgetOver ? ' ⚠ Dépassement' : ''}
-                </span>
-              </div>
-              <div style={{ height: 8, borderRadius: 99, background: 'var(--bg-e5e7eb, #E5E7EB)', overflow: 'hidden' }}>
-                <div style={{ height: '100%', borderRadius: 99, width: `${budgetPct}%`, background: budgetOver ? 'linear-gradient(90deg,#F97316,#DC2626)' : budgetPct > 80 ? 'var(--bg-f59e0b, #F59E0B)' : `linear-gradient(90deg,${cfg.bar},${cfg.color})`, transition: 'width 0.9s cubic-bezier(.22,1,.36,1)' }} />
-              </div>
-            </div>
-          )}
+          {/* Finances : budget prévu / réalisé / reste (🆕 v1.4) */}
+          <div style={{ marginBottom: '1rem' }}>
+            <ProjectFinanceCard projectId={project.id} />
+          </div>
+
+          {/* Vie du projet : avancement, jalons, financeurs, vote (🆕 v1.5) */}
+          <div style={{ marginBottom: '1rem' }}>
+            <ProjectLifePanel projectId={project.id} status={project.status} role="MEMBER" />
+          </div>
 
           {/* Impact & Objectifs */}
           <InfoSection
@@ -458,6 +441,8 @@ function ProjectDetailModal({ project, onClose }: { project: RichProject; onClos
 ══════════════════════════════════════════════════════════════════════════════ */
 export default function MemberProjectsPage() {
   const [items,           setItems]           = useState<RichProject[]>([]);
+  const finance = useProjectFinance(items.map((i) => i.id));
+  const progress = useProjectProgress(items.map((i) => i.id));
   const [q,               setQ]               = useState('');
   const [status,          setStatus]          = useState('');
   const [error,           setError]           = useState<string | null>(null);
@@ -730,8 +715,8 @@ export default function MemberProjectsPage() {
                       </div>
                     )}
                     <div className="mp-card-budget">
-                      <div style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--fg-9ca3af, #9CA3AF)', marginBottom: 6 }}>Budget utilisé</div>
-                      <BudgetBar planned={p.budgetPlanned} spent={p.budgetSpent} />
+                      <BudgetCompare finance={finance[p.id]} planned={p.budgetPlanned} spentFallback={p.budgetSpent} currency={p.currency} compact />
+                          <ProgressMini progress={progress[p.id]} />
                     </div>
                   </div>
                   <div className="mp-card-cta">
@@ -745,7 +730,7 @@ export default function MemberProjectsPage() {
         ) : (
           <div className="mp-list">
             <div className="mp-list-head">
-              <span>Projet</span><span>Statut</span><span>Budget prévu</span><span>Budget dépensé</span><span>Dates</span><span></span>
+              <span>Projet</span><span>Statut</span><span>Budget prévu</span><span>Budget réalisé</span><span>Dates</span><span></span>
             </div>
             {items.map(p => {
               const c = getStatusCfg(p.status);
@@ -756,8 +741,8 @@ export default function MemberProjectsPage() {
                     {p.description && <div className="mp-list-sub" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 260 }}>{p.description}</div>}
                   </div>
                   <div><div className="mp-status-badge" style={{ color: c.color, background: c.bg, borderColor: c.border, display: 'inline-flex' }}><span className="mp-status-dot" style={{ background: c.color }} />{c.label}</div></div>
-                  <div style={{ color: 'var(--fg-374151, #374151)', fontFamily: "'Cormorant Garamond', serif", fontWeight: 600, fontSize: '0.95rem' }}>{p.budgetPlanned != null ? formatCurrency(p.budgetPlanned) : '—'}</div>
-                  <div><BudgetBar planned={p.budgetPlanned} spent={p.budgetSpent} /></div>
+                  <div style={{ color: 'var(--fg-374151, #374151)', fontFamily: "'Cormorant Garamond', serif", fontWeight: 600, fontSize: '0.95rem' }}>{p.budgetPlanned != null ? formatCurrency(p.budgetPlanned, p.currency ?? undefined) : '—'}</div>
+                  <div><BudgetBar planned={p.budgetPlanned} spent={finance[p.id]?.realised ?? p.budgetSpent} currency={finance[p.id]?.currency ?? p.currency} /></div>
                   <div className="mp-card-dates" style={{ fontSize: '0.72rem', color: 'var(--fg-9ca3af, #9CA3AF)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>{formatDate(p.startsAt)}{p.endsAt ? ` → ${formatDate(p.endsAt)}` : ''}</div>
                   <div className="mp-chevron"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/></svg></div>
                 </div>

@@ -6,6 +6,9 @@
 // téléchargement PDF depuis le compte Super Admin ("Impossible de
 // télécharger le PDF"), alors que l'équivalent Admin fonctionnait.
 //
+// v+ — 🔥 CORRIGÉ (audit des projets) : GET projects transmet `?status=` au service (le filtre de statut et le
+//   compteur « Projets à valider » de l'accueil étaient ignorés).
+//
 import {
   Body,
   Controller,
@@ -178,8 +181,8 @@ export class SuperAdminController {
 
   /* ── PROJETS ── */
   @Get('projects')
-  listProjects(@CurrentUser() actor: AuthUser, @Query() query: PaginationQueryDto) {
-    return this.service.listProjects(actor.associationId, query.page, query.pageSize, query.q);
+  listProjects(@CurrentUser() actor: AuthUser, @Query() query: PaginationQueryDto, @Query('status') status?: string) {
+    return this.service.listProjects(actor.associationId, query.page, query.pageSize, query.q, status);
   }
 
   // 🔥 AJOUT : route manquante — cf. commentaire en tête de fichier.

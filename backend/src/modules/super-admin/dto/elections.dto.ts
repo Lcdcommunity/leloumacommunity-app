@@ -1,5 +1,9 @@
 /////// backend/src/modules/super-admin/dto/elections.dto.ts
-import { IsString, IsOptional, IsEnum, IsNumber, IsNotEmpty, IsDateString } from 'class-validator';
+//
+// v1.1 — (audit du scrutin) : règles du scrutin (vote blanc, quorum, retard de cotisation toléré) à la
+//   création et via UpdateElectionRulesDto (PATCH /super-admin/elections/:id/rules, brouillon uniquement).
+//
+import { IsString, IsOptional, IsEnum, IsNumber, IsNotEmpty, IsDateString, IsBoolean, IsInt, Min, Max } from 'class-validator';
 import { ElectionStatus } from '@prisma/client';
 
 export class CreateElectionDto {
@@ -18,6 +22,38 @@ export class CreateElectionDto {
   @IsOptional()
   @IsDateString({}, { message: "La date de fin est invalide." })
   endsAt?: string;
+
+  @IsOptional()
+  @IsBoolean({ message: "L'option vote blanc est invalide." })
+  blankVoteEnabled?: boolean;
+
+  @IsOptional()
+  @IsInt({ message: 'Le quorum doit être un entier.' })
+  @Min(0) @Max(100)
+  quorumPercent?: number | null;
+
+  @IsOptional()
+  @IsInt({ message: 'Le retard toléré doit être un entier (mois).' })
+  @Min(0) @Max(60)
+  maxLateMonths?: number | null;
+}
+
+export class UpdateElectionRulesDto {
+  @IsOptional()
+  @IsBoolean({ message: "L'option vote blanc est invalide." })
+  blankVoteEnabled?: boolean;
+
+  /** 0 ou null = pas de quorum. */
+  @IsOptional()
+  @IsInt({ message: 'Le quorum doit être un entier.' })
+  @Min(0) @Max(100)
+  quorumPercent?: number | null;
+
+  /** null = aucune condition ; 0 = à jour de cotisation ; n = retard toléré en mois. */
+  @IsOptional()
+  @IsInt({ message: 'Le retard toléré doit être un entier (mois).' })
+  @Min(0) @Max(60)
+  maxLateMonths?: number | null;
 }
 
 export class UpdateElectionStatusDto {

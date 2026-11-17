@@ -1,5 +1,8 @@
 /////// web/app/(protected)/super-admin/page.tsx
 //
+// 🔥 CORRIGÉ (audit des projets) : la modale de détail d'un projet affichait budget prévu / dépensé sans devise (donc en EUR par
+//   défaut alors que les montants sont en GNF) ; elle utilise désormais la devise réelle du projet (`currency`).
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
@@ -58,6 +61,7 @@ type BackendProject = {
   amountSpent?: number | null;  
   budgetPlanned?: number | null; 
   budgetSpent?: number | null;  
+  currency?: string | null;
   description?: string | null;
   createdAt: string;
   updatedAt?: string;
@@ -492,11 +496,11 @@ function AdminProjectDetailModal({ project, onClose }: { project: BackendProject
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
           <div style={{ background: 'var(--bg-f8fafc, #F8FAFC)', padding: '1rem', borderRadius: 12, border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
             <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', marginBottom: '0.4rem' }}>Budget Prévu</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.25rem', fontWeight: 700, color: 'var(--fg-111827, #111827)' }}>{planned > 0 ? formatCurrency(planned) : '—'}</div>
+            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.25rem', fontWeight: 700, color: 'var(--fg-111827, #111827)' }}>{planned > 0 ? formatCurrency(planned, project.currency || undefined) : '—'}</div>
           </div>
           <div style={{ background: 'var(--bg-f8fafc, #F8FAFC)', padding: '1rem', borderRadius: 12, border: '1px solid var(--bd-e2e8f0, #E2E8F0)' }}>
             <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', marginBottom: '0.4rem' }}>Budget Dépensé</div>
-            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.25rem', fontWeight: 700, color: overBudget ? 'var(--fg-dc2626, #DC2626)' : 'var(--fg-111827, #111827)' }}>{spent > 0 ? formatCurrency(spent) : '—'}</div>
+            <div style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '1.25rem', fontWeight: 700, color: overBudget ? 'var(--fg-dc2626, #DC2626)' : 'var(--fg-111827, #111827)' }}>{spent > 0 ? formatCurrency(spent, project.currency || undefined) : '—'}</div>
           </div>
         </div>
         {planned > 0 && (

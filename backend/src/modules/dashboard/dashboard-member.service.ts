@@ -1,5 +1,8 @@
 //backend/src/modules/dashboard/dashboard-member.service.ts
 //
+// v1.8 — 🔥 CORRIGÉ (audit des projets) : projectsInProgress ne renvoyait pas la devise du projet → l'écran retombait sur
+//   EUR alors que les budgets sont saisis en GNF/XOF. `currency` est maintenant sélectionnée et renvoyée.
+//
 // v1.7 — 🔥 CORRIGÉ (15/08) : primaryAntennaId (et primaryAntennaCurrency)
 //   ne retenaient la ligne Membership du membre connecté que si
 //   isPrimary===true. Un membre n'appartenant qu'à une seule antenne de
@@ -336,6 +339,7 @@ export class DashboardMemberService {
         endDate: true,
         budgetAmount: true,
         amountSpent: true,
+        currency: true,
         locationText: true,
         summary: true,
         coverImageFile: { select: { url: true } }

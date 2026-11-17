@@ -1,3 +1,5 @@
+// v1.2 - 🔥 AJOUT (audit des projets) : project() renvoie `currency` (devise réelle du projet — l'écran affichait
+//   tout en EUR par défaut) et `budgetRaised` (fonds collectés).
 // backend/src/modules/member/member.mapper.ts
 // v1.1 - Fix: birthCountry ne lisait jamais la vraie donnée — le champ Prisma
 // s'appelle countryOfBirth (écrit par updateAntennaMember/toMeResponse), pas
@@ -226,6 +228,8 @@ export const memberMapper = {
 
       budgetPlanned: toNumberOrNull(p.budgetAmount),
       budgetSpent: toNumberOrNull(p.amountSpent),
+      budgetRaised: toNumberOrNull(p.amountRaised),
+      currency: p.currency ?? null,
       startsAt: toIso(p.startDate),
       endsAt: toIso(p.endDate),
       targetDate: toIso(p.targetDate),

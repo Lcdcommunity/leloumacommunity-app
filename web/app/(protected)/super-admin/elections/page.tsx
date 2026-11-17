@@ -1,5 +1,10 @@
 // web/app/(protected)/super-admin/elections/page.tsx
 //
+// v1.3 — (vote anonyme) : (1) règles du scrutin à la création et en configuration d'un brouillon (vote blanc,
+//   quorum, condition de cotisation) via `ElectionRulesFields` ; (2) boutons « Procès-verbal PDF » et « Archiver »
+//   (`ElectionExtraActions`) ; (3) libellé « Archivée » (avant : tout statut ≠ OPEN/DRAFT s'affichait « Clôturée ») ;
+//   (4) export CSV enrichi : rang, voix, % des suffrages exprimés, blancs, participation (jamais de votants).
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -20,6 +25,11 @@ import { api } from '../../../../lib/api-client';
 import type { Election, ElectionPosition, ElectionCandidate } from '../../../../types/election';
 import type { UserSummary } from '../../../../types/user';
 import { LiveResults } from '../../../../components/elections/LiveResults';
+import {
+  ElectionRulesFields, DEFAULT_RULES, rulesFromElection, rulesToPayload, type RulesFormState,
+} from '../../../../components/elections/ElectionRulesFields';
+import { ElectionExtraActions } from '../../../../components/elections/ElectionExtraActions';
+import { electionsExtraApi } from '../../../../lib/elections-extra-api';
 import { formatDate } from '../../../../lib/format';
 
 export default function SuperAdminElectionsPage() {
@@ -40,6 +50,8 @@ export default function SuperAdminElectionsPage() {
   const [confirmDeleteCandidate, setConfirmDeleteCandidate] = useState<ElectionCandidate | null>(null);
 
   const [manageElection, setManageElection] = useState<Election | null>(null);
+  const [createRules, setCreateRules] = useState<RulesFormState>(DEFAULT_RULES);
+  const [manageRules, setManageRules] = useState<RulesFormState>(DEFAULT_RULES);
   const [members, setMembers] = useState<UserSummary[]>([]);
   const [newPositionTitle, setNewPositionTitle] = useState('');
   const [candidateForm, setCandidateForm] = useState<{ positionId: string; userId: string; bio: string } | null>(null);
@@ -81,14 +93,16 @@ export default function SuperAdminElectionsPage() {
     if (!formData.title) return;
     setBusy(true);
     try {
-      await api.createElection({
+      await electionsExtraApi.createElection({
         title: formData.title,
         description: formData.description || undefined,
         startsAt: formData.startsAt ? new Date(formData.startsAt).toISOString() : undefined,
         endsAt: formData.endsAt ? new Date(formData.endsAt).toISOString() : undefined,
+        ...rulesToPayload(createRules),
       });
       setShowModal(false);
       setFormData({ title: '', description: '', startsAt: '', endsAt: '' });
+      setCreateRules(DEFAULT_RULES);
       showToast("Scrutin créé avec succès !", "success");
       await loadElections();
     } catch (err: unknown) { 
@@ -127,6 +141,7 @@ export default function SuperAdminElectionsPage() {
 
   const openManageModal = async (election: Election) => {
     setManageElection(election);
+    setManageRules(rulesFromElection(election));
     setCandidateForm(null);
     setCandidateSearch('');
     setEditingPositionId(null);
@@ -213,10 +228,11 @@ export default function SuperAdminElectionsPage() {
     if (!selectedElectionId) return;
     try {
       const data = await api.getElectionLiveResults(selectedElectionId);
-      let csv = "Poste;Candidat;Email;Commune d'origine;Votes;Pourcentage\n";
+      let csv = "Poste;Rang;Candidat;Email;Commune d'origine;Voix;% des suffrages exprimés;Suffrages exprimés;Votes blancs;Participation (%);Votants;Électeurs\n";
       data.forEach(pos => {
-        pos.results.forEach(cand => {
-          csv += `"${pos.title}";"${cand.name}";"${cand.email || ''}";"${cand.originSubPrefecture || ''}";${cand.votes};${cand.percentage.toFixed(2)}%\n`;
+        const part = pos.participation;
+        pos.results.forEach((cand, i) => {
+          csv += `"${pos.title}";${cand.rank ?? i + 1};"${cand.name}";"${cand.email || ''}";"${cand.originSubPrefecture || ''}";${cand.votes};${cand.percentage.toFixed(2)}%;${pos.validVotes ?? pos.totalVotes};${pos.blankVotes ?? 0};${part ? part.percentage.toFixed(2) + '%' : ''};${part?.voted ?? ''};${part?.electorate ?? ''}\n`;
         });
       });
       const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
@@ -820,7 +836,7 @@ export default function SuperAdminElectionsPage() {
                     <div>
                       <span className={`el-status ${election.status}`}>
                         {election.status === 'OPEN' && <span className="el-status-dot" />}
-                        {election.status === 'OPEN' ? 'En cours' : election.status === 'DRAFT' ? 'Brouillon' : 'Clôturée'}
+                        {election.status === 'OPEN' ? 'En cours' : election.status === 'DRAFT' ? 'Brouillon' : election.status === 'ARCHIVED' ? 'Archivée' : 'Clôturée'}
                       </span>
                     </div>
                   </div>
@@ -871,6 +887,12 @@ export default function SuperAdminElectionsPage() {
                       <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                     </button>
                   </div>
+                  <ElectionExtraActions
+                    electionId={election.id}
+                    status={election.status}
+                    onChanged={loadElections}
+                    notify={showToast}
+                  />
                 </div>
               ))}
             </div>
@@ -968,6 +990,8 @@ export default function SuperAdminElectionsPage() {
                 <span className="f-hint">Optionnel — peut être défini ultérieurement.</span>
               </div>
 
+              <ElectionRulesFields value={createRules} onChange={setCreateRules} disabled={busy} />
+
               <div className="m-actions">
                 <button type="button" className="btn-cancel" onClick={() => setShowModal(false)}>Annuler</button>
                 <button type="submit" className="btn-submit" disabled={busy || !formData.title.trim()}>
@@ -1002,6 +1026,27 @@ export default function SuperAdminElectionsPage() {
               </div>
             </div>
             <div className="m-body">
+
+              {/* Règles du scrutin (brouillon uniquement) */}
+              {manageElection.status === 'DRAFT' && (
+                <div style={{ marginBottom: '1rem' }}>
+                  <ElectionRulesFields value={manageRules} onChange={setManageRules} disabled={busy} />
+                  <button
+                    className="btn-add-pos"
+                    style={{ marginTop: '0.6rem', width: '100%', justifyContent: 'center' }}
+                    disabled={busy}
+                    onClick={() => {
+                      setBusy(true);
+                      electionsExtraApi.updateRules(manageElection.id, rulesToPayload(manageRules))
+                        .then(() => { showToast('Règles enregistrées.', 'success'); return loadElections(); })
+                        .catch((err: unknown) => showToast(err instanceof Error ? err.message : 'Erreur.', 'error'))
+                        .finally(() => setBusy(false));
+                    }}
+                  >
+                    Enregistrer les règles
+                  </button>
+                </div>
+              )}
 
               {/* Ajouter un poste */}
               {manageElection.status === 'DRAFT' && (

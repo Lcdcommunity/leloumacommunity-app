@@ -1,5 +1,15 @@
 // web/app/(protected)/super-admin/projects/page.tsx
 //
+// v1.5 — 🆕 ENRICHISSEMENT (vie du projet) : la fiche affiche `ProjectLifePanel` (avancement + journal, jalons, financeurs,
+//   vote des membres) sous le budget ; les cartes de la liste montrent une mini-barre d'avancement (`ProgressMini`).
+//
+// v1.4 — 🔥 CORRIGÉ + AJOUT (audit des projets) : (1) les 9 statuts (configuration partagée) — « À valider »,
+//   « Suspendu », « Annulé », « Archivé » étaient affichés « Brouillon » et absents des filtres / du formulaire ;
+//   (2) BUDGET RÉALISÉ à côté du budget prévu (liste + fiche) via `BudgetCompare` / `ProjectFinanceCard`, avec
+//   rattachement des dépenses ; (3) actions de cycle de vie (valider, suspendre, terminer, archiver…) avec
+//   commentaire notifié au créateur ; (4) devise réelle du projet (avant : « GNF » écrit en dur dans les libellés
+//   et montants affichés en EUR) ; (5) un montant vidé ou égal à 0 est enfin enregistré.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v2.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -43,7 +53,15 @@ import { AppShell } from '../../../../components/layout/AppShell';
 import { api } from '../../../../lib/api-client';
 import { getAccessToken } from '../../../../lib/auth-store';
 import type { Project, ProjectStatus } from '../../../../types/project';
-import { formatCurrency, formatDate } from '../../../../lib/format';
+import { formatDate } from '../../../../lib/format';
+import { PROJECT_STATUS_CONFIG, PROJECT_STATUS_FILTER_OPTIONS, projectStatusFormOptions } from '../../../../components/projects/project-status';
+import { BudgetCompare } from '../../../../components/projects/BudgetCompare';
+import { ProjectFinanceCard } from '../../../../components/projects/ProjectFinanceCard';
+import { ProjectStatusActions } from '../../../../components/projects/ProjectStatusActions';
+import { useProjectFinance } from '../../../../components/projects/useProjectFinance';
+import { ProjectLifePanel } from '../../../../components/project-life/ProjectLifePanel';
+import { ProgressMini } from '../../../../components/project-life/ProgressMini';
+import { useProjectProgress } from '../../../../components/project-life/useProjectProgress';
 
 /* ══════════════════════════════════════════════════════ FIX ENCODING */
 function fixEncoding(str?: string | null): string {
@@ -70,27 +88,10 @@ function fixEncoding(str?: string | null): string {
 }
 
 /* ══════════════════════════════════════════════════════ STATUS MAP */
-const PROJ_STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  PROPOSED:         { label: 'Brouillon',     color: 'var(--fg-6b7280, #6B7280)', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
-  APPROVED:         { label: 'Approuvé',      color: 'var(--fg-2563eb, #2563EB)', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
-  IN_PROGRESS:      { label: 'En cours',      color: 'var(--fg-059669, #059669)', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
-  COMPLETED:        { label: 'Terminé',       color: 'var(--fg-7c3aed, #7C3AED)', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)' },
-};
-
-const STATUS_FORM_OPTIONS: { value: ProjectStatus; label: string }[] = [
-  { value: 'PROPOSED',         label: 'Brouillon' },
-  { value: 'APPROVED',         label: 'Approuvé' },
-  { value: 'IN_PROGRESS',      label: 'En cours' },
-  { value: 'COMPLETED',        label: 'Terminé' },
-];
-
-const STATUS_LIST_OPTIONS = [
-  { value: '',            label: 'Tous les statuts' },
-  { value: 'PROPOSED',    label: 'Brouillons' },
-  { value: 'APPROVED',    label: 'Approuvés' },
-  { value: 'IN_PROGRESS', label: 'En cours' },
-  { value: 'COMPLETED',   label: 'Terminés' },
-];
+// 🔥 v1.4 : les 9 statuts viennent de la configuration partagée (avant : 4 seulement — « À valider », « Suspendu »,
+// « Annulé », « Archivé » s'affichaient « Brouillon » et n'étaient ni filtrables ni éditables).
+const PROJ_STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = PROJECT_STATUS_CONFIG;
+const STATUS_LIST_OPTIONS = PROJECT_STATUS_FILTER_OPTIONS;
 
 /* ══════════════════════════════════════════════════════ STATUS BADGE */
 function StatusBadge({ status }: { status: string }) {
@@ -114,36 +115,6 @@ function StatusBadge({ status }: { status: string }) {
       <span style={{ width: 6, height: 6, borderRadius: '50%', background: s.color, flexShrink: 0 }} />
       {s.label}
     </span>
-  );
-}
-
-/* ══════════════════════════════════════════════════════ BUDGET BAR */
-function BudgetBar({ planned, spent, showLabels = true }: { planned?: number | null; spent?: number | null; showLabels?: boolean }) {
-  if (!planned) return <span style={{ color: '#D1D5DB', fontWeight: 700, fontSize: '.75rem' }}>Budget non défini</span>;
-
-  const pct = Math.min(100, Math.round(((spent ?? 0) / planned) * 100));
-  const over = (spent ?? 0) > planned;
-  const col = over ? '#DC2626' : pct > 80 ? '#D97706' : '#2563EB';
-
-  return (
-    <div style={{ width: '100%', minWidth: 120 }}>
-      {showLabels && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '.3rem', gap: '.4rem', alignItems: 'center' }}>
-          <span style={{ fontFamily: "'DM Mono',monospace", fontSize: '.85rem', fontWeight: 800, color: col }}>{pct}%</span>
-          <span style={{ fontFamily: "'DM Mono',monospace", fontSize: '.7rem', color: 'var(--fg-6b7280, #6B7280)', fontWeight: 700 }}>
-            {formatCurrency(planned)}
-          </span>
-        </div>
-      )}
-      <div style={{ height: 6, borderRadius: 99, background: 'var(--bg-e5e7eb, #E5E7EB)', overflow: 'hidden' }}>
-        <div style={{ height: '100%', width: `${pct}%`, background: col, borderRadius: 99, transition: 'width .5s ease' }} />
-      </div>
-      {!showLabels && (
-        <div style={{ marginTop: '.3rem', display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ fontFamily: "'DM Mono',monospace", fontSize: '.75rem', fontWeight: 800, color: col }}>{pct}%</span>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -404,11 +375,15 @@ function ProjectModal({
   onClose,
   onEdit,
   onDelete,
+  onChanged,
+  onStatusChanged,
 }: {
   project: Project;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onChanged: () => void;
+  onStatusChanged: (status: ProjectStatus) => void;
 }) {
   const dedicatedPhotos = ((project as Project & { photos?: Attachment[] }).photos ?? []) as Attachment[];
   const allAttachments = (project.attachments ?? []) as Attachment[];
@@ -424,11 +399,6 @@ function ProjectModal({
   const maxImageIndex = Math.max(validImages.length - 1, 0);
   const effectiveSelectedIndex = Math.min(selectedIndex, maxImageIndex);
   const selectedImage = validImages[effectiveSelectedIndex] ?? null;
-  const pct = project.budgetPlanned
-    ? Math.min(100, Math.round(((project.budgetSpent ?? 0) / project.budgetPlanned) * 100))
-    : 0;
-  const over = (project.budgetSpent ?? 0) > (project.budgetPlanned ?? 0);
-  const budgetCol = over ? '#DC2626' : pct > 80 ? '#D97706' : '#2563EB';
 
   const downloadPDF = async () => {
     if (isExporting) return;
@@ -691,36 +661,11 @@ function ProjectModal({
                 }
               />
 
-              <DetailRow
-                icon={<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08-.402 2.599-1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
-                label="Budget"
-                value={
-                  project.budgetPlanned ? (
-                    <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '.4rem', flexWrap: 'wrap', gap: '.5rem' }}>
-                        <div>
-                          <span style={{ fontSize: '.68rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '.06em' }}>Prévu&nbsp;</span>
-                          <span style={{ fontFamily: "'DM Mono',monospace", fontWeight: 700, color: 'var(--fg-0f172a, #0F172A)' }}>{formatCurrency(project.budgetPlanned)}</span>
-                        </div>
-                        {project.budgetSpent != null && (
-                          <div>
-                            <span style={{ fontSize: '.68rem', fontWeight: 800, color: 'var(--fg-9ca3af, #9CA3AF)', textTransform: 'uppercase', letterSpacing: '.06em' }}>Dépensé&nbsp;</span>
-                            <span style={{ fontFamily: "'DM Mono',monospace", fontWeight: 700, color: budgetCol }}>{formatCurrency(project.budgetSpent)}</span>
-                          </div>
-                        )}
-                      </div>
-                      <div style={{ height: 7, borderRadius: 99, background: 'var(--bg-e5e7eb, #E5E7EB)', overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${pct}%`, background: budgetCol, borderRadius: 99 }} />
-                      </div>
-                      <div style={{ textAlign: 'right', marginTop: '.2rem', fontFamily: "'DM Mono',monospace", fontSize: '.68rem', fontWeight: 700, color: budgetCol }}>
-                        {pct}% utilisé{over ? ' — Dépassement !' : ''}
-                      </div>
-                    </div>
-                  ) : (
-                    <span style={{ color: '#D1D5DB' }}>Non défini</span>
-                  )
-                }
-              />
+              <div style={{ display: 'grid', gap: '.8rem', margin: '.8rem 0' }}>
+                <ProjectFinanceCard projectId={project.id} canManage onChanged={onChanged} />
+                <ProjectStatusActions projectId={project.id} status={project.status} role="SUPER_ADMIN" onDone={onStatusChanged} />
+                <ProjectLifePanel projectId={project.id} status={project.status} role="SUPER_ADMIN" onChanged={onChanged} />
+              </div>
 
               <DetailRow vertical icon={<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h7" /></svg>} label="Description complète" value={fixEncoding(project.description)} />
 
@@ -989,7 +934,7 @@ function ProjectForm({ initial, initialPhotos, onSave, onCancel, submitting, sub
             <div><label style={LS}>Titre du projet <span style={{ color: 'var(--fg-ef4444, #EF4444)' }}>*</span></label><input style={IS} placeholder="Nom officiel du projet" required {...f('title')} /></div>
             <div><label style={LS}>Résumé court</label><input style={IS} placeholder="Une phrase d'accroche ou résumé rapide" {...f('summary')} /></div>
             <div className="pp-grid2">
-              <div><label style={LS}>Statut</label><select style={SS} value={v.status} onChange={(e) => setV((p) => ({ ...p, status: e.target.value as ProjectStatus }))}>{STATUS_FORM_OPTIONS.map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}</select></div>
+              <div><label style={LS}>Statut</label><select style={SS} value={v.status} onChange={(e) => setV((p) => ({ ...p, status: e.target.value as ProjectStatus }))}>{projectStatusFormOptions(initial?.status ?? null).map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}</select></div>
               <div><label style={LS}>Promoteur / Porteur</label><input style={IS} placeholder="Nom du responsable" {...f('promoterName')} /></div>
             </div>
             <div><label style={LS}>Localisation</label><input style={IS} placeholder="Région, Ville, ou Adresse" {...f('locationText')} /></div>
@@ -1024,8 +969,8 @@ function ProjectForm({ initial, initialPhotos, onSave, onCancel, submitting, sub
               <div><label style={LS}>Fin prévue</label><input style={IS} type="date" {...f('endsAt')} /></div>
             </div>
             <div className="pp-grid2">
-              <div><label style={LS}>Budget prévu (GNF)</label><input style={IS} type="number" min="0" placeholder="0" {...f('budgetPlanned')} /></div>
-              <div><label style={LS}>Budget dépensé (GNF)</label><input style={IS} type="number" min="0" placeholder="0" {...f('budgetSpent')} /></div>
+              <div><label style={LS}>Budget prévu</label><input style={IS} type="number" min="0" placeholder="0" {...f('budgetPlanned')} /></div>
+              <div><label style={LS}>Budget dépensé (saisi)</label><input style={IS} type="number" min="0" placeholder="0" {...f('budgetSpent')} /></div>
             </div>
           </div>
         </div>
@@ -1067,6 +1012,8 @@ export default function SuperAdminProjectsPage() {
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const finance = useProjectFinance(items.map((i) => i.id));
+  const progress = useProjectProgress(items.map((i) => i.id));
 
   // 🔥 CORRIGÉ : .then()/.catch()/.finally() explicite (pas async/await) —
   // la règle ESLint "set-state-in-effect" détecte un setState synchrone dès
@@ -1119,8 +1066,9 @@ export default function SuperAdminProjectsPage() {
         environmentalImpact: values.environmentalImpact || undefined, risksAndMitigation: values.risksAndMitigation || undefined,
         implementationMethod: values.implementationMethod || undefined, specificObjectives: values.specificObjectives || undefined,
         expectedResults: values.expectedResults || undefined, successIndicators: values.successIndicators || undefined,
-        budgetPlanned: values.budgetPlanned ? Number(values.budgetPlanned) : undefined,
-        budgetSpent: values.budgetSpent ? Number(values.budgetSpent) : undefined,
+        // 🔥 v1.4 : '' → null (effacer), 0 accepté (avant : 0 et champ vidé étaient ignorés → impossible de corriger un montant)
+        budgetPlanned: values.budgetPlanned.trim() !== '' ? Number(values.budgetPlanned) : null,
+        budgetSpent: values.budgetSpent.trim() !== '' ? Number(values.budgetSpent) : null,
         startsAt: values.startsAt || null, endsAt: values.endsAt || null,
         // 🔥 CORRIGÉ : photoIds (existantes conservées + nouvelles) envoyé
         // systématiquement, même sans nouvel ajout — avant, il n'était
@@ -1170,7 +1118,7 @@ export default function SuperAdminProjectsPage() {
   // transmises au formulaire pour préremplir la galerie.
   const editingPhotos: PhotoItem[] = editing ? getExistingPhotoItems(editing) : [];
 
-  const draftCount = items.filter((i) => i.status === 'PROPOSED').length;
+  const draftCount = items.filter((i) => i.status === 'PROPOSED' || i.status === 'UNDER_REVIEW').length;
   const approvedCount = items.filter((i) => i.status === 'APPROVED').length;
   const inProgressCount = items.filter((i) => i.status === 'IN_PROGRESS').length;
   const completedCount = items.filter((i) => i.status === 'COMPLETED').length;
@@ -1476,15 +1424,12 @@ export default function SuperAdminProjectsPage() {
                           <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                           {p.startsAt ? formatDate(p.startsAt) : '—'} &rarr; {p.endsAt ? formatDate(p.endsAt) : '—'}
                         </div>
-                        <div className="proj-card-meta-item w-full">
-                          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08-.402 2.599-1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                          {p.budgetPlanned ? formatCurrency(p.budgetPlanned) : 'Budget non défini'}
-                        </div>
                       </div>
 
                       <div className="proj-card-bottom">
                         <div className="proj-card-progress">
-                          <BudgetBar planned={p.budgetPlanned} spent={p.budgetSpent} showLabels={false} />
+                          <BudgetCompare finance={finance[p.id]} planned={p.budgetPlanned} spentFallback={p.budgetSpent} currency={p.currency} compact />
+                          <ProgressMini progress={progress[p.id]} />
                         </div>
                         <div className="proj-card-actions">
                           <StatusBadge status={p.status} />
@@ -1510,6 +1455,11 @@ export default function SuperAdminProjectsPage() {
             setDetailProject(null);
           }}
           onDelete={() => setDeleteTarget(detailProject)}
+          onChanged={() => { void load(); }}
+          onStatusChanged={(status) => {
+            setDetailProject((cur) => (cur ? { ...cur, status } : cur));
+            void load();
+          }}
         />
       )}
 

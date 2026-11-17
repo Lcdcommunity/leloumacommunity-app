@@ -1,5 +1,10 @@
 //backend/src/modules/expenses/expenses.service.ts
 //
+// v1.4 — 🆕 createAntennaExpense accepte `projectId` (optionnel) : la dépense est rattachée au projet dès sa création,
+//   donc comptée dans son budget RÉALISÉ (module project-finance). Contrôles : projet de l'association, de l'antenne
+//   de l'admin (ou sans antenne), ni archivé ni annulé, même devise que la dépense (sinon elle ne serait pas
+//   additionnable) ; sinon 404 / 409 / 400. Sans `projectId`, comportement strictement inchangé.
+//
 // v1.1 — 🔥 CORRIGÉ (createAntennaExpense) : la dépense (statut VALIDATED, sous
 //   le seuil) était créée, PUIS son écriture de ledger dans un 2e appel Prisma
 //   séparé. Si le 2e échouait (coupure réseau, contrainte), la dépense restait
@@ -76,6 +81,25 @@ export class ExpensesService {
     const isAboveThreshold = threshold !== null && Number(dto.amount) >= threshold;
     const initialStatus = isAboveThreshold ? ExpenseStatus.PENDING_VALIDATION : ExpenseStatus.VALIDATED;
 
+    // 🔗 Rattachement optionnel à un projet (vérifié AVANT toute écriture).
+    let projectId: string | undefined;
+    if (dto.projectId) {
+      const project = await this.prisma.project.findFirst({
+        where: { id: dto.projectId, associationId: association.id },
+        select: { id: true, antennaId: true, status: true, currency: true },
+      });
+      if (!project || (project.antennaId && project.antennaId !== antenna.id)) {
+        throw new NotFoundException('Projet introuvable.');
+      }
+      if (project.status === 'ARCHIVED' || project.status === 'CANCELLED') {
+        throw new ConflictException('Ce projet est archivé ou annulé : on ne peut plus lui rattacher de dépense.');
+      }
+      if (project.currency && project.currency !== currencyToUse) {
+        throw new BadRequestException(`La devise de la dépense (${currencyToUse}) diffère de celle du projet (${project.currency}).`);
+      }
+      projectId = project.id;
+    }
+
     const expense = await this.prisma.$transaction(async (tx) => {
       const created = await tx.expense.create({
         data: {
@@ -90,6 +114,7 @@ export class ExpensesService {
           expenseDate: new Date(dto.expenseDate),
           paymentMethod: dto.paymentMethod || 'OTHER',
           proofFileId: dto.proofFileId,
+          projectId,
           status: initialStatus,
           validatedAt: initialStatus === ExpenseStatus.VALIDATED ? new Date() : null,
         }

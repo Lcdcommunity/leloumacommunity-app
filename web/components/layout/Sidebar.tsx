@@ -1,5 +1,8 @@
 // web/components/layout/Sidebar.tsx
 //
+// v1.7 — 🆕 AJOUT (vote des projets) : lien « Votes des projets » pour le membre (/member/project-votes) et le
+//   bureau (/super-admin/project-votes). Pages neuves, rien d'existant modifié.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.6 — 🆕 AJOUT (suivi de projet) : lien « Suivi de projets » (fiches de suivi, ex. reboisement) pour les
@@ -98,6 +101,7 @@ const superAdminItems: NavItem[] = [
   { href: '/super-admin/transfers',       label: 'Virements',              icon: <Ico d={ICO.send} /> },
   { href: '/super-admin/commissions',     label: 'Commissions plateforme', icon: <Ico d={ICO.coin} /> },
   { href: '/super-admin/projects',        label: 'Projets',                icon: <Ico d={ICO.clip} /> },
+  { href: '/super-admin/project-votes',   label: 'Votes des projets',      icon: <Ico d={ICO.vote} /> },
   { href: '/super-admin/project-tracking', label: 'Suivi de projets', icon: <Ico d={ICO.leaf} /> },
   { href: '/super-admin/project-proposals', label: 'Propositions membres',   icon: <Ico d={ICO.lightbulb} /> },
   { href: '/super-admin/elections',       label: 'Élections',              icon: <Ico d={ICO.vote} /> },
@@ -160,6 +164,7 @@ const memberItems: NavItem[] = [
   { href: '/member/association',               label: 'Vue d\'ensemble',        icon: <Ico d={ICO.chart} /> },
   { href: '/member/expenses',                 label: 'Dépenses',               icon: <Ico d={ICO.creditCard} /> },
   { href: '/member/projects',                  label: 'Projets',                icon: <Ico d={ICO.clip} /> },
+  { href: '/member/project-votes',             label: 'Votes des projets',      icon: <Ico d={ICO.vote} /> },
   { href: '/member/project-tracking', label: 'Suivi de projets', icon: <Ico d={ICO.leaf} /> },
   { href: '/member/projects/propose',          label: 'Proposer un projet',     icon: <Ico d={ICO.edit} /> },
   // 🔥 NOUVEAU : Simulation financière (ProjectionForm identique à l'admin)

@@ -1,5 +1,12 @@
 // backend/src/app.module.ts
 //
+// v+ — 🆕 PROJETS (enrichissement) : ProjectLifeModule (journal d'avancement, jalons, financeurs / fonds collectés,
+//   indicateurs de cohérence) et ProjectVotesModule (vote anonyme des membres pour MEMBER_APPROVAL_PENDING).
+//   Modules isolés, aucun autre module modifié.
+//
+// v+ — 🆕 PROJETS : ProjectFinanceModule (budget réalisé à côté du budget prévu, rattachement des dépenses aux
+//   projets, changement de statut tracé). Module isolé, aucun autre module modifié.
+//
 // v+ — 🆕 SUIVI DE PROJET : ProjectTrackingModule (fiches de suivi — reboisement, etc. — saisies par les membres,
 //   consultables par les admins). Module isolé, aucun autre module modifié.
 //
@@ -40,6 +47,9 @@ import { DocumentsModule } from './modules/documents/documents.module';
 import { LedgerModule } from './modules/ledger/ledger.module';
 import { ContributionsModule } from './modules/contributions/contributions.module';
 import { ProjectsModule } from './modules/projects/projects.module';
+import { ProjectFinanceModule } from './modules/project-finance/project-finance.module';
+import { ProjectLifeModule } from './modules/project-life/project-life.module';
+import { ProjectVotesModule } from './modules/project-votes/project-votes.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
 import { EventsModule } from './modules/events/events.module';
 import { SponsorsModule } from './modules/sponsors/sponsors.module';
@@ -116,6 +126,9 @@ import { MemberActivityModule } from './modules/member-activity/member-activity.
     LedgerModule,
     ContributionsModule,
     ProjectsModule,
+    ProjectFinanceModule, // 🆕 budget réalisé, rattachement des dépenses, statuts de projet
+    ProjectLifeModule, // 🆕 journal d'avancement, jalons, financeurs, indicateurs de cohérence
+    ProjectVotesModule, // 🆕 vote des membres (MEMBER_APPROVAL_PENDING)
     ExpensesModule,
     EventsModule,
     SponsorsModule,

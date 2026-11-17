@@ -1,5 +1,15 @@
 // backend/src/modules/admin/admin.service.ts
 //
+// v1.5 — 🔥 CORRIGÉ (audit des projets) : (1) listProjects() construisait `andConditions` (visibilité par antenne +
+//   recherche `q`) sans jamais les appliquer : un admin d'antenne voyait les brouillons / projets « à valider » de
+//   TOUTES les antennes et la recherche était ignorée ; (2) création / modification : statut validé (400),
+//   transition contrôlée (409), montants et dates via moneyPatch/datePatch (0 enfin accepté, montant invalide =
+//   400), devise = celle de l'antenne (au lieu de « EUR » par défaut), titre obligatoire, `archivedAt`, fonds
+//   collectés ; (3) un admin d'antenne ne valide plus lui-même un projet « à valider » ; (4) deleteProject()
+//   refuse (409) un projet qui porte fiches de suivi / votes / écritures / dépenses / actualités ; (5) approbation
+//   et rejet d'une proposition : statut vérifié et réservé atomiquement (409 si déjà traitée), projet créé dans la
+//   même transaction et rattaché à sa proposition (`sourceProposalId`).
+//
 // v1.1 — 🔥 CORRECTION : bug des retardataires (même famille que
 //   dashboard-member.service.ts). listLateMembers() calculait diffMonths à
 //   partir de la date de validation du DERNIER versement uniquement
@@ -82,6 +92,7 @@ import { Injectable, NotFoundException, ForbiddenException, ConflictException, B
 import { PrismaService } from '../../prisma/prisma.service';
 import { UserStatus, ContributionStatus, ContributionPurpose, ProjectStatus, PostStatus, Prisma, UserRole, ProposalStatus, NotificationType, LedgerEntryType } from '@prisma/client';
 import { memberMapper } from '../member/member.mapper';
+import { assertProjectDeletable, assertProjectTransition, archivedAtFor, datePatch, moneyPatch, normalizeProjectStatus, resolveProjectCurrency } from '../project-finance/projects-policy';
 import { NotificationsService } from '../notifications/notifications.service';
 import * as bcrypt from 'bcryptjs';
 import { CreateMemberDto } from './dto/create-member.dto';
@@ -1099,7 +1110,7 @@ export class AdminService {
 
     const where: Prisma.ProjectWhereInput = { 
       associationId,
-      ...(status ? { status: status as ProjectStatus } : {}) 
+      ...(status ? { status: normalizeProjectStatus(status) } : {}) 
     };
 
     const andConditions: Prisma.ProjectWhereInput[] = [];
@@ -1121,6 +1132,8 @@ export class AdminService {
         ]
       }); 
     }
+
+    if (andConditions.length > 0) where.AND = andConditions;
 
     const [items, total] = await Promise.all([
       this.prisma.project.findMany({ 
@@ -1288,27 +1301,38 @@ export class AdminService {
     if (!proposal) throw new NotFoundException('Proposition introuvable.');
     await this.assertAssignmentFlag(adminId, antennaIds, 'canManageProjects', proposal.antennaId);
 
-    const updated = await this.prisma.projectProposal.update({
-      where: { id: proposalId },
-      data: {
-        status: ProposalStatus.APPROVED,
-        reviewComment: reviewComment ?? null,
-        reviewedByUserId: adminId,
-        reviewedAt: new Date(),
-      },
-    });
+    const currency = await resolveProjectCurrency(this.prisma, associationId, proposal.antennaId ?? antennaIds?.[0] ?? null);
 
-    const project = await this.prisma.project.create({
-      data: {
-        associationId,
-        antennaId: proposal.antennaId ?? antennaIds?.[0] ?? null,
-        title: proposal.title,
-        description: proposal.description,
-        budgetAmount: proposal.estimatedBudget ?? null,
-        currency: proposal.currency ?? 'EUR',
-        status: ProjectStatus.PROPOSED,
-        createdByUserId: adminId,
-      },
+    // 🔥 Atomique : la proposition est « réservée » (SUBMITTED / UNDER_REVIEW → APPROVED) et le projet créé dans la
+    // même transaction, rattaché à sa proposition (`sourceProposalId`). Avant : deux écritures séparées, aucun
+    // contrôle du statut (une proposition rejetée ou déjà approuvée pouvait être approuvée à nouveau → doublon).
+    const { updated, project } = await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.projectProposal.updateMany({
+        where: { id: proposalId, associationId, status: { in: [ProposalStatus.SUBMITTED, ProposalStatus.UNDER_REVIEW] } },
+        data: {
+          status: ProposalStatus.APPROVED,
+          reviewComment: reviewComment ?? null,
+          reviewedByUserId: adminId,
+          reviewedAt: new Date(),
+        },
+      });
+      if (claimed.count !== 1) throw new ConflictException('Cette proposition a déjà été traitée.');
+
+      const created = await tx.project.create({
+        data: {
+          associationId,
+          antennaId: proposal.antennaId ?? antennaIds?.[0] ?? null,
+          title: proposal.title,
+          description: proposal.description,
+          budgetAmount: proposal.estimatedBudget ?? null,
+          currency,
+          status: ProjectStatus.PROPOSED,
+          sourceProposalId: proposal.id,
+          createdByUserId: adminId,
+        },
+      });
+      const fresh = await tx.projectProposal.findUniqueOrThrow({ where: { id: proposalId } });
+      return { updated: fresh, project: created };
     });
 
     if (proposal.authorUserId) {
@@ -1344,8 +1368,8 @@ export class AdminService {
     if (!proposal) throw new NotFoundException('Proposition introuvable.');
     await this.assertAssignmentFlag(adminId, antennaIds, 'canManageProjects', proposal.antennaId);
 
-    const updated = await this.prisma.projectProposal.update({
-      where: { id: proposalId },
+    const claimed = await this.prisma.projectProposal.updateMany({
+      where: { id: proposalId, associationId, status: { in: [ProposalStatus.SUBMITTED, ProposalStatus.UNDER_REVIEW] } },
       data: {
         status: ProposalStatus.REJECTED,
         reviewComment: reviewComment ?? null,
@@ -1353,6 +1377,8 @@ export class AdminService {
         reviewedAt: new Date(),
       },
     });
+    if (claimed.count !== 1) throw new ConflictException('Cette proposition a déjà été traitée.');
+    const updated = await this.prisma.projectProposal.findUniqueOrThrow({ where: { id: proposalId } });
 
     if (proposal.authorUserId) {
       await this.notifications.createForUserWithPush({
@@ -1372,21 +1398,22 @@ export class AdminService {
   async createProject(adminId: string, data: any) {
     const { antennaIds, associationId } = await this.getAdminContext(adminId);
 
-    let safeStatus = data.status;
-    if (safeStatus === 'DRAFT') safeStatus = ProjectStatus.PROPOSED;
-    if (safeStatus === 'PENDING_APPROVAL') safeStatus = ProjectStatus.UNDER_REVIEW;
-    if (safeStatus === 'SUSPENDED') safeStatus = ProjectStatus.ON_HOLD;
+    const safeStatus = normalizeProjectStatus(data.status);
+    if (typeof data.title !== 'string' || !data.title.trim()) {
+      throw new BadRequestException('Le titre du projet est obligatoire.');
+    }
 
     const targetAntennaId = await this.resolveOptionalAntennaId(antennaIds, data.antennaId);
     await this.assertAssignmentFlag(adminId, antennaIds, 'canManageProjects', targetAntennaId);
+    const currency = await resolveProjectCurrency(this.prisma, associationId, targetAntennaId, data.currency);
 
     const project = await this.prisma.project.create({
       data: { 
         associationId,
         antennaId: targetAntennaId,
-        title: data.title,
+        title: data.title.trim(),
         summary: data.summary,
-        description: data.description,
+        description: data.description ?? data.summary ?? '',
         locationText: data.locationText,
         promoterName: data.promoterName,
         targetBeneficiaries: data.targetBeneficiaries,
@@ -1397,12 +1424,13 @@ export class AdminService {
         specificObjectives: data.specificObjectives,
         expectedResults: data.expectedResults,
         successIndicators: data.successIndicators,
-        startDate: data.startsAt ? new Date(data.startsAt) : null,
-        endDate: data.endsAt ? new Date(data.endsAt) : null,
+        startDate: datePatch(data.startsAt, 'Date de début') ?? null,
+        endDate: datePatch(data.endsAt, 'Date de fin') ?? null,
         status: safeStatus || ProjectStatus.APPROVED,
         createdByUserId: adminId,
-        budgetAmount: data.budgetPlanned ? new Prisma.Decimal(data.budgetPlanned) : null, 
-        amountSpent: data.budgetSpent ? new Prisma.Decimal(data.budgetSpent) : 0,
+        currency,
+        budgetAmount: moneyPatch(data.budgetPlanned, 'Budget prévu') ?? null,
+        amountSpent: moneyPatch(data.budgetSpent, 'Budget dépensé') ?? new Prisma.Decimal(0),
         attachments: {
           create: (data.photoIds || []).map((fileId: string) => ({ fileId }))
         }
@@ -1432,10 +1460,12 @@ export class AdminService {
     if (!project) throw new NotFoundException('Projet introuvable.');
     await this.assertAssignmentFlag(adminId, antennaIds, 'canManageProjects', project.antennaId);
 
-    let safeStatus = data.status;
-    if (safeStatus === 'DRAFT')            safeStatus = ProjectStatus.PROPOSED;
-    if (safeStatus === 'PENDING_APPROVAL') safeStatus = ProjectStatus.UNDER_REVIEW;
-    if (safeStatus === 'SUSPENDED')        safeStatus = ProjectStatus.ON_HOLD;
+    const safeStatus = normalizeProjectStatus(data.status);
+    assertProjectTransition(project.status, safeStatus);
+    // « À valider » → décision du bureau : un admin d'antenne ne peut pas valider lui-même (ni ré-ouvrir) un projet.
+    if (antennaIds && project.status === ProjectStatus.UNDER_REVIEW && safeStatus && safeStatus !== project.status) {
+      throw new ForbiddenException('La validation de ce projet est réservée au bureau (Super Admin).');
+    }
 
     const updated = await this.prisma.project.update({
       where: { id: projectId },
@@ -1454,10 +1484,12 @@ export class AdminService {
         expectedResults:      data.expectedResults,
         successIndicators:    data.successIndicators,
         status:               safeStatus,
-        startDate:  data.startsAt ? new Date(data.startsAt) : undefined,
-        endDate:    data.endsAt   ? new Date(data.endsAt)   : undefined,
-        budgetAmount: data.budgetPlanned ? new Prisma.Decimal(data.budgetPlanned) : undefined,
-        amountSpent:  data.budgetSpent   ? new Prisma.Decimal(data.budgetSpent)   : undefined,
+        archivedAt:           archivedAtFor(safeStatus, project.status),
+        startDate:  datePatch(data.startsAt, 'Date de début'),
+        endDate:    datePatch(data.endsAt, 'Date de fin'),
+        budgetAmount: moneyPatch(data.budgetPlanned, 'Budget prévu'),
+        amountSpent:  moneyPatch(data.budgetSpent, 'Budget dépensé'),
+        amountRaised: moneyPatch(data.budgetRaised, 'Fonds collectés'),
       },
     });
 
@@ -1490,6 +1522,7 @@ export class AdminService {
     });
     if (!project) throw new NotFoundException("Projet introuvable.");
     await this.assertAssignmentFlag(adminId, antennaIds, 'canManageProjects', project.antennaId);
+    await assertProjectDeletable(this.prisma, projectId);
     return this.prisma.project.delete({ where: { id: projectId } });
   }
 

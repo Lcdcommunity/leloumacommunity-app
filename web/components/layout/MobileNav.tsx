@@ -1,5 +1,8 @@
 // web/components/layout/MobileNav.tsx
 //
+// v1.7 — 🆕 AJOUT (vote des projets) : « Votes des projets » (🗳️) pour le membre et le bureau, vers
+//   /{member|super-admin}/project-votes. Pages neuves, rien d'existant modifié.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.6 — 🆕 AJOUT (suivi de projet) : « Suivi de projets » (🌱) pour les 3 rôles, vers
@@ -121,6 +124,7 @@ const superAdminItems: NavItem[] = [
   { href: '/super-admin/transfers',     label: 'Virements',           ico: E.send,         section: 'Gestion'   },
   { href: '/super-admin/commissions',   label: 'Commissions plateforme', ico: E.contribution, section: 'Gestion' },
   { href: '/super-admin/projects',      label: 'Projets',             ico: E.project,      section: 'Gestion'   },
+  { href: '/super-admin/project-votes', label: 'Votes des projets',   ico: E.vote,         section: 'Gestion'   },
   { href: '/super-admin/project-tracking', label: 'Suivi de projets', ico: '🌱', section: 'Gestion' },
   { href: '/super-admin/project-proposals', label: 'Propositions membres', ico: E.project,   section: 'Gestion'   },
   { href: '/super-admin/elections',     label: 'Élections',           ico: E.vote,         section: 'Gestion'   },
@@ -181,6 +185,7 @@ const memberItems: NavItem[] = [
   { href: '/member/association',           label: 'Vue d\'ensemble',       ico: E.chart,        section: 'Principal'  },
   { href: '/member/expenses',              label: 'Dépenses',              ico: E.creditCard,   section: 'Principal'  },
   { href: '/member/projects',              label: 'Projets',               ico: E.project,      section: 'Communauté' },
+  { href: '/member/project-votes',         label: 'Votes des projets',     ico: E.vote,         section: 'Communauté' },
   { href: '/member/project-tracking', label: 'Suivi de projets', ico: '🌱', section: 'Communauté' },
   { href: '/member/projects/propose',      label: 'Proposer un projet',    ico: E.project,      section: 'Communauté' },
   { href: '/member/projects/projection',   label: 'Simulation financière', ico: E.trending,     section: 'Communauté' },

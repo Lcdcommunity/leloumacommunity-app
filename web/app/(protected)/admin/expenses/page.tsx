@@ -1,5 +1,8 @@
 // web/app/(protected)/admin/expenses/page.tsx
 //
+// v1.2 — 🆕 La modale « Nouvelle dépense » propose de RATTACHER la dépense à un projet (facultatif, `ProjectPicker`) :
+//   elle compte alors dans le budget réalisé du projet dès sa création. Sans projet choisi, rien ne change.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -9,6 +12,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '../../../../components/layout/AppShell';
 import { api, type Expense } from '../../../../lib/api-client';
 import { formatCurrency, formatDate } from '../../../../lib/format';
+import { ProjectPicker } from '../../../../components/project-life/ProjectPicker';
 
 /* ══════════════════════════════════════════════════════ CONSTANTES & TRADUCTIONS */
 
@@ -46,6 +50,7 @@ function CreateExpenseModal({ onClose, onSuccess, availableBalance }: { onClose:
   const [description, setDescription] = useState<string>('');
   const [expenseDate, setExpenseDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [paymentMethod, setPaymentMethod] = useState<string>('CASH');
+  const [projectId, setProjectId] = useState<string>('');
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +77,7 @@ function CreateExpenseModal({ onClose, onSuccess, availableBalance }: { onClose:
         description: description || undefined,
         expenseDate: new Date(expenseDate).toISOString(),
         paymentMethod: paymentMethod || 'OTHER',
+        projectId: projectId || undefined,
       };
 
       // Typage strict pour éviter les erreurs ESLint (au lieu de `as any`)
@@ -146,6 +152,10 @@ function CreateExpenseModal({ onClose, onSuccess, availableBalance }: { onClose:
                 ))}
               </select>
             </div>
+          </div>
+
+          <div className="ae-field">
+            <ProjectPicker value={projectId} onChange={setProjectId} endpoint="/admin/projects" disabled={saving} />
           </div>
 
           <div className="ae-field">

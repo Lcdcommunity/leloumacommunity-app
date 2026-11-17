@@ -1,5 +1,17 @@
 // web/app/(protected)/member/elections/page.tsx
 //
+// v1.4 — (vote anonyme) : (1) VOTE BLANC : carte « Vote blanc » (si le scrutin l'autorise : `blankVoteEnabled`),
+//   confirmation dédiée, envoi `blank: true` ; (2) CONDITION DE VOTE : si `canVote === false` (cotisations en
+//   retard au-delà de la tolérance du scrutin), bandeau explicatif (`ineligibleReason`) et boutons désactivés ;
+//   (3) le vote passe par `electionsExtraApi.castVote` (route POST /elections/vote inchangée, champ `blank`
+//   ajouté) ; (4) le texte de confirmation reflète l'anonymat réel du bulletin (plus de lien votant ↔ choix).
+//
+// v1.3 — 🔥 CORRIGÉ (audit du scrutin) : (1) « déjà voté » perdu au rechargement : l'état est maintenant
+//   initialisé depuis `votedPositionIds` renvoyé par l'API (et l'écran se place sur le 1er poste restant) ;
+//   (2) après la clôture l'écran affichait seulement « Aucun scrutin en cours » : les derniers scrutins
+//   clôturés sont listés avec leur résultat final consultable (GET /elections/closed) ; (3) le message
+//   « Vous serez notifié » est désormais vrai (notification envoyée à l'ouverture, cf. backend).
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -19,7 +31,8 @@ import { useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
 import { AppShell } from '../../../../components/layout/AppShell';
 import { api } from '../../../../lib/api-client';
-import type { Election, ElectionPosition } from '../../../../types/election';
+import { electionsExtraApi } from '../../../../lib/elections-extra-api';
+import type { Election, ElectionPosition, ClosedElection } from '../../../../types/election';
 import { LiveResults } from '../../../../components/elections/LiveResults';
 
 export default function ElectionPage() {
@@ -29,10 +42,13 @@ export default function ElectionPage() {
   const [votedPositionIds, setVotedPositionIds] = useState<string[]>([]);
   const [view, setView] = useState<'VOTE' | 'RESULTS'>('VOTE');
   const [busy, setBusy] = useState(false);
+  const [closedElections, setClosedElections] = useState<ClosedElection[]>([]);
+  const [openClosedId, setOpenClosedId] = useState<string | null>(null);
 
   const [confirmVoteData, setConfirmVoteData] = useState<{
     positionId: string;
-    candidateId: string;
+    /** null = vote blanc. */
+    candidateId: string | null;
     candidateName: string;
     initials: string;
   } | null>(null);
@@ -42,6 +58,14 @@ export default function ElectionPage() {
     try {
       const data = await api.getActiveElection();
       setElection(data || null);
+      if (data) {
+        const voted = data.votedPositionIds ?? [];
+        setVotedPositionIds(voted);
+        const firstTodo = data.positions.findIndex((p) => !voted.includes(p.id));
+        setCurrentStep(firstTodo === -1 ? 0 : firstTodo);
+      } else {
+        setClosedElections(await electionsExtraApi.listClosedElections());
+      }
     } catch (err) {
       console.error('Erreur élection:', err);
       setElection(null);
@@ -65,10 +89,11 @@ export default function ElectionPage() {
     if (!confirmVoteData) return;
     setBusy(true);
     try {
-      await api.castVote({
-        positionId: confirmVoteData.positionId,
-        candidateId: confirmVoteData.candidateId,
-      });
+      await electionsExtraApi.castVote(
+        confirmVoteData.candidateId === null
+          ? { positionId: confirmVoteData.positionId, blank: true }
+          : { positionId: confirmVoteData.positionId, candidateId: confirmVoteData.candidateId },
+      );
       setVotedPositionIds(prev => [...prev, confirmVoteData.positionId]);
       showToast('Votre suffrage a été enregistré avec succès.', 'success');
       setConfirmVoteData(null);
@@ -115,11 +140,41 @@ export default function ElectionPage() {
           .ev-empty-orb { width: 72px; height: 72px; background: linear-gradient(135deg, var(--bg-eff6ff, #EFF6FF), var(--bg-dbeafe, #DBEAFE)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 1.75rem; }
           .ev-empty h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.875rem; font-weight: 700; color: var(--fg-0f172a, #0F172A); margin-bottom: 0.75rem; letter-spacing: -0.02em; }
           .ev-empty p { color: var(--fg-64748b, #64748B); font-size: 0.9rem; line-height: 1.6; font-weight: 500; }
+          .ev-closed { margin-top: 2rem; text-align: left; }
+          .ev-closed-title { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-64748b, #64748B); margin-bottom: 0.75rem; }
+          .ev-closed-card { border: 1px solid var(--bd-e2e8f0, #E2E8F0); border-radius: 16px; margin-bottom: 0.625rem; overflow: hidden; background: var(--bg-ffffff, white); }
+          .ev-closed-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.9rem 1rem; background: transparent; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.9rem; color: var(--fg-0f172a, #0F172A); text-align: left; }
+          .ev-closed-date { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--fg-64748b, #64748B); white-space: nowrap; }
+          .ev-closed-results { padding: 0.25rem 0.75rem 0.75rem; }
         `}</style>
         <div className="ev-empty">
           <div className="ev-empty-orb">🗳️</div>
           <h2>Aucun scrutin en cours</h2>
           <p>Le bureau de vote est actuellement fermé. Vous serez notifié dès l&apos;ouverture d&apos;une nouvelle élection.</p>
+          {closedElections.length > 0 && (
+            <div className="ev-closed">
+              <div className="ev-closed-title">Derniers scrutins clôturés</div>
+              {closedElections.map((ce) => (
+                <div key={ce.id} className="ev-closed-card">
+                  <button
+                    type="button"
+                    className="ev-closed-btn"
+                    onClick={() => setOpenClosedId(openClosedId === ce.id ? null : ce.id)}
+                  >
+                    <span>{ce.title}</span>
+                    <span className="ev-closed-date">
+                      {ce.endsAt ? new Date(ce.endsAt).toLocaleDateString('fr-FR') : 'Clôturé'}
+                    </span>
+                  </button>
+                  {openClosedId === ce.id && (
+                    <div className="ev-closed-results">
+                      <LiveResults electionId={ce.id} />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </AppShell>
     );
@@ -707,6 +762,19 @@ export default function ElectionPage() {
                   </p>
                 </div>
 
+                {election.canVote === false && (
+                  <div
+                    role="alert"
+                    style={{
+                      background: 'var(--bgc-fef3c7, #FEF3C7)', color: 'var(--fg-92400e, #92400E)',
+                      border: '1px solid var(--bd-fde68a, #FDE68A)', borderRadius: 14,
+                      padding: '0.8rem 1rem', margin: '0 0 1rem', fontSize: '0.85rem', fontWeight: 600, lineHeight: 1.5,
+                    }}
+                  >
+                    🔒 {election.ineligibleReason || "Vous ne remplissez pas les conditions pour voter à ce scrutin."}
+                  </div>
+                )}
+
                 <div className="ev-cand-grid">
                   {currentPosition.candidates.map(cand => {
                     const hasVoted = votedPositionIds.includes(currentPosition.id);
@@ -737,8 +805,8 @@ export default function ElectionPage() {
                         )}
                         <button
                           className={`ev-vote-btn ${hasVoted ? 'done-btn' : 'idle'}`}
-                          disabled={busy || hasVoted}
-                          onClick={() => !hasVoted && setConfirmVoteData({
+                          disabled={busy || hasVoted || election.canVote === false}
+                          onClick={() => !hasVoted && election.canVote !== false && setConfirmVoteData({
                             positionId: currentPosition.id,
                             candidateId: cand.id,
                             candidateName: `${cand.user.firstName} ${cand.user.lastName}`,
@@ -758,6 +826,37 @@ export default function ElectionPage() {
                     );
                   })}
                 </div>
+
+                {election.blankVoteEnabled !== false && !votedPositionIds.includes(currentPosition.id) && (
+                  <div
+                    style={{
+                      marginTop: '1rem', background: 'var(--bg-ffffff, #fff)', border: '1.5px dashed var(--bd-cbd5e1, #CBD5E1)',
+                      borderRadius: 18, padding: '1rem 1.1rem', display: 'flex', flexWrap: 'wrap',
+                      alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem',
+                      boxShadow: '0 4px 16px rgba(15,23,42,0.05)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: '1 1 200px' }}>
+                      <div style={{ fontWeight: 800, color: 'var(--fg-0f172a, #0F172A)', fontSize: '0.95rem' }}>⚪ Vote blanc</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--fg-64748b, #64748B)', marginTop: 2 }}>
+                        Je participe au scrutin sans choisir de candidat.
+                      </div>
+                    </div>
+                    <button
+                      className="ev-vote-btn idle"
+                      style={{ width: 'auto', minWidth: 120 }}
+                      disabled={busy || election.canVote === false}
+                      onClick={() => election.canVote !== false && setConfirmVoteData({
+                        positionId: currentPosition.id,
+                        candidateId: null,
+                        candidateName: 'Vote blanc',
+                        initials: '∅',
+                      })}
+                    >
+                      Voter blanc
+                    </button>
+                  </div>
+                )}
               </>
             ) : null}
           </>
@@ -785,7 +884,10 @@ export default function ElectionPage() {
 
               <h2 className="ev-modal-title">Confirmer mon vote</h2>
               <p className="ev-modal-sub">
-                Votre choix est définitif et anonyme.<br />
+                {confirmVoteData.candidateId === null
+                  ? 'Vous allez déposer un vote blanc. '
+                  : ''}
+                Votre choix est définitif et anonyme : personne, pas même les administrateurs, ne pourra savoir pour qui vous avez voté.<br />
                 Voulez-vous continuer ?
               </p>
 

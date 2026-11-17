@@ -1,11 +1,17 @@
 // backend/src/modules/projects/projects.service.ts
 //
+// v1.2 — 🔥 CORRIGÉ (audit des projets) : approbation / rejet d'une proposition : statut vérifié et réservé de façon
+//   atomique (409 si déjà traitée — une proposition rejetée pouvait être approuvée, une approuvée deux fois →
+//   doublon / erreur 500 sur `sourceProposalId`), devise du projet = celle de l'antenne ; createProject() : liste
+//   blanche des champs (`...data` écrivait tout le corps de la requête en base), montants / dates validés ;
+//   deleteProject() refuse (409) un projet qui porte fiches de suivi, votes, écritures ou dépenses.
+//
 // v1.1 — 🔥 CORRIGÉ (cloisonnement par antenne) : listProjects() accepte une LISTE d'antennes ; approveProposal()
 //   / rejectProposal() acceptent un périmètre d'antennes (ANTENNA_ADMIN → 404 hors périmètre) ; createProject()
 //   vérifie que l'antenne indiquée appartient à l'association (plus de rattachement à l'antenne d'une autre
 //   association). Appelants existants (sans périmètre) inchangés.
 //
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { 
@@ -17,6 +23,7 @@ import {
 } from '@prisma/client';
 import { memberMapper } from '../member/member.mapper';
 import { antennaWhere } from '../../common/utils/antenna-scope.util';
+import { assertProjectDeletable, datePatch, moneyPatch, normalizeProjectStatus, resolveProjectCurrency } from '../project-finance/projects-policy';
 
 @Injectable()
 export class ProjectsService {
@@ -62,9 +69,12 @@ export class ProjectsService {
       throw new NotFoundException("Proposition introuvable ou vous n'avez pas les droits.");
     }
 
+    const currency = await resolveProjectCurrency(this.prisma, proposal.associationId, proposal.antennaId);
+
     return this.prisma.$transaction(async (tx) => {
-      const updated = await tx.projectProposal.update({
-        where: { id: proposalId }, 
+      // Réservation atomique : seule une proposition SUBMITTED / UNDER_REVIEW peut être approuvée (409 sinon).
+      const claimed = await tx.projectProposal.updateMany({
+        where: { id: proposalId, associationId, status: { in: [ProposalStatus.SUBMITTED, ProposalStatus.UNDER_REVIEW] } },
         data: {
           status: ProposalStatus.APPROVED,
           reviewedByUserId: adminId,
@@ -72,6 +82,8 @@ export class ProjectsService {
           reviewComment,
         },
       });
+      if (claimed.count !== 1) throw new ConflictException('Cette proposition a déjà été traitée.');
+      const updated = await tx.projectProposal.findUniqueOrThrow({ where: { id: proposalId } });
 
       const project = await tx.project.create({
         data: {
@@ -80,6 +92,7 @@ export class ProjectsService {
           title: proposal.title,
           description: proposal.description,
           budgetAmount: proposal.estimatedBudget,
+          currency,
           status: ProjectStatus.APPROVED,
           sourceProposalId: proposal.id,
           createdByUserId: adminId,
@@ -107,8 +120,8 @@ export class ProjectsService {
       throw new NotFoundException("Proposition introuvable ou vous n'avez pas les droits.");
     }
 
-    const updated = await this.prisma.projectProposal.update({
-      where: { id: proposalId },
+    const claimed = await this.prisma.projectProposal.updateMany({
+      where: { id: proposalId, associationId, status: { in: [ProposalStatus.SUBMITTED, ProposalStatus.UNDER_REVIEW] } },
       data: {
         status: ProposalStatus.REJECTED,
         reviewedByUserId: adminId,
@@ -116,6 +129,8 @@ export class ProjectsService {
         reviewComment,
       },
     });
+    if (claimed.count !== 1) throw new ConflictException('Cette proposition a déjà été traitée.');
+    const updated = await this.prisma.projectProposal.findUniqueOrThrow({ where: { id: proposalId } });
 
     await this.notifications.createForUser({
       associationId: proposal.associationId,
@@ -186,13 +201,33 @@ export class ProjectsService {
       const antenna = await this.prisma.antenna.findFirst({ where: { id: antennaId, associationId }, select: { id: true } });
       if (!antenna) throw new BadRequestException("Antenne introuvable dans votre association.");
     }
+    if (typeof data?.title !== 'string' || !data.title.trim()) throw new BadRequestException('Le titre du projet est obligatoire.');
+    const currency = await resolveProjectCurrency(this.prisma, associationId, antennaId, data.currency);
+    // Liste blanche des champs : avant, `...data` recopiait tout le corps de la requête (id, managerUserId,
+    // sourceProposalId, archivedAt…) dans la base.
     const project = await this.prisma.project.create({
       data: {
-        ...data,
         associationId,
         antennaId,
+        title: data.title.trim(),
+        summary: data.summary,
+        description: data.description ?? data.summary ?? '',
+        locationText: data.locationText,
+        promoterName: data.promoterName,
+        targetBeneficiaries: data.targetBeneficiaries,
+        populationImpact: data.populationImpact,
+        environmentalImpact: data.environmentalImpact,
+        implementationMethod: data.implementationMethod,
+        risksAndMitigation: data.risksAndMitigation,
+        specificObjectives: data.specificObjectives,
+        expectedResults: data.expectedResults,
+        successIndicators: data.successIndicators,
+        startDate: datePatch(data.startsAt ?? data.startDate, 'Date de début') ?? null,
+        endDate: datePatch(data.endsAt ?? data.endDate, 'Date de fin') ?? null,
+        budgetAmount: moneyPatch(data.budgetPlanned ?? data.budgetAmount, 'Budget prévu') ?? null,
+        currency,
         createdByUserId: adminId,
-        status: data.status || ProjectStatus.APPROVED,
+        status: normalizeProjectStatus(data.status) ?? ProjectStatus.APPROVED,
       },
     });
 
@@ -208,6 +243,7 @@ export class ProjectsService {
   async deleteProject(id: string, associationId: string) {
     const project = await this.prisma.project.findUnique({ where: { id, associationId } });
     if (!project) throw new NotFoundException("Projet introuvable ou vous n'avez pas les droits de le supprimer.");
+    await assertProjectDeletable(this.prisma, id);
     return this.prisma.project.delete({ where: { id } });
   }
 }

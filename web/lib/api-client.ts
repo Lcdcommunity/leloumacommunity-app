@@ -1,5 +1,8 @@
 //web/lib/api-client.ts
 //
+// v1.7 — 🆕 createAntennaExpense() accepte `projectId` (facultatif) : la dépense est rattachée au projet dès sa création
+//   (budget réalisé du projet). Le serveur vérifie association, antenne, statut et devise.
+//
 // v1.6 — 🔥 getSystemDashboard() : chaque association expose `logoFile` (logo affiché dans le Grand Chef).
 //
 // v1.5 — 🔥 CORRIGÉ (vue d'ensemble) : getAssociationBalanceSummary() renvoie aussi `currencies`
@@ -1066,6 +1069,7 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
     expenseDate: string;
     paymentMethod?: string;
     proofFileId?: string | null;
+    projectId?: string;
   }) =>
     http<Expense, typeof body>('/admin/expenses', { method: 'POST', body }),
 

@@ -1,0 +1,13 @@
+CORRECTIFS SCRUTIN (audit) — à copier à la racine du projet, en conservant les dossiers.
+Aucune migration Prisma. Redéployer le backend (Render) puis le web (Vercel).
+
+Backend : elections/{elections-policy.ts (NOUVEAU), elections.service.ts, elections.controller.ts}
+          super-admin/{super-admin-elections.service.ts, super-admin-elections.controller.ts, super-admin.module.ts}
+Web     : types/election.ts, lib/elections-extra-api.ts (NOUVEAU), components/elections/LiveResults.tsx,
+          app/(protected)/member/elections/page.tsx
+Racine  : CLAUDE.md
+
+Réglage optionnel (Prisma Studio → association_settings) :
+  key = elections.resultsVisibility , value = {"mode":"AFTER_CLOSE"}
+  → les membres ne voient les résultats qu'après la clôture (défaut : LIVE, comme avant).
+Variable optionnelle : ELECTIONS_NOTIFICATIONS_ENABLED=false coupe la notification d'ouverture.

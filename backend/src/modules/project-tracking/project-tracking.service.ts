@@ -1,5 +1,11 @@
 // backend/src/modules/project-tracking/project-tracking.service.ts
 //
+// v1.2 — 🔥 CORRIGÉ : un membre actif recevait « Votre adhésion n'est rattachée à aucune antenne active ».
+//   `resolveScope` exigeait `Membership.status = APPROVED`, mais la validation d'un compte ne met à jour que
+//   `User.status` : la Membership d'un membre validé reste PENDING (défaut à l'inscription). On accepte
+//   désormais APPROVED **ou** PENDING (non quittée) ; REJECTED / SUSPENDED restent exclues. Même règle que
+//   JwtStrategy v1.3 ; le reste de l'application ne filtre pas sur ce statut.
+//
 // v1.1 — 🔥 CORRIGÉ : photos par relevé. `upsertEntry` accepte `photoIds` (absent = photos inchangées,
 //   tableau = liste complète, dans l'ordre). Chaque photo doit être un fichier image NON supprimé de
 //   l'association, envoyé par le membre lui-même ou déjà rattaché à un relevé de la MÊME fiche (un
@@ -11,12 +17,12 @@
 //   un arbre = une fiche, relevés à 1/3/6/12 mois…). Module isolé, aucune table existante modifiée.
 //
 //   DROITS
-//   • MEMBER        : tout membre APPROUVÉ d'une antenne crée des fiches et saisit/modifie les relevés
+//   • MEMBER        : tout membre ACTIF d'une antenne crée des fiches et saisit/modifie les relevés
 //                     de SON antenne (seul le créateur d'une fiche vierge peut la supprimer).
 //   • ANTENNA_ADMIN : consultation seule, limitée à ses antennes AFFECTÉES (jamais l'adhésion).
 //   • SUPER_ADMIN   : consultation de toute l'association + configuration (modèles, activation du suivi
 //                     sur un projet, désactivation). Aucun droit de saisie.
-//   Le périmètre antenne d'un MEMBER vient de ses adhésions (Membership APPROUVÉE, non quittée) :
+//   Le périmètre antenne d'un MEMBER vient de ses adhésions (Membership APPROVED ou PENDING, non quittée) :
 //   `req.user` ne porte pas l'antenne.
 //
 //   INTÉGRITÉ
@@ -92,7 +98,12 @@ export class ProjectTrackingService {
 
     if (user.role === UserRole.MEMBER) {
       const rows = await this.prisma.membership.findMany({
-        where: { userId: user.id, associationId: user.associationId, status: 'APPROVED', leftAt: null },
+        where: {
+          userId: user.id,
+          associationId: user.associationId,
+          status: { in: ['APPROVED', 'PENDING'] },
+          leftAt: null,
+        },
         orderBy: { isPrimary: 'desc' },
         select: { antennaId: true },
       });
