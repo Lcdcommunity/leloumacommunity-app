@@ -1,0 +1,38 @@
+MENTIONS LÉGALES & POLITIQUE DE CONFIDENTIALITÉ — un modèle unique pour toutes les associations
+================================================================================================
+
+Problème corrigé : /mentions-legales et /confidentialite étaient écrites en dur pour LCD (nom, siège,
+contacts, présidente, logo, mission, commissions…) et s'affichaient chez TOUTES les associations.
+
+Principe (3 blocs) :
+  1) BLOC PLATEFORME (toi, non modifiable par les associations) : hébergeurs, crédit du développeur,
+     sécurité, droits RGPD.  -> backend/src/modules/legal-profile/legal-platform.constants.ts (hébergeurs,
+     crédit) et legal-template.ts (textes). Une correction ici = toutes les associations au prochain affichage.
+  2) BLOC ASSOCIATION (variables) : nom légal, sigle, nature, siège, n° de déclaration, téléphone, e-mail,
+     représentant légal (+ 3 formulations facultatives de la confidentialité). Saisi dans le formulaire
+     « Nouvelle Instance » (carte « Mentions légales »), modifiable ensuite par le super admin
+     (menu « Mentions légales ») ou par toi (fiche de l'association -> « Modifier les mentions légales »).
+     Un champ vide reprend la fiche de l'association (nom, adresse, n° d'enregistrement, tél, e-mail) ou est
+     MASQUÉ : jamais le texte d'une autre association.
+  3) SECTIONS LIBRES (par association, max 12) : mission, gouvernance, commissions, ressources, antenne…
+     Texte simple : ligne vide = paragraphe · "- " liste · "> " encadré · "+ Titre | Texte" carte ·
+     "~ " devise · **gras** · [libellé](https://…).
+
+Mise en service (ORDRE IMPORTANT pour que LCD ne change pas) :
+  1) Base de données : snapshot Neon, puis lancer prisma/scripts/initialiser-mentions-legales-lcd.sql
+     (SELECT 1 pour vérifier le domainName de LCD, puis INSERT). Aucune migration Prisma : le profil est
+     stocké dans association_settings (clé `legal.profile`). L'ancien code ignore cette ligne.
+  2) Appliquer les fichiers du zip, redéployer le backend, PUIS le web.
+  3) Contrôler leloumacommunity.com/mentions-legales et /confidentialite : même texte qu'avant.
+     Les autres associations affichent désormais leur propre identité (à compléter dans « Mentions légales »).
+
+Routes : GET /api/public/legal?domain=&code= · GET|PUT /api/legal-profile/current ·
+         POST /api/legal-profile/preview · GET|PUT /api/system-admin/legal/associations/:id ·
+         POST /api/system-admin/legal/preview.
+
+Détails à connaître :
+  - Pour LCD le rendu est le même mot pour mot, avec deux retouches : la coquille « Alpha DIALLO· » (point
+    médian en trop) est retirée, et la phrase de transparence est découpée en deux paragraphes (confidentialité §4).
+  - Le crédit « Thierno Doniko (France – Paris) » vient de legal-platform.constants.ts (DEVELOPER_CREDIT).
+  - Sécurité : aucun HTML n'est échangé ni injecté ; le rendu web n'utilise pas dangerouslySetInnerHTML.
+  - ⚠️ Texte juridique : à faire relire par un juriste (RGPD / droit local) avant usage commercial.

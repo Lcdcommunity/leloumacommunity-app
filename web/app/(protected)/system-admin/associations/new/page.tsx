@@ -1,5 +1,10 @@
 // web/app/(protected)/system-admin/associations/new/page.tsx
 //
+// v1.3 — 🆕 MENTIONS LÉGALES : nouvelle carte « Mentions légales » (identité légale, contact, représentant, sections
+//   libres propres à l'association) + bouton « Aperçu des mentions légales ». Enregistrées juste après la création
+//   (PUT /system-admin/legal/associations/:id) ; si cet enregistrement échoue, l'instance reste créée et un
+//   avertissement renvoie vers la fiche de l'association. Reste du formulaire inchangé.
+//
 // v1.2 — 🆕 CONTRAT : nouvelle carte « Contrat & Tarification » (achat ou location, montant, devise,
 //   périodicité, durée, reconduction, préavis, acompte / dépôt de garantie, paiement, taxes, pénalités,
 //   commission, clauses particulières), bouton « Aperçu du contrat » et envoi du bloc `contract` au
@@ -22,6 +27,8 @@ import { api } from '../../../../../lib/api-client';
 import { adminContractApi, defaultContractForm, toContractPayload, type ContractDocument, type ContractForm, type SummaryRow } from '../../../../../lib/contract-api';
 import { ContractTermsFields } from '../../../../../components/contract/ContractTermsFields';
 import { ContractPreviewModal } from '../../../../../components/contract/ContractPreviewModal';
+import { LegalPreviewModal, LegalProfileEditor } from '../../../../../components/legal/LegalProfileEditor';
+import { emptyLegalForm, legalSystemAdminApi, toLegalPayload, type LegalBundle, type LegalProfileForm } from '../../../../../lib/legal-api';
 
 interface FONT_OPTION {
   name: string;
@@ -45,6 +52,7 @@ const IconDesign = () => <svg width="20" height="20" fill="none" viewBox="0 0 24
 const IconLegal = () => <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>;
 const IconLocation = () => <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>;
 const IconContract = () => <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>;
+const IconScale = () => <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m-7 0h14M5 7h14M5 7l-3 8a3 3 0 006 0L5 7zm14 0l-3 8a3 3 0 006 0l-3-8z" /></svg>;
 const IconAdmin = () => <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>;
 
 export default function CreateAssociationPage() {
@@ -118,6 +126,40 @@ export default function CreateAssociationPage() {
     }
   };
 
+  // 🆕 Mentions légales
+  const [legal, setLegal] = useState<LegalProfileForm>(() => emptyLegalForm());
+  const [legalWarning, setLegalWarning] = useState<string | null>(null);
+  const [legalPreviewOpen, setLegalPreviewOpen] = useState(false);
+  const [legalPreviewLoading, setLegalPreviewLoading] = useState(false);
+  const [legalPreviewError, setLegalPreviewError] = useState<string | null>(null);
+  const [legalBundle, setLegalBundle] = useState<LegalBundle | null>(null);
+
+  const legalFallbacks = {
+    legalName: assoName,
+    displayName: assoName,
+    shortName: assoName,
+    headOffice: [address, [postalCode, city].filter(Boolean).join(' '), country].filter((x) => x && x.trim()).join(', '),
+    declaration: registrationNumber,
+  };
+
+  const openLegalPreview = () => {
+    setLegalPreviewOpen(true);
+    setLegalPreviewLoading(true);
+    setLegalPreviewError(null);
+    setLegalBundle(null);
+    legalSystemAdminApi
+      .preview({
+        associationFacts: { name: assoName, registrationNumber, addressLine1: address, postalCode, city, country },
+        profile: toLegalPayload(legal),
+      })
+      .then((b) => setLegalBundle(b))
+      .catch((e: unknown) => setLegalPreviewError(e instanceof Error ? e.message : 'Aperçu impossible.'))
+      .finally(() => setLegalPreviewLoading(false));
+  };
+
+  const useAdminAsRepresentative = () =>
+    setLegal((l) => ({ ...l, representativeName: `${adminFirstName} ${adminLastName}`.trim() }));
+
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -184,6 +226,20 @@ export default function CreateAssociationPage() {
         : null;
       setCreatedContractMsg(contractInfo);
 
+      // 🆕 Mentions légales : enregistrées juste après la création (rien n'est bloquant pour le déploiement).
+      let legalMsg: string | null = null;
+      const hasLegalInput =
+        legal.sections.length > 0 ||
+        (Object.entries(legal) as Array<[string, unknown]>).some(([k, v]) => k !== 'sections' && typeof v === 'string' && v.trim());
+      if (hasLegalInput) {
+        try {
+          await legalSystemAdminApi.save(createdAssociation.associationId, toLegalPayload(legal));
+        } catch (legalErr: unknown) {
+          legalMsg = `Les mentions légales n'ont pas pu être enregistrées (${legalErr instanceof Error ? legalErr.message : 'erreur inconnue'}). Complétez-les depuis la fiche de l'association.`;
+          setLegalWarning(legalMsg);
+        }
+      }
+
       // Un domaine "custom" = pas exactement PLATFORM_BASE_DOMAIN, et pas non plus
       // un sous-domaine (délimité par un vrai point). "unlcd.com" ne matche pas
       // juste parce qu'il finit par les mêmes lettres.
@@ -216,7 +272,7 @@ export default function CreateAssociationPage() {
       // Cas simple (pas de domaine custom) : on redirige tout de suite.
       // Sinon on reste sur la page pour afficher les nameservers / l'avertissement.
       if (!isCustomDomain) {
-        alert(`Instance déployée avec succès !${contractInfo ? `\n${contractInfo}` : ''}`);
+        alert(`Instance déployée avec succès !${contractInfo ? `\n${contractInfo}` : ''}${legalMsg ? `\n${legalMsg}` : ''}`);
         router.push('/system-admin/associations');
       }
     } catch (err: unknown) {
@@ -224,7 +280,7 @@ export default function CreateAssociationPage() {
       setError(message);
       setSaving(false);
     }
-  }, [assoName, assoCode, assoDomain, registrationNumber, address, city, postalCode, country, logoFile, fontFamily, primaryColor, secondaryColor, adminFirstName, adminLastName, adminEmail, adminPhone, contract, router]);
+  }, [assoName, assoCode, assoDomain, registrationNumber, address, city, postalCode, country, logoFile, fontFamily, primaryColor, secondaryColor, adminFirstName, adminLastName, adminEmail, adminPhone, contract, legal, router]);
 
   const CSS = `
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
@@ -376,6 +432,7 @@ export default function CreateAssociationPage() {
               {domainNameServers ? '✅ Instance déployée' : '⚠️ Instance déployée, domaine à réessayer'}
             </h2>
             {createdContractMsg && <p style={{ color: 'var(--text-2)', marginBottom: '1rem', fontSize: '0.85rem', fontWeight: 600 }}>📄 {createdContractMsg}</p>}
+            {legalWarning && <p className="warning-msg">⚖️ {legalWarning}</p>}
             {domainNameServers ? (
               <>
                 <p style={{ color: 'var(--text-2)', marginBottom: '1rem', fontSize: '0.9rem' }}>
@@ -484,6 +541,17 @@ export default function CreateAssociationPage() {
                   <h2 className="section-title"><span className="section-icon"><IconContract /></span> Contrat &amp; Tarification</h2>
                   <ContractTermsFields value={contract} onChange={setContract} countryHint={country} />
                 </div>
+
+                <div className="card-glass">
+                  <h2 className="section-title"><span className="section-icon"><IconScale /></span> Mentions légales</h2>
+                  <LegalProfileEditor value={legal} onChange={setLegal} fallbacks={legalFallbacks} compact />
+                  <button type="button" className="btn-main" style={{ background: 'var(--surface-2)', color: 'var(--text-1)', boxShadow: 'none', marginTop: '0.75rem', marginBottom: '0.5rem' }} onClick={useAdminAsRepresentative} disabled={saving || !adminFirstName.trim()}>
+                    👤 Le gérant est le représentant légal
+                  </button>
+                  <button type="button" className="btn-main" style={{ background: 'var(--surface-2)', color: 'var(--text-1)', boxShadow: 'none', marginTop: 0, marginBottom: 0 }} onClick={openLegalPreview} disabled={saving || !assoName.trim()}>
+                    ⚖️ Aperçu des mentions légales
+                  </button>
+                </div>
               </div>
 
               <div className="col-right">
@@ -559,6 +627,14 @@ export default function CreateAssociationPage() {
           </form>
         )}
       </div>
+
+      <LegalPreviewModal
+        open={legalPreviewOpen}
+        onClose={() => setLegalPreviewOpen(false)}
+        loading={legalPreviewLoading}
+        error={legalPreviewError}
+        bundle={legalBundle}
+      />
 
       <ContractPreviewModal
         open={previewOpen}

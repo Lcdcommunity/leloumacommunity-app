@@ -1,5 +1,8 @@
 // backend/src/app.module.ts
 //
+// v+ — 🆕 MENTIONS LÉGALES : LegalProfileModule (modèle unique des mentions légales / politique de confidentialité,
+//   variables et sections libres par association). Module isolé, aucun autre module modifié.
+//
 // v+ — 🆕 PROJETS (enrichissement) : ProjectLifeModule (journal d'avancement, jalons, financeurs / fonds collectés,
 //   indicateurs de cohérence) et ProjectVotesModule (vote anonyme des membres pour MEMBER_APPROVAL_PENDING).
 //   Modules isolés, aucun autre module modifié.
@@ -50,6 +53,7 @@ import { ProjectsModule } from './modules/projects/projects.module';
 import { ProjectFinanceModule } from './modules/project-finance/project-finance.module';
 import { ProjectLifeModule } from './modules/project-life/project-life.module';
 import { ProjectVotesModule } from './modules/project-votes/project-votes.module';
+import { LegalProfileModule } from './modules/legal-profile/legal-profile.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
 import { EventsModule } from './modules/events/events.module';
 import { SponsorsModule } from './modules/sponsors/sponsors.module';
@@ -129,6 +133,7 @@ import { MemberActivityModule } from './modules/member-activity/member-activity.
     ProjectFinanceModule, // 🆕 budget réalisé, rattachement des dépenses, statuts de projet
     ProjectLifeModule, // 🆕 journal d'avancement, jalons, financeurs, indicateurs de cohérence
     ProjectVotesModule, // 🆕 vote des membres (MEMBER_APPROVAL_PENDING)
+    LegalProfileModule, // 🆕 mentions légales & confidentialité (modèle unique + profil par association)
     ExpensesModule,
     EventsModule,
     SponsorsModule,

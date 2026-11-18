@@ -1,5 +1,8 @@
 // web/app/(protected)/system-admin/associations/[id]/page.tsx
 //
+// v1.3 — 🆕 MENTIONS LÉGALES : carte « Mentions légales » (lien vers /system-admin/associations/[id]/legal : variables et
+//   sections libres de l'association). Aucune autre modification.
+//
 // v1.2 — 🆕 CONTRAT : carte « Contrat » (statut de signature, PDF, renvoi, annulation, nouveau contrat) sous
 //   l'activité de l'instance. Aucune autre modification.
 //
@@ -399,6 +402,21 @@ export default function AssociationDetails() {
             <div className="det-card">
               <h3 className="det-card-title">📄 Contrat</h3>
               <AssociationContractCard associationId={asso.id} defaultCurrency={asso.defaultCurrency} country={asso.country} />
+            </div>
+
+            <div className="det-card">
+              <h3 className="det-card-title">⚖️ Mentions légales</h3>
+              <p style={{ margin: '0 0 .8rem', fontSize: '.85rem', lineHeight: 1.55, color: 'var(--fg-475569, #475569)' }}>
+                Siège, déclaration, contact, représentant et sections libres de cette association. Le bloc plateforme
+                (hébergeurs, crédit, sécurité, RGPD) est commun et géré une seule fois.
+              </p>
+              <button
+                type="button"
+                onClick={() => router.push(`/system-admin/associations/${asso.id}/legal`)}
+                style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 700, fontSize: '.85rem', padding: '.65rem 1rem', borderRadius: 12, color: '#fff', background: 'linear-gradient(135deg, #7C3AED, #C026D3)' }}
+              >
+                Modifier les mentions légales
+              </button>
             </div>
           </div>
 

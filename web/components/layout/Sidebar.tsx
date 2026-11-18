@@ -1,5 +1,7 @@
 // web/components/layout/Sidebar.tsx
 //
+// v1.8 — 🆕 AJOUT (mentions légales) : lien « Mentions légales » du super admin (/super-admin/legal). Page neuve.
+//
 // v1.7 — 🆕 AJOUT (vote des projets) : lien « Votes des projets » pour le membre (/member/project-votes) et le
 //   bureau (/super-admin/project-votes). Pages neuves, rien d'existant modifié.
 //
@@ -117,6 +119,7 @@ const superAdminItems: NavItem[] = [
   { href: '/super-admin/notifications',   label: 'Notifications',          icon: <Ico d={ICO.bell} /> },
   { href: '/super-admin/audit',           label: 'Audit',                  icon: <Ico d={ICO.audit} /> },
   { href: '/super-admin/profile',         label: 'Mon profil',             icon: <Ico d={ICO.user} /> },
+  { href: '/super-admin/legal',           label: 'Mentions légales',       icon: <Ico d={ICO.doc} /> },
   { href: '/super-admin/settings',        label: 'Paramètres',             icon: <Ico d={ICO.gear} /> },
 ];
 

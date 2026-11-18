@@ -1,5 +1,7 @@
 // web/components/layout/MobileNav.tsx
 //
+// v1.8 — 🆕 AJOUT (mentions légales) : « Mentions légales » (📄) pour le super admin, vers /super-admin/legal. Page neuve.
+//
 // v1.7 — 🆕 AJOUT (vote des projets) : « Votes des projets » (🗳️) pour le membre et le bureau, vers
 //   /{member|super-admin}/project-votes. Pages neuves, rien d'existant modifié.
 //
@@ -140,6 +142,7 @@ const superAdminItems: NavItem[] = [
   { href: '/super-admin/notifications', label: 'Notifications',       ico: E.bell,         section: 'Outils'    },
   { href: '/super-admin/audit',         label: 'Audit',               ico: E.audit,        section: 'Outils'    },
   { href: '/super-admin/profile',       label: 'Mon profil',          ico: E.profile,      section: 'Outils'    },
+  { href: '/super-admin/legal',         label: 'Mentions légales',    ico: E.document,     section: 'Outils'    },
   { href: '/super-admin/settings',      label: 'Paramètres',          ico: E.settings,     section: 'Outils'    },
 ];
 
