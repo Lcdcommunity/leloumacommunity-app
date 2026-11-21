@@ -1745,7 +1745,7 @@ model UserPreference {
   smsNotifications   Boolean  @default(false)
   pushNotifications  Boolean  @default(false)
   language           String   @default("fr")
-  theme              String   @default("system")
+  theme              String   @default("light")
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 

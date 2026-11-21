@@ -1,0 +1,25 @@
+THÈME CLAIR PAR DÉFAUT + ACCUEIL / ONBOARDING ILLUSTRÉS
+=======================================================
+
+1) Thème clair par défaut (partout)
+   - web/app/layout.tsx : defaultTheme "system" -> "light" (cause du sombre chez les appareils en mode sombre).
+   - backend preferences.service.ts : un compte sans préférence reçoit "light".
+   - schema.prisma + migration 20261120210000_default_theme_light : défaut de la colonne -> 'light'
+     (100 % sans risque : ne modifie aucune ligne existante).
+     -> cd backend && pnpm prisma:migrate:deploy
+   - system-admin/settings/page.tsx : état initial "light".
+   - Sombre / Système restent choisissables dans Préférences.
+
+   ⚠️ Comptes existants déjà enregistrés en "system" : ils suivent encore le mode de leur appareil.
+   Script OPTIONNEL backend/prisma/scripts/passer-theme-clair-par-defaut.sql : les passe en clair
+   (ne touche jamais ceux qui ont choisi "Sombre"). À lancer dans Neon (snapshot conseillé).
+
+2) Illustrations humaines animées (thème clair)
+   - NOUVEAU web/components/illustrations/onboarding-art.tsx : 6 scènes + scène héros, SVG pur,
+     recolorées avec les couleurs de l'association, animations coupées si "réduire les animations".
+   - web/components/OnboardingClient.tsx (v4.0.0) et HomeShowcase.tsx (v2.0) : fond clair, mobile + desktop.
+   - Rien à installer, aucune image, aucun texte nouveau.
+
+3) Bandeau partagé PageHero (login, inscription, mentions légales, confidentialité, page équipe)
+   - web/components/PageHero.tsx (v2.0) : le bandeau bleu nuit devient un bandeau clair teinté
+     aux couleurs de l'association. Props inchangées. Variante sombre conservée (.dark).

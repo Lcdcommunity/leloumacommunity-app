@@ -1,4 +1,7 @@
 // backend/src/modules/preferences/preferences.service.ts
+// v1.1 — ☀️ THÈME CLAIR PAR DÉFAUT : un compte sans préférence enregistrée (création ou lecture
+//        de repli) reçoit « light » au lieu de « system ». Les choix déjà enregistrés
+//        (light / dark / system) ne sont jamais modifiés.
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UpdatePreferencesDto } from './dto/update-preferences.dto';
@@ -31,7 +34,7 @@ export class PreferencesService {
         smsNotifications: dto.smsNotifications ?? false,
         pushNotifications: dto.pushNotifications ?? false,
         language: dto.language ?? 'fr',
-        theme: dto.theme ?? 'system',
+        theme: dto.theme ?? 'light',
       },
       update: {
         ...(dto.emailNotifications !== undefined && {
@@ -90,7 +93,7 @@ export class PreferencesService {
       smsNotifications: false,
       pushNotifications: false,
       language: 'fr',
-      theme: 'system',
+      theme: 'light',
     };
   }
 }

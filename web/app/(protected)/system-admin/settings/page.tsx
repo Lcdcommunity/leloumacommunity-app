@@ -1,5 +1,8 @@
 /////// web/app/(protected)/system-admin/settings/page.tsx
 //
+// v1.4 — ☀️ THÈME CLAIR PAR DÉFAUT : état initial « light » (au lieu de « system ») tant que
+//   les préférences ne sont pas chargées. Sombre / Système restent sélectionnables.
+//
 // v1.3 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -89,7 +92,7 @@ export default function SystemSettingsPage() {
 
   // Thème : next-themes pour l'affichage immédiat + api.updateMemberPreferences
   // pour la persistance, comme sur super-admin/settings et admin/settings.
-  const [theme, setTheme] = useState<Theme>('system');
+  const [theme, setTheme] = useState<Theme>('light');
 
   // Mot de passe : api.updateMyPassword, le même endpoint que partout ailleurs.
   const [currentPassword, setCurrentPassword] = useState('');

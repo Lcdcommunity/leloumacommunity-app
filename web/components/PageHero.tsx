@@ -1,5 +1,15 @@
 // web/components/PageHero.tsx
 //
+// v2.1 — 📱 MODE COMPACT (prop optionnelle `compact`, défaut false → aucune page existante modifiée) :
+//   sur mobile (< 768 px) réduit les marges, le titre et la vague du bandeau pour gagner ~100 px de
+//   hauteur. Utilisé par la page de connexion pour que le formulaire tienne sans défilement.
+//
+// v2.0 — ☀️ THÈME CLAIR : le bandeau bleu nuit (#06103A) devient un bandeau clair teinté aux
+//   couleurs de l'association (dégradé doux + halos), titre et fil d'Ariane en encre foncée.
+//   Composant partagé : login, inscription, mentions légales / confidentialité et page équipe
+//   passent en clair d'un seul coup. Variante sombre (.dark) conservée pour ceux qui choisissent
+//   le mode Sombre dans Préférences. Aucune modification de props (rétro-compatible).
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -26,6 +36,8 @@ interface PageHeroProps {
   secondaryColor?: string;
   waveColor?: string;
   logoUrl?: string | null;
+  /** Bandeau réduit sur mobile (gagne de la hauteur). Défaut : false. */
+  compact?: boolean;
 }
 
 export interface HeroSealProps {
@@ -48,8 +60,8 @@ export function HeroSeal({
       {logoUrl ? (
         <div style={{
           width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden',
-          background: 'var(--bg-ffffff, #fff)', border: '2px solid rgba(255,255,255,0.28)',
-          boxShadow: '0 2px 10px rgba(0,0,0,0.25)',
+          background: 'var(--bg-ffffff, #fff)', border: '2px solid #fff',
+          boxShadow: `0 0 0 2px ${withAlpha(primaryColor, 0.28)}, 0 4px 14px ${withAlpha(primaryColor, 0.2)}`,
         }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={logoUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -76,16 +88,27 @@ export default function PageHero({
   secondaryColor = '#1A56DB',
   waveColor = '#FAF7F2',
   logoUrl = null,
+  compact = false,
 }: PageHeroProps) {
   return (
-    <div className="ph-hero">
+    <div className={compact ? 'ph-hero ph-compact' : 'ph-hero'}>
       <style>{`
         .ph-hero {
           position: relative;
-          background: #06103A;
+          background:
+            radial-gradient(90% 90% at 92% 0%, ${withAlpha(primaryColor, 0.18)} 0%, transparent 62%),
+            radial-gradient(80% 80% at 0% 100%, ${withAlpha(secondaryColor, 0.14)} 0%, transparent 62%),
+            linear-gradient(180deg, ${lightenHex(primaryColor, 0.93)} 0%, ${lightenHex(primaryColor, 0.86)} 100%);
           overflow: hidden;
           padding: 2.25rem 1.5rem 5rem;
         }
+        .dark .ph-hero { background: #06103A; }
+        .dark .ph-crumbs { color: rgba(255,255,255,0.5); }
+        .dark .ph-crumb-link { color: rgba(255,255,255,0.78); }
+        .dark .ph-crumb-link:hover, .dark .ph-crumb-current, .dark .ph-title { color: #fff; }
+        .dark .ph-crumb-sep { color: rgba(255,255,255,0.3); }
+        .dark .ph-title { text-shadow: 0 4px 30px rgba(0,0,0,0.4); }
+        .dark .ph-desc { color: rgba(255,255,255,0.68); }
         .ph-orb { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
         .ph-orb-1 {
           width: 420px; height: 420px;
@@ -117,22 +140,22 @@ export default function PageHero({
           display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem;
           font-family: 'DM Sans', sans-serif;
           font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em;
-          color: rgba(255,255,255,0.5);
+          color: #64748B;
         }
-        .ph-crumb-link { color: rgba(255,255,255,0.78); text-decoration: none; }
-        .ph-crumb-link:hover { color: #fff; }
-        .ph-crumb-sep { color: rgba(255,255,255,0.3); }
-        .ph-crumb-current { color: #fff; }
+        .ph-crumb-link { color: #475569; text-decoration: none; }
+        .ph-crumb-link:hover { color: ${primaryColor}; }
+        .ph-crumb-sep { color: #94A3B8; }
+        .ph-crumb-current { color: #0F172A; }
 
         .ph-title {
           font-family: 'Cormorant Garamond', serif; font-weight: 700;
-          font-size: clamp(2.1rem, 5.5vw, 3.4rem); color: #fff; line-height: 1.05;
-          letter-spacing: -0.01em; text-shadow: 0 4px 30px rgba(0,0,0,0.4);
+          font-size: clamp(2.1rem, 5.5vw, 3.4rem); color: #0F172A; line-height: 1.05;
+          letter-spacing: -0.01em;
           margin-bottom: 0.6rem;
         }
         .ph-desc {
           font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
-          color: rgba(255,255,255,0.68); max-width: 560px; line-height: 1.65;
+          color: #475569; max-width: 560px; line-height: 1.65;
         }
 
         .ph-reveal { animation: phFadeUp 0.6s cubic-bezier(.22,1,.36,1) both; }
@@ -142,6 +165,13 @@ export default function PageHero({
         .ph-wave { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 1; line-height: 0; }
         .ph-wave svg { display: block; width: 100%; height: auto; }
 
+        @media (max-width: 767px) {
+          .ph-compact { padding: 0.9rem 1.25rem 2.6rem; }
+          .ph-compact .ph-topbar { margin-bottom: 0.45rem; }
+          .ph-compact .ph-title { font-size: 1.65rem; margin-bottom: 0.2rem; }
+          .ph-compact .ph-desc { font-size: 0.8rem; line-height: 1.45; }
+          .ph-compact .ph-orb { display: none; }
+        }
         @media (min-width: 768px) {
           .ph-hero { padding: 3rem 2.5rem 6rem; }
         }
@@ -169,7 +199,7 @@ export default function PageHero({
             ))}
           </nav>
 
-          <HeroSeal primaryColor={primaryColor} secondaryColor={secondaryColor} logoUrl={logoUrl} size={48} />
+          <HeroSeal primaryColor={primaryColor} secondaryColor={secondaryColor} logoUrl={logoUrl} size={compact ? 38 : 48} />
         </div>
 
         <h1 className="ph-title ph-reveal">{title}</h1>
@@ -191,4 +221,13 @@ function withAlpha(hex: string, alpha: number): string {
   const g = parseInt(clean.substring(2, 4), 16) || 0;
   const b = parseInt(clean.substring(4, 6), 16) || 0;
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+function lightenHex(hex: string, t: number): string {
+  const clean = hex.replace('#', '');
+  const full = clean.length === 3 ? clean.split('').map((x) => x + x).join('') : clean;
+  const f = (i: number) => {
+    const v = parseInt(full.substring(i, i + 2), 16);
+    return Math.round((Number.isFinite(v) ? v : 0) + (255 - (Number.isFinite(v) ? v : 0)) * t);
+  };
+  return `rgb(${f(0)}, ${f(2)}, ${f(4)})`;
 }

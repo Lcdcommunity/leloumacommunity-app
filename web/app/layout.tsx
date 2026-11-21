@@ -1,4 +1,9 @@
 // web/app/layout.tsx
+// v2.5.0 — ☀️ THÈME CLAIR PAR DÉFAUT PARTOUT : `defaultTheme` passe de "system" à "light".
+//          Avant, un visiteur dont l'appareil était en mode sombre voyait toute la plateforme
+//          en sombre sans l'avoir choisi. Désormais tout le monde démarre en clair ; le mode
+//          Sombre / Système reste disponible dans Préférences (choix enregistré par compte).
+//
 // v2.4.0 — 🔥 CORRIGÉ (logos) : onglet / écran d'accueil — AssoGlobal (dkmoney.store) utilise
 //          son propre logo (lib/brand.ts) au lieu du logo LCD codé en dur pour tous ; chaque
 //          association cliente utilise le sien (logoFile) et garde l'icône historique sans logo.
@@ -272,7 +277,7 @@ export default async function RootLayout({
         <I18nProvider>
           <ThemeProvider
             attribute="class"
-            defaultTheme="system"
+            defaultTheme="light"
             enableSystem
             disableTransitionOnChange
           >

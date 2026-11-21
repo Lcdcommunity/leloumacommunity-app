@@ -1,0 +1,14 @@
+-- ============================================================================
+-- OPTIONNEL — Passer en thème CLAIR les comptes restés sur « Système »
+-- ----------------------------------------------------------------------------
+-- Contexte : la plateforme démarre désormais en clair pour tout le monde. Les comptes qui n'ont
+-- jamais touché au thème sont pourtant enregistrés « system » (ancienne valeur par défaut) et
+-- continuent donc de suivre le mode sombre de leur téléphone / ordinateur.
+--
+-- ⚠️ Ce script ne peut pas distinguer « n'a jamais touché » de « a choisi Système » : il bascule
+-- les DEUX en clair. Ceux qui préfèrent le sombre le retrouvent dans Préférences.
+-- Les comptes « dark » (choix explicite du sombre) ne sont JAMAIS modifiés.
+-- À lancer dans l'éditeur SQL Neon (snapshot conseillé), ou :
+--   cd backend && pnpm prisma db execute --file prisma/scripts/passer-theme-clair-par-defaut.sql --schema prisma/schema.prisma
+-- ============================================================================
+UPDATE "user_preferences" SET "theme" = 'light' WHERE "theme" = 'system';

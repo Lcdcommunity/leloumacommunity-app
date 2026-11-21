@@ -1,5 +1,10 @@
 // web/app/login/page.tsx
 //
+// v1.5 — 📱 FORMULAIRE SANS DÉFILEMENT SUR MOBILE : bandeau compact (PageHero `compact`), carte et
+//   champs resserrés, sélecteur de langue replacé en haut à droite de la carte (ne prend plus de
+//   ligne), logo 72 px, pied de page et aide plus serrés. Bureau (> 640 px) : seul le logo passe de
+//   88 à 72 px. Fonctionnement, champs et traductions inchangés.
+//
 // v1.4 — 🌙 MODE SOMBRE (page de connexion) : la page avait sa propre palette (--text-deep, --text-muted,
 //   --floa-*, dégradé de fond en bleus clairs) qui ne suivait pas le mode sombre : titres et libellés
 //   sombres sur la carte sombre, champs clairs au texte illisible. Ajout d'une palette .dark locale
@@ -514,6 +519,28 @@ export default function LoginPage() {
           .tc-logo-wrap { width: 110px; height: 110px; }
           .tc-text { font-size: 2.2rem; }
         }
+
+        /* ── 📱 Compact : tout le formulaire visible sans défiler (téléphones) ── */
+        @media (max-width: 640px) {
+          .lp-root { min-height: calc(100svh - 150px); padding: 0.9rem 0 1.4rem; }
+          .lp-card { padding: 1.1rem 1.15rem 1rem; border-radius: 24px; margin: 0 0.85rem; }
+          .lp-lang-corner { position: absolute; top: 0.7rem; ${isRTL ? 'left' : 'right'}: 0.8rem; margin: 0; z-index: 3; }
+          .lp-lang-select { padding: 0.3rem 1.5rem 0.3rem 0.5rem; font-size: 0.7rem; border-radius: 10px; }
+          .lp-logo-wrap { margin-bottom: 0.85rem; gap: 0.55rem; }
+          .lp-title { font-size: 1.5rem; line-height: 1.15; }
+          .lp-title span { margin-top: 0.1rem; }
+          .lp-title small { margin-top: 0.25rem !important; }
+          .lp-field { margin-bottom: 0.8rem; }
+          .lp-label { margin-bottom: 0.3rem; font-size: 0.68rem; }
+          .lp-input { height: 46px; font-size: 0.92rem; border-radius: 12px; }
+          .lp-forgot { margin-top: 0.3rem; }
+          .lp-btn { height: 48px; margin-top: 0.85rem; font-size: 0.95rem; }
+          .lp-error { margin-bottom: 0.8rem; padding: 0.6rem 0.8rem; }
+          .lp-footer { margin-top: 0.9rem; padding-top: 0.75rem; }
+          .lp-footer p { margin-bottom: 0.3rem; font-size: 0.8rem; }
+          .lp-help-section { margin-top: 0.7rem; padding-top: 0.7rem; gap: 0.6rem; }
+          .lp-help-toggle { padding: 0.4rem 0.85rem; }
+        }
       `}</style>
 
       <PageHero
@@ -524,6 +551,7 @@ export default function LoginPage() {
         secondaryColor={theme.secondary}
         waveColor="#EFF6FF"
         logoUrl={theme.logoUrl}
+        compact
       />
 
       {showCurtain && (
@@ -569,7 +597,7 @@ export default function LoginPage() {
           </div>
 
           <div className="lp-logo-wrap">
-  <AdaptiveLogo src={theme.logoUrl} alt={`Logo ${theme.name}`} size={88} />
+  <AdaptiveLogo src={theme.logoUrl} alt={`Logo ${theme.name}`} size={72} />
   <h1 className="lp-title">
     {t('login.welcome', 'Bienvenue dans votre')}
     <span>{t('login.secureSpace', 'Espace sécurisé')}</span>
