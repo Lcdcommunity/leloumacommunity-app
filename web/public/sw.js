@@ -1,5 +1,9 @@
 // web/public/sw.js
 //
+// v2.1 — 🔗 CLIC VERS LE DOMAINE DE L'ASSOCIATION : si le lien de la notification (`data.url`, absolu pour les relances de
+//   retard) pointe vers un AUTRE domaine que celui du service worker, on ouvre une nouvelle fenêtre vers ce domaine
+//   (une fenêtre existante ne peut pas naviguer d'une origine à l'autre). Comportement inchangé pour les liens du même site.
+//
 // v2.0 — 🔥 CORRIGÉ (notifications push) :
 //   • Le clic ouvre le lien fourni par le serveur (`data.url`, adapté au rôle et au
 //     type de notification) ; avant, si l'appli était déjà ouverte, la fenêtre était
@@ -60,8 +64,13 @@ self.addEventListener('notificationclick', (event) => {
   const notificationData = event.notification.data || {};
   const target = new URL(notificationData.url || '/member/notifications', self.location.origin).href;
 
+  const sameOrigin = new URL(target).origin === self.location.origin;
+
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {
+      if (!sameOrigin) {
+        return clients.openWindow ? clients.openWindow(target) : undefined;
+      }
       for (const client of clientList) {
         if (client.url.startsWith(self.location.origin) && 'focus' in client) {
           await client.focus();

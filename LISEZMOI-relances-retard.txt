@@ -1,0 +1,57 @@
+RELANCES DES MEMBRES EN RETARD (push hebdomadaire + message d'accueil + envoi manuel)
+======================================================================================
+
+CE ZIP EST COMPLET ET CUMULATIF : il contient aussi la vitrine dynamique des projets (photos réelles), car
+app.module.ts, Sidebar.tsx et MobileNav.tsx portent les deux fonctionnalités. Décompresse-le à la racine du dépôt
+(il remplace vitrine-projets.zip ; pas besoin d'appliquer l'ancien avant).
+HomeShowcase.tsx contient aussi le thème clair (voir LISEZMOI-vitrine-projets.txt).
+
+APPLIQUER
+---------
+1. Décompresse à la racine. AUCUNE migration. Les réglages sont dans la table existante AssociationSetting.
+2. pnpm --filter @lcd/backend prisma:generate, puis pnpm build, puis déploie backend + web.
+3. La relance AUTOMATIQUE est DÉSACTIVÉE PAR DÉFAUT (aucun push par surprise en prod). Pour Lelouma :
+   Super admin > « Relances de retard » > active « Relance automatique chaque semaine », renseigne
+   Mode de paiement « Orange Money » et Numéro +224628400056, Enregistrer.
+   (Raccourci possible : backend/prisma/scripts/activer-relances-retard.sql — règle déjà le message de Lelouma.)
+
+CE QUE VOIT LE MEMBRE EN RETARD
+-------------------------------
+- Chaque semaine (7 jours après la précédente relance, tant qu'il n'a pas payé) : une notification push en arrière-plan
+  sur son téléphone + la même notification dans l'application.
+- Au clic : ouverture du SITE (domaine) de SON association, espace membre. S'il n'est pas connecté, la page de connexion
+  s'affiche ; une fois connecté il arrive sur son accueil.
+- Tout en haut de l'accueil, avant tout le reste : « Lelouma a besoin de vous ! Régularisez votre situation par Orange
+  Money au +224628400056. Des populations souffrent : donnons-nous la main pour les aider. » (+ bouton « Copier le numéro »).
+  Le message disparaît dès qu'il est à jour. Titre, texte, mode de paiement et numéro sont modifiables par association.
+
+POUR LE SUPER ADMIN (menu « Relances de retard »)
+-------------------------------------------------
+- Réglages : activer/désactiver l'automatique, push, message d'accueil ; fréquence (3, 7, 14, 30 jours) ; retard minimal
+  (1, 2, 3, 6 mois) ; mode + numéro de paiement ; titre/message personnalisés ({association} {prenom} {mode} {numero}) ;
+  aperçu de la notification en direct.
+- Envoi manuel à la demande : filtre par antennes, recherche nom / prénom / e-mail / téléphone, option « ignorer ceux déjà
+  relancés récemment » (évite les doublons), sélection au cas par cas ou tous les résultats, message personnalisable pour
+  l'envoi, confirmation avant envoi, compte rendu (livrés, sans appareil, échecs, ignorés).
+  Fonctionne même si l'automatique est désactivé.
+
+POINTS À SAVOIR
+---------------
+- Un push n'arrive que si le membre a ACCEPTÉ les notifications sur son téléphone (abonnement). Les autres reçoivent quand
+  même la notification dans l'application et voient le message à leur connexion (compteur « sans appareil » affiché).
+- Retard calculé comme pour les élections / votes de projet (mois échus non couverts par les cotisations validées).
+- Idempotent : la preuve d'envoi est la notification (payload.kind = LATE_PAYMENT) ; le cron interne (09:00 UTC) et la
+  route externe GET /jobs/run-late-reminders (JOBS_SECRET + JOBS_ENABLED) peuvent coexister sans doublon.
+- Coupe-circuit : LATE_REMINDERS_ENABLED=false (variable d'environnement backend). Cron interne : SCHEDULER_ENABLED.
+- Les administrateurs ne sont jamais relancés. Journal : table reminder_run_logs (canal PUSH).
+- sw.js : le clic ouvre une nouvelle fenêtre si le lien est sur un autre domaine que celui du service worker.
+  Pense à vider le cache / réactualiser pour que les téléphones prennent le nouveau sw.js.
+
+FICHIERS
+--------
+backend/src/modules/late-reminders/{late-reminders-policy,late-reminders.service,late-reminders.controller,late-reminders.module}.ts
+backend/src/modules/public-showcase/* (vitrine) · backend/src/app.module.ts · backend/prisma/scripts/activer-relances-retard.sql
+web/lib/late-reminders-api.ts · web/components/late-reminders/{LateReminderBanner,LateRemindersManager}.tsx
+web/app/(protected)/super-admin/late-reminders/page.tsx · web/app/(protected)/member/page.tsx (1 ligne : bandeau en 1re ligne)
+web/public/sw.js · web/components/layout/{Sidebar,MobileNav}.tsx
+web/lib/showcase-api.ts · web/components/showcase/* · web/app/(protected)/super-admin/landing-projects/page.tsx · web/components/HomeShowcase.tsx

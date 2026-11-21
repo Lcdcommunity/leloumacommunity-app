@@ -1,0 +1,46 @@
+VITRINE PUBLIQUE DYNAMIQUE DES PROJETS
+=======================================
+
+Avant : les 6 projets de la page d'accueil étaient écrits en dur (projets de Lelouma Community)
+et s'affichaient chez TOUTES les associations.
+Maintenant : chaque association affiche SES vrais projets, avec leurs vrais statuts.
+
+APPLIQUER
+---------
+1. Décompresse le zip à la racine du dépôt (les chemins sont déjà backend/… et web/…).
+2. AUCUNE migration, AUCUN SQL : les réglages utilisent la table AssociationSetting existante.
+3. Ordre important : web/components/HomeShowcase.tsx contient AUSSI le thème clair (v2.0
+   de theme-clair-v2.zip). Ce fichier remplace donc celui de theme-clair-v2.zip : applique
+   theme-clair-v2.zip puis login-compact.zip puis celui-ci (ou seulement celui-ci pour HomeShowcase).
+4. pnpm --filter @lcd/backend prisma:generate puis pnpm build, puis déploie backend + web.
+
+COMMENT ÇA MARCHE
+-----------------
+- Route publique : GET /api/public/projects (association résolue par le domaine, comme les mentions légales).
+  Elle n'expose que : titre, résumé, statut, lieu, photo de couverture, avancement, dates. Jamais de montant.
+- Mode AUTOMATIQUE (défaut) : projets « visibles par les membres » aux statuts Validé / En cours / En pause / Terminé.
+- Mode MANUEL : le super admin coche les projets un par un.
+- PHOTO : chaque carte montre UNE vraie photo, jamais d'illustration : la photo de couverture du projet ; à défaut la 1re image
+  de sa galerie ; à défaut la dernière image de son journal. Un projet sans photo s'affiche en carte compacte (sans visuel).
+  Dans « Vitrine publique », une pastille « Sans photo » signale les projets à illustrer (ajoute une couverture à la fiche projet).
+- Les projets archivés ne sont jamais affichés. S'il n'y a rien à montrer, la section disparaît.
+- Les statuts évoluent via le cycle de vie existant : Proposé → À l'étude → Vote des membres → Validé → En cours → Terminé
+  (ou En pause / Annulé). Le changement se fait depuis le menu « Vitrine publique » (bouton « Changer le statut »)
+  ou depuis les fiches projet habituelles ; la vitrine suit (cache 30 s).
+
+GESTION : menu super admin « Vitrine publique » (/super-admin/landing-projects)
+- activer / désactiver la section, mode AUTO / MANUEL, statuts affichés, nombre maximum (1 à 24),
+- aperçu de ce qui est visible, bouton pour ouvrir la page d'accueil.
+
+À SAVOIR : Lelouma verra désormais ses projets réels (ceux marqués visibles aux membres et validés/en cours/terminés)
+à la place des 6 projets inventés. Une association sans projet n'affichera pas la section.
+Le texte du héros ne cite plus « la préfecture de Lélouma ».
+
+FICHIERS
+--------
+backend/src/modules/public-showcase/{showcase-policy,showcase.service,showcase.controller,showcase.module}.ts
+backend/src/app.module.ts
+web/lib/showcase-api.ts
+web/components/showcase/{PublicProjectsSection,ShowcaseManager}.tsx
+web/app/(protected)/super-admin/landing-projects/page.tsx
+web/components/HomeShowcase.tsx · web/components/layout/Sidebar.tsx · web/components/layout/MobileNav.tsx

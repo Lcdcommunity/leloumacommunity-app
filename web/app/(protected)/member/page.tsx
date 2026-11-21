@@ -1,5 +1,8 @@
 //web/app/(protected)/member/page.tsx
 //
+// v1.4 — 🆕 AJOUT (relances de retard) : <LateReminderBanner /> en PREMIÈRE ligne de l'accueil (message de l'association
+//   aux membres en retard de cotisation : « … a besoin de vous ! »). Composant isolé, invisible si le membre est à jour.
+//
 // v1.3 — 🔧 CORRIGÉ (mobile) : « Mes cotisations récentes » était coupé à droite (colonne Statut tronquée : « Val… »).
 //   Cause : le panneau masque tout débordement (overflow-x:hidden) et le tableau, trop large (badge motif en
 //   nowrap + montant + statut), dépassait. Correctif : tableau à colonnes fixes sur mobile (Motif 42 % / Montant 27 % /
@@ -34,6 +37,7 @@ import type { Contribution } from '../../../types/contribution';
 import type { Project } from '../../../types/project';
 import type { ContentPost } from '../../../types/content';
 import { WelcomePopup } from '../../../components/member/WelcomePopup';
+import { LateReminderBanner } from '../../../components/late-reminders/LateReminderBanner';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -1126,6 +1130,7 @@ export default function MemberHomePage() {
 
       {data && (
         <div className="mb-wrap">
+          <LateReminderBanner />
           <div className="mb-header">
             <div>
               <div className="mb-eyebrow"><div className="mb-eyebrow-dot" />Espace membre</div>

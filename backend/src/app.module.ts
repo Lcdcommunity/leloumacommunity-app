@@ -1,7 +1,13 @@
 // backend/src/app.module.ts
 //
+// v+ — 🆕 RELANCES DE RETARD : LateRemindersModule (push hebdomadaire aux membres en retard de cotisation, envoi manuel
+//   filtré par le super admin, bandeau d'accueil membre). Module isolé, aucun autre module modifié.
+//
 // v+ — 🆕 MENTIONS LÉGALES : LegalProfileModule (modèle unique des mentions légales / politique de confidentialité,
 //   variables et sections libres par association). Module isolé, aucun autre module modifié.
+//
+// v+ — 🆕 VITRINE PUBLIQUE : ShowcaseModule (projets affichés sur la page d'accueil, propres à chaque association —
+//   remplace les 6 projets de Lelouma écrits en dur). Module isolé, aucun autre module modifié.
 //
 // v+ — 🆕 PROJETS (enrichissement) : ProjectLifeModule (journal d'avancement, jalons, financeurs / fonds collectés,
 //   indicateurs de cohérence) et ProjectVotesModule (vote anonyme des membres pour MEMBER_APPROVAL_PENDING).
@@ -54,6 +60,8 @@ import { ProjectFinanceModule } from './modules/project-finance/project-finance.
 import { ProjectLifeModule } from './modules/project-life/project-life.module';
 import { ProjectVotesModule } from './modules/project-votes/project-votes.module';
 import { LegalProfileModule } from './modules/legal-profile/legal-profile.module';
+import { ShowcaseModule } from './modules/public-showcase/showcase.module';
+import { LateRemindersModule } from './modules/late-reminders/late-reminders.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
 import { EventsModule } from './modules/events/events.module';
 import { SponsorsModule } from './modules/sponsors/sponsors.module';
@@ -134,6 +142,8 @@ import { MemberActivityModule } from './modules/member-activity/member-activity.
     ProjectLifeModule, // 🆕 journal d'avancement, jalons, financeurs, indicateurs de cohérence
     ProjectVotesModule, // 🆕 vote des membres (MEMBER_APPROVAL_PENDING)
     LegalProfileModule, // 🆕 mentions légales & confidentialité (modèle unique + profil par association)
+    ShowcaseModule, // 🆕 vitrine publique des projets par association (page d'accueil)
+    LateRemindersModule, // 🆕 relances push hebdomadaires des membres en retard + bandeau d'accueil
     ExpensesModule,
     EventsModule,
     SponsorsModule,
