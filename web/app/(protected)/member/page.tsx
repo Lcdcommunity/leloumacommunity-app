@@ -1,5 +1,8 @@
 //web/app/(protected)/member/page.tsx
 //
+// v1.5 — 🆕 AJOUT : <PushOptInCard /> sous le message de relance : invite le membre à ACTIVER les notifications de son
+//   téléphone (sans abonnement, aucun push ne peut arriver). Disparaît dès que l'appareil est abonné.
+//
 // v1.4 — 🆕 AJOUT (relances de retard) : <LateReminderBanner /> en PREMIÈRE ligne de l'accueil (message de l'association
 //   aux membres en retard de cotisation : « … a besoin de vous ! »). Composant isolé, invisible si le membre est à jour.
 //
@@ -38,6 +41,7 @@ import type { Project } from '../../../types/project';
 import type { ContentPost } from '../../../types/content';
 import { WelcomePopup } from '../../../components/member/WelcomePopup';
 import { LateReminderBanner } from '../../../components/late-reminders/LateReminderBanner';
+import { PushOptInCard } from '../../../components/late-reminders/PushOptInCard';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -1131,6 +1135,7 @@ export default function MemberHomePage() {
       {data && (
         <div className="mb-wrap">
           <LateReminderBanner />
+          <PushOptInCard />
           <div className="mb-header">
             <div>
               <div className="mb-eyebrow"><div className="mb-eyebrow-dot" />Espace membre</div>

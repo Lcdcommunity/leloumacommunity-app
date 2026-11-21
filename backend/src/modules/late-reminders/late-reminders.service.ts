@@ -1,5 +1,8 @@
 // backend/src/modules/late-reminders/late-reminders.service.ts
 //
+// v1.1 — 🧪 AJOUT : `sendTest()` — envoie la relance (même texte, même lien de clic) sur les appareils du SUPER ADMIN
+//   lui-même, sans créer de notification ni compter comme relance : vérifie la chaîne push de bout en bout.
+//
 // v1.0 — 🆕 NOUVEAU : relances des membres en retard de cotisation (notification push en arrière-plan,
 //   notification dans l'application, bandeau en tête de l'accueil membre). Module ISOLÉ, sans migration.
 //
@@ -248,6 +251,26 @@ export class LateRemindersService {
     if (ids.length === 0) return [];
     const rows = await this.prisma.antenna.findMany({ where: { id: { in: ids }, associationId }, select: { id: true } });
     return rows.map((r) => r.id);
+  }
+
+  /** Test : la relance telle que la recevra un membre, envoyée aux appareils de l'appelant (aucune trace, aucun compteur). */
+  async sendTest(user: AuthUser) {
+    const [settings, assoc, devices] = await Promise.all([
+      this.loadSettings(user.associationId),
+      this.association(user.associationId),
+      this.prisma.pushSubscription.count({ where: { userId: user.id } }),
+    ]);
+    if (devices === 0) return { devices: 0, delivered: 0, failed: 0 };
+    const me = await this.prisma.user.findUnique({ where: { id: user.id }, select: { firstName: true } });
+    const msg = buildLateMessage(settings, { associationName: assoc.name, firstName: me?.firstName });
+    const res = await this.push.sendToUser(user.id, assoc.id, {
+      title: msg.title,
+      body: msg.body,
+      tag: 'late-payment-test',
+      requireInteraction: true,
+      data: { url: buildClickUrl(assoc.domainName, process.env.FRONTEND_URL), type: 'REMINDER_CONTRIBUTION_DELAY' },
+    });
+    return { devices, delivered: res.sent, failed: res.failed };
   }
 
   /* ───────────────────────── Super admin : liste + envoi manuel ───────────────────────── */

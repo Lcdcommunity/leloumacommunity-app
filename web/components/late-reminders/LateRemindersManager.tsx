@@ -1,5 +1,8 @@
 // web/components/late-reminders/LateRemindersManager.tsx
 //
+// v1.1 — 🧪 AJOUT : bouton « Tester sur mon téléphone » (active les notifications de CET appareil si besoin, puis envoie la
+//   relance telle que la recevra un membre) et explication quand un envoi n'a atteint aucun appareil.
+//
 // v1.0 — 🆕 NOUVEAU : « Relances de retard » du super admin.
 //   1) RÉGLAGES de l'association : relance automatique chaque semaine (activable), notification push, bandeau d'accueil,
 //      retard minimal, mode et numéro de paiement (ex. Orange Money), titre / message personnalisables, aperçu en direct.
@@ -10,6 +13,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ensurePushSubscription } from '../../lib/push-client';
 import {
   lateRemindersAdminApi,
   type LateAdminView,
@@ -65,6 +69,8 @@ export function LateRemindersManager() {
   const [confirming, setConfirming] = useState(false);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<LateSendResult | null>(null);
+  const [testMsg, setTestMsg] = useState<string | null>(null);
+  const [testing, setTesting] = useState(false);
   const reqId = useRef(0);
 
   const apply = useCallback((v: LateAdminView) => {
@@ -109,6 +115,25 @@ export function LateRemindersManager() {
       .then((v) => { apply(v); flash('Réglages enregistrés.'); })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Enregistrement impossible.'))
       .finally(() => setSaving(false));
+  };
+
+  const runTest = () => {
+    setTesting(true);
+    setTestMsg(null);
+    void ensurePushSubscription({ prompt: true })
+      .then(async (st) => {
+        if (st === 'denied') return 'Notifications refusées ou bloquées sur cet appareil : autorisez-les dans les réglages du navigateur, puis recommencez.';
+        if (st === 'unsupported') return 'Cet appareil/navigateur ne gère pas les notifications push (sur iPhone : ajoutez d\'abord l\'appli à l\'écran d\'accueil).';
+        if (st === 'no-key' || st === 'error') return 'Impossible d\'activer les notifications ici (clé VAPID ou service worker). Vérifiez VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY sur le serveur.';
+        const r = await lateRemindersAdminApi.test();
+        if (r.devices === 0) return 'Aucun appareil abonné sur votre compte.';
+        return r.delivered > 0
+          ? `✅ Notification envoyée sur ${r.delivered} appareil${r.delivered > 1 ? 's' : ''}. Fermez l'appli, elle doit apparaître ; touchez-la pour vérifier l'ouverture du site.`
+          : '⚠️ Envoi refusé par le service push (abonnement expiré ou clés VAPID incohérentes). Réessayez depuis Paramètres > Notifications.';
+      })
+      .catch((e: unknown) => (e instanceof Error ? e.message : 'Test impossible.'))
+      .then((m) => setTestMsg(m))
+      .finally(() => setTesting(false));
   };
 
   const toggleAntenna = (id: string) => setAntennaIds((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
@@ -225,6 +250,10 @@ export function LateRemindersManager() {
           <div className="lr-phone-body">{prev.body}</div>
         </div>
         <div className="lr-d">Au clic : ouverture de <b>{view.clickUrl}</b> puis connexion si besoin.</div>
+        <div className="lr-actions">
+          <button type="button" className="lr-small" disabled={testing} onClick={runTest}>{testing ? 'Test en cours…' : '🔔 Tester sur mon téléphone'}</button>
+        </div>
+        {testMsg && <div className="lr-d" role="status">{testMsg}</div>}
 
         <div className="lr-actions">
           <button type="button" className="lr-btn" disabled={!dirty || saving} onClick={save}>{saving ? 'Enregistrement…' : 'Enregistrer les réglages'}</button>
@@ -327,7 +356,7 @@ export function LateRemindersManager() {
           <div className="lr-result" role="status">
             <b>Envoi terminé</b>
             <span>✅ {result.notified} notifié{result.notified > 1 ? 's' : ''} dans l&apos;application · 📱 {result.pushDelivered} push livré{result.pushDelivered > 1 ? 's' : ''}</span>
-            {result.noDevice > 0 && <span>ℹ️ {result.noDevice} sans appareil abonné (ils verront le message à leur connexion)</span>}
+            {result.noDevice > 0 && <span>ℹ️ {result.noDevice} sans appareil abonné : ils n&apos;ont pas encore activé les notifications sur leur téléphone (invitation affichée sur leur accueil) ; ils verront le message à leur prochaine connexion.</span>}
             {result.pushFailed > 0 && <span>⚠️ {result.pushFailed} échec{result.pushFailed > 1 ? 's' : ''}</span>}
             {result.skippedRecent > 0 && <span>⏭️ {result.skippedRecent} ignoré{result.skippedRecent > 1 ? 's' : ''} (déjà relancés)</span>}
           </div>

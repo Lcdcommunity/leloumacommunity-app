@@ -1,10 +1,13 @@
 // backend/src/modules/late-reminders/late-reminders.controller.ts
 //
+// v1.1 — 🧪 AJOUT : POST /late-reminders/test.
+//
 // v1.0 — 🆕 NOUVEAU : routes des relances de cotisation en retard.
 //   • GET  /api/late-reminders/my-banner         (MEMBER)       bandeau d'accueil du membre en retard
 //   • GET  /api/late-reminders/admin             (SUPER_ADMIN)  réglages + aperçu + antennes
 //   • PUT  /api/late-reminders/settings          (SUPER_ADMIN)  réglages (activation, fréquence, message, numéro…)
 //   • POST /api/late-reminders/candidates        (SUPER_ADMIN)  membres en retard filtrés { antennaIds, q }
+//   • POST /api/late-reminders/test              (SUPER_ADMIN)  relance de test sur MES appareils (aucun compteur)
 //   • POST /api/late-reminders/send              (SUPER_ADMIN)  envoi manuel { antennaIds, q, userIds, onlyNotReminded, title, message }
 //   • GET  /api/jobs/run-late-reminders          (JOBS_SECRET)  cron externe (idem /jobs/run-follow-up-reminders)
 //
@@ -49,6 +52,12 @@ export class LateRemindersAdminController {
   @Post('candidates')
   candidates(@CurrentUser() user: AuthUser, @Body() body: Record<string, unknown>) {
     return this.svc.listCandidates(user, body ?? {});
+  }
+
+  @Post('test')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  test(@CurrentUser() user: AuthUser) {
+    return this.svc.sendTest(user);
   }
 
   @Post('send')

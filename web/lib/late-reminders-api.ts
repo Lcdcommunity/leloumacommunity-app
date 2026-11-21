@@ -1,5 +1,7 @@
 // web/lib/late-reminders-api.ts
 //
+// v1.1 — 🧪 AJOUT : lateRemindersAdminApi.test() → POST /late-reminders/test (relance de test sur mes appareils).
+//
 // v1.0 — 🆕 NOUVEAU : client des routes du module backend `late-reminders` (relances de cotisation en retard).
 //   Chaque route existe côté API : GET /late-reminders/my-banner (MEMBER) · GET /late-reminders/admin ·
 //   PUT /late-reminders/settings · POST /late-reminders/candidates · POST /late-reminders/send (SUPER_ADMIN).
@@ -80,6 +82,12 @@ export interface LateSendResult {
   skippedRecent: number;
 }
 
+export interface LateTestResult {
+  devices: number;
+  delivered: number;
+  failed: number;
+}
+
 export const lateRemindersMemberApi = {
   banner: () => http<LateBanner>('/late-reminders/my-banner'),
 };
@@ -88,5 +96,6 @@ export const lateRemindersAdminApi = {
   load: () => http<LateAdminView>('/late-reminders/admin'),
   saveSettings: (body: Partial<LateSettings>) => http<LateAdminView>('/late-reminders/settings', { method: 'PUT', body }),
   candidates: (body: LateFilters) => http<LateCandidates>('/late-reminders/candidates', { method: 'POST', body }),
+  test: () => http<LateTestResult>('/late-reminders/test', { method: 'POST' }),
   send: (body: LateSendBody) => http<LateSendResult>('/late-reminders/send', { method: 'POST', body }),
 };

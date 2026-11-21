@@ -35,6 +35,16 @@ POUR LE SUPER ADMIN (menu « Relances de retard »)
   l'envoi, confirmation avant envoi, compte rendu (livrés, sans appareil, échecs, ignorés).
   Fonctionne même si l'automatique est désactivé.
 
+POURQUOI « 0 PUSH LIVRÉ » AU PREMIER ENVOI (et ce qui a été ajouté)
+------------------------------------------------------------------
+Un push n'arrive que sur un téléphone ABONNÉ (le membre a accepté les notifications). La demande d'autorisation n'existait
+que dans Paramètres : personne ne l'avait faite. Ajouts :
+- Carte « Activer les notifications » en haut de l'accueil membre (components/late-reminders/PushOptInCard.tsx) : un toucher,
+  « Plus tard » la masque 1 jour, elle disparaît une fois l'appareil abonné. Aide dédiée sur iPhone (appli à ajouter à
+  l'écran d'accueil) et si les notifications sont bloquées.
+- Bouton « Tester sur mon téléphone » dans « Relances de retard » : active les notifications de CET appareil si besoin puis
+  envoie la relance telle que la recevra un membre (route POST /late-reminders/test, aucun compteur, aucune trace).
+
 POINTS À SAVOIR
 ---------------
 - Un push n'arrive que si le membre a ACCEPTÉ les notifications sur son téléphone (abonnement). Les autres reçoivent quand
@@ -51,7 +61,7 @@ FICHIERS
 --------
 backend/src/modules/late-reminders/{late-reminders-policy,late-reminders.service,late-reminders.controller,late-reminders.module}.ts
 backend/src/modules/public-showcase/* (vitrine) · backend/src/app.module.ts · backend/prisma/scripts/activer-relances-retard.sql
-web/lib/late-reminders-api.ts · web/components/late-reminders/{LateReminderBanner,LateRemindersManager}.tsx
+web/lib/late-reminders-api.ts · web/components/late-reminders/{LateReminderBanner,LateRemindersManager,PushOptInCard}.tsx
 web/app/(protected)/super-admin/late-reminders/page.tsx · web/app/(protected)/member/page.tsx (1 ligne : bandeau en 1re ligne)
 web/public/sw.js · web/components/layout/{Sidebar,MobileNav}.tsx
 web/lib/showcase-api.ts · web/components/showcase/* · web/app/(protected)/super-admin/landing-projects/page.tsx · web/components/HomeShowcase.tsx
