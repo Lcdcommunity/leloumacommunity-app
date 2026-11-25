@@ -2,6 +2,9 @@
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
+// v1.6 — 🔥 CORRIGÉ (bandeau « Actions requises » qui ne partait jamais) : usePendingSeenByRoute() marque une carte comme
+//   consultée quand on visite sa page cible (menu, lien…). Mise en page inchangée.
+//
 // v1.5 — 🌍 LANGUES : useLanguageSync() aligne la langue de l'interface et celle du compte
 //   (nouvel appareil → langue du compte ; choix local → compte mis à jour, emails inclus).
 //
@@ -34,6 +37,7 @@ import { useTimezoneSync } from '../../hooks/useTimezoneSync';
 import { usePushAutoSync } from '../../hooks/usePushAutoSync';
 import { useThemeSync } from '../../hooks/useThemeSync';
 import { useLanguageSync } from '../../hooks/useLanguageSync';
+import { usePendingSeenByRoute } from '../../hooks/usePendingSeenByRoute';
 
 type AppShellProps = {
   title: string;
@@ -48,6 +52,7 @@ export function AppShell({
   usePushAutoSync();
   useThemeSync();
   useLanguageSync();
+  usePendingSeenByRoute();
 
   return (
     <>

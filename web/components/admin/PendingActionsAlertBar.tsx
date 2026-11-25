@@ -1,3 +1,11 @@
+// v2.2 — 🔥 CORRIGÉ (cartes qui ne partaient jamais) : le bandeau affichait toute carte dont le compteur était > 0, sans
+//   jamais retenir qu'elle avait été consultée — « Nouveaux documents », « Nouvelles informations », dépenses… (fenêtre
+//   de 7 jours côté serveur) et même les files à valider restaient collés des jours entiers, chez les membres, admins et
+//   super admins (3 tableaux de bord, même composant). Désormais une carte disparaît dès sa PREMIÈRE consultation (clic
+//   sur la carte ou visite de sa page) et ne revient que si un NOUVEL élément arrive (compteur supérieur à celui vu).
+//   Mémoire locale par utilisateur : lib/pending-seen.ts + hooks/usePendingSeenByRoute.ts (monté dans AppShell).
+//   Aucun changement des 3 pages ni de l'API ; mise en page inchangée.
+//
 // v2.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
@@ -34,7 +42,8 @@
  * /images/pending-actions-map.jpg
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { markSeen, pendingSeenUserKey, recordCounts } from '../../lib/pending-seen';
 
 export interface PendingActionItem {
   id: string;
@@ -164,7 +173,30 @@ export function PendingActionsAlertBar({
   subtitle = 'Des opérations nécessitent votre validation',
   disableAnimation = false,
 }: PendingActionsAlertBarProps) {
-  const visible = items.filter((item) => item.count > 0);
+  // « vu à N » par carte (null tant que la mémoire locale n'est pas lue : évite d'afficher puis retirer une carte)
+  const [seen, setSeen] = useState<Record<string, number> | null>(null);
+  const countsKey = items.map((i) => `${i.id}:${i.count}`).join('|');
+
+  useEffect(() => {
+    let off = false;
+    void Promise.resolve().then(() => {
+      const counts: Record<string, number> = {};
+      for (const entry of countsKey.split('|')) {
+        const idx = entry.lastIndexOf(':');
+        if (idx > 0) counts[entry.slice(0, idx)] = Number(entry.slice(idx + 1));
+      }
+      const next = recordCounts(pendingSeenUserKey(), counts);
+      if (!off) setSeen({ ...next });
+    });
+    return () => { off = true; };
+  }, [countsKey]);
+
+  const consult = (item: PendingActionItem) => {
+    setSeen({ ...markSeen(pendingSeenUserKey(), [item.id]) });
+    item.onClick();
+  };
+
+  const visible = seen === null ? [] : items.filter((item) => item.count > (seen[item.id] ?? 0));
 
   if (visible.length === 0) {
     return null;
@@ -1195,7 +1227,7 @@ export function PendingActionsAlertBar({
                 event.key === ' '
               ) {
                 event.preventDefault();
-                item.onClick();
+                consult(item);
               }
             };
 
@@ -1204,7 +1236,7 @@ export function PendingActionsAlertBar({
                 key={item.id}
                 className="pending-alert-card"
                 style={style}
-                onClick={item.onClick}
+                onClick={() => consult(item)}
                 onKeyDown={handleKeyDown}
                 role="button"
                 tabIndex={0}
