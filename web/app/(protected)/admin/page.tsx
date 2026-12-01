@@ -1,5 +1,10 @@
 // web/app/(protected)/admin/page.tsx
 //
+// v3.7 — 🔥 REFONTE DES PHOTOS DE PROJETS : nouvelle vitrine (grande photo, plein écran, journal d'avancement,
+//   « Avant / Après »), bouton « Voir le projet » relié à la fiche. Toutes les informations des photos sont désormais
+//   transmises (légende, type). 🔧 CORRIGÉ : les statuts « Suspendu », « À valider » et « Vote des membres »
+//   s'affichaient « Brouillon » (fiche) ou en code anglais (cartes).
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
@@ -60,7 +65,8 @@ import { appLocale } from '../../../lib/languages';
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '../../../components/layout/AppShell';
-import { DashboardCarousel, CarouselProject } from '../../../components/member/DashboardCarousel';
+import { DashboardCarousel, CarouselProject, CarouselPhoto } from '../../../components/member/DashboardCarousel';
+import { dashboardStatusStyle, pickProjectMedia } from '../../../lib/project-showcase';
 import { PendingActionsAlertBar, PendingActionItem } from '../../../components/admin/PendingActionsAlertBar';
 import { api } from '../../../lib/api-client';
 import { formatCurrency, formatDate } from '../../../lib/format';
@@ -215,6 +221,9 @@ function StatusBadge({ status }: { status: string }) {
     COMPLETED:          { label: 'Terminé',    color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)' },
     SUSPENDED:          { label: 'Suspendu',   color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
     CANCELLED:          { label: 'Annulé',     color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
+    UNDER_REVIEW:       { label: 'À valider',        color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+    MEMBER_APPROVAL_PENDING: { label: 'Vote des membres', color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
+    ON_HOLD:            { label: 'Suspendu',         color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
     PROPOSED:           { label: 'Proposé',    color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
     DRAFT:              { label: 'Brouillon',  color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
     PUBLISHED:          { label: 'Publié',     color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
@@ -415,17 +424,7 @@ function LateMembersModal({
 
 // ── AJOUTÉ : détail projet — même comportement que membre/super-admin ──────
 function ProjectDetailModal({ project, onClose }: { project: ExtendedCarouselProject; onClose: () => void }) {
-  const STATUS_CFG: Record<string, { label: string; color: string; bg: string; border: string; bar: string }> = {
-    IN_PROGRESS: { label: 'En cours',  color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)', bar: '#3B82F6' },
-    APPROVED:    { label: 'Approuvé',  color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)', bar: '#10B981' },
-    COMPLETED:   { label: 'Terminé',   color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)', bar: '#8B5CF6' },
-    SUSPENDED:   { label: 'Suspendu',  color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)', bar: '#F59E0B' },
-    CANCELLED:   { label: 'Annulé',    color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)', bar: '#EF4444' },
-    DRAFT:       { label: 'Brouillon', color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)', bar: '#9CA3AF' },
-    PROPOSED:    { label: 'Proposé',   color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)', bar: '#9CA3AF' },
-  };
-
-  const cfg = STATUS_CFG[project.status || 'DRAFT'] ?? STATUS_CFG['DRAFT'];
+  const cfg = dashboardStatusStyle(project.status || 'DRAFT');
   const planned = project.budgetPlanned ?? project.budgetAmount ?? 0;
   const spent   = project.budgetSpent   ?? project.amountSpent  ?? 0;
   const pct     = planned > 0 ? Math.min((spent / planned) * 100, 100) : 0;
@@ -602,13 +601,14 @@ export default function AntennaAdminDashboard() {
               updatedAt: p.updatedAt,
               status: p.status,
               coverImageFileId: p.coverImageFileId,
+              ...pickProjectMedia(p),
               locationText: p.locationText,
               budgetPlanned: p.budgetPlanned,
               budgetAmount: p.budgetAmount,
               budgetSpent: p.budgetSpent,
               amountSpent: p.amountSpent,
               attachments: Array.isArray(p.attachments)
-                ? p.attachments.map(a => ({ file: { url: (a as unknown as { url?: string | null }).url || null } }))
+                ? p.attachments.map(a => ({ file: a as unknown as CarouselPhoto }))
                 : null,
             })) as ExtendedCarouselProject[]
         );
@@ -1028,7 +1028,12 @@ export default function AntennaAdminDashboard() {
 
           {/* ── AJOUTÉ : carrousel projets + actualités (photos) ── */}
           <div className="ad-carousel-wrap">
-            <DashboardCarousel projects={projectsInProgress} news={latestContents} />
+            <DashboardCarousel
+              projects={projectsInProgress}
+              news={latestContents}
+              accent="antenna"
+              onOpenProject={id => setSelectedProject(projectsInProgress.find(p => p.id === id) ?? null)}
+            />
           </div>
 
           {/* ── AJOUTÉ : "Projets en cours" + "Informations récentes" en

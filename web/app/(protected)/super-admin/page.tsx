@@ -1,5 +1,10 @@
 /////// web/app/(protected)/super-admin/page.tsx
 //
+// v2.5 — 🔥 REFONTE DES PHOTOS DE PROJETS : nouvelle vitrine (grande photo, plein écran, journal d'avancement,
+//   « Avant / Après »), bouton « Voir le projet » relié à la fiche (avec la devise du projet). Toutes les informations
+//   des photos sont désormais transmises (légende, type). 🔧 CORRIGÉ : les statuts « Suspendu », « À valider » et
+//   « Vote des membres » s'affichaient en code anglais.
+//
 // 🔥 CORRIGÉ (audit des projets) : la modale de détail d'un projet affichait budget prévu / dépensé sans devise (donc en EUR par
 //   défaut alors que les montants sont en GNF) ; elle utilise désormais la devise réelle du projet (`currency`).
 //
@@ -44,7 +49,8 @@ import { appLocale } from '../../../lib/languages';
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '../../../components/layout/AppShell';
-import { DashboardCarousel, CarouselProject } from '../../../components/member/DashboardCarousel';
+import { DashboardCarousel, CarouselProject, CarouselPhoto } from '../../../components/member/DashboardCarousel';
+import { pickProjectMedia } from '../../../lib/project-showcase';
 import { PendingActionsAlertBar, PendingActionItem } from '../../../components/admin/PendingActionsAlertBar';
 import { api } from '../../../lib/api-client';
 import { formatCurrency, formatDate, fullName } from '../../../lib/format';
@@ -146,6 +152,7 @@ type ExtendedCarouselProject = CarouselProject & {
   budgetAmount?: number | null;
   budgetSpent?: number | null;
   amountSpent?: number | null;
+  currency?: string | null;
 };
 
 type PricingMap = Record<string, { monthlyQuota: number; membershipCard: number }>;
@@ -227,6 +234,9 @@ function StatusBadge({ status }: { status: string }) {
     COMPLETED:          { label: 'Terminé',    color: '#7C3AED', bg: 'var(--bg-f5f3ff, #F5F3FF)', border: 'var(--bd-ddd6fe, #DDD6FE)' },
     APPROVED:           { label: 'Approuvé',   color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
     CANCELLED:          { label: 'Annulé',     color: '#DC2626', bg: 'var(--bg-fef2f2, #FEF2F2)', border: 'var(--bd-fecaca, #FECACA)' },
+    UNDER_REVIEW:       { label: 'À valider',        color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
+    MEMBER_APPROVAL_PENDING: { label: 'Vote des membres', color: '#2563EB', bg: 'var(--bg-eff6ff, #EFF6FF)', border: 'var(--bd-bfdbfe, #BFDBFE)' },
+    ON_HOLD:            { label: 'Suspendu',         color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
     PROPOSED:           { label: 'Proposé',    color: '#6B7280', bg: 'var(--bg-f3f4f6, #F3F4F6)', border: 'var(--bd-e5e7eb, #E5E7EB)' },
     ARCHIVED:            { label: 'Archivé',    color: '#D97706', bg: 'var(--bg-fffbeb, #FFFBEB)', border: 'var(--bd-fde68a, #FDE68A)' },
   };
@@ -644,13 +654,15 @@ export default function SuperAdminDashboardPage() {
                 updatedAt: p.updatedAt,
                 status: p.status,
                 coverImageFileId: p.coverImageFileId,
+                ...pickProjectMedia(p),
                 locationText: p.locationText,
                 budgetPlanned: p.budgetPlanned,
                 budgetAmount: p.budgetAmount,
                 budgetSpent: p.budgetSpent,
                 amountSpent: p.amountSpent,
+                currency: p.currency,
                 attachments: Array.isArray(p.attachments)
-                  ? p.attachments.map(a => ({ file: { url: (a as unknown as { url?: string | null }).url || null } }))
+                  ? p.attachments.map(a => ({ file: a as unknown as CarouselPhoto }))
                   : null,
               })) as ExtendedCarouselProject[]
           );
@@ -689,6 +701,24 @@ export default function SuperAdminDashboardPage() {
     })();
     return () => { isMounted = false; };
   }, []);
+
+  // « Voir le projet » depuis la vitrine : même fiche que dans « Projets récents ».
+  const openShowcaseProject = (id: string) => {
+    const p = projectsInProgress.find(x => x.id === id);
+    if (!p) return;
+    setSelectedProject({
+      id: p.id,
+      title: p.title,
+      status: p.status ?? 'PROPOSED',
+      description: p.description,
+      budgetPlanned: p.budgetPlanned,
+      budgetSpent: p.budgetSpent,
+      budgetAmount: p.budgetAmount,
+      amountSpent: p.amountSpent,
+      currency: p.currency,
+      createdAt: String(p.createdAt ?? ''),
+    });
+  };
 
   const currencyGroups = useMemo(() => {
     if (!data?.antennaBalances?.length) return {} as Record<string, { total: number; antennas: AntennaBalance[] }>;
@@ -1103,7 +1133,12 @@ export default function SuperAdminDashboardPage() {
 
           {/* ── AJOUTÉ : carrousel projets + actualités (photos) ── */}
           <div className="sa-carousel-wrap">
-            <DashboardCarousel projects={projectsInProgress} news={latestContents} />
+            <DashboardCarousel
+              projects={projectsInProgress}
+              news={latestContents}
+              accent="super"
+              onOpenProject={openShowcaseProject}
+            />
           </div>
 
           {/* "Projets récents" en défilement horizontal (sa-cards-viewport/
