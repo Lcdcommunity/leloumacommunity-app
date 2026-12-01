@@ -1,5 +1,11 @@
 // web/components/layout/MobileNav.tsx
 //
+// v2.2 — 🔥 CORRIGÉ (multi-tenant) : le bouton central affichait le drapeau guinéen pour toutes les associations.
+//   Il montre maintenant l'emblème choisi par l'association (drapeau, couleurs, image) ou une icône de menu.
+//   🆕 « Emblème & drapeau » (🏳️) pour le super admin, vers /super-admin/emblem. Page neuve.
+//
+// v2.1 — 🆕 AJOUT (listes des formulaires) : « Listes des formulaires » (📋) pour le super admin, vers /super-admin/form-lists. Page neuve.
+//
 // v2.0 — 🆕 AJOUT (relances de retard) : « Relances de retard » (🔔) pour le super admin, vers /super-admin/late-reminders. Page neuve.
 //
 // v1.9 — 🆕 AJOUT (vitrine publique) : « Vitrine publique » (🌐) pour le super admin, vers /super-admin/landing-projects. Page neuve.
@@ -39,6 +45,8 @@ import Link from 'next/link';
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { api } from '../../lib/api-client';
+import { useEmblem } from '../../hooks/useEmblem';
+import { EmblemFlag } from '../emblem/EmblemFlag';
 import type { UserRole } from '../../types/user';
 
 // ── Renders either an emoji (single string) or SVG paths (string[]) ──
@@ -78,6 +86,7 @@ function Ico({ d, size = 20 }: { d: string | string[]; size?: number }) {
 
 // ── Seul chemin SVG conservé : le × du FAB quand ouvert ──
 const CLOSE_PATH = ['M18 6L6 18M6 6l12 12'];
+const MENU_PATH = ['M4 7h16', 'M4 12h16', 'M4 17h10'];
 
 // ── Palette emoji ──
 const E = {
@@ -149,6 +158,8 @@ const superAdminItems: NavItem[] = [
   { href: '/super-admin/late-reminders', label: 'Relances de retard', ico: E.bell,        section: 'Outils'    },
   { href: '/super-admin/landing-projects', label: 'Vitrine publique',  ico: '🌐',           section: 'Outils'    },
   { href: '/super-admin/legal',         label: 'Mentions légales',    ico: E.document,     section: 'Outils'    },
+  { href: '/super-admin/form-lists',    label: 'Listes des formulaires', ico: '📋',         section: 'Outils'    },
+  { href: '/super-admin/emblem',        label: 'Emblème & drapeau',   ico: '🏳️',           section: 'Outils'    },
   { href: '/super-admin/settings',      label: 'Paramètres',          ico: E.settings,     section: 'Outils'    },
 ];
 
@@ -266,6 +277,7 @@ export function MobileNav() {
   const [open, setOpen]                       = useState(false);
   const [prevPath, setPrevPath]               = useState(pathname);
   const [unreadCount, setUnreadCount]         = useState(0);
+  const emblem = useEmblem();
 
   if (pathname !== prevPath) {
     setPrevPath(pathname);
@@ -561,7 +573,7 @@ export function MobileNav() {
         }
         .mn-fab:active { transform: scale(0.9); }
 
-        /* 🇬🇳 (fermé) */
+        /* Emblème de l'association (menu fermé) */
         .mn-fab-flag {
           display: flex; align-items: center; justify-content: center;
           font-size: 26px; line-height: 1; user-select: none;
@@ -571,6 +583,11 @@ export function MobileNav() {
         .mn-fab.open .mn-fab-flag {
           opacity: 0; transform: scale(0.4) rotate(-30deg);
         }
+        .mn-fab-disc {
+          display: block; width: 34px; height: 34px; border-radius: 50%;
+          overflow: hidden; background: #FFFFFF;
+        }
+        .mn-fab-menu { color: white; }
 
         /* × (ouvert) */
         .mn-fab-close {
@@ -673,8 +690,18 @@ export function MobileNav() {
                     onClick={() => setOpen(v => !v)}
                     aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
                   >
-                    {/* 🇬🇳 */}
-                    <span className="mn-fab-flag" aria-hidden="true">🇬🇳</span>
+                    {/* Emblème de l'association, sinon icône de menu */}
+                    {emblem?.mode === 'FLAG' && emblem.emoji ? (
+                      <span className="mn-fab-flag" aria-hidden="true">{emblem.emoji}</span>
+                    ) : emblem && emblem.mode !== 'NONE' ? (
+                      <span className="mn-fab-flag" aria-hidden="true">
+                        <EmblemFlag emblem={emblem} className="mn-fab-disc" />
+                      </span>
+                    ) : (
+                      <span className="mn-fab-flag mn-fab-menu" aria-hidden="true">
+                        <Ico d={MENU_PATH} size={22} />
+                      </span>
+                    )}
                     {/* × */}
                     <span className="mn-fab-close" aria-hidden="true">
                       <Ico d={CLOSE_PATH} size={20} />

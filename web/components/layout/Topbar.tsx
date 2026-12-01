@@ -1,5 +1,8 @@
 //web/components/layout/Topbar.tsx
 //
+// v1.3 — 🔥 CORRIGÉ (multi-tenant) : le logo LCD restait affiché pour les membres et admins de TOUTES les
+//   associations. L'en-tête montre le logo de l'association connectée (sinon son initiale).
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
@@ -104,6 +107,7 @@ export function Topbar({ title }: { title: string }) {
   const [lastName,  setLastName]  = useState('');
   /** Photo de profil — remplie depuis api.me() dès que le backend retourne avatarUrl */
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [association, setAssociation] = useState<{ name: string; logoUrl?: string | null } | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -115,6 +119,13 @@ export function Topbar({ title }: { title: string }) {
           setFirstName(me.firstName ?? '');
           setLastName(me.lastName ?? '');
           setAvatarUrl(me.avatarUrl ?? null);
+        }
+        if (me.association) {
+          if (mounted) setAssociation(me.association);
+        } else if (me.role !== 'SYSTEM_ADMIN') {
+          const current: { name: string; logoUrl?: string | null; logoFile?: { url?: string | null } | null } =
+            await api.getAssociation();
+          if (mounted) setAssociation({ name: current.name, logoUrl: current.logoFile?.url || current.logoUrl });
         }
       } catch { /* non connecté */ }
     })();
@@ -174,6 +185,10 @@ export function Topbar({ title }: { title: string }) {
         }
         .tb-logo-wrap:hover { transform: scale(1.06); box-shadow: 0 3px 10px rgba(0,0,0,0.15); }
         .tb-logo-img { width: 34px !important; height: 34px !important; object-fit: cover; border-radius: 8px; display: block !important; }
+        .tb-logo-initial {
+          width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+          font-size: 0.95rem; font-weight: 800; color: white; background: linear-gradient(135deg, #334155, #64748B);
+        }
         .topbar-actions {
           display: flex;
           align-items: center;
@@ -392,15 +407,16 @@ export function Topbar({ title }: { title: string }) {
 
       {/* ── Desktop ── */}
       <header className="topbar">
-        {/* Logo : AssoGlobal pour le Grand Chef, LCD pour les autres rôles */}
-        <div className="tb-logo-wrap" title={role === 'SYSTEM_ADMIN' ? 'AssoGlobal' : 'Lélouma CD'}>
-          <Image
-            src={role === 'SYSTEM_ADMIN' ? ASSOGLOBAL_BRAND.icon192 : '/assets/images/logolcd.jpg'}
-            alt={role === 'SYSTEM_ADMIN' ? 'AssoGlobal' : 'Lélouma CD'}
-            width={34}
-            height={34}
-            className="tb-logo-img"
-          />
+        {/* Logo : AssoGlobal pour le Grand Chef, celui de l'association pour les autres rôles */}
+        <div className="tb-logo-wrap" title={role === 'SYSTEM_ADMIN' ? 'AssoGlobal' : association?.name ?? ''}>
+          {role === 'SYSTEM_ADMIN' ? (
+            <Image src={ASSOGLOBAL_BRAND.icon192} alt="AssoGlobal" width={34} height={34} className="tb-logo-img" />
+          ) : association?.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={association.logoUrl} alt={association.name} width={34} height={34} className="tb-logo-img" />
+          ) : (
+            <span className="tb-logo-initial" aria-hidden="true">{association?.name.trim().charAt(0).toUpperCase()}</span>
+          )}
         </div>
         <h1 className="topbar-title">{title}</h1>
 

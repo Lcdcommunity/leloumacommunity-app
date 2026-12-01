@@ -1,5 +1,9 @@
 //backend/src/modules/auth/auth.service.ts
 //
+// v1.3 — 🔥 CORRIGÉ : GET /auth/me ne renvoyait que associationName / associationLogo alors que le web attend un
+//   objet `association` (en-tête, menus, popup de bienvenue) : le nom manquait sur le popup et le logo dans le menu
+//   latéral. L'objet est ajouté ; les anciens champs sont conservés.
+//
 // v1.2 — 🔒 AJOUTÉ (sécurité) : blocage temporaire du compte après N échecs de
 //   connexion (défaut 5). Utilise les colonnes DÉJÀ présentes de
 //   UserSecuritySetting (failedLoginCount, lastFailedLoginAt, lockedUntil) :
@@ -153,6 +157,13 @@ export class AuthService {
       associationId: user.associationId,
       associationName: user.association?.name,
       associationLogo: user.association?.logoFile?.url ?? null,
+      association: user.association
+        ? {
+            id: user.association.id,
+            name: user.association.name,
+            logoUrl: user.association.logoFile?.url ?? null,
+          }
+        : null,
       avatarUrl: photoUrl,
       profilePhotoUrl: photoUrl,
       antenna: primaryAntenna,

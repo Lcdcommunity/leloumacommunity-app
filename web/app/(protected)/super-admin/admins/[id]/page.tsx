@@ -1,5 +1,8 @@
 // web/app/(protected)/super-admin/admins/[id]/page.tsx
 //
+// v1.2 — 🔥 CORRIGÉ (multi-association) : postes, communes d'origine et pays viennent des listes de l'association
+//   au lieu d'être écrits en dur ; ajout du village d'origine.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -15,35 +18,8 @@ import { superAdminApi, type UserDetail } from '../../../../../lib/super-admin-a
 import { api } from '../../../../../lib/api-client';
 import { fullName } from '../../../../../lib/format';
 import type { Antenna } from '../../../../../types/antenna';
-
-const ASSOCIATION_TITLES = [
-  'Président',
-  'Vice-président',
-  'Secrétaire général',
-  'Secrétaire adjoint',
-  "Secrétaire à l'information",
-  "Secrétaire à l'organisation",
-  'Trésorier',
-  'Trésorier adjoint',
-  'Responsable jeunesse',
-  'Responsable des femmes',
-  'Coordinateur',
-  'Conseiller',
-  'Chargé de mission',
-  'Commissaire aux comptes',
-  'Autre',
-];
-
-const COMMUNES_ORIGINE = [
-  'C. Urbaine', 'Lafou', 'Manda', 'Balaya', 'Thiaguel Bori',
-  'Parawol', 'Sagalé', 'Hérico', 'Diountou', 'Korbé', 'Linsan', 'Autre',
-];
-
-const COUNTRIES = [
-  'Guinée', 'Sénégal', "Côte d'Ivoire", 'Mali', 'Burkina Faso', 'Togo',
-  'Bénin', 'Niger', 'France', 'Belgique', 'Suisse', 'Allemagne', 'Espagne',
-  'Italie', 'États-Unis', 'Canada', 'Royaume-Uni', 'Autre',
-].sort();
+import { ListSelect } from '../../../../../components/form-lists/ListSelect';
+import { useFormLists } from '../../../../../hooks/useFormLists';
 
 export default function AdminDetailPage() {
   const { id } = useParams() as { id: string };
@@ -71,11 +47,10 @@ export default function AdminDetailPage() {
   const [fPostalCode, setFPostalCode] = useState('');
   const [fAddressLine1, setFAddressLine1] = useState('');
   const [fCountry, setFCountry] = useState('');
-  const [fCustomCountry, setFCustomCountry] = useState('');
   const [fOriginSubPrefecture, setFOriginSubPrefecture] = useState('');
-  const [fCustomOriginSubPrefecture, setFCustomOriginSubPrefecture] = useState('');
   const [fAssociationTitle, setFAssociationTitle] = useState('');
-  const [fCustomAssociationTitle, setFCustomAssociationTitle] = useState('');
+  const [fOriginVillage, setFOriginVillage] = useState('');
+  const { labelOf } = useFormLists();
 
   useEffect(() => {
     void fetchUser();
@@ -113,35 +88,10 @@ export default function AdminDetailPage() {
       .map(a => a.antenna.id);
     setFAntennaIds(activeIds);
 
-    // Hydratation chirurgicale : Pays
-    const uCountry = found.country ?? '';
-    if (uCountry && !COUNTRIES.includes(uCountry)) {
-      setFCountry('Autre');
-      setFCustomCountry(uCountry);
-    } else {
-      setFCountry(uCountry);
-      setFCustomCountry('');
-    }
-
-    // Hydratation chirurgicale : Origine
-    const uOrigin = found.originSubPrefecture ?? '';
-    if (uOrigin && !COMMUNES_ORIGINE.includes(uOrigin)) {
-      setFOriginSubPrefecture('Autre');
-      setFCustomOriginSubPrefecture(uOrigin);
-    } else {
-      setFOriginSubPrefecture(uOrigin);
-      setFCustomOriginSubPrefecture('');
-    }
-
-    // Hydratation chirurgicale : Fonction
-    const uRole = found.function || found.associationTitle || '';
-    if (uRole && !ASSOCIATION_TITLES.includes(uRole)) {
-      setFAssociationTitle('Autre');
-      setFCustomAssociationTitle(uRole);
-    } else {
-      setFAssociationTitle(uRole);
-      setFCustomAssociationTitle('');
-    }
+    setFCountry(found.country ?? '');
+    setFOriginSubPrefecture(found.originSubPrefecture ?? '');
+    setFOriginVillage(found.originVillage ?? '');
+    setFAssociationTitle(found.function || found.associationTitle || '');
   }
 
   async function loadAntennas() {
@@ -206,21 +156,19 @@ export default function AdminDetailPage() {
     setSaveError(null);
     setSaveOk(false);
     try {
-      const finalCountry = fCountry === 'Autre' ? fCustomCountry : fCountry;
-      const finalOrigin = fOriginSubPrefecture === 'Autre' ? fCustomOriginSubPrefecture : fOriginSubPrefecture;
-      const finalTitle = fAssociationTitle === 'Autre' ? fCustomAssociationTitle : fAssociationTitle;
-
       await superAdminApi.updateAntennaAdmin(id, {
         firstName: fFirstName.trim() || undefined,
         lastName: fLastName.trim() || undefined,
         phone: fPhone.trim() || undefined,
         city: fCity.trim() || undefined,
-        country: finalCountry.trim() || undefined,
+        country: fCountry.trim() || undefined,
         postalCode: fPostalCode.trim() || undefined,
-        originSubPrefecture: finalOrigin.trim() || undefined,
+        originSubPrefecture: fOriginSubPrefecture.trim() || undefined,
+        // Chaîne vide transmise : permet d'effacer un village (ex. changement de commune).
+        originVillage: fOriginVillage.trim(),
         addressLine1: fAddressLine1.trim() || undefined,
-        function: finalTitle.trim() || undefined,
-        associationTitle: finalTitle.trim() || undefined,
+        function: fAssociationTitle.trim() || undefined,
+        associationTitle: fAssociationTitle.trim() || undefined,
         antennaIds: fAntennaIds,
       });
 
@@ -417,8 +365,9 @@ export default function AdminDetailPage() {
           .sadd-ant-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 430px) {
-          .sadd-grid, .sadd-edit-grid { grid-template-columns: 1fr; }
+          .sadd-grid, .sadd-edit-grid { grid-template-columns: minmax(0, 1fr); }
           .sadd-col-span-2 { grid-column: span 1; }
+          .sadd-edit-input, .sadd-edit-select { font-size: 16px; }
         }
       `}</style>
 
@@ -626,45 +575,19 @@ export default function AdminDetailPage() {
                   </div>
                   <div className="sadd-edit-field">
                     <label className="sadd-edit-label">Pays</label>
-                    <select
-                      className="sadd-edit-select"
-                      value={fCountry}
-                      onChange={e => { setFCountry(e.target.value); if (e.target.value !== 'Autre') setFCustomCountry(''); }}
-                    >
-                      <option value="">Sélectionnez un pays…</option>
-                      {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                    {fCountry === 'Autre' && (
-                      <input className="sadd-edit-input" style={{ marginTop: '.45rem' }} value={fCustomCountry} onChange={e => setFCustomCountry(e.target.value)} placeholder="Précisez le pays" />
-                    )}
+                    <ListSelect code="country" value={fCountry} onChange={setFCountry} placeholder="Sélectionnez un pays…" selectClassName="sadd-edit-select" inputClassName="sadd-edit-input" />
                   </div>
                   <div className="sadd-edit-field">
-                    <label className="sadd-edit-label">Commune d&apos;origine</label>
-                    <select
-                      className="sadd-edit-select"
-                      value={fOriginSubPrefecture}
-                      onChange={e => { setFOriginSubPrefecture(e.target.value); if (e.target.value !== 'Autre') setFCustomOriginSubPrefecture(''); }}
-                    >
-                      <option value="">Sélectionnez une commune…</option>
-                      {COMMUNES_ORIGINE.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                    {fOriginSubPrefecture === 'Autre' && (
-                      <input className="sadd-edit-input" style={{ marginTop: '.45rem' }} value={fCustomOriginSubPrefecture} onChange={e => setFCustomOriginSubPrefecture(e.target.value)} placeholder="Précisez la commune" />
-                    )}
+                    <label className="sadd-edit-label">{labelOf('originCommune', "Commune d'origine")}</label>
+                    <ListSelect code="originCommune" value={fOriginSubPrefecture} onChange={setFOriginSubPrefecture} placeholder="Sélectionnez une commune…" selectClassName="sadd-edit-select" inputClassName="sadd-edit-input" />
+                  </div>
+                  <div className="sadd-edit-field">
+                    <label className="sadd-edit-label">{labelOf('originVillage', "Village d'origine")}</label>
+                    <ListSelect code="originVillage" value={fOriginVillage} onChange={setFOriginVillage} parentValue={fOriginSubPrefecture} selectClassName="sadd-edit-select" inputClassName="sadd-edit-input" />
                   </div>
                   <div className="sadd-edit-field sadd-col-span-2">
-                    <label className="sadd-edit-label">Poste occupé</label>
-                    <select
-                      className="sadd-edit-select"
-                      value={fAssociationTitle}
-                      onChange={e => { setFAssociationTitle(e.target.value); if (e.target.value !== 'Autre') setFCustomAssociationTitle(''); }}
-                    >
-                      <option value="">Sélectionnez un poste…</option>
-                      {ASSOCIATION_TITLES.map(title => <option key={title} value={title}>{title}</option>)}
-                    </select>
-                    {fAssociationTitle === 'Autre' && (
-                      <input className="sadd-edit-input" style={{ marginTop: '.45rem' }} value={fCustomAssociationTitle} onChange={e => setFCustomAssociationTitle(e.target.value)} placeholder="Précisez le poste" />
-                    )}
+                    <label className="sadd-edit-label">{labelOf('associationRole', 'Poste occupé')}</label>
+                    <ListSelect code="associationRole" value={fAssociationTitle} onChange={setFAssociationTitle} placeholder="Sélectionnez un poste…" selectClassName="sadd-edit-select" inputClassName="sadd-edit-input" />
                   </div>
                 </div>
               </div>
@@ -790,8 +713,12 @@ export default function AdminDetailPage() {
               <span className={`sadd-field-value${user.country ? '' : ' empty'}`}>{user.country ?? '—'}</span>
             </div>
             <div className="sadd-field">
-              <span className="sadd-field-label">Commune d&apos;origine</span>
+              <span className="sadd-field-label">{labelOf('originCommune', "Commune d'origine")}</span>
               <span className={`sadd-field-value${user.originSubPrefecture ? '' : ' empty'}`}>{user.originSubPrefecture ?? '—'}</span>
+            </div>
+            <div className="sadd-field">
+              <span className="sadd-field-label">{labelOf('originVillage', "Village d'origine")}</span>
+              <span className={`sadd-field-value${user.originVillage ? '' : ' empty'}`}>{user.originVillage || '—'}</span>
             </div>
             <div className="sadd-field sadd-col-span-2">
               <span className="sadd-field-label">Poste occupé</span>

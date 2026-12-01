@@ -1,5 +1,8 @@
 //web/components/member/WelcomePopup.tsx
 //
+// v1.2 — 🔥 CORRIGÉ (multi-tenant) : la fenêtre affichait le drapeau guinéen et le nom « LCD » dans toutes les
+//   associations. Elle montre maintenant l'emblème et le nom de l'association du membre.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -9,6 +12,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { api } from '../../lib/api-client';
+import { useEmblem } from '../../hooks/useEmblem';
+import { EmblemFlag, emblemGradient } from '../emblem/EmblemFlag';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -47,7 +53,7 @@ const CONTENT: Record<PopupMode, {
     title: (name) => `Merci ${name} !`,
     subtitle: 'Paiement en cours de validation',
     body: () =>
-      `Nous avons bien reçu votre versement et nous vous en remercions chaleureusement.\n\nVotre contribution est actuellement en attente de validation par l'administration de LCD. Ce processus prend généralement peu de temps.\n\nVous recevrez une notification dès que votre paiement sera confirmé.\n\nVotre engagement pour la communauté est précieux. Merci de votre geste !`,
+      `Nous avons bien reçu votre versement et nous vous en remercions chaleureusement.\n\nVotre contribution est actuellement en attente de validation par l'administration de votre association. Ce processus prend généralement peu de temps.\n\nVous recevrez une notification dès que votre paiement sera confirmé.\n\nVotre engagement pour la communauté est précieux. Merci de votre geste !`,
     ctaLabel: '🏠 Retour à mon espace',
     ctaHref: '',
     ctaColor: '#D97706',
@@ -62,7 +68,7 @@ const CONTENT: Record<PopupMode, {
     title: (name) => `Merci ${name} !`,
     subtitle: 'Carte membre en cours de validation',
     body: () =>
-      `Votre demande de carte de membre annuelle a bien été reçue. Merci pour cette démarche importante !\n\nVotre paiement est en cours d'examen par l'administration de LCD. Une fois validée, votre carte sera activée et vous aurez accès à tous les droits et privilèges des membres en règle.\n\nVous recevrez une notification dès que votre carte sera confirmée. Merci de votre confiance et de votre engagement !`,
+      `Votre demande de carte de membre annuelle a bien été reçue. Merci pour cette démarche importante !\n\nVotre paiement est en cours d'examen par l'administration de votre association. Une fois validée, votre carte sera activée et vous aurez accès à tous les droits et privilèges des membres en règle.\n\nVous recevrez une notification dès que votre carte sera confirmée. Merci de votre confiance et de votre engagement !`,
     ctaLabel: '🏠 Retour à mon espace',
     ctaHref: '',
     ctaColor: '#2563EB',
@@ -84,6 +90,18 @@ export function WelcomePopup({
   const router = useRouter();
   const [visible, setVisible] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [associationName, setAssociationName] = useState('');
+  const emblem = useEmblem();
+  const emblemBar = emblemGradient(emblem, 'right');
+
+  useEffect(() => {
+    let off = false;
+    api.me()
+      .then((me) => { if (!off) setAssociationName(me.association?.name ?? ''); })
+      // Sans le nom, la signature reste « Espace membre ».
+      .catch(() => undefined);
+    return () => { off = true; };
+  }, []);
 
   // ─── Logique de priorité ──────────────────────────────────────────────────
   // Le popup n'est affiché que lorsqu'une contribution est en PENDING_VALIDATION.
@@ -153,11 +171,7 @@ export function WelcomePopup({
           animation: ${closing ? 'wp-modal-out' : 'wp-modal-in'} 0.35s cubic-bezier(.22,1,.36,1) forwards;
         }
 
-        .wp-guinea-bar {
-          height: 7px; width: 100%;
-          background: linear-gradient(90deg, #CE1126 0% 33.33%, #FCD116 33.33% 66.66%, #009460 66.66% 100%);
-          flex-shrink: 0;
-        }
+        .wp-emblem-bar { height: 7px; width: 100%; flex-shrink: 0; }
 
         .wp-hero {
           padding: 1.5rem 1.75rem 1.25rem;
@@ -258,11 +272,8 @@ export function WelcomePopup({
           display: flex; align-items: center; justify-content: center; gap: 0.5rem;
           font-size: 0.68rem; color: var(--fg-9ca3af, #9CA3AF); font-weight: 600;
         }
-        .wp-flag-mini {
-          display: inline-flex; height: 10px; width: 18px;
-          border-radius: 2px; overflow: hidden; flex-shrink: 0;
-        }
-        .wp-flag-stripe { flex: 1; height: 100%; }
+        .wp-signature span { min-width: 0; text-align: center; }
+        .wp-emblem-mini { display: inline-block; height: 12px; width: 18px; border-radius: 2px; overflow: hidden; flex-shrink: 0; }
 
         /* Dégradé de fondu en bas du corps */
         .wp-scroll-fade {
@@ -297,8 +308,8 @@ export function WelcomePopup({
       <div className="wp-overlay">
         <div className="wp-modal" onClick={e => e.stopPropagation()}>
 
-          {/* Bande drapeau Guinée */}
-          <div className="wp-guinea-bar" />
+          {/* Bande aux couleurs de l'emblème */}
+          {emblemBar && <div className="wp-emblem-bar" style={{ background: emblemBar }} aria-hidden="true" />}
 
           {/* Hero coloré */}
           <div className="wp-hero" style={{ background: c.gradient }}>
@@ -343,12 +354,8 @@ export function WelcomePopup({
             </button>
 
             <div className="wp-signature">
-              <span className="wp-flag-mini">
-                <span className="wp-flag-stripe" style={{ background: '#CE1126' }} />
-                <span className="wp-flag-stripe" style={{ background: 'var(--bg-fcd116, #FCD116)' }} />
-                <span className="wp-flag-stripe" style={{ background: '#009460' }} />
-              </span>
-              Association LCD — Espace membre
+              <EmblemFlag emblem={emblem} className="wp-emblem-mini" />
+              <span>{associationName ? `${associationName} — Espace membre` : 'Espace membre'}</span>
             </div>
           </div>
 

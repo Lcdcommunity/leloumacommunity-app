@@ -1,4 +1,7 @@
 // backend/src/modules/users/dto/update-me.dto.ts
+//
+// v+ — 🔥 AJOUT : `originVillage` (village d'origine) accepté sur PATCH /users/me.
+//
 import { IsDateString, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class UpdateMeDto {
@@ -35,6 +38,11 @@ export class UpdateMeDto {
   @IsString()
   @MaxLength(120)
   originSubPrefecture?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  originVillage?: string;
 
   @IsOptional()
   @IsString()

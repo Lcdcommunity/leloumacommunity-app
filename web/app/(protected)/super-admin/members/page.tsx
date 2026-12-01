@@ -1,5 +1,8 @@
 // web/app/(protected)/super-admin/members/page.tsx
 //
+// v1.2 — 🔥 CORRIGÉ (multi-association) : postes, professions, communes d'origine et pays viennent des listes de
+//   l'association au lieu d'être écrits en dur ; ajout du village d'origine ; fiche en une colonne sur petit écran.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -12,46 +15,8 @@ import type { UserSummary, UserStatus, UserRole } from '../../../../types/user';
 import { fullName, formatDate } from '../../../../lib/format';
 import Image from 'next/image';
 import { MemberCardPreviewModal } from '../../../../components/admin/MemberCardPreviewModal';
-
-/* ══════════════════════════════════════════════════════ CONSTANTES */
-const ASSOCIATION_ROLES = [
-  'Membre (simple)',
-  "Secrétaire à l'organisation",
-  'Secrétaire Général(e)',
-  'Trésorier / Trésorière',
-  'Président(e)',
-  'Vice-président(e)',
-  'Chargé(e) de communication',
-  'Conseiller / Conseillère',
-  'Autre',
-];
-
-const PROFESSION_LIST = [
-  'Étudiant(e)',
-  'Employé(e)',
-  'Fonctionnaire',
-  'Indépendant / Entrepreneur',
-  'Profession libérale',
-  'Cadre / Dirigeant',
-  'Artisan / Commerçant',
-  'Agriculteur',
-  'Sans emploi',
-  'Retraité(e)',
-  'Autre',
-];
-
-const COMMUNES_ORIGINE = [
-  'C. Urbaine', 'Lafou', 'Manda', 'Balaya', 'Thiaguel Bori',
-  'Parawol', 'Sagalé', 'Hérico', 'Diountou', 'Korbé', 'Linsan', 'Autre',
-];
-
-const COUNTRIES = [
-  { name: 'Guinée', code: 'GN' }, { name: 'France', code: 'FR' }, { name: 'Sénégal', code: 'SN' },
-  { name: 'Côte d\'Ivoire', code: 'CI' }, { name: 'Mali', code: 'ML' }, { name: 'Maroc', code: 'MA' },
-  { name: 'Canada', code: 'CA' }, { name: 'États-Unis', code: 'US' }, { name: 'Belgique', code: 'BE' },
-  { name: 'Suisse', code: 'CH' }, { name: 'Allemagne', code: 'DE' }, { name: 'Royaume-Uni', code: 'GB' },
-  { name: 'Espagne', code: 'ES' }, { name: 'Italie', code: 'IT' }, { name: 'Autre', code: 'OTHER' },
-].sort((a, b) => a.name.localeCompare(b.name));
+import { ListSelect } from '../../../../components/form-lists/ListSelect';
+import { useFormLists } from '../../../../hooks/useFormLists';
 
 /* ══════════════════════════════════════════════════════ EXTENDED TYPE */
 type ExtendedUser = UserSummary & {
@@ -59,6 +24,7 @@ type ExtendedUser = UserSummary & {
   placeOfBirth?: string | null;
   countryOfBirth?: string | null;
   originSubPrefecture?: string | null;
+  originVillage?: string | null;
   phone?: string | null;
   city?: string | null;
   country?: string | null;
@@ -69,11 +35,6 @@ type ExtendedUser = UserSummary & {
   cardNumber?: string | null;
   function?: string | null;
   antennaId?: string | null;
-
-  customCountryOfBirth?: string;
-  customOriginSubPrefecture?: string;
-  customCountry?: string;
-  customFunction?: string;
 };
 
 /* ══════════════════════════════════════════════════════ BADGES */
@@ -192,6 +153,10 @@ function MemberModal({
     setEditValues((prev) => ({ ...prev, [field]: value }));
   };
 
+  const { labelOf } = useFormLists();
+  /** Propriétés communes des champs « liste de l'association » de cette fiche. */
+  const listProps = { selectClassName: 'sm-dp-input', inputClassName: 'sm-dp-input', placeholder: 'Sélectionner...' };
+
   const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const dateVal = e.target.value;
     handleChange('birthDate', dateVal ? new Date(dateVal).toISOString() : '');
@@ -268,30 +233,20 @@ function MemberModal({
             <div className="sm-dp-field">
               <label>Pays de naissance</label>
               {isEditing ? (
-                <>
-                  <select className="sm-dp-input" value={editValues.countryOfBirth || ''} onChange={e => { handleChange('countryOfBirth', e.target.value); if (e.target.value !== 'Autre') handleChange('customCountryOfBirth', ''); }}>
-                    <option value="">Sélectionner...</option>
-                    {COUNTRIES.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
-                  </select>
-                  {editValues.countryOfBirth === 'Autre' && (
-                    <input className="sm-dp-input" style={{ marginTop: '0.4rem' }} value={editValues.customCountryOfBirth || ''} onChange={e => handleChange('customCountryOfBirth', e.target.value)} placeholder="Précisez le pays" />
-                  )}
-                </>
+                <ListSelect code="country" value={editValues.countryOfBirth || ''} onChange={v => handleChange('countryOfBirth', v)} {...listProps} />
               ) : <div className="sm-dp-value">{user.countryOfBirth || '-'}</div>}
             </div>
             <div className="sm-dp-field">
-              <label>Commune d&apos;origine</label>
+              <label>{labelOf('originCommune', "Commune d'origine")}</label>
               {isEditing ? (
-                <>
-                  <select className="sm-dp-input" value={editValues.originSubPrefecture || ''} onChange={e => { handleChange('originSubPrefecture', e.target.value); if (e.target.value !== 'Autre') handleChange('customOriginSubPrefecture', ''); }}>
-                    <option value="">Sélectionner...</option>
-                    {COMMUNES_ORIGINE.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                  {editValues.originSubPrefecture === 'Autre' && (
-                    <input className="sm-dp-input" style={{ marginTop: '0.4rem' }} value={editValues.customOriginSubPrefecture || ''} onChange={e => handleChange('customOriginSubPrefecture', e.target.value)} placeholder="Précisez la commune" />
-                  )}
-                </>
+                <ListSelect code="originCommune" value={editValues.originSubPrefecture || ''} onChange={v => handleChange('originSubPrefecture', v)} {...listProps} />
               ) : <div className="sm-dp-value">{user.originSubPrefecture || '-'}</div>}
+            </div>
+            <div className="sm-dp-field full">
+              <label>{labelOf('originVillage', "Village d'origine")}</label>
+              {isEditing ? (
+                <ListSelect code="originVillage" value={editValues.originVillage || ''} onChange={v => handleChange('originVillage', v)} parentValue={editValues.originSubPrefecture || ''} {...listProps} />
+              ) : <div className="sm-dp-value">{user.originVillage || '-'}</div>}
             </div>
           </div>
 
@@ -300,15 +255,7 @@ function MemberModal({
             <div className="sm-dp-field">
               <label>Pays actuel</label>
               {isEditing ? (
-                <>
-                  <select className="sm-dp-input" value={editValues.country || ''} onChange={e => { handleChange('country', e.target.value); if (e.target.value !== 'Autre') handleChange('customCountry', ''); }}>
-                    <option value="">Sélectionner...</option>
-                    {COUNTRIES.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
-                  </select>
-                  {editValues.country === 'Autre' && (
-                    <input className="sm-dp-input" style={{ marginTop: '0.4rem' }} value={editValues.customCountry || ''} onChange={e => handleChange('customCountry', e.target.value)} placeholder="Précisez le pays" />
-                  )}
-                </>
+                <ListSelect code="country" value={editValues.country || ''} onChange={v => handleChange('country', v)} {...listProps} />
               ) : <div className="sm-dp-value">{user.country || '-'}</div>}
             </div>
             <div className="sm-dp-field">
@@ -328,26 +275,15 @@ function MemberModal({
           <div className="sm-section-divider">Poste & Profession</div>
           <div className="sm-dp-grid">
             <div className="sm-dp-field">
-              <label>Poste Asso</label>
+              <label>{labelOf('associationRole', 'Poste Asso')}</label>
               {isEditing ? (
-                <>
-                  <select className="sm-dp-input" value={editValues.function || ''} onChange={e => { handleChange('function', e.target.value); if (e.target.value !== 'Autre') handleChange('customFunction', ''); }}>
-                    <option value="">Sélectionner...</option>
-                    {ASSOCIATION_ROLES.map(r => <option key={r} value={r}>{r}</option>)}
-                  </select>
-                  {editValues.function === 'Autre' && (
-                    <input className="sm-dp-input" style={{ marginTop: '0.4rem' }} value={editValues.customFunction || ''} onChange={e => handleChange('customFunction', e.target.value)} placeholder="Précisez le poste" />
-                  )}
-                </>
+                <ListSelect code="associationRole" value={editValues.function || ''} onChange={v => handleChange('function', v)} {...listProps} />
               ) : <div className="sm-dp-value" style={{ color: 'var(--fg-dc2626, #DC2626)', fontWeight: 700 }}>{user.function || 'Membre'}</div>}
             </div>
             <div className="sm-dp-field">
-              <label>Profession / Statut</label>
+              <label>{labelOf('profession', 'Profession / Statut')}</label>
               {isEditing ? (
-                <select className="sm-dp-input" value={editValues.professionalStatus || ''} onChange={e => handleChange('professionalStatus', e.target.value)}>
-                  <option value="">Sélectionner...</option>
-                  {PROFESSION_LIST.map(p => <option key={p} value={p}>{p}</option>)}
-                </select>
+                <ListSelect code="profession" value={editValues.professionalStatus || ''} onChange={v => handleChange('professionalStatus', v)} {...listProps} />
               ) : <div className="sm-dp-value">{user.professionalStatus || '-'}</div>}
             </div>
           </div>
@@ -631,26 +567,7 @@ export default function SuperAdminMembersPage() {
 
   const openDetails = (user: ExtendedUser) => {
     setSelectedUser(user);
-    const hydratedValues: Partial<ExtendedUser> = { ...user };
-
-    if (user.countryOfBirth && !COUNTRIES.find(c => c.name === user.countryOfBirth)) {
-      hydratedValues.countryOfBirth = 'Autre';
-      hydratedValues.customCountryOfBirth = user.countryOfBirth;
-    }
-    if (user.originSubPrefecture && !COMMUNES_ORIGINE.includes(user.originSubPrefecture)) {
-      hydratedValues.originSubPrefecture = 'Autre';
-      hydratedValues.customOriginSubPrefecture = user.originSubPrefecture;
-    }
-    if (user.country && !COUNTRIES.find(c => c.name === user.country)) {
-      hydratedValues.country = 'Autre';
-      hydratedValues.customCountry = user.country;
-    }
-    if (user.function && !ASSOCIATION_ROLES.includes(user.function)) {
-      hydratedValues.function = 'Autre';
-      hydratedValues.customFunction = user.function;
-    }
-
-    setEditValues(hydratedValues);
+    setEditValues({ ...user });
     setIsEditing(false);
     setShowDeleteConfirm(false);
   };
@@ -661,15 +578,6 @@ export default function SuperAdminMembersPage() {
     try {
       const payloadToSave = { ...editValues };
 
-      if (payloadToSave.countryOfBirth === 'Autre')      payloadToSave.countryOfBirth      = payloadToSave.customCountryOfBirth;
-      if (payloadToSave.originSubPrefecture === 'Autre') payloadToSave.originSubPrefecture = payloadToSave.customOriginSubPrefecture;
-      if (payloadToSave.country === 'Autre')             payloadToSave.country             = payloadToSave.customCountry;
-      if (payloadToSave.function === 'Autre')            payloadToSave.function            = payloadToSave.customFunction;
-
-      delete payloadToSave.customCountryOfBirth;
-      delete payloadToSave.customOriginSubPrefecture;
-      delete payloadToSave.customCountry;
-      delete payloadToSave.customFunction;
       payloadToSave.addressLine2 = undefined;
 
       await api.updateUserSuperAdmin(selectedUser.id, payloadToSave);
@@ -840,12 +748,13 @@ export default function SuperAdminMembersPage() {
         .modal-body { padding:1.25rem; }
         .modal-actions-bar { margin-bottom:1.5rem; display:flex; gap:.5rem; }
         .sm-section-divider { font-size:.7rem; font-weight:800; color:var(--fg-dc2626, #DC2626); text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--bd-fecaca, #FECACA); padding-bottom:.4rem; margin:1.5rem 0 .75rem; }
-        .sm-dp-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
-        .sm-dp-field { display:flex; flex-direction:column; gap:4px; }
-        .sm-dp-field.full { grid-column:span 2; }
+        .sm-dp-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+        .sm-dp-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
+        .sm-dp-field.full { grid-column:1 / -1; }
         .sm-dp-field label { font-size:.65rem; font-weight:800; color:var(--fg-94a3b8, #94a3b8); text-transform:uppercase; }
-        .sm-dp-value { font-size:.9rem; font-weight:600; color:var(--fg-1e293b, #1e293b); padding:4px 0; }
+        .sm-dp-value { font-size:.9rem; font-weight:600; color:var(--fg-1e293b, #1e293b); padding:4px 0; overflow-wrap:anywhere; }
         .sm-dp-input { height:38px; border-radius:8px; border:1px solid var(--bd-e2e8f0, #e2e8f0); padding:0 .75rem; font-size:.85rem; font-weight:600; width:100%; background:var(--bg-ffffff, white); }
+        @media(max-width:480px){ .sm-dp-grid { grid-template-columns:minmax(0,1fr); } .sm-dp-input { height:44px; font-size:16px; } }
         .btn-save { flex:1; height:40px; background:#059669; color:white; border:none; border-radius:10px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; }
         .btn-cancel { height:40px; padding:0 1rem; border:1.5px solid var(--bd-e2e8f0, #e2e8f0); border-radius:10px; font-weight:700; cursor:pointer; background:var(--bg-ffffff, white); }
         .sp-icon-btn { width:34px; height:34px; border-radius:9px; border:1.5px solid var(--border); background:var(--bg); color:var(--color); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:.2s; }

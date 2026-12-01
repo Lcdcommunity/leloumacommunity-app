@@ -1,5 +1,8 @@
 // backend/src/modules/users/users.service.ts
 //
+// v1.2 — 🔥 CORRIGÉ : (1) la « Fonction officielle » du profil super admin (`associationTitle`) était acceptée puis
+//   ignorée — elle n'était jamais enregistrée ; (2) le village d'origine est désormais lu et enregistré.
+//
 // v1.1 — 🔥 CORRIGÉ (sécurité) : updatePassword() change le mot de passe sans
 //   vérifier l'ancien. Il est maintenant comparé (bcrypt) au hash en base avant
 //   toute modification ; un mauvais mot de passe actuel renvoie une 400 (jamais
@@ -74,12 +77,15 @@ export class UsersService {
     if (dto.placeOfBirth        !== undefined) data.placeOfBirth        = this.normalize(dto.placeOfBirth);
     if (dto.countryOfBirth      !== undefined) data.countryOfBirth      = this.normalize(dto.countryOfBirth);
     if (dto.originSubPrefecture !== undefined) data.originSubPrefecture = this.normalize(dto.originSubPrefecture);
+    if (dto.originVillage       !== undefined) data.originVillage       = this.normalize(dto.originVillage);
     if (dto.addressLine1        !== undefined) data.addressLine1        = this.normalize(dto.addressLine1);
     if (dto.addressLine2        !== undefined) data.addressLine2        = this.normalize(dto.addressLine2);
     if (dto.postalCode          !== undefined) data.postalCode          = this.normalize(dto.postalCode);
     if (dto.city                !== undefined) data.city                = this.normalize(dto.city);
     if (dto.country             !== undefined) data.country             = this.normalize(dto.country);
 
+    // « Fonction officielle » du profil super admin : envoyée sous `associationTitle`, stockée dans `function`.
+    if (dto.associationTitle    !== undefined) data.function            = this.normalize(dto.associationTitle);
     if (dto.function            !== undefined) data.function            = this.normalize(dto.function);
     if (dto.professionalStatus  !== undefined) data.professionalStatus  = this.normalize(dto.professionalStatus);
 
@@ -243,6 +249,7 @@ export class UsersService {
       placeOfBirth: user.placeOfBirth,
       countryOfBirth: user.countryOfBirth,
       originSubPrefecture: user.originSubPrefecture,
+      originVillage: user.originVillage,
       addressLine1: user.addressLine1,
       addressLine2: user.addressLine2,
       postalCode: user.postalCode,

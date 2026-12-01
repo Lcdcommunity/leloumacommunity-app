@@ -1,5 +1,8 @@
 // web/components/member/VirtualCardWidget.tsx
 //
+// v1.2 — 🔥 CORRIGÉ (multi-tenant) : drapeau guinéen écrit en dur → emblème choisi par l'association. Sans logo,
+//   la carte montre l'initiale de l'association (avant : le logo d'une seule association pour toutes).
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
@@ -14,6 +17,8 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import QRCode from 'react-qr-code';
 import Image from 'next/image';
 import { api } from '../../lib/api-client';
+import { useEmblem } from '../../hooks/useEmblem';
+import { EmblemFlag } from '../emblem/EmblemFlag';
 
 export interface VirtualCardData {
   cardNumber: string;
@@ -51,6 +56,7 @@ export function VirtualCardWidget({
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
   const sceneRef = useRef<HTMLDivElement>(null);
+  const emblem = useEmblem();
 
   // 🔥 NOUVEAU : identité de l'association chargée dynamiquement
   // (multi-tenant) — remplace "Lélouma Communauté" et le logo en dur.
@@ -231,9 +237,10 @@ useEffect(() => {
 
   const avatarUrl =
     card?.user?.profilePhotoUrl ||
-    `https://ui-avatars.com/api/?name=${safeFirstName || 'L'}+${safeLastName || 'C'}&background=E8D2AB&color=6B4A2B`;
+    `https://ui-avatars.com/api/?name=${safeFirstName || 'M'}+${safeLastName || ''}&background=E8D2AB&color=6B4A2B`;
 
-  const logoSrc = orgIdentity.logoUrl || '/assets/images/logolcd.jpg';
+  const logoSrc = orgIdentity.logoUrl;
+  const logoInitial = orgIdentity.name.trim().charAt(0).toUpperCase();
 
   if (isMinimized) {
     return (
@@ -551,22 +558,17 @@ useEffect(() => {
           50% { opacity: 0.35; box-shadow: none; }
         }
 
-        .vcw-guinea-flag, .vcw-guinea-flag-recto {
+        .vcw-emblem {
+          display: block;
           width: 34px;
           height: 24px;
-          display: flex;
+          flex-shrink: 0;
           box-shadow: 0 2px 6px rgba(0,0,0,0.1);
           border-radius: 2px;
           overflow: hidden;
         }
-        .vcw-guinea-flag::before, .vcw-guinea-flag-recto::before {
-          content: ''; flex: 1; background-color: #CE1126;
-        }
-        .vcw-guinea-flag-mid {
-          flex: 1; background-color: var(--bg-fcd116, #FCD116);
-        }
-        .vcw-guinea-flag::after, .vcw-guinea-flag-recto::after {
-          content: ''; flex: 1; background-color: #009460;
+        .vcw-logo-initial {
+          font-size: 1.1rem; font-weight: 800; color: var(--fg-0f3d2e, #0f3d2e); line-height: 1;
         }
 
         .vcw-mid {
@@ -938,7 +940,7 @@ useEffect(() => {
             font-size: 0.54rem;
           }
           
-          .vcw-guinea-flag, .vcw-guinea-flag-recto {
+          .vcw-emblem {
             width: 26px;
             height: 18px;
           }
@@ -1152,13 +1154,17 @@ useEffect(() => {
                   <div className="vcw-top">
                     <div className="vcw-logo-row">
                       <div className="vcw-logo-ring">
-                        <Image
-                          src={logoSrc}
-                          alt={orgIdentity.name}
-                          width={38}
-                          height={38}
-                          style={{ objectFit: 'cover', borderRadius: '50%' }}
-                        />
+                        {logoSrc ? (
+                          <Image
+                            src={logoSrc}
+                            alt={orgIdentity.name}
+                            width={38}
+                            height={38}
+                            style={{ objectFit: 'cover', borderRadius: '50%' }}
+                          />
+                        ) : (
+                          <span className="vcw-logo-initial">{logoInitial}</span>
+                        )}
                       </div>
 
                       <span className="vcw-org">{orgIdentity.name}</span>
@@ -1169,9 +1175,7 @@ useEffect(() => {
                         <span className="vcw-status-dot" />
                         {!isExpired ? 'Actif' : 'Expiré'}
                       </span>
-                      <div className="vcw-guinea-flag-recto">
-                        <div className="vcw-guinea-flag-mid" />
-                      </div>
+                      <EmblemFlag emblem={emblem} className="vcw-emblem" />
                     </div>
                   </div>
 
@@ -1223,20 +1227,22 @@ useEffect(() => {
                     <div className="vcw-back-header">
                       <div className="vcw-back-logo-group">
                         <div className="vcw-back-logo-ring">
-                          <Image
-                            src={logoSrc}
-                            alt={orgIdentity.name}
-                            width={38}
-                            height={38}
-                            style={{ objectFit: 'cover', borderRadius: '50%' }}
-                          />
+                          {logoSrc ? (
+                            <Image
+                              src={logoSrc}
+                              alt={orgIdentity.name}
+                              width={38}
+                              height={38}
+                              style={{ objectFit: 'cover', borderRadius: '50%' }}
+                            />
+                          ) : (
+                            <span className="vcw-logo-initial">{logoInitial}</span>
+                          )}
                         </div>
                         <div className="vcw-back-org">{orgIdentity.name.toUpperCase()}</div>
                       </div>
 
-                      <div className="vcw-guinea-flag">
-                        <div className="vcw-guinea-flag-mid" />
-                      </div>
+                      <EmblemFlag emblem={emblem} className="vcw-emblem" />
                     </div>
 
                     <div className="vcw-back-sep" />

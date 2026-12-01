@@ -1,5 +1,20 @@
 // web/app/(protected)/admin/members/page.tsx
 //
+// v1.5 — 🔁 RETOUR AUX LIGNES CLIQUABLES (choix du propriétaire) : l'annuaire en cartes est abandonné, la liste
+//   redevient celle d'avant. Les boutons d'action (Appeler, WhatsApp, Email, Carte) sont désormais DANS la fiche
+//   qui s'ouvre (components/admin/MemberQuickActions) ; « Voir la carte » y est déplacé. La fiche montre la photo et,
+//   pour un admin de plusieurs antennes, l'antenne du membre. Le rejet d'une demande demande confirmation.
+//   🔥 CORRIGÉ : seuls les 100 premiers membres étaient visibles (« Afficher plus ») ; la recherche relançait une
+//   requête à chaque frappe, avec risque d'afficher une réponse périmée ; un e-mail long débordait de la fiche ;
+//   la confirmation recouvrait le menu du bas sur mobile ; les champs de la fenêtre d'export n'avaient aucun style.
+//
+// v1.4 — 🔁 Annuaire en cartes animées (abandonné en v1.5).
+//
+// v1.3 — 🔥 CORRIGÉ : communes et villages d'origine, postes, professions et pays n'étaient plus acceptables « en dur »
+//   (multi-association) : ils viennent des listes gérées par le super admin (<ListSelect>). Écran « Compte créé » :
+//   le mot de passe ne déborde plus (composant CreatedAccountCard : copie, WhatsApp, membre suivant). Mobile :
+//   barre de recherche sur sa propre ligne, champs en 16 px (plus de zoom automatique).
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
@@ -11,12 +26,16 @@
 'use client';
 
 import { appLocale } from '../../../../lib/languages';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppShell } from '../../../../components/layout/AppShell';
 import { api, type MyTransferAntenna } from '../../../../lib/api-client';
 import { formatDate, fullName } from '../../../../lib/format';
 import type { UserSummary, UserStatus } from '../../../../types/user';
 import { MemberCardPreviewModal } from '../../../../components/admin/MemberCardPreviewModal';
+import { CreatedAccountCard } from '../../../../components/admin/CreatedAccountCard';
+import { MemberQuickActions } from '../../../../components/admin/MemberQuickActions';
+import { ListSelect } from '../../../../components/form-lists/ListSelect';
+import { useFormLists } from '../../../../hooks/useFormLists';
 
 /* ══════════════════════════════════════════════════════ TYPES */
 type ExtendedMember = UserSummary & {
@@ -31,6 +50,8 @@ type ExtendedMember = UserSummary & {
   birthCountry?: string;
   professionalStatus?: string;
   function?: string;
+  profilePhotoUrl?: string | null;
+  antennaName?: string | null;
 };
 
 interface EditMemberData {
@@ -39,19 +60,15 @@ interface EditMemberData {
   phone: string;
   professionalStatus: string;
   function: string;
-  customFunction: string;
   birthDate: string;
   placeOfBirth: string;
   birthCountry: string;
-  customBirthCountry: string;
   originSubPrefecture: string;
-  customOriginSubPrefecture: string;
   originVillage: string;
   addressLine1: string;
   postalCode: string;
   city: string;
   country: string;
-  customCountry: string;
 }
 
 /* ══════════════════════════════════════════════════════ FONCTIONS UTILITAIRES GLOBALES */
@@ -73,12 +90,18 @@ function Initials({ name, color = '#2563EB' }: { name: string; color?: string })
   );
 }
 
-function BigInitials({ name, color = '#2563EB' }: { name: string; color?: string }) {
+function BigInitials({ name, color = '#2563EB', photoUrl }: { name: string; color?: string; photoUrl?: string | null }) {
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
   const parts = name.trim().split(' ');
   const txt = ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase();
   return (
-    <div style={{ width: 64, height: 64, borderRadius: '50%', flexShrink: 0, background: `linear-gradient(135deg,${color},${color}cc)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontFamily: "'Cormorant Garamond',serif", fontSize: '1.5rem', fontWeight: 700, boxShadow: `0 8px 16px ${color}33` }}>
-      {txt}
+    <div style={{ width: 64, height: 64, borderRadius: '50%', flexShrink: 0, overflow: 'hidden', background: `linear-gradient(135deg,${color},${color}cc)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontFamily: "'Cormorant Garamond',serif", fontSize: '1.5rem', fontWeight: 700, boxShadow: `0 8px 16px ${color}33` }}>
+      {photoUrl && photoUrl !== brokenUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photoUrl} alt="" onError={() => setBrokenUrl(photoUrl)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      ) : (
+        txt
+      )}
     </div>
   );
 }
@@ -108,31 +131,6 @@ function UserStatusBadge({ status }: { status: string }) {
     </span>
   );
 }
-
-/* ══════════════════════════════════════════════════════ CONSTANTES FORMULAIRE */
-const ASSOCIATION_ROLES = [
-  'Membre (simple)', "Secrétaire à l'organisation", 'Secrétaire Général(e)',
-  'Trésorier / Trésorière', 'Président(e)', 'Vice-président(e)',
-  'Chargé(e) de communication', 'Conseiller / Conseillère', 'Autre'
-];
-
-const PROFESSION_LIST = [
-  'Étudiant(e)', 'Employé(e)', 'Fonctionnaire', 'Indépendant / Entrepreneur',
-  'Profession libérale', 'Cadre / Dirigeant', 'Artisan / Commerçant',
-  'Agriculteur', 'Sans emploi', 'Retraité(e)', 'Autre'
-];
-
-const COMMUNES_ORIGINE = [
-  'C. Urbaine', 'Lafou', 'Manda', 'Balaya', 'Thiaguel Bori', 
-  'Parawol', 'Sagalé', 'Hérico', 'Diountou', 'Korbé', 'Linsan', 'Autre'
-];
-
-const COUNTRIES = [
-  'Guinée', 'France', 'Sénégal', "Côte d'Ivoire", 'Mali', 'Maroc', 'Canada', 
-  'États-Unis', 'Belgique', 'Suisse', 'Allemagne', 'Royaume-Uni', 'Espagne', 
-  'Italie', 'Sierra Leone', 'Libéria', 'Guinée-Bissau', 'Gambie', 'Angola', 
-  'Cameroun', 'Niger', 'Afrique du Sud', 'Mozambique', 'Portugal', 'Autre'
-].sort();
 
 /* ══════════════════════════════════════════════════════ EXPORT EXCEL STYLÉ */
 // 🔥 AJOUT : remplace le CSV brut précédent (aucune mise en forme à
@@ -289,8 +287,14 @@ async function generateStyledExcel(rows: ExportRowMember[], isLateExport: boolea
 }
 
 /* ══════════════════════════════════════════════════════ PAGE PRINCIPALE */
+const PAGE_SIZE = 100;
+
 export default function AdminMembersDirectoryPage() {
   const [members, setMembers] = useState<UserSummary[]>([]);
+  const [total, setTotal] = useState(0);
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const [search, setSearch] = useState('');
+  const requestRef = useRef(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
@@ -305,11 +309,12 @@ export default function AdminMembersDirectoryPage() {
   // États d'édition dans la modale
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState<EditMemberData>({
-    firstName: '', lastName: '', phone: '', professionalStatus: '', function: '', customFunction: '',
-    birthDate: '', placeOfBirth: '', birthCountry: '', customBirthCountry: '', originSubPrefecture: '', customOriginSubPrefecture: '',
+    firstName: '', lastName: '', phone: '', professionalStatus: '', function: '',
+    birthDate: '', placeOfBirth: '', birthCountry: '', originSubPrefecture: '',
     originVillage: '', addressLine1: '', postalCode: '',
-    city: '', country: '', customCountry: ''
+    city: '', country: ''
   });
+  const { labelOf } = useFormLists();
 
   // États pour la création de membre (TOUS LES CHAMPS DU SIGNUP)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -317,9 +322,9 @@ export default function AdminMembersDirectoryPage() {
   const [createdPassword, setCreatedPassword] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     firstName: '', lastName: '', email: '', password: '', phone: '',
-    birthDate: '', placeOfBirth: '', birthCountry: '', customBirthCountry: '',
-    originSubPrefecture: '', customOriginSubPrefecture: '', originVillage: '', professionalStatus: '', function: '', customFunction: '',
-    addressLine1: '', postalCode: '', city: '', country: '', customCountry: ''
+    birthDate: '', placeOfBirth: '', birthCountry: '',
+    originSubPrefecture: '', originVillage: '', professionalStatus: '', function: '',
+    addressLine1: '', postalCode: '', city: '', country: ''
   });
 
   // États pour la sélection d'antenne (multi-antenne)
@@ -348,28 +353,54 @@ export default function AdminMembersDirectoryPage() {
   const [pdfData, setPdfData] = useState<Array<ExtendedMember & { lateMonths?: number; antennaName?: string | null }> | null>(null);
   const [pdfIsLateExport, setPdfIsLateExport] = useState(false);
 
-  const loadMembers = useCallback(async (qVal?: string, sVal?: string) => {
+  // La recherche part 350 ms après la dernière frappe.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const next = q.trim();
+      if (next === search) return;
+      setSearch(next);
+      setLimit(PAGE_SIZE);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [q, search]);
+
+  const loadMembers = useCallback(async () => {
+    const request = ++requestRef.current;
     setError(null); 
     setLoading(true);
     try {
       const res = await api.listAntennaMembers({
         page: 1, 
-        pageSize: 100,
-        q: (qVal ?? q) || undefined,
-        status: (sVal ?? status) || undefined,
+        pageSize: limit,
+        q: search || undefined,
+        status: status || undefined,
       });
+      // Seule la dernière demande a le droit d'écrire à l'écran.
+      if (request !== requestRef.current) return;
       setMembers(res.items);
+      setTotal(res.total ?? res.items.length);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erreur lors du chargement des membres');
+      if (request === requestRef.current) setError(err instanceof Error ? err.message : 'Erreur lors du chargement des membres');
     } finally { 
-      setLoading(false); 
+      if (request === requestRef.current) setLoading(false); 
     }
-  }, [q, status]);
+  }, [limit, search, status]);
 
   useEffect(() => {
     const timer = setTimeout(() => { void loadMembers(); }, 0);
     return () => clearTimeout(timer);
   }, [loadMembers]);
+
+  /** Bouton « Filtrer » / touche Entrée : sans attendre la temporisation. */
+  const applySearch = () => {
+    const next = q.trim();
+    if (next === search) {
+      void loadMembers();
+      return;
+    }
+    setSearch(next);
+    setLimit(PAGE_SIZE);
+  };
 
   /* ── Actions ── */
   const openMemberModal = (u: UserSummary) => {
@@ -380,36 +411,26 @@ export default function AdminMembersDirectoryPage() {
   const startEditMode = () => {
     if (!selectedUser) return;
 
-    const isStandardBirthCountry = !selectedUser.birthCountry || COUNTRIES.includes(selectedUser.birthCountry);
-    const isStandardCountry = !selectedUser.country || COUNTRIES.includes(selectedUser.country);
-    const isStandardOrigin = !selectedUser.originSubPrefecture || COMMUNES_ORIGINE.includes(selectedUser.originSubPrefecture);
-    const isStandardFunction = !selectedUser.function || ASSOCIATION_ROLES.includes(selectedUser.function);
-
     setEditData({
       firstName: selectedUser.firstName || '', 
       lastName: selectedUser.lastName || '', 
       phone: selectedUser.phone || '',
       professionalStatus: selectedUser.professionalStatus || '', 
 
-      function: isStandardFunction ? (selectedUser.function || '') : 'Autre',
-      customFunction: isStandardFunction ? '' : (selectedUser.function || ''),
+      function: selectedUser.function || '',
 
       birthDate: selectedUser.birthDate ? new Date(selectedUser.birthDate).toLocaleDateString(appLocale()) : '',
       placeOfBirth: selectedUser.placeOfBirth || '', 
 
-      birthCountry: isStandardBirthCountry ? (selectedUser.birthCountry || '') : 'Autre',
-      customBirthCountry: isStandardBirthCountry ? '' : (selectedUser.birthCountry || ''),
-
-      originSubPrefecture: isStandardOrigin ? (selectedUser.originSubPrefecture || '') : 'Autre',
-      customOriginSubPrefecture: isStandardOrigin ? '' : (selectedUser.originSubPrefecture || ''),
+      birthCountry: selectedUser.birthCountry || '',
+      originSubPrefecture: selectedUser.originSubPrefecture || '',
 
       originVillage: selectedUser.originVillage || '',
       addressLine1: selectedUser.addressLine1 || '', 
       postalCode: selectedUser.postalCode || '', 
       city: selectedUser.city || '', 
 
-      country: isStandardCountry ? (selectedUser.country || '') : 'Autre',
-      customCountry: isStandardCountry ? '' : (selectedUser.country || ''),
+      country: selectedUser.country || '',
     });
     setIsEditing(true);
   };
@@ -422,6 +443,7 @@ export default function AdminMembersDirectoryPage() {
 
   const handleUpdateStatus = async (newStatus: UserStatus) => {
     if (!selectedUser) return;
+    if (newStatus === 'REJECTED' && !window.confirm(`Rejeter la demande de ${fullName(selectedUser)} ?`)) return;
     setActionLoading(newStatus);
     try {
       if (newStatus === 'ACTIVE') await api.approveMemberAccountAntenna(selectedUser.id);
@@ -460,26 +482,22 @@ export default function AdminMembersDirectoryPage() {
     setActionLoading('EDIT');
     setSaveOk(false);
     try {
-      const finalBirthCountry = editData.birthCountry === 'Autre' ? editData.customBirthCountry : editData.birthCountry;
-      const finalCountry = editData.country === 'Autre' ? editData.customCountry : editData.country;
-      const finalOrigin = editData.originSubPrefecture === 'Autre' ? editData.customOriginSubPrefecture : editData.originSubPrefecture;
-      const finalFunction = editData.function === 'Autre' ? editData.customFunction : editData.function;
-
       await api.updateAntennaMember(selectedUser.id, {
         firstName: editData.firstName.trim() || undefined, 
         lastName: editData.lastName.trim() || undefined,
         phone: editData.phone.trim() || undefined, 
         professionalStatus: editData.professionalStatus || undefined,
-        function: finalFunction?.trim() || undefined, 
+        function: editData.function.trim() || undefined, 
         birthDate: convertDateToISO(editData.birthDate) || undefined,
         placeOfBirth: editData.placeOfBirth.trim() || undefined, 
-        birthCountry: finalBirthCountry?.trim() || undefined,
-        originSubPrefecture: finalOrigin?.trim() || undefined, 
-        originVillage: editData.originVillage.trim() || undefined,
+        birthCountry: editData.birthCountry.trim() || undefined,
+        originSubPrefecture: editData.originSubPrefecture.trim() || undefined, 
+        // Chaîne vide transmise : permet d'effacer un village (ex. changement de commune).
+        originVillage: editData.originVillage.trim(),
         addressLine1: editData.addressLine1.trim() || undefined, 
         postalCode: editData.postalCode.trim() || undefined, 
         city: editData.city.trim() || undefined, 
-        country: finalCountry?.trim() || undefined,
+        country: editData.country.trim() || undefined,
       });
 
       setIsEditing(false);
@@ -503,11 +521,6 @@ export default function AdminMembersDirectoryPage() {
       return;
     }
     try {
-      const finalBirthCountry = formData.birthCountry === 'Autre' ? formData.customBirthCountry : formData.birthCountry;
-      const finalCountry = formData.country === 'Autre' ? formData.customCountry : formData.country;
-      const finalOrigin = formData.originSubPrefecture === 'Autre' ? formData.customOriginSubPrefecture : formData.originSubPrefecture;
-      const finalFunction = formData.function === 'Autre' ? formData.customFunction : formData.function;
-
       await api.createAntennaMember({
         firstName: formData.firstName,
         lastName: formData.lastName,
@@ -516,14 +529,14 @@ export default function AdminMembersDirectoryPage() {
         phone: formData.phone || undefined,
         antennaId: antennaId || undefined,
         city: formData.city || undefined,
-        country: finalCountry || undefined,
-        originSubPrefecture: finalOrigin || undefined,
+        country: formData.country || undefined,
+        originSubPrefecture: formData.originSubPrefecture || undefined,
         originVillage: formData.originVillage || undefined,
         professionalStatus: formData.professionalStatus || undefined,
-        function: finalFunction || undefined,
+        function: formData.function || undefined,
         birthDate: convertDateToISO(formData.birthDate) || undefined,
         placeOfBirth: formData.placeOfBirth || undefined,
-        birthCountry: finalBirthCountry || undefined,
+        birthCountry: formData.birthCountry || undefined,
         addressLine1: formData.addressLine1 || undefined,
         postalCode: formData.postalCode || undefined,
       });
@@ -537,16 +550,21 @@ export default function AdminMembersDirectoryPage() {
     }
   };
 
-  const resetCreateForm = () => {
-    setIsCreateModalOpen(false);
+  /** Vide le formulaire sans fermer la fenêtre (enchaîner les créations, antenne conservée). */
+  const clearCreateForm = () => {
     setCreatedPassword(null);
-    setAntennaId('');
     setFormData({
       firstName: '', lastName: '', email: '', password: '', phone: '',
-      birthDate: '', placeOfBirth: '', birthCountry: '', customBirthCountry: '',
-      originSubPrefecture: '', customOriginSubPrefecture: '', originVillage: '', professionalStatus: '', function: '', customFunction: '',
-      addressLine1: '', postalCode: '', city: '', country: '', customCountry: ''
+      birthDate: '', placeOfBirth: '', birthCountry: '',
+      originSubPrefecture: '', originVillage: '', professionalStatus: '', function: '',
+      addressLine1: '', postalCode: '', city: '', country: ''
     });
+  };
+
+  const resetCreateForm = () => {
+    setIsCreateModalOpen(false);
+    setAntennaId('');
+    clearCreateForm();
   };
 
   const handleCreateBirthDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -629,7 +647,7 @@ export default function AdminMembersDirectoryPage() {
   /* ── Table styles ── */
   const thStyle: React.CSSProperties = { padding: '.65rem .9rem', fontSize: '.62rem', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--fg-374151, #374151)', textAlign: 'left', background: 'rgb(var(--bgc-248-250-252, 248 250 252) / .6)', whiteSpace: 'nowrap' };
   const tdStyle: React.CSSProperties = { padding: '.75rem .9rem', verticalAlign: 'middle', fontSize: '.8rem', color: 'var(--fg-111827, #111827)' };
-  const trStyle = (i: number): React.CSSProperties => ({ borderBottom: '1px solid rgba(37,99,235,.055)', animation: 'aaFadeInUp .4s cubic-bezier(.22,1,.36,1) both', animationDelay: `${i * 0.03}s`, cursor: 'pointer' });
+  const trStyle = (i: number): React.CSSProperties => ({ borderBottom: '1px solid rgba(37,99,235,.055)', animation: 'aaFadeInUp .4s cubic-bezier(.22,1,.36,1) both', animationDelay: `${Math.min(i % PAGE_SIZE, 20) * 0.03}s`, cursor: 'pointer' });
 
   return (
     <AppShell title="Annuaire des membres">
@@ -665,6 +683,13 @@ export default function AdminMembersDirectoryPage() {
         .aa-members-title { font-size: 0.73rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-1f2937, #1F2937); display: flex; align-items: center; gap: 0.5rem; }
         .aa-members-ico { width: 26px; height: 26px; border-radius: 7px; background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-2563eb, #2563EB); display: flex; align-items: center; justify-content: center; }
         .aa-count-chip { font-size: 0.67rem; font-weight: 800; padding: 0.17rem 0.5rem; border-radius: 99px; background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8); border: 1px solid var(--bd-bfdbfe, #BFDBFE); }
+        .export-flex-row { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .export-flex-item { flex: 1 1 140px; min-width: 0; }
+        .export-flex-item.full { flex-basis: 100%; }
+        .aa-more { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; padding: 0.9rem 1rem 1.1rem; border-top: 1px solid rgba(37,99,235,.07); }
+        .aa-more p { margin: 0; font-size: 0.72rem; font-weight: 700; color: var(--fg-6b7280, #6B7280); }
+        .aa-more button { min-height: 42px; padding: 0 1.3rem; border-radius: 12px; border: 1.5px solid var(--bd-bfdbfe, #BFDBFE); background: var(--bg-eff6ff, #EFF6FF); color: var(--fg-1d4ed8, #1D4ED8); font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+        .aa-more button:disabled { opacity: 0.6; cursor: wait; }
         .aa-error { display: flex; align-items: center; gap: 0.6rem; padding: 0.9rem 1.1rem; background: var(--bg-fef2f2, #FEF2F2); border: 1px solid var(--bd-fecaca, #FECACA); border-radius: 12px; color: var(--fg-b91c1c, #B91C1C); font-size: 0.8rem; font-weight: 700; margin: 1.2rem; }
         .aa-loader { display: flex; align-items: center; justify-content: center; padding: 3rem; gap: 0.75rem; color: var(--fg-6b7280, #6B7280); font-size: 0.82rem; font-weight: 600; }
         .aa-ring { width: 24px; height: 24px; border: 2.5px solid rgba(37,99,235,.1); border-top-color: #2563EB; border-radius: 50%; animation: aaspin 0.8s linear infinite; }
@@ -681,17 +706,18 @@ export default function AdminMembersDirectoryPage() {
         .aa-modal-title { font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 800; color: var(--fg-111827, #111827); }
         .aa-modal-close { background: var(--bg-ffffff, white); border: 1px solid var(--bd-e2e8f0, #E2E8F0); color: var(--fg-64748b, #64748B); cursor: pointer; padding: 0.4rem; border-radius: 50%; transition: all 0.2s; }
         .aa-modal-close:hover { background: var(--bg-f1f5f9, #F1F5F9); color: var(--fg-111827, #111827); }
-        .aa-modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
+        .aa-modal-body { padding: 1.5rem; overflow-y: auto; overflow-x: hidden; flex: 1; min-width: 0; }
 
         .aa-user-hero { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px dashed var(--bd-e2e8f0, #E2E8F0); }
-        .aa-user-hero-info { display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-start; }
+        .aa-user-hero-info { display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-start; min-width: 0; }
         .aa-user-hero-name { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; color: var(--fg-111827, #111827); line-height: 1.1; }
         .aa-user-hero-email { font-size: 0.85rem; color: var(--fg-64748b, #64748B); font-weight: 500; }
+        .aa-user-hero-name, .aa-user-hero-email { max-width: 100%; overflow-wrap: anywhere; }
 
         .aa-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
         .aa-info-item { display: flex; flex-direction: column; gap: 0.35rem; }
         .aa-info-label { font-size: 0.68rem; font-weight: 800; color: var(--fg-94a3b8, #94A3B8); text-transform: uppercase; }
-        .aa-info-value { font-size: 0.88rem; font-weight: 600; color: var(--fg-1e293b, #1E293B); background: var(--bg-f8fafc, #F8FAFC); padding: 0.65rem 0.85rem; border-radius: 12px; border: 1px solid var(--bd-f1f5f9, #F1F5F9); }
+        .aa-info-value { font-size: 0.88rem; font-weight: 600; color: var(--fg-1e293b, #1E293B); background: var(--bg-f8fafc, #F8FAFC); padding: 0.65rem 0.85rem; border-radius: 12px; border: 1px solid var(--bd-f1f5f9, #F1F5F9); overflow-wrap: anywhere; }
 
         .aa-modal-footer { padding: 1rem 1.25rem; border-top: 1px solid rgba(0,0,0,0.06); display: flex; gap: 0.5rem; justify-content: center; background: var(--bg-f8fafc, #F8FAFC); flex-wrap: wrap; }
         .aa-btn { flex: 1; height: 44px; border-radius: 12px; font-size: 0.82rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; border: none; transition: all 0.2s; white-space: nowrap; min-width: 120px; }
@@ -707,8 +733,8 @@ export default function AdminMembersDirectoryPage() {
         .md-edit-section { margin-bottom: 1.5rem; }
         .md-edit-section-title { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-9ca3af, #9CA3AF); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
         .md-edit-section-title::after { content: ''; flex: 1; height: 1px; background: rgba(37,99,235,0.1); }
-        .aa-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }        
-        .aa-form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+        .aa-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }        
+        .aa-form-group { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
         .aa-form-group.full { grid-column: 1 / -1; }
         .aa-form-label { font-size: 0.7rem; font-weight: 700; color: var(--fg-374151, #374151); text-transform: uppercase; letter-spacing: 0.05em; }
         .aa-form-input { height: 44px; border-radius: 10px; border: 1px solid var(--bd-cbd5e1, #CBD5E1); padding: 0 0.85rem; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; outline: none; background: var(--bg-fafafa, #FAFAFA); transition: all 0.2s; width: 100%; box-sizing: border-box; }
@@ -718,20 +744,25 @@ export default function AdminMembersDirectoryPage() {
         .md-edit-select { height: 44px; border-radius: 10px; border: 1px solid var(--bd-cbd5e1, #CBD5E1); padding: 0 0.85rem; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; outline: none; background: var(--bg-fafafa, #FAFAFA); transition: all 0.2s; width: 100%; box-sizing: border-box; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%232563EB' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
         .md-edit-select:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); background: var(--bg-ffffff, white); }
 
-        .aa-pwd-box { background: var(--bg-ecfdf5, #ECFDF5); border: 1px dashed #34D399; padding: 1.5rem; text-align: center; border-radius: 16px; margin-bottom: 1rem; }
-        .aa-pwd-title { color: var(--fg-047857, #047857); font-weight: 800; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 0.5rem; }
-        .aa-pwd-val { font-family: monospace; font-size: 2rem; font-weight: 900; color: var(--fg-064e3b, #064E3B); letter-spacing: 0.1em; background: var(--bg-ffffff, white); padding: 0.5rem 1rem; border-radius: 8px; display: inline-block; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-
         .hide-mobile { display: table-cell; }
         .hide-desktop { display: none; }
         @media(max-width:768px){
           .hide-mobile { display: none !important; }
           .hide-desktop { display: block; }
-          .aa-info-grid, .aa-form-grid { grid-template-columns: 1fr; gap: 0.85rem; }
+          .aa-info-grid, .aa-form-grid { grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
+          .aa-form-input, .md-edit-select { font-size: 16px; }
+        }
+        @media(max-width:600px){
+          .aa-toolbar { flex-wrap: wrap; overflow: visible; }
+          .aa-sw { flex: 1 1 100%; }
+          .aa-select { flex: 1 1 0; }
+          .aa-search, .aa-select { font-size: 16px; }
         }
 
         /* 🔥 TOAST */
         .aa-global-toast { position: fixed; bottom: 30px; right: 30px; background: var(--bg-ffffff, white); border-left: 4px solid #059669; box-shadow: 0 10px 25px rgba(0,0,0,0.1); padding: 1rem 1.5rem; border-radius: 8px; display: flex; align-items: center; gap: 0.75rem; color: var(--fg-111827, #111827); font-weight: 700; font-size: 0.9rem; z-index: 99999; animation: slideInToast 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards, fadeOutToast 0.4s 3.6s forwards; }
+        /* Mobile : au-dessus du menu du bas, sans masquer son bouton central. */
+        @media(max-width:768px){ .aa-global-toast { left: 1rem; right: 1rem; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); justify-content: center; } }
         @keyframes slideInToast { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
         @keyframes fadeOutToast { to { opacity: 0; transform: translateX(20px); } }
         @keyframes aaFadeInUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
@@ -830,7 +861,7 @@ export default function AdminMembersDirectoryPage() {
               </div>
               Gestion des membres
             </div>
-            <span className="aa-count-chip">{members.length}</span>
+            <span className="aa-count-chip">{total}</span>
           </div>
 
           <div className="aa-toolbar">
@@ -840,10 +871,10 @@ export default function AdminMembersDirectoryPage() {
               </span>
               <input className="aa-search" type="text" placeholder="Recherche nom, email..." value={q}
                 onChange={e => setQ(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && void loadMembers(q, status)}
+                onKeyDown={e => e.key === 'Enter' && applySearch()}
               />
             </div>
-            <select className="aa-select" value={status} onChange={e => setStatus(e.target.value)}>
+            <select className="aa-select" value={status} onChange={e => { setStatus(e.target.value); setLimit(PAGE_SIZE); }}>
               <option value="">Tous statuts</option>
               <option value="EMAIL_UNVERIFIED">Email non vérifié</option>
               <option value="PENDING_APPROVAL">En attente approbation</option>
@@ -851,7 +882,7 @@ export default function AdminMembersDirectoryPage() {
               <option value="SUSPENDED">Suspendu</option>
               <option value="REJECTED">Rejeté</option>
             </select>
-            <button className="aa-filter-btn" onClick={() => void loadMembers(q, status)}>Filtrer</button>
+            <button className="aa-filter-btn" onClick={applySearch}>Filtrer</button>
           </div>
 
           {error && (
@@ -861,7 +892,7 @@ export default function AdminMembersDirectoryPage() {
             </div>
           )}
 
-          {loading ? (
+          {loading && members.length === 0 ? (
             <div className="aa-loader"><div className="aa-ring" />Chargement...</div>
           ) : members.length === 0 ? (
             <div className="aa-empty">
@@ -871,7 +902,7 @@ export default function AdminMembersDirectoryPage() {
               <p>Aucun membre trouvé pour ces critères.</p>
             </div>
           ) : (
-            <div style={{ overflowX: 'auto' }}>
+            <div style={{ overflowX: 'auto', opacity: loading ? 0.6 : 1, transition: 'opacity .2s' }} aria-busy={loading}>
               <table className="aa-mt">
                 <thead>
                   <tr>
@@ -918,6 +949,15 @@ export default function AdminMembersDirectoryPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+
+          {members.length > 0 && members.length < total && (
+            <div className="aa-more">
+              <p>{`Membres affichés : ${members.length} / ${total}`}</p>
+              <button type="button" onClick={() => setLimit(value => value + PAGE_SIZE)} disabled={loading}>
+                {loading ? 'Chargement...' : 'Afficher plus'}
+              </button>
             </div>
           )}
         </div>
@@ -1002,16 +1042,12 @@ export default function AdminMembersDirectoryPage() {
 
               <div className="aa-modal-body">
                 {createdPassword ? (
-                  <div className="aa-pwd-box">
-                    <div className="aa-pwd-title">Compte créé avec succès !</div>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--fg-065f46, #065F46)', marginBottom: '1rem' }}>
-                      Le compte est actif. Remettez ce mot de passe au membre pour sa connexion :
-                    </p>
-                    <div className="aa-pwd-val">{createdPassword}</div>
-                    <p style={{ fontSize: '0.75rem', color: 'var(--fg-10b981, #10B981)', marginTop: '1rem', fontStyle: 'italic' }}>
-                      Il devra utiliser l&apos;adresse <strong>{formData.email}</strong> pour se connecter.
-                    </p>
-                  </div>
+                  <CreatedAccountCard
+                    firstName={formData.firstName}
+                    email={formData.email}
+                    password={createdPassword}
+                    phone={formData.phone}
+                  />
                 ) : (
                   <form id="createMemberForm" onSubmit={(e) => void handleCreateSubmit(e)}>
 
@@ -1064,29 +1100,17 @@ export default function AdminMembersDirectoryPage() {
 
                         <div className="aa-form-group">
                           <label className="aa-form-label">Pays naissance</label>
-                          <select className="md-edit-select" value={formData.birthCountry} onChange={e => { setFormData({ ...formData, birthCountry: e.target.value }); if(e.target.value !== 'Autre') setFormData(f => ({...f, customBirthCountry: ''})); }}>
-                            <option value="">Sélectionnez...</option>
-                            {COUNTRIES.map(c => <option key={`c-birth-${c}`} value={c}>{c}</option>)}
-                          </select>
-                          {formData.birthCountry === 'Autre' && (
-                            <input className="aa-form-input" value={formData.customBirthCountry} onChange={e => setFormData({ ...formData, customBirthCountry: e.target.value })} placeholder="Précisez le pays" style={{ marginTop: '0.4rem' }} />
-                          )}
+                          <ListSelect code="country" value={formData.birthCountry} onChange={v => setFormData(f => ({ ...f, birthCountry: v }))} selectClassName="md-edit-select" inputClassName="aa-form-input" />
                         </div>
 
                         <div className="aa-form-group">
-                          <label className="aa-form-label">Commune d&apos;origine</label>
-                          <select className="md-edit-select" value={formData.originSubPrefecture} onChange={e => { setFormData({ ...formData, originSubPrefecture: e.target.value }); if(e.target.value !== 'Autre') setFormData(f => ({...f, customOriginSubPrefecture: ''})); }}>
-                            <option value="">Sélectionnez...</option>
-                            {COMMUNES_ORIGINE.map(c => <option key={`c-orig-${c}`} value={c}>{c}</option>)}
-                          </select>
-                          {formData.originSubPrefecture === 'Autre' && (
-                            <input className="aa-form-input" value={formData.customOriginSubPrefecture} onChange={e => setFormData({ ...formData, customOriginSubPrefecture: e.target.value })} placeholder="Précisez la commune" style={{ marginTop: '0.4rem' }} />
-                          )}
+                          <label className="aa-form-label">{labelOf('originCommune', "Commune d'origine")}</label>
+                          <ListSelect code="originCommune" value={formData.originSubPrefecture} onChange={v => setFormData(f => ({ ...f, originSubPrefecture: v }))} selectClassName="md-edit-select" inputClassName="aa-form-input" />
                         </div>
 
                         <div className="aa-form-group full">
-                          <label className="aa-form-label">Village d&apos;origine</label>
-                          <input className="aa-form-input" value={formData.originVillage} onChange={e => setFormData({ ...formData, originVillage: e.target.value })} placeholder="Ex: Petel" />
+                          <label className="aa-form-label">{labelOf('originVillage', "Village d'origine")}</label>
+                          <ListSelect code="originVillage" value={formData.originVillage} onChange={v => setFormData(f => ({ ...f, originVillage: v }))} parentValue={formData.originSubPrefecture} selectClassName="md-edit-select" inputClassName="aa-form-input" />
                         </div>
                       </div>
                     </div>
@@ -1095,21 +1119,12 @@ export default function AdminMembersDirectoryPage() {
                       <div className="md-edit-section-title">Profession & Rôle Associatif</div>
                       <div className="aa-form-grid">
                         <div className="aa-form-group">
-                          <label className="aa-form-label">Profession</label>
-                          <select className="md-edit-select" value={formData.professionalStatus} onChange={e => setFormData({ ...formData, professionalStatus: e.target.value })}>
-                            <option value="">Sélectionnez...</option>
-                            {PROFESSION_LIST.map(p => <option key={`c-prof-${p}`} value={p}>{p}</option>)}
-                          </select>
+                          <label className="aa-form-label">{labelOf('profession', 'Profession')}</label>
+                          <ListSelect code="profession" value={formData.professionalStatus} onChange={v => setFormData(f => ({ ...f, professionalStatus: v }))} selectClassName="md-edit-select" inputClassName="aa-form-input" />
                         </div>
                         <div className="aa-form-group">
-                          <label className="aa-form-label">Poste Associatif</label>
-                          <select className="md-edit-select" value={formData.function} onChange={e => { setFormData({ ...formData, function: e.target.value }); if(e.target.value !== 'Autre') setFormData(f => ({...f, customFunction: ''})); }}>
-                            <option value="">Sélectionnez...</option>
-                            {ASSOCIATION_ROLES.map(r => <option key={`c-role-${r}`} value={r}>{r}</option>)}
-                          </select>
-                          {formData.function === 'Autre' && (
-                            <input className="aa-form-input" value={formData.customFunction} onChange={e => setFormData({ ...formData, customFunction: e.target.value })} placeholder="Précisez le poste" style={{ marginTop: '0.4rem' }} />
-                          )}
+                          <label className="aa-form-label">{labelOf('associationRole', 'Poste Associatif')}</label>
+                          <ListSelect code="associationRole" value={formData.function} onChange={v => setFormData(f => ({ ...f, function: v }))} selectClassName="md-edit-select" inputClassName="aa-form-input" />
                         </div>
                       </div>
                     </div>
@@ -1132,13 +1147,7 @@ export default function AdminMembersDirectoryPage() {
                         </div>
                         <div className="aa-form-group full">
                           <label className="aa-form-label">Pays résidence</label>
-                          <select className="md-edit-select" value={formData.country} onChange={e => { setFormData({ ...formData, country: e.target.value }); if(e.target.value !== 'Autre') setFormData(f => ({...f, customCountry: ''})); }}>
-                            <option value="">Sélectionnez...</option>
-                            {COUNTRIES.map(c => <option key={`c-res-${c}`} value={c}>{c}</option>)}
-                          </select>
-                          {formData.country === 'Autre' && (
-                            <input className="aa-form-input" value={formData.customCountry} onChange={e => setFormData({ ...formData, customCountry: e.target.value })} placeholder="Précisez le pays" style={{ marginTop: '0.4rem' }} />
-                          )}
+                          <ListSelect code="country" value={formData.country} onChange={v => setFormData(f => ({ ...f, country: v }))} selectClassName="md-edit-select" inputClassName="aa-form-input" />
                         </div>
                       </div>
                     </div>
@@ -1148,7 +1157,10 @@ export default function AdminMembersDirectoryPage() {
 
               <div className="aa-modal-footer">
                 {createdPassword ? (
-                  <button className="aa-btn" style={{ background: 'var(--bg-f1f5f9, #F1F5F9)', color: 'var(--fg-0f172a, #0F172A)' }} onClick={resetCreateForm}>Fermer</button>
+                  <>
+                    <button className="aa-btn" style={{ background: 'var(--bg-f1f5f9, #F1F5F9)', color: 'var(--fg-0f172a, #0F172A)' }} onClick={resetCreateForm}>Fermer</button>
+                    <button className="aa-btn aa-btn-validate" onClick={clearCreateForm}>＋ Autre membre</button>
+                  </>
                 ) : (
                   <>
                     <button className="aa-btn aa-btn-cancel" onClick={resetCreateForm}>Annuler</button>
@@ -1175,7 +1187,7 @@ export default function AdminMembersDirectoryPage() {
 
               <div className="aa-modal-body">
                 <div className="aa-user-hero">
-                  <BigInitials name={fullName(selectedUser)} color={USER_STATUS_MAP[selectedUser.status]?.color || '#2563EB'} />
+                  <BigInitials name={fullName(selectedUser)} color={USER_STATUS_MAP[selectedUser.status]?.color || '#2563EB'} photoUrl={selectedUser.profilePhotoUrl} />
                   <div className="aa-user-hero-info">
                     <div className="aa-user-hero-name">{fullName(selectedUser)}</div>
                     <div className="aa-user-hero-email">{selectedUser.email}</div>
@@ -1185,6 +1197,16 @@ export default function AdminMembersDirectoryPage() {
                     </div>
                   </div>
                 </div>
+
+                {!isEditing && (
+                  <MemberQuickActions
+                    name={fullName(selectedUser)}
+                    email={selectedUser.email}
+                    phone={selectedUser.phone}
+                    onCard={() => setViewingCard(selectedUser)}
+                    disabled={actionLoading !== null}
+                  />
+                )}
 
                 {!isEditing ? (
                   <div className="aa-info-grid">
@@ -1196,6 +1218,13 @@ export default function AdminMembersDirectoryPage() {
                       <span className="aa-info-label">Téléphone</span>
                       <span className="aa-info-value">{renderInfoValue(selectedUser.phone)}</span>
                     </div>
+
+                    {antennas.length > 1 && selectedUser.antennaName && (
+                      <div className="aa-info-item">
+                        <span className="aa-info-label">Antenne</span>
+                        <span className="aa-info-value">{selectedUser.antennaName}</span>
+                      </div>
+                    )}
 
                     <div className="aa-info-item">
                       <span className="aa-info-label">Date de naissance</span>
@@ -1211,19 +1240,19 @@ export default function AdminMembersDirectoryPage() {
                     </div>
 
                     <div className="aa-info-item">
-                      <span className="aa-info-label">Profession</span>
+                      <span className="aa-info-label">{labelOf('profession', "Profession")}</span>
                       <span className="aa-info-value">{renderInfoValue(selectedUser.professionalStatus)}</span>
                     </div>
                     <div className="aa-info-item">
-                      <span className="aa-info-label">Poste associatif</span>
+                      <span className="aa-info-label">{labelOf('associationRole', "Poste associatif")}</span>
                       <span className="aa-info-value">{renderInfoValue(selectedUser.function)}</span>
                     </div>
                     <div className="aa-info-item">
-                      <span className="aa-info-label">Commune d&apos;origine</span>
+                      <span className="aa-info-label">{labelOf('originCommune', "Commune d'origine")}</span>
                       <span className="aa-info-value">{renderInfoValue(selectedUser.originSubPrefecture)}</span>
                     </div>
                     <div className="aa-info-item">
-                      <span className="aa-info-label">Village d&apos;origine</span>
+                      <span className="aa-info-label">{labelOf('originVillage', "Village d'origine")}</span>
                       <span className="aa-info-value">{renderInfoValue(selectedUser.originVillage)}</span>
                     </div>
                     <div className="aa-info-item">
@@ -1271,45 +1300,24 @@ export default function AdminMembersDirectoryPage() {
 
                     <div className="aa-form-group">
                       <label className="aa-form-label">Pays naissance</label>
-                      <select className="md-edit-select" value={editData.birthCountry} onChange={e => { setEditData({ ...editData, birthCountry: e.target.value }); if(e.target.value !== 'Autre') setEditData(f => ({...f, customBirthCountry: ''})); }}>
-                        <option value="">Sélectionnez...</option>
-                        {COUNTRIES.map(c => <option key={`edit-birth-${c}`} value={c}>{c}</option>)}
-                      </select>
-                      {editData.birthCountry === 'Autre' && (
-                        <input className="aa-form-input" value={editData.customBirthCountry} onChange={e => setEditData({ ...editData, customBirthCountry: e.target.value })} placeholder="Précisez le pays" style={{ marginTop: '0.4rem' }} />
-                      )}
+                      <ListSelect code="country" value={editData.birthCountry} onChange={v => setEditData(f => ({ ...f, birthCountry: v }))} selectClassName="md-edit-select" inputClassName="aa-form-input" />
                     </div>
 
                     <div className="aa-form-group">
-                      <label className="aa-form-label">Profession</label>
-                      <select className="md-edit-select" value={editData.professionalStatus} onChange={e => setEditData({ ...editData, professionalStatus: e.target.value })}>
-                        <option value="">Sélectionnez...</option>
-                        {PROFESSION_LIST.map(p => <option key={`edit-prof-${p}`} value={p}>{p}</option>)}
-                      </select>
+                      <label className="aa-form-label">{labelOf('profession', 'Profession')}</label>
+                      <ListSelect code="profession" value={editData.professionalStatus} onChange={v => setEditData(f => ({ ...f, professionalStatus: v }))} selectClassName="md-edit-select" inputClassName="aa-form-input" />
                     </div>
                     <div className="aa-form-group">
-                      <label className="aa-form-label">Poste associatif</label>
-                      <select className="md-edit-select" value={editData.function} onChange={e => { setEditData({ ...editData, function: e.target.value }); if(e.target.value !== 'Autre') setEditData(f => ({...f, customFunction: ''})); }}>
-                        <option value="">Sélectionnez...</option>
-                        {ASSOCIATION_ROLES.map(r => <option key={`edit-role-${r}`} value={r}>{r}</option>)}
-                      </select>
-                      {editData.function === 'Autre' && (
-                        <input className="aa-form-input" value={editData.customFunction} onChange={e => setEditData({ ...editData, customFunction: e.target.value })} placeholder="Précisez le poste" style={{ marginTop: '0.4rem' }} />
-                      )}
+                      <label className="aa-form-label">{labelOf('associationRole', 'Poste associatif')}</label>
+                      <ListSelect code="associationRole" value={editData.function} onChange={v => setEditData(f => ({ ...f, function: v }))} selectClassName="md-edit-select" inputClassName="aa-form-input" />
                     </div>
                     <div className="aa-form-group">
-                      <label className="aa-form-label">Commune origine</label>
-                      <select className="md-edit-select" value={editData.originSubPrefecture} onChange={e => { setEditData({ ...editData, originSubPrefecture: e.target.value }); if(e.target.value !== 'Autre') setEditData(f => ({...f, customOriginSubPrefecture: ''})); }}>
-                        <option value="">Sélectionnez...</option>
-                        {COMMUNES_ORIGINE.map(c => <option key={`edit-orig-${c}`} value={c}>{c}</option>)}
-                      </select>
-                      {editData.originSubPrefecture === 'Autre' && (
-                        <input className="aa-form-input" value={editData.customOriginSubPrefecture} onChange={e => setEditData({ ...editData, customOriginSubPrefecture: e.target.value })} placeholder="Précisez la commune" style={{ marginTop: '0.4rem' }} />
-                      )}
+                      <label className="aa-form-label">{labelOf('originCommune', 'Commune origine')}</label>
+                      <ListSelect code="originCommune" value={editData.originSubPrefecture} onChange={v => setEditData(f => ({ ...f, originSubPrefecture: v }))} selectClassName="md-edit-select" inputClassName="aa-form-input" />
                     </div>
                     <div className="aa-form-group">
-                      <label className="aa-form-label">Village origine</label>
-                      <input className="aa-form-input" value={editData.originVillage} onChange={e => setEditData({ ...editData, originVillage: e.target.value })} />
+                      <label className="aa-form-label">{labelOf('originVillage', 'Village origine')}</label>
+                      <ListSelect code="originVillage" value={editData.originVillage} onChange={v => setEditData(f => ({ ...f, originVillage: v }))} parentValue={editData.originSubPrefecture} selectClassName="md-edit-select" inputClassName="aa-form-input" />
                     </div>
 
                     <div className="aa-form-group">
@@ -1327,13 +1335,7 @@ export default function AdminMembersDirectoryPage() {
                     </div>
                     <div className="aa-form-group full">
                       <label className="aa-form-label">Pays résidence</label>
-                      <select className="md-edit-select" value={editData.country} onChange={e => { setEditData({ ...editData, country: e.target.value }); if(e.target.value !== 'Autre') setEditData(f => ({...f, customCountry: ''})); }}>
-                        <option value="">Sélectionnez...</option>
-                        {COUNTRIES.map(c => <option key={`edit-res-${c}`} value={c}>{c}</option>)}
-                      </select>
-                      {editData.country === 'Autre' && (
-                        <input className="aa-form-input" value={editData.customCountry} onChange={e => setEditData({ ...editData, customCountry: e.target.value })} placeholder="Précisez le pays" style={{ marginTop: '0.4rem' }} />
-                      )}
+                      <ListSelect code="country" value={editData.country} onChange={v => setEditData(f => ({ ...f, country: v }))} selectClassName="md-edit-select" inputClassName="aa-form-input" />
                     </div>
                   </form>
                 )}
@@ -1344,15 +1346,6 @@ export default function AdminMembersDirectoryPage() {
                   <>
                     <button className="aa-btn aa-btn-edit" onClick={startEditMode} disabled={actionLoading !== null}>
                       Modifier
-                    </button>
-
-                    <button
-                      className="aa-btn"
-                      style={{ background: 'linear-gradient(135deg, #7C3AED, #8B5CF6)', color: 'white', boxShadow: '0 4px 12px rgba(124,58,237,0.25)' }}
-                      onClick={() => setViewingCard(selectedUser)}
-                      disabled={actionLoading !== null}
-                    >
-                      Voir la carte
                     </button>
 
                     {selectedUser.status === 'PENDING_APPROVAL' && (

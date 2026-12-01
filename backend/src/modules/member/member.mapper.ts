@@ -1,3 +1,8 @@
+// src/modules/member/member.mapper.ts
+//
+// v+ — 🔥 CORRIGÉ : `originVillage` renvoyait la COMMUNE faute de colonne : la fiche affichait la commune comme
+//   village. Il renvoie désormais le vrai village (`users.originVillage`), ou null. La carte de membre est inchangée.
+//
 // v1.2 - 🔥 AJOUT (audit des projets) : project() renvoie `currency` (devise réelle du projet — l'écran affichait
 //   tout en EUR par défaut) et `budgetRaised` (fonds collectés).
 // backend/src/modules/member/member.mapper.ts
@@ -117,7 +122,7 @@ export const memberMapper = {
       addressLine2: u.addressLine2 ?? null,
       postalCode: u.postalCode ?? null,
       originSubPrefecture: u.originSubPrefecture ?? null,
-      originVillage: u.originVillage ?? u.originSubPrefecture ?? null,
+      originVillage: u.originVillage ?? null,
       profilePhotoUrl: photoUrl,
       avatarUrl: photoUrl,
       createdAt: toIso(u.createdAt),

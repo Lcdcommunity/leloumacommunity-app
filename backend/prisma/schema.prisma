@@ -562,6 +562,7 @@ model User {
   country                        String?
   city                            String?
   originSubPrefecture            String?
+  originVillage                  String? // 🆕 village d'origine (listes de formulaires, migration 20261201090000)
   originDistrict                 String?
   originQuarter                  String?
   originSector                   String?

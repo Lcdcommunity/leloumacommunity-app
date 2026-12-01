@@ -1,5 +1,8 @@
 //backend/src/main.ts
 //
+// v1.5 — 🔥 CORRIGÉ (sécurité) : les empreintes de mot de passe (et secrets 2FA) ne sortent plus jamais dans une
+//   réponse JSON (common/utils/json-secrets.util.ts, réglage Express `json replacer`).
+//
 // v1.4 — 🔥 AJOUT (sécurité / robustesse) : (1) en-têtes de sécurité sur toutes
 //   les réponses (middleware isolé common/middleware/security-headers, coupe-
 //   circuit SECURITY_HEADERS_ENABLED=false) ; (2) plafond/normalisation globale
@@ -39,6 +42,7 @@ import cookieParser = require('cookie-parser');
 import { AppModule } from './app.module';
 import { PrismaService } from './prisma/prisma.service';
 import { paginationGuard } from './common/middleware/pagination-guard.middleware';
+import { hideSecretsReplacer } from './common/utils/json-secrets.util';
 import { securityHeaders, staticFileHeaders } from './common/middleware/security-headers.middleware';
 
 // VAPID (push notifications)
@@ -178,6 +182,9 @@ async function bootstrap() {
 
   // Prefix API
   app.setGlobalPrefix('api'); 
+
+  // Aucune empreinte de mot de passe / secret ne doit apparaître dans une réponse.
+  app.getHttpAdapter().getInstance().set('json replacer', hideSecretsReplacer);
 
   // Middlewares
   app.use(securityHeaders);

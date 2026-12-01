@@ -1,5 +1,8 @@
 // web/app/(protected)/admin/members/[id]/page.tsx
 //
+// v1.2 — 🔥 CORRIGÉ (multi-association) : communes et villages d'origine, postes, professions et pays viennent des
+//   listes gérées par le super admin (<ListSelect>) au lieu d'être écrits en dur ; le village est filtré par commune.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -13,32 +16,9 @@ import { ChangeEvent, useEffect, useState } from 'react';
 import { AppShell } from '../../../../../components/layout/AppShell';
 import { api } from '../../../../../lib/api-client';
 import { formatDate, fullName } from '../../../../../lib/format';
+import { ListSelect } from '../../../../../components/form-lists/ListSelect';
+import { useFormLists } from '../../../../../hooks/useFormLists';
 import type { UserSummary } from '../../../../../types/user';
-
-// ── CONSTANTES RÉCUPÉRÉES DU SIGNUP ──
-const ASSOCIATION_ROLES = [
-  'Membre (simple)', "Secrétaire à l'organisation", 'Secrétaire Général(e)',
-  'Trésorier / Trésorière', 'Président(e)', 'Vice-président(e)',
-  'Chargé(e) de communication', 'Conseiller / Conseillère', 'Autre'
-];
-
-const PROFESSION_LIST = [
-  'Étudiant(e)', 'Employé(e)', 'Fonctionnaire', 'Indépendant / Entrepreneur',
-  'Profession libérale', 'Cadre / Dirigeant', 'Artisan / Commerçant',
-  'Agriculteur', 'Sans emploi', 'Retraité(e)', 'Autre'
-];
-
-const COMMUNES_ORIGINE = [
-  'C. Urbaine', 'Lafou', 'Manda', 'Balaya', 'Thiaguel Bori', 
-  'Parawol', 'Sagalé', 'Hérico', 'Diountou', 'Korbé', 'Linsan', 'Autre'
-];
-
-const COUNTRY_NAMES = [
-  'Guinée', 'France', 'Sénégal', "Côte d'Ivoire", 'Mali', 'Maroc', 'Canada', 
-  'États-Unis', 'Belgique', 'Suisse', 'Allemagne', 'Royaume-Uni', 'Espagne', 
-  'Italie', 'Sierra Leone', 'Libéria', 'Guinée-Bissau', 'Gambie', 'Angola', 
-  'Cameroun', 'Niger', 'Afrique du Sud', 'Mozambique', 'Portugal', 'Autre'
-].sort();
 
 const USER_STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = {
   ACTIVE:           { label: 'Actif',              color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
@@ -88,6 +68,7 @@ export default function AdminMemberDetailPage() {
   const router = useRouter();
 
   const [user, setUser] = useState<ExtendedMember | null>(null);
+  const { labelOf } = useFormLists();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,17 +85,13 @@ export default function AdminMemberDetailPage() {
   const [fPhone, setFPhone] = useState('');
   const [fProfession, setFProfession] = useState('');
   const [fAssociationRole, setFAssociationRole] = useState('');
-  const [fCustomFunction, setFCustomFunction] = useState('');
   const [fBirthDate, setFBirthDate] = useState('');
   const [fPlaceOfBirth, setFPlaceOfBirth] = useState('');
   const [fBirthCountry, setFBirthCountry] = useState('');
-  const [fCustomBirthCountry, setFCustomBirthCountry] = useState('');
   const [fOriginSubPrefecture, setFOriginSubPrefecture] = useState('');
-  const [fCustomOriginSubPrefecture, setFCustomOriginSubPrefecture] = useState('');
   const [fOriginVillage, setFOriginVillage] = useState('');
   const [fCity, setFCity] = useState('');
   const [fCountry, setFCountry] = useState('');
-  const [fCustomCountry, setFCustomCountry] = useState('');
   const [fPostalCode, setFPostalCode] = useState('');
   const [fAddressLine1, setFAddressLine1] = useState('');
 
@@ -149,41 +126,10 @@ export default function AdminMemberDetailPage() {
         setFPostalCode(extendedFound.postalCode ?? '');
         setFAddressLine1(extendedFound.addressLine1 ?? '');
 
-        const uRole = extendedFound.function ?? '';
-        if (uRole && !ASSOCIATION_ROLES.includes(uRole)) {
-          setFAssociationRole('Autre');
-          setFCustomFunction(uRole);
-        } else {
-          setFAssociationRole(uRole);
-          setFCustomFunction('');
-        }
-
-        const uBirthCountry = extendedFound.birthCountry ?? '';
-        if (uBirthCountry && !COUNTRY_NAMES.includes(uBirthCountry)) {
-          setFBirthCountry('Autre');
-          setFCustomBirthCountry(uBirthCountry);
-        } else {
-          setFBirthCountry(uBirthCountry);
-          setFCustomBirthCountry('');
-        }
-
-        const uOrigin = extendedFound.originSubPrefecture ?? '';
-        if (uOrigin && !COMMUNES_ORIGINE.includes(uOrigin)) {
-          setFOriginSubPrefecture('Autre');
-          setFCustomOriginSubPrefecture(uOrigin);
-        } else {
-          setFOriginSubPrefecture(uOrigin);
-          setFCustomOriginSubPrefecture('');
-        }
-
-        const uCountry = extendedFound.country ?? '';
-        if (uCountry && !COUNTRY_NAMES.includes(uCountry)) {
-          setFCountry('Autre');
-          setFCustomCountry(uCountry);
-        } else {
-          setFCountry(uCountry);
-          setFCustomCountry('');
-        }
+        setFAssociationRole(extendedFound.function ?? '');
+        setFBirthCountry(extendedFound.birthCountry ?? '');
+        setFOriginSubPrefecture(extendedFound.originSubPrefecture ?? '');
+        setFCountry(extendedFound.country ?? '');
 
       } catch (err) {
         setError(err instanceof Error ? err.message : "Impossible de charger les détails.");
@@ -257,27 +203,23 @@ export default function AdminMemberDetailPage() {
     setSaveOk(false);
 
     try {
-      const finalBirthCountry = fBirthCountry === 'Autre' ? fCustomBirthCountry : fBirthCountry;
-      const finalCountry = fCountry === 'Autre' ? fCustomCountry : fCountry;
-      const finalFunction = fAssociationRole === 'Autre' ? fCustomFunction : fAssociationRole;
-      const finalOrigin = fOriginSubPrefecture === 'Autre' ? fCustomOriginSubPrefecture : fOriginSubPrefecture;
-
       // 🔥 Le vrai appel API au backend !
       await api.updateAntennaMember(id, {
         firstName: fFirstName.trim() || undefined,
         lastName: fLastName.trim() || undefined,
         phone: fPhone.trim() || undefined,
         professionalStatus: fProfession || undefined,
-        function: finalFunction.trim() || undefined,
+        function: fAssociationRole.trim() || undefined,
         birthDate: convertDateToISO(fBirthDate) || undefined,
         placeOfBirth: fPlaceOfBirth.trim() || undefined,
-        birthCountry: finalBirthCountry.trim() || undefined,
+        birthCountry: fBirthCountry.trim() || undefined,
         city: fCity.trim() || undefined,
-        country: finalCountry.trim() || undefined,
+        country: fCountry.trim() || undefined,
         postalCode: fPostalCode.trim() || undefined,
         addressLine1: fAddressLine1.trim() || undefined,
-        originSubPrefecture: finalOrigin.trim() || undefined,
-        originVillage: fOriginVillage.trim() || undefined,
+        originSubPrefecture: fOriginSubPrefecture.trim() || undefined,
+        // Chaîne vide transmise : permet d'effacer un village (ex. changement de commune).
+        originVillage: fOriginVillage.trim(),
       });
 
       setIsEditing(false);
@@ -421,9 +363,9 @@ export default function AdminMemberDetailPage() {
         .md-edit-section-title::after { content: ''; flex: 1; height: 1px; background: rgba(37,99,235,0.1); }
         
         .md-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-        @media(max-width:560px) { .md-edit-grid { grid-template-columns: 1fr; } }
+        @media(max-width:560px) { .md-edit-grid { grid-template-columns: minmax(0, 1fr); } .md-edit-input, .md-edit-select { font-size: 16px; } }
 
-        .md-edit-field { display: flex; flex-direction: column; gap: 0.35rem; }
+        .md-edit-field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
         .md-edit-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg-2563eb, #2563EB); }
         .md-edit-input, .md-edit-select { min-height: 44px; border-radius: 11px; border: 1px solid rgba(37,99,235,0.16); background: var(--bgw-90, rgba(255,255,255,0.9)); padding: 0 0.9rem; font-family: 'DM Sans', sans-serif; font-size: 0.86rem; font-weight: 600; color: var(--fg-111827, #111827); outline: none; transition: border-color 0.18s, box-shadow 0.18s; width: 100%; box-sizing: border-box; }
         .md-edit-input:focus, .md-edit-select:focus { border-color: rgba(37,99,235,0.5); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); background: var(--bg-ffffff, white); }
@@ -602,31 +544,19 @@ export default function AdminMemberDetailPage() {
                   </div>
                   <div className="md-edit-field">
                     <label className="md-edit-label">Lieu de naissance</label>
-                    <input className="md-edit-input" value={fPlaceOfBirth} onChange={e => setFPlaceOfBirth(e.target.value)} placeholder="Ex: Lélouma" />
+                    <input className="md-edit-input" value={fPlaceOfBirth} onChange={e => setFPlaceOfBirth(e.target.value)} placeholder="Ville ou localité" />
                   </div>
                   <div className="md-edit-field">
                     <label className="md-edit-label">Pays de naissance</label>
-                    <select className="md-edit-select" value={fBirthCountry} onChange={e => { setFBirthCountry(e.target.value); if(e.target.value !== 'Autre') setFCustomBirthCountry(''); }}>
-                      <option value="">Sélectionner...</option>
-                      {COUNTRY_NAMES.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                    {fBirthCountry === 'Autre' && (
-                      <input className="md-edit-input" value={fCustomBirthCountry} onChange={e => setFCustomBirthCountry(e.target.value)} placeholder="Précisez le pays" style={{ marginTop: '0.4rem' }} />
-                    )}
+                    <ListSelect code="country" value={fBirthCountry} onChange={setFBirthCountry} selectClassName="md-edit-select" inputClassName="md-edit-input" />
                   </div>
                   <div className="md-edit-field">
-                    <label className="md-edit-label">Commune d&apos;origine</label>
-                    <select className="md-edit-select" value={fOriginSubPrefecture} onChange={e => { setFOriginSubPrefecture(e.target.value); if(e.target.value !== 'Autre') setFCustomOriginSubPrefecture(''); }}>
-                      <option value="">Sélectionner...</option>
-                      {COMMUNES_ORIGINE.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                    {fOriginSubPrefecture === 'Autre' && (
-                      <input className="md-edit-input" value={fCustomOriginSubPrefecture} onChange={e => setFCustomOriginSubPrefecture(e.target.value)} placeholder="Précisez la commune" style={{ marginTop: '0.4rem' }} />
-                    )}
+                    <label className="md-edit-label">{labelOf('originCommune', "Commune d'origine")}</label>
+                    <ListSelect code="originCommune" value={fOriginSubPrefecture} onChange={setFOriginSubPrefecture} selectClassName="md-edit-select" inputClassName="md-edit-input" />
                   </div>
                   <div className="md-edit-field">
-                    <label className="md-edit-label">Village d&apos;origine</label>
-                    <input className="md-edit-input" value={fOriginVillage} onChange={e => setFOriginVillage(e.target.value)} placeholder="Ex: Petel" />
+                    <label className="md-edit-label">{labelOf('originVillage', "Village d'origine")}</label>
+                    <ListSelect code="originVillage" value={fOriginVillage} onChange={setFOriginVillage} parentValue={fOriginSubPrefecture} selectClassName="md-edit-select" inputClassName="md-edit-input" />
                   </div>
                 </div>
               </div>
@@ -635,21 +565,12 @@ export default function AdminMemberDetailPage() {
                 <div className="md-edit-section-title">Profession & Rôle Associatif</div>
                 <div className="md-edit-grid">
                   <div className="md-edit-field">
-                    <label className="md-edit-label">Profession / Situation</label>
-                    <select className="md-edit-select" value={fProfession} onChange={e => setFProfession(e.target.value)}>
-                      <option value="">Sélectionner...</option>
-                      {PROFESSION_LIST.map(p => <option key={p} value={p}>{p}</option>)}
-                    </select>
+                    <label className="md-edit-label">{labelOf('profession', 'Profession / Situation')}</label>
+                    <ListSelect code="profession" value={fProfession} onChange={setFProfession} selectClassName="md-edit-select" inputClassName="md-edit-input" />
                   </div>
                   <div className="md-edit-field">
-                    <label className="md-edit-label">Poste Associatif</label>
-                    <select className="md-edit-select" value={fAssociationRole} onChange={e => { setFAssociationRole(e.target.value); if(e.target.value !== 'Autre') setFCustomFunction(''); }}>
-                      <option value="">Sélectionner...</option>
-                      {ASSOCIATION_ROLES.map(r => <option key={r} value={r}>{r}</option>)}
-                    </select>
-                    {fAssociationRole === 'Autre' && (
-                      <input className="md-edit-input" value={fCustomFunction} onChange={e => setFCustomFunction(e.target.value)} placeholder="Précisez le poste" style={{ marginTop: '0.4rem' }} />
-                    )}
+                    <label className="md-edit-label">{labelOf('associationRole', 'Poste Associatif')}</label>
+                    <ListSelect code="associationRole" value={fAssociationRole} onChange={setFAssociationRole} selectClassName="md-edit-select" inputClassName="md-edit-input" />
                   </div>
                 </div>
               </div>
@@ -671,13 +592,7 @@ export default function AdminMemberDetailPage() {
                   </div>
                   <div className="md-edit-field" style={{ gridColumn: '1 / -1' }}>
                     <label className="md-edit-label">Pays de résidence</label>
-                    <select className="md-edit-select" value={fCountry} onChange={e => { setFCountry(e.target.value); if(e.target.value !== 'Autre') setFCustomCountry(''); }}>
-                      <option value="">Sélectionner...</option>
-                      {COUNTRY_NAMES.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                    {fCountry === 'Autre' && (
-                      <input className="md-edit-input" value={fCustomCountry} onChange={e => setFCustomCountry(e.target.value)} placeholder="Précisez le pays" style={{ marginTop: '0.4rem' }} />
-                    )}
+                    <ListSelect code="country" value={fCountry} onChange={setFCountry} selectClassName="md-edit-select" inputClassName="md-edit-input" />
                   </div>
                 </div>
               </div>
@@ -767,11 +682,11 @@ export default function AdminMemberDetailPage() {
               <span className="md-field-value">{renderInfoValue(user.birthCountry)}</span>
             </div>
             <div className="md-field">
-              <span className="md-field-label">Profession / Situation</span>
+              <span className="md-field-label">{labelOf('profession', "Profession / Situation")}</span>
               <span className="md-field-value">{renderInfoValue(user.professionalStatus)}</span>
             </div>
             <div className="md-field">
-              <span className="md-field-label">Poste associatif</span>
+              <span className="md-field-label">{labelOf('associationRole', "Poste associatif")}</span>
               <span className="md-field-value">{renderInfoValue(user.function)}</span>
             </div>
           </div>
@@ -820,11 +735,11 @@ export default function AdminMemberDetailPage() {
           </div>
           <div className="md-grid">
             <div className="md-field">
-              <span className="md-field-label">Commune d&apos;origine</span>
+              <span className="md-field-label">{labelOf('originCommune', "Commune d'origine")}</span>
               <span className="md-field-value">{renderInfoValue(user.originSubPrefecture)}</span>
             </div>
             <div className="md-field">
-              <span className="md-field-label">Village d&apos;origine</span>
+              <span className="md-field-label">{labelOf('originVillage', "Village d'origine")}</span>
               <span className="md-field-value">{renderInfoValue(user.originVillage)}</span>
             </div>
           </div>

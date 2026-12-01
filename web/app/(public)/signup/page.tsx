@@ -1,5 +1,10 @@
 // web/app/(public)/signup/page.tsx
 //
+// v3.3 — 🔥 CORRIGÉ : la liste des pays et les indicatifs étaient écrits en dur (identiques pour toutes les
+//   associations). Ils viennent maintenant de la liste « Pays » de l'association résolue par domaine/code
+//   (GET /public/form-lists). Liste vide ou injoignable → saisie libre, l'inscription n'est jamais bloquée.
+//   Un numéro déjà saisi n'est plus effacé quand on change de pays. Antennes inchangées.
+//
 // v3.2 — 🌍 LANGUES : fr · en · pt · ff (plus de mode RTL, arabe retiré) ; sélecteur de langue
 //   ajouté en haut de la page (lib/languages.ts) pour qui arrive directement sur l'inscription.
 //
@@ -27,6 +32,7 @@ import { api } from '../../../lib/api-client';
 import { useTranslation } from 'react-i18next';
 import i18n, { changeAppLanguage } from '../../../lib/i18n';
 import { LANGUAGES } from '../../../lib/languages';
+import { formListsPublicApi, type FormList } from '../../../lib/form-lists-api';
 
 type PublicAntenna = {
   id: string;
@@ -36,33 +42,21 @@ type PublicAntenna = {
   country?: string;
 };
 
-export const COUNTRIES = [
-  { name: 'Guinée', code: 'GN', dial: '+224', phoneLength: 9 },
-  { name: 'France', code: 'FR', dial: '+33', phoneLength: 9 },
-  { name: 'Sénégal', code: 'SN', dial: '+221', phoneLength: 9 },
-  { name: 'Côte d\'Ivoire', code: 'CI', dial: '+225', phoneLength: 10 },
-  { name: 'Mali', code: 'ML', dial: '+223', phoneLength: 8 },
-  { name: 'Maroc', code: 'MA', dial: '+212', phoneLength: 9 },
-  { name: 'Canada', code: 'CA', dial: '+1', phoneLength: 10 },
-  { name: 'États-Unis', code: 'US', dial: '+1', phoneLength: 10 },
-  { name: 'Belgique', code: 'BE', dial: '+32', phoneLength: 9 },
-  { name: 'Suisse', code: 'CH', dial: '+41', phoneLength: 9 },
-  { name: 'Allemagne', code: 'DE', dial: '+49', phoneLength: 10 },
-  { name: 'Royaume-Uni', code: 'GB', dial: '+44', phoneLength: 10 },
-  { name: 'Espagne', code: 'ES', dial: '+34', phoneLength: 9 },
-  { name: 'Italie', code: 'IT', dial: '+39', phoneLength: 10 },
-  { name: 'Sierra Leone', code: 'SL', dial: '+232', phoneLength: 8 },
-  { name: 'Libéria', code: 'LR', dial: '+231', phoneLength: 8 },
-  { name: 'Guinée-Bissau', code: 'GW', dial: '+245', phoneLength: 9 },
-  { name: 'Gambie', code: 'GM', dial: '+220', phoneLength: 7 },
-  { name: 'Angola', code: 'AO', dial: '+244', phoneLength: 9 },
-  { name: 'Cameroun', code: 'CM', dial: '+237', phoneLength: 9 },
-  { name: 'Niger', code: 'NE', dial: '+227', phoneLength: 8 },
-  { name: 'Afrique du Sud', code: 'ZA', dial: '+27', phoneLength: 9 },
-  { name: 'Mozambique', code: 'MZ', dial: '+258', phoneLength: 9 },
-  { name: 'Portugal', code: 'PT', dial: '+351', phoneLength: 9 },
-  { name: 'Autre', code: 'OTHER', dial: '+', phoneLength: 0 }
-].sort((a, b) => a.name.localeCompare(b.name));
+/**
+ * Place l'indicatif du pays choisi devant le numéro, sans jamais effacer ce que la personne a déjà écrit.
+ * Un numéro saisi sans « + » est laissé tel quel.
+ */
+function withDial(phone: string, dial: string, knownDials: string[]): string {
+  const current = phone.trim();
+  if (!current) return `${dial} `;
+  if (!current.startsWith('+')) return phone;
+  const parts = current.split(' ');
+  if (parts.length > 1) return [dial, ...parts.slice(1)].join(' ');
+  const previous = knownDials
+    .filter((known) => current.startsWith(known))
+    .sort((a, b) => b.length - a.length)[0];
+  return previous ? `${dial} ${current.slice(previous.length)}` : `${dial} `;
+}
 
 type StepKey =
   | 'firstName' | 'lastName' | 'antenna'
@@ -136,6 +130,13 @@ export default function MemberSignupPage() {
 
   const [country, setCountry] = useState('');
   const [customCountry, setCustomCountry] = useState('');
+  const [countryList, setCountryList] = useState<FormList | null>(null);
+  const [loadingCountries, setLoadingCountries] = useState(true);
+
+  const countryItems = countryList?.items ?? [];
+  const countryDial = countryItems.find((item) => item.value === country)?.dial;
+  // Liste vide ou injoignable : la personne écrit son pays elle-même.
+  const freeCountry = !loadingCountries && countryItems.length === 0;
 
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
@@ -202,6 +203,12 @@ export default function MemberSignupPage() {
       }
     })();
 
+    formListsPublicApi
+      .load(domain, code)
+      .then(({ lists }) => setCountryList(lists.country))
+      .catch(() => setCountryList(null))
+      .finally(() => setLoadingCountries(false));
+
     if (i18n.isInitialized) {
       const detectedLang = i18n.language || localStorage.getItem('i18nextLng') || 'fr';
       queueMicrotask(() => setCurrentLang(detectedLang));
@@ -244,26 +251,12 @@ export default function MemberSignupPage() {
   }, [mounted, step, firstName, lastName, antennaId, email, phone, country, customCountry, termsAccepted]);
 
   useEffect(() => {
-    if (country && country !== 'Autre') {
-      const selectedCountry = COUNTRIES.find(c => c.name === country);
-      if (selectedCountry) {
-        queueMicrotask(() => {
-          setPhone(prevPhone => {
-            if (!prevPhone || prevPhone.trim() === '' || !prevPhone.includes(' ')) {
-              return `${selectedCountry.dial} `;
-            } else {
-              const phoneParts = prevPhone.split(' ');
-              if (phoneParts.length > 1) {
-                phoneParts[0] = selectedCountry.dial;
-                return phoneParts.join(' ');
-              }
-              return prevPhone;
-            }
-          });
-        });
-      }
-    }
-  }, [country]);
+    if (!countryList || !country) return;
+    const dial = countryList.items.find((item) => item.value === country)?.dial;
+    if (!dial) return;
+    const knownDials = countryList.items.map((item) => item.dial).filter((d): d is string => Boolean(d));
+    queueMicrotask(() => setPhone((previous) => withDial(previous, dial, knownDials)));
+  }, [country, countryList]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -285,7 +278,7 @@ export default function MemberSignupPage() {
         if (!antennaId) return t('signup.errAntenna', 'Veuillez sélectionner une antenne.');
         return null;
       case 'country':
-        if (!country) return t('signup.errCountry', 'Le pays de résidence est requis.');
+        if (!country.trim()) return t('signup.errCountry', 'Le pays de résidence est requis.');
         return null;
       case 'countryOther':
         if (!customCountry.trim()) return t('signup.errCountryOther', 'Veuillez préciser votre pays de résidence.');
@@ -296,17 +289,11 @@ export default function MemberSignupPage() {
         return null;
       case 'phone': {
         if (!phone.trim()) return t('signup.errPhoneReq', 'Le téléphone est requis.');
-        if (phone && country && country !== 'Autre') {
-          const selectedCountry = COUNTRIES.find(c => c.name === country);
-          if (selectedCountry) {
-            let phoneWithoutDial = phone;
-            if (phone.startsWith(selectedCountry.dial)) {
-              phoneWithoutDial = phone.substring(selectedCountry.dial.length);
-            }
-            const numberPart = phoneWithoutDial.replace(/\D/g, '');
-            if (numberPart.length < 7 || numberPart.length > 11) {
-              return t('signup.errPhoneLen', 'Le numéro de téléphone (sans l\'indicatif) doit faire entre 7 et 11 chiffres.');
-            }
+        if (countryDial) {
+          const phoneWithoutDial = phone.startsWith(countryDial) ? phone.substring(countryDial.length) : phone;
+          const numberPart = phoneWithoutDial.replace(/\D/g, '');
+          if (numberPart.length < 7 || numberPart.length > 11) {
+            return t('signup.errPhoneLen', 'Le numéro de téléphone (sans l\'indicatif) doit faire entre 7 et 11 chiffres.');
           }
         }
         return null;
@@ -721,19 +708,36 @@ export default function MemberSignupPage() {
                     <Example>{t('signup.q.residenceCountry.example', "L'indicatif téléphonique de votre numéro sera rempli automatiquement selon ce choix.")}</Example>
                   </Explain>
                   <div className="sp-field">
-                    <select
-                      className="sp-select sp-select-big"
-                      value={country}
-                      onChange={e => { setCountry(e.target.value); if (e.target.value !== 'Autre') setCustomCountry(''); }}
-                      onKeyDown={handleEnterAdvance}
-                      autoFocus
-                      required
-                    >
-                      <option value="">{t('signup.selectCountry', 'Sélectionnez votre pays...')}</option>
-                      {COUNTRIES.map(c => (
-                        <option key={`res-${c.code}`} value={c.name}>{c.name}</option>
-                      ))}
-                    </select>
+                    {freeCountry ? (
+                      <input
+                        className="sp-input sp-input-big"
+                        value={country}
+                        onChange={e => setCountry(e.target.value)}
+                        onKeyDown={handleEnterAdvance}
+                        placeholder={t('signup.specifyCountry', 'Précisez votre pays')}
+                        autoFocus
+                        required
+                        maxLength={120}
+                      />
+                    ) : (
+                      <select
+                        className="sp-select sp-select-big"
+                        value={country}
+                        onChange={e => { setCountry(e.target.value); if (e.target.value !== 'Autre') setCustomCountry(''); }}
+                        onKeyDown={handleEnterAdvance}
+                        autoFocus
+                        required
+                      >
+                        <option value="">{loadingCountries ? t('signup.loading', 'Chargement...') : t('signup.selectCountry', 'Sélectionnez votre pays...')}</option>
+                        {country && country !== 'Autre' && !countryItems.some(c => c.value === country) && (
+                          <option value={country}>{country}</option>
+                        )}
+                        {countryItems.map(c => (
+                          <option key={`res-${c.value}`} value={c.value}>{c.value}</option>
+                        ))}
+                        {countryList?.allowOther && <option value="Autre">Autre</option>}
+                      </select>
+                    )}
                   </div>
                 </div>
               )}
@@ -784,8 +788,10 @@ export default function MemberSignupPage() {
                 <div className="sp-panel sp-stack sp-question-anim" key={step}>
                   <QuestionHeader title={t('signup.q.phone.title', 'Quel est votre numéro de téléphone ?')} />
                   <Explain>
-                    {t('signup.q.phone.explain', "L'indicatif de votre pays a déjà été ajouté automatiquement. Écrivez la suite : votre numéro, sans espace inutile.")}
-                    <Example>{t('signup.q.phone.example', 'Exemple : +224 621 00 00 00')}</Example>
+                    {countryDial
+                      ? t('signup.q.phone.explain', "L'indicatif de votre pays a déjà été ajouté automatiquement. Écrivez la suite : votre numéro, sans espace inutile.")
+                      : t('signup.q.phone.explainNoDial', "Écrivez votre numéro complet, avec l'indicatif de votre pays.")}
+                    {countryDial && <Example>{t('signup.q.phone.exampleLabel', 'Exemple :')} {countryDial} 621 00 00 00</Example>}
                   </Explain>
                   <div className="sp-field">
                     <input

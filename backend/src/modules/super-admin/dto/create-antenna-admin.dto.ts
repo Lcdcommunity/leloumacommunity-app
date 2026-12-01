@@ -1,4 +1,7 @@
 /////// backend/src/modules/super-admin/dto/create-antenna-admin.dto.ts
+//
+// v+ — 🔥 AJOUT : `originVillage` (village d'origine) pour la création d'un administrateur d'antenne.
+//
 import { Transform } from 'class-transformer';
 import {
   ArrayNotEmpty,
@@ -76,6 +79,11 @@ export class CreateAntennaAdminDto {
   @IsString()
   @MaxLength(120)
   originSubPrefecture?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  originVillage?: string;
 
   @IsOptional()
   @Transform(({ value }) => value === 'true' || value === true)

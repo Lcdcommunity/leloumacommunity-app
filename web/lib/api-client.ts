@@ -1,5 +1,9 @@
 //web/lib/api-client.ts
 //
+// v1.9 — 🆕 listAntennaMembers() expose `statusCounts` (compteurs de l'annuaire en cartes).
+//
+// v1.8 — 🆕 createAntennaAdmin() accepte `originVillage` (village d'origine).
+//
 // v1.7 — 🆕 createAntennaExpense() accepte `projectId` (facultatif) : la dépense est rattachée au projet dès sa création
 //   (budget réalisé du projet). Le serveur vérifie association, antenne, statut et devise.
 //
@@ -831,6 +835,7 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
     city?: string;
     country?: string;
     originSubPrefecture?: string;
+    originVillage?: string;
     sendInvite?: boolean;
   }) =>
     http<UserSummary, typeof body>('/super-admin/admins', { method: 'POST', body }),
@@ -889,7 +894,7 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
     http(`/super-admin/users/${userId}/reject`, { method: 'PATCH', body: { reason } }),
 
   listAntennaMembers: (params?: { page?: number; pageSize?: number; q?: string; status?: string }) =>
-    http<ApiListResponse<UserSummary>>(
+    http<ApiListResponse<UserSummary> & { statusCounts?: Record<string, number> }>(
       `/admin/members?page=${params?.page ?? 1}&pageSize=${params?.pageSize ?? 20}${
         params?.q ? `&q=${encodeURIComponent(params.q)}` : ''
       }${params?.status ? `&status=${encodeURIComponent(params.status)}` : ''}`

@@ -1,5 +1,7 @@
 //backend/src/modules/member/member.service.ts
 //
+// v+ — 🔥 CORRIGÉ : le village d'origine est désormais lu et enregistré avec le profil (`users.originVillage`).
+//
 // v2.2 — 🔥 CORRIGÉ (« Vue d'ensemble » / solde global) : getAssociationBalanceSummary()
 //   additionnait TOUTES les cotisations validées sans tenir compte de la devise (GNF,
 //   XOF, EUR… mélangés puis affichés en euros), ignorait dépenses et virements, et
@@ -233,6 +235,7 @@ export class MemberService {
         addressLine2: true,
         postalCode: true,
         originSubPrefecture: true,
+        originVillage: true,
         function: true,
         professionalStatus: true,
         birthDate: true,
@@ -459,6 +462,9 @@ export class MemberService {
           : {}),
         ...(dto.originSubPrefecture !== undefined
           ? { originSubPrefecture: dto.originSubPrefecture.trim() || null }
+          : {}),
+        ...(dto.originVillage !== undefined
+          ? { originVillage: dto.originVillage.trim() || null }
           : {}),
         ...(dto.placeOfBirth !== undefined
           ? { placeOfBirth: dto.placeOfBirth.trim() || null }

@@ -1,5 +1,9 @@
 // web/components/super-admin/AdminUserForm.tsx
 //
+// v1.2 — 🔥 CORRIGÉ : postes, statuts, pays et communes étaient écrits en dur (données d'une seule association).
+//   Ils viennent maintenant des listes gérées par chaque association (/super-admin/form-lists), avec le village
+//   d'origine. Plus de pays « France » imposé par défaut. Champs en 16px sur mobile (plus de zoom automatique).
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -10,6 +14,9 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import type { Antenna } from '../../types/antenna';
 import { api } from '../../lib/api-client';
+import { useFormLists } from '../../hooks/useFormLists';
+import type { FormListCode } from '../../lib/form-lists-api';
+import { ListSelect } from '../form-lists/ListSelect';
 
 export type AdminFormValues = {
   antennaIds: string[];
@@ -24,6 +31,7 @@ export type AdminFormValues = {
   city?: string;
   country?: string;
   originSubPrefecture?: string;
+  originVillage?: string;
   sendInvite: boolean;
 };
 
@@ -41,29 +49,6 @@ interface FieldProps {
   required?: boolean;
   hint?: string;
 }
-
-const ASSOCIATION_TITLES = [
-  'Président', 'Vice-président', 'Secrétaire général', 'Secrétaire adjoint',
-  "Secrétaire à l'information", "Secrétaire à l'organisation", 'Trésorier',
-  'Trésorier adjoint', 'Responsable jeunesse', 'Responsable des femmes',
-  'Coordinateur', 'Conseiller', 'Chargé de mission', 'Commissaire aux comptes', 'Autre',
-];
-
-const PROFESSIONAL_STATUSES = [
-  'Employé(e)', 'Indépendant(e)', 'Ouvrier(ère)', 'Cadre',
-  'Étudiant(e)', 'Retraité(e)', 'Sans emploi', 'Autre',
-];
-
-const COMMUNES_ORIGINE = [
-  'C. Urbaine', 'Lafou', 'Manda', 'Balaya', 'Thiaguel Bori', 
-  'Parawol', 'Sagalé', 'Hérico', 'Diountou', 'Korbé', 'Linsan', 'Autre'
-];
-
-const COUNTRIES = [
-  'Guinée', 'Sénégal', 'Côte d\'Ivoire', 'Mali', 'Burkina Faso', 'Togo',
-  'Bénin', 'Niger', 'France', 'Belgique', 'Suisse', 'Allemagne', 'Espagne',
-  'Italie', 'États-Unis', 'Canada', 'Royaume-Uni', 'Autre'
-].sort();
 
 function Field({ label, type = 'text', value, onChange, placeholder, required = false, hint }: FieldProps) {
   const [focused, setFocused] = useState(false);
@@ -97,6 +82,36 @@ function Field({ label, type = 'text', value, onChange, placeholder, required = 
   );
 }
 
+/** Champ alimenté par une liste de l'association (libellé personnalisable par le super admin). */
+function ListField({ code, fallback, value, onChange, placeholder, freePlaceholder, parentValue }: {
+  code: FormListCode;
+  fallback: string;
+  value: string;
+  onChange: (val: string) => void;
+  placeholder: string;
+  freePlaceholder: string;
+  parentValue?: string;
+}) {
+  const { labelOf } = useFormLists();
+  return (
+    <div style={{ width: '100%', minWidth: 0 }}>
+      <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
+        {labelOf(code, fallback)}
+      </label>
+      <ListSelect
+        code={code}
+        value={value}
+        onChange={onChange}
+        parentValue={parentValue}
+        selectClassName="sauf-field-elem"
+        inputClassName="sauf-field-elem"
+        placeholder={placeholder}
+        freePlaceholder={freePlaceholder}
+      />
+    </div>
+  );
+}
+
 export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
   const [antennas, setAntennas] = useState<Antenna[]>([]);
   const [loadingAntennas, setLoadingAntennas] = useState(true);
@@ -110,20 +125,15 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
   const [phone, setPhone] = useState('');
   
   const [associationTitle, setAssociationTitle] = useState('');
-  const [customAssociationTitle, setCustomAssociationTitle] = useState('');
-  
   const [professionalStatus, setProfessionalStatus] = useState('');
-  const [customProfessionalStatus, setCustomProfessionalStatus] = useState('');
   
   const [addressLine1, setAddressLine1] = useState('');
   const [postalCode, setPostalCode] = useState('');
   const [city, setCity] = useState('');
   
-  const [country, setCountry] = useState('France');
-  const [customCountry, setCustomCountry] = useState('');
-  
+  const [country, setCountry] = useState('');
   const [originSubPrefecture, setOriginSubPrefecture] = useState('');
-  const [customOriginSubPrefecture, setCustomOriginSubPrefecture] = useState('');
+  const [originVillage, setOriginVillage] = useState('');
   
   const [sendInvite, setSendInvite] = useState(true);
 
@@ -167,21 +177,17 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
       return;
     }
 
-    const finalTitle = associationTitle === 'Autre' ? customAssociationTitle : associationTitle;
-    const finalProfStatus = professionalStatus === 'Autre' ? customProfessionalStatus : professionalStatus;
-    const finalCountry = country === 'Autre' ? customCountry : country;
-    const finalOrigin = originSubPrefecture === 'Autre' ? customOriginSubPrefecture : originSubPrefecture;
-
     await onSubmit({
       antennaIds,
       firstName, lastName, email, phone: phone || undefined,
-      associationTitle: finalTitle || undefined,
-      professionalStatus: finalProfStatus || undefined,
+      associationTitle: associationTitle.trim() || undefined,
+      professionalStatus: professionalStatus.trim() || undefined,
       addressLine1: addressLine1 || undefined,
       postalCode: postalCode || undefined,
       city: city || undefined,
-      country: finalCountry || undefined,
-      originSubPrefecture: finalOrigin || undefined,
+      country: country.trim() || undefined,
+      originSubPrefecture: originSubPrefecture.trim() || undefined,
+      originVillage: originVillage.trim() || undefined,
       sendInvite,
     });
   };
@@ -221,7 +227,7 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
           font-weight: 700;
         }
 
-        @media (max-width: 600px) { .sauf-grid { grid-template-columns: 1fr; } .sauf-antennas { grid-template-columns: 1fr; } }
+        @media (max-width: 600px) { .sauf-grid { grid-template-columns: minmax(0, 1fr); } .sauf-antennas { grid-template-columns: 1fr; } .sauf-field-elem { font-size: 16px; } }
       `}</style>
 
       <form onSubmit={(e) => void handleSubmit(e)} style={{ display: 'flex', flexDirection: 'column' }}>
@@ -277,48 +283,8 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
         </div>
 
         <div className="sauf-grid">
-          <div style={{ width: '100%' }}>
-            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Poste dans l&apos;asso</label>
-            <select
-              value={associationTitle}
-              onChange={(e) => { setAssociationTitle(e.target.value); if(e.target.value !== 'Autre') setCustomAssociationTitle(''); }}
-              className="sauf-field-elem"
-            >
-              <option value="">Sélectionnez un poste</option>
-              {ASSOCIATION_TITLES.map((title) => <option key={title} value={title}>{title}</option>)}
-            </select>
-            {associationTitle === 'Autre' && (
-              <input
-                className="sauf-field-elem"
-                style={{ marginTop: '.45rem' }}
-                value={customAssociationTitle}
-                onChange={(e) => setCustomAssociationTitle(e.target.value)}
-                placeholder="Précisez le poste"
-                required
-              />
-            )}
-          </div>
-          <div style={{ width: '100%' }}>
-            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Statut Professionnel</label>
-            <select
-              value={professionalStatus}
-              onChange={(e) => { setProfessionalStatus(e.target.value); if(e.target.value !== 'Autre') setCustomProfessionalStatus(''); }}
-              className="sauf-field-elem"
-            >
-              <option value="">Sélectionnez un statut</option>
-              {PROFESSIONAL_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-            {professionalStatus === 'Autre' && (
-              <input
-                className="sauf-field-elem"
-                style={{ marginTop: '.45rem' }}
-                value={customProfessionalStatus}
-                onChange={(e) => setCustomProfessionalStatus(e.target.value)}
-                placeholder="Précisez le statut"
-                required
-              />
-            )}
-          </div>
+          <ListField code="associationRole" fallback="Poste dans l'asso" value={associationTitle} onChange={setAssociationTitle} placeholder="Sélectionnez un poste" freePlaceholder="Précisez le poste" />
+          <ListField code="profession" fallback="Statut professionnel" value={professionalStatus} onChange={setProfessionalStatus} placeholder="Sélectionnez un statut" freePlaceholder="Précisez le statut" />
         </div>
 
         <div className="sauf-grid" style={{ gridTemplateColumns: '1fr' }}>
@@ -330,50 +296,13 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
           <Field label="Ville" value={city} onChange={setCity} placeholder="Paris" />
         </div>
 
+        <div className="sauf-grid" style={{ gridTemplateColumns: '1fr' }}>
+          <ListField code="country" fallback="Pays de résidence" value={country} onChange={setCountry} placeholder="Sélectionnez un pays" freePlaceholder="Précisez le pays" />
+        </div>
+
         <div className="sauf-grid">
-          <div style={{ width: '100%' }}>
-            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Pays de résidence</label>
-            <select
-              value={country}
-              onChange={(e) => { setCountry(e.target.value); if(e.target.value !== 'Autre') setCustomCountry(''); }}
-              className="sauf-field-elem"
-            >
-              <option value="">Sélectionnez un pays</option>
-              {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-            {country === 'Autre' && (
-              <input
-                className="sauf-field-elem"
-                style={{ marginTop: '.45rem' }}
-                value={customCountry}
-                onChange={(e) => setCustomCountry(e.target.value)}
-                placeholder="Précisez le pays"
-                required
-              />
-            )}
-          </div>
-          
-          <div style={{ width: '100%' }}>
-            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Commune d&apos;origine</label>
-            <select
-              value={originSubPrefecture}
-              onChange={(e) => { setOriginSubPrefecture(e.target.value); if(e.target.value !== 'Autre') setCustomOriginSubPrefecture(''); }}
-              className="sauf-field-elem"
-            >
-              <option value="">Sélectionnez une commune</option>
-              {COMMUNES_ORIGINE.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-            {originSubPrefecture === 'Autre' && (
-              <input
-                className="sauf-field-elem"
-                style={{ marginTop: '.45rem' }}
-                value={customOriginSubPrefecture}
-                onChange={(e) => setCustomOriginSubPrefecture(e.target.value)}
-                placeholder="Précisez la commune"
-                required
-              />
-            )}
-          </div>
+          <ListField code="originCommune" fallback="Commune d'origine" value={originSubPrefecture} onChange={setOriginSubPrefecture} placeholder="Sélectionnez une commune" freePlaceholder="Ville ou localité d'origine" />
+          <ListField code="originVillage" fallback="Village d'origine" value={originVillage} onChange={setOriginVillage} parentValue={originSubPrefecture} placeholder="Sélectionnez un village" freePlaceholder="Village ou quartier d'origine" />
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', padding: '1rem 1.1rem', background: 'rgb(var(--bgc-254-242-242, 254 242 242) / .6)', border: '1px solid rgba(220,38,38,.15)', borderRadius: '12px', marginTop: '.5rem' }}>

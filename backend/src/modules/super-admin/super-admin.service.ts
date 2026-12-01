@@ -1,5 +1,8 @@
 // backend/src/modules/super-admin/super-admin.service.ts
 //
+// v+ — 🔥 CORRIGÉ : le « Village d'origine » saisi dans les formulaires n'était jamais enregistré (aucune colonne en
+//   base, champ ignoré ici). Il est désormais lu et écrit (`users.originVillage`).
+//
 // 🔥 AJOUT : getMemberCard() — permet à un super admin de consulter la
 // carte de n'importe quel membre de l'association (icône "œil" sur
 // super-admin/members/page.tsx). Pas de scope antennaIds ici (contrairement
@@ -74,6 +77,7 @@ type InternalAdminPayload = {
   city?: string;
   country?: string;
   originSubPrefecture?: string;
+  originVillage?: string;
   sendInvite?: boolean;
 };
 
@@ -433,6 +437,7 @@ export class SuperAdminService {
         phone: data.phone,
         birthDate: data.birthDate ? new Date(data.birthDate) : undefined,
         originSubPrefecture: data.originSubPrefecture,
+        originVillage: data.originVillage === undefined ? undefined : String(data.originVillage ?? '').trim() || null,
         city: data.city,
         country: data.country,
         addressLine1: data.addressLine1,
@@ -538,6 +543,7 @@ export class SuperAdminService {
         city: data.city,
         country: data.country,
         originSubPrefecture: data.originSubPrefecture,
+        originVillage: data.originVillage,
         sendInvite: data.sendInvite,
       },
       actorId,
@@ -663,6 +669,7 @@ export class SuperAdminService {
         ...(data.country !== undefined ? { country: data.country } : {}),
         ...(data.postalCode !== undefined ? { postalCode: data.postalCode } : {}),
         ...(data.originSubPrefecture !== undefined ? { originSubPrefecture: data.originSubPrefecture } : {}),
+        ...(data.originVillage !== undefined ? { originVillage: String(data.originVillage ?? '').trim() || null } : {}),
         ...(data.addressLine1 !== undefined ? { addressLine1: data.addressLine1 } : {}),
         ...(data.addressLine2 !== undefined ? { addressLine2: data.addressLine2 } : {}),
         ...(data.function !== undefined || data.associationTitle !== undefined ? { function: data.function || data.associationTitle } : {}),
@@ -1111,6 +1118,7 @@ export class SuperAdminService {
         addressLine1: payload.addressLine1,
         addressLine2: payload.addressLine2,
         originSubPrefecture: payload.originSubPrefecture,
+        originVillage: payload.originVillage?.trim() || null,
         function: payload.associationTitle,
         professionalStatus: payload.professionalStatus,
         createdByUserId: actorId,

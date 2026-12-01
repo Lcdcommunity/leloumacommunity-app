@@ -1,5 +1,7 @@
 //web/components/member/ContributionCreateForm.tsx
 //
+// v1.2 — 🔥 CORRIGÉ (multi-tenant) : les messages de félicitations citaient « Lelouma » dans toutes les associations.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
@@ -308,7 +310,7 @@ function getCelebrationConfig(purpose: string): CelebrationConfig {
       return {
         emoji: ['🎉', '💪', '🏆', '⭐', '✨', '🎊', '🌟'],
         title: 'Retard rattrapé !',
-        message: 'Félicitations ! Vous avez régularisé votre situation. Chaque pas vers la ponctualité renforce notre communauté. Encourageons-nous mutuellement à rester à jour — ensemble, Lelouma grandit !',
+        message: 'Félicitations ! Vous avez régularisé votre situation. Chaque pas vers la ponctualité renforce notre communauté. Encourageons-nous mutuellement à rester à jour — ensemble, notre association grandit !',
         colors: ['#F59E0B', '#EF4444', '#10B981', '#3B82F6', '#8B5CF6', '#F97316'],
         gradient: 'linear-gradient(135deg, var(--bg-fffbeb, var(--bg-fffbeb, #FFFBEB)), var(--bg-fef3c7, var(--bg-fef3c7, #FEF3C7)))',
         titleColor: '#D97706',
@@ -326,7 +328,7 @@ function getCelebrationConfig(purpose: string): CelebrationConfig {
       return {
         emoji: ['💳', '🏅', '🎖️', '⭐', '✨', '🎊', '🌟'],
         title: 'Carte membre activée !',
-        message: 'Votre carte membre est en cours de validation. Elle symbolise votre appartenance officielle à la famille Lelouma. Portez-la avec fierté — vous êtes désormais un membre à part entière de notre belle communauté !',
+        message: 'Votre carte membre est en cours de validation. Elle symbolise votre appartenance officielle à la famille de l’association. Portez-la avec fierté — vous êtes désormais un membre à part entière de notre belle communauté !',
         colors: ['#2563EB', '#7C3AED', '#059669', '#F59E0B', '#EC4899', '#14B8A6'],
         gradient: 'linear-gradient(135deg, var(--bg-eff6ff, var(--bg-eff6ff, #EFF6FF)), var(--bg-e0e7ff, var(--bg-e0e7ff, #E0E7FF)))',
         titleColor: '#1D4ED8',
@@ -335,7 +337,7 @@ function getCelebrationConfig(purpose: string): CelebrationConfig {
       return {
         emoji: ['🎯', '✅', '🌿', '💚', '🎉', '🏆', '⭐'],
         title: 'Cotisation enregistrée !',
-        message: 'Excellent ! Votre cotisation du mois a bien été enregistrée. Votre régularité est un exemple pour tous. En contribuant chaque mois, vous participez activement au développement de Lelouma. Continuez ainsi !',
+        message: 'Excellent ! Votre cotisation du mois a bien été enregistrée. Votre régularité est un exemple pour tous. En contribuant chaque mois, vous participez activement au développement de notre communauté. Continuez ainsi !',
         colors: ['#10B981', '#059669', '#3B82F6', '#F59E0B', '#8B5CF6', '#F97316'],
         gradient: 'linear-gradient(135deg, var(--bg-ecfdf5, var(--bg-ecfdf5, #ECFDF5)), var(--bg-d1fae5, var(--bg-d1fae5, #D1FAE5)))',
         titleColor: '#047857',

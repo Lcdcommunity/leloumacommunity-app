@@ -1,5 +1,12 @@
 // web/app/(protected)/member/profile/page.tsx
 //
+// v1.4 — 🔥 CORRIGÉ (multi-tenant) : le liseré aux couleurs de la Guinée suit maintenant l'emblème de l'association
+//   (masqué s'il n'y en a pas) ; avec une image, elle apparaît en médaillon en haut à droite.
+//
+// v1.3 — 🔥 CORRIGÉ : postes, professions et pays étaient écrits en dur, identiques pour toutes les associations.
+//   Ils viennent maintenant des listes de l'association (/super-admin/form-lists), avec la commune ET le village
+//   d'origine (nouveau champ). Un champ vidé est désormais bien effacé. Mobile : une colonne, champs en 16px.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -19,62 +26,12 @@ import { AppShell } from '../../../../components/layout/AppShell';
 import { api, type FullUserProfile, type VirtualCardData } from '../../../../lib/api-client';
 import { VirtualCardWidget } from '../../../../components/member/VirtualCardWidget';
 import { DownloadCardPdfButton } from '../../../../components/member/DownloadCardPdfButton';
+import { ListSelect } from '../../../../components/form-lists/ListSelect';
+import { useFormLists } from '../../../../hooks/useFormLists';
+import { useEmblem } from '../../../../hooks/useEmblem';
+import { EmblemFlag, emblemGradient } from '../../../../components/emblem/EmblemFlag';
 
 type FlashMessage = { text: string; ok: boolean } | null;
-
-export const ASSOCIATION_ROLES = [
-  'Membre (simple)',
-  "Secrétaire à l'organisation",
-  'Secrétaire Général(e)',
-  'Trésorier / Trésorière',
-  'Président(e)',
-  'Vice-président(e)',
-  'Chargé(e) de communication',
-  'Conseiller / Conseillère',
-  'Autre',
-];
-
-export const PROFESSION_LIST = [
-  'Étudiant(e)',
-  'Employé(e)',
-  'Fonctionnaire',
-  'Indépendant / Entrepreneur',
-  'Profession libérale',
-  'Cadre / Dirigeant',
-  'Artisan / Commerçant',
-  'Agriculteur',
-  'Sans emploi',
-  'Retraité(e)',
-  'Autre',
-];
-
-export const COUNTRIES = [
-  { name: 'Guinée', code: 'GN' },
-  { name: 'France', code: 'FR' },
-  { name: 'Sénégal', code: 'SN' },
-  { name: 'Côte d\'Ivoire', code: 'CI' },
-  { name: 'Mali', code: 'ML' },
-  { name: 'Maroc', code: 'MA' },
-  { name: 'Canada', code: 'CA' },
-  { name: 'États-Unis', code: 'US' },
-  { name: 'Belgique', code: 'BE' },
-  { name: 'Suisse', code: 'CH' },
-  { name: 'Allemagne', code: 'DE' },
-  { name: 'Royaume-Uni', code: 'GB' },
-  { name: 'Espagne', code: 'ES' },
-  { name: 'Italie', code: 'IT' },
-  { name: 'Sierra Leone', code: 'SL' },
-  { name: 'Libéria', code: 'LR' },
-  { name: 'Guinée-Bissau', code: 'GW' },
-  { name: 'Gambie', code: 'GM' },
-  { name: 'Angola', code: 'AO' },
-  { name: 'Cameroun', code: 'CM' },
-  { name: 'Niger', code: 'NE' },
-  { name: 'Afrique du Sud', code: 'ZA' },
-  { name: 'Mozambique', code: 'MZ' },
-  { name: 'Portugal', code: 'PT' },
-  { name: 'Autre', code: 'OTHER' }
-].sort((a, b) => a.name.localeCompare(b.name));
 
 export default function MemberProfilePage() {
   const [me, setMe] = useState<FullUserProfile | null>(null);
@@ -86,24 +43,22 @@ export default function MemberProfilePage() {
   const [phone, setPhone] = useState('');
 
   const [originSubPrefecture, setOriginSubPrefecture] = useState('');
+  const [originVillage, setOriginVillage] = useState('');
 
   const [birthDate, setBirthDate] = useState('');
   const [placeOfBirth, setPlaceOfBirth] = useState('');
 
   const [birthCountry, setBirthCountry] = useState('');
-  const [customBirthCountry, setCustomBirthCountry] = useState('');
 
   const [city, setCity] = useState('');
 
   const [country, setCountry] = useState('');
-  const [customCountry, setCustomCountry] = useState('');
 
   const [postalCode, setPostalCode] = useState('');
   const [addressLine1, setAddressLine1] = useState('');
   const [profession, setProfession] = useState('');
 
   const [associationRole, setAssociationRole] = useState('');
-  const [customAssociationRole, setCustomAssociationRole] = useState('');
 
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -113,6 +68,9 @@ export default function MemberProfilePage() {
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const { labelOf } = useFormLists();
+  const emblem = useEmblem();
+  const emblemStripe = emblemGradient(emblem, 'bottom');
 
   useEffect(() => {
     let isMounted = true;
@@ -143,33 +101,10 @@ export default function MemberProfilePage() {
     setProfession(user.professionalStatus || '');
 
     setOriginSubPrefecture(user.originSubPrefecture || '');
-
-    const uBirthCountry = user.countryOfBirth || user.birthCountry || '';
-    if (uBirthCountry && !COUNTRIES.find(c => c.name === uBirthCountry)) {
-      setBirthCountry('Autre');
-      setCustomBirthCountry(uBirthCountry);
-    } else {
-      setBirthCountry(uBirthCountry);
-      setCustomBirthCountry('');
-    }
-
-    const uCountry = user.country || '';
-    if (uCountry && !COUNTRIES.find(c => c.name === uCountry)) {
-      setCountry('Autre');
-      setCustomCountry(uCountry);
-    } else {
-      setCountry(uCountry);
-      setCustomCountry('');
-    }
-
-    const uRole = user.function || '';
-    if (uRole && !ASSOCIATION_ROLES.includes(uRole)) {
-      setAssociationRole('Autre');
-      setCustomAssociationRole(uRole);
-    } else {
-      setAssociationRole(uRole);
-      setCustomAssociationRole('');
-    }
+    setOriginVillage(user.originVillage || '');
+    setBirthCountry(user.countryOfBirth || user.birthCountry || '');
+    setCountry(user.country || '');
+    setAssociationRole(user.function || '');
 
     if (user.birthDate) {
       const d = new Date(user.birthDate);
@@ -236,10 +171,6 @@ export default function MemberProfilePage() {
     setSaving(true);
     setMessage(null);
 
-    const finalBirthCountry = birthCountry === 'Autre' ? customBirthCountry : birthCountry;
-    const finalCountry = country === 'Autre' ? customCountry : country;
-    const finalRole = associationRole === 'Autre' ? customAssociationRole : associationRole;
-
     try {
       const formattedDate = convertDateToISO(birthDate);
 
@@ -247,16 +178,17 @@ export default function MemberProfilePage() {
         firstName: firstName.trim() || undefined,
         lastName: lastName.trim() || undefined,
         phone: phone.trim() || undefined,
-        originSubPrefecture: originSubPrefecture.trim() || undefined,
+        originSubPrefecture: originSubPrefecture.trim(),
+        originVillage: originVillage.trim(),
         birthDate: formattedDate,
         placeOfBirth: placeOfBirth.trim() || undefined,
-        countryOfBirth: finalBirthCountry.trim() || undefined,
+        countryOfBirth: birthCountry.trim(),
         city: city.trim() || undefined,
-        country: finalCountry.trim() || undefined,
+        country: country.trim(),
         postalCode: postalCode.trim() || undefined,
         addressLine1: addressLine1.trim() || undefined,
-        function: finalRole.trim() || undefined,
-        professionalStatus: profession || undefined,
+        function: associationRole.trim(),
+        professionalStatus: profession.trim(),
       };
 
       Object.keys(payload).forEach(key => payload[key] === undefined && delete payload[key]);
@@ -279,10 +211,6 @@ export default function MemberProfilePage() {
     : false;
   const currentPhoto = photoPreviewUrl || me?.avatarUrl || me?.profilePhotoUrl || '';
 
-  const currentBirthCountryForCard = birthCountry === 'Autre' ? customBirthCountry : birthCountry;
-  const currentCountryForCard = country === 'Autre' ? customCountry : country;
-  const currentRoleForCard = associationRole === 'Autre' ? customAssociationRole : associationRole;
-
   const liveCardData: VirtualCardData | null = me ? {
     cardNumber: me.virtualCard?.cardNumber || me.cardNumber || 'EN ATTENTE',
     isLocked: isLocked,
@@ -294,15 +222,15 @@ export default function MemberProfilePage() {
       lastName,
       birthDate: convertDateToISO(birthDate) || null,
       placeOfBirth: placeOfBirth || null,
-      birthCountry: currentBirthCountryForCard || null,
+      birthCountry: birthCountry || null,
       originSubPrefecture: originSubPrefecture || null,
       originCommune: originSubPrefecture || null,
       originVillage: originSubPrefecture || null,
-      country: currentCountryForCard || null,
+      country: country || null,
       city: city || null,
       postalCode: postalCode || null,
       profilePhotoUrl: currentPhoto,
-      function: currentRoleForCard || profession || null,
+      function: associationRole || profession || null,
     },
   } : null;
 
@@ -343,14 +271,11 @@ export default function MemberProfilePage() {
           background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200"><path fill="rgba(255,255,255,0.03)" d="M0,100 C150,160 350,40 600,100 L600,200 L0,200Z"/><path fill="rgba(255,255,255,0.03)" d="M0,130 C200,70 400,170 600,110 L600,200 L0,200Z"/></svg>') no-repeat bottom;
           background-size: cover; pointer-events: none;
         }
-        .mpr-guinea-stripe {
-          position: absolute; top: 0; right: 0; bottom: 0; width: 6px;
-          display: flex; flex-direction: column;
+        .mpr-emblem-stripe { position: absolute; top: 0; right: 0; bottom: 0; width: 6px; }
+        .mpr-emblem-image {
+          position: absolute; top: 10px; right: 10px; width: 34px; height: 34px;
+          border-radius: 10px; background: rgba(255,255,255,0.92); padding: 3px; z-index: 1;
         }
-        .mpr-guinea-stripe span { flex: 1; }
-        .mpr-guinea-stripe span:nth-child(1) { background: #CE1126; }
-        .mpr-guinea-stripe span:nth-child(2) { background: var(--bg-fcd116, #FCD116); }
-        .mpr-guinea-stripe span:nth-child(3) { background: #009460; }
 
         .mpr-avatar-wrap { position: relative; flex-shrink: 0; }
         .mpr-avatar {
@@ -482,7 +407,7 @@ export default function MemberProfilePage() {
         }
         .mpr-section-title::after { content: ''; flex: 1; height: 1px; background: var(--bg-dbeafe, #DBEAFE); }
 
-        .mpr-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin-bottom: 0.85rem; }
+        .mpr-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.85rem; margin-bottom: 0.85rem; }
         .mpr-grid-1 { display: grid; grid-template-columns: 1fr; gap: 0.85rem; margin-bottom: 0.85rem; }
         .mpr-grid-num { display: grid; grid-template-columns: 90px 1fr; gap: 0.85rem; margin-bottom: 0.85rem; }
         .mpr-field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
@@ -548,7 +473,8 @@ export default function MemberProfilePage() {
           .mpr-hero-name { font-size: 1.45rem; }
           .mpr-panel { padding: 1.25rem; }
           .mpr-lock-overlay { padding: 1.5rem 1.25rem; }
-          .mpr-grid-2 { gap: 0.55rem; }
+          .mpr-grid-2 { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+          .mpr-input, .mpr-select { font-size: 16px; }
           .mpr-grid-num { gap: 0.55rem; }
         }
       `}</style>
@@ -557,9 +483,8 @@ export default function MemberProfilePage() {
 
         {/* ── HERO ── */}
         <div className="mpr-hero">
-          <div className="mpr-guinea-stripe">
-            <span /><span /><span />
-          </div>
+          {emblemStripe && <div className="mpr-emblem-stripe" style={{ background: emblemStripe }} aria-hidden="true" />}
+          {emblem?.mode === 'IMAGE' && <EmblemFlag emblem={emblem} className="mpr-emblem-image" />}
 
           <div className="mpr-avatar-wrap">
             <div className="mpr-avatar">
@@ -705,31 +630,32 @@ export default function MemberProfilePage() {
                 <input className="mpr-input" value={placeOfBirth} onChange={e => setPlaceOfBirth(e.target.value)} disabled={!isEditing} />
               </div>
             </div>
-            <div className="mpr-grid-2" style={{ marginBottom: 0 }}>
-              <div className="mpr-field">
-                <label className="mpr-label">Origine ou ville d&apos;origine</label>
-                <input
-                  className="mpr-input"
-                  value={originSubPrefecture}
-                  onChange={e => setOriginSubPrefecture(e.target.value)}
-                  disabled={!isEditing}
-                  placeholder="Commune, secteur, district..."
-                />
-              </div>
+            <div className="mpr-grid-1">
               <div className="mpr-field">
                 <label className="mpr-label">Pays de naissance</label>
                 {isEditing ? (
-                  <>
-                    <select className="mpr-select" value={birthCountry} onChange={e => { setBirthCountry(e.target.value); if(e.target.value !== 'Autre') setCustomBirthCountry(''); }}>
-                      <option value="">Sélectionnez un pays...</option>
-                      {COUNTRIES.map(c => <option key={`birth-${c.code}`} value={c.name}>{c.name}</option>)}
-                    </select>
-                    {birthCountry === 'Autre' && (
-                      <input className="mpr-input" style={{ marginTop: '0.4rem' }} value={customBirthCountry} onChange={e => setCustomBirthCountry(e.target.value)} placeholder="Précisez votre pays" required />
-                    )}
-                  </>
+                  <ListSelect code="country" value={birthCountry} onChange={setBirthCountry} selectClassName="mpr-select" inputClassName="mpr-input" placeholder="Sélectionnez un pays..." freePlaceholder="Précisez votre pays" />
                 ) : (
-                  <input className="mpr-input" value={birthCountry === 'Autre' ? customBirthCountry : birthCountry} disabled />
+                  <input className="mpr-input" value={birthCountry} disabled />
+                )}
+              </div>
+            </div>
+
+            <div className="mpr-grid-2" style={{ marginBottom: 0 }}>
+              <div className="mpr-field">
+                <label className="mpr-label">{labelOf('originCommune', "Commune d'origine")}</label>
+                {isEditing ? (
+                  <ListSelect code="originCommune" value={originSubPrefecture} onChange={setOriginSubPrefecture} selectClassName="mpr-select" inputClassName="mpr-input" placeholder="Sélectionnez une commune..." freePlaceholder="Commune, secteur, district..." />
+                ) : (
+                  <input className="mpr-input" value={originSubPrefecture} disabled />
+                )}
+              </div>
+              <div className="mpr-field">
+                <label className="mpr-label">{labelOf('originVillage', "Village d'origine")}</label>
+                {isEditing ? (
+                  <ListSelect code="originVillage" value={originVillage} onChange={setOriginVillage} parentValue={originSubPrefecture} selectClassName="mpr-select" inputClassName="mpr-input" placeholder="Sélectionnez un village..." freePlaceholder="Village ou quartier d'origine" />
+                ) : (
+                  <input className="mpr-input" value={originVillage} disabled />
                 )}
               </div>
             </div>
@@ -745,27 +671,20 @@ export default function MemberProfilePage() {
             </h3>
             <div className="mpr-grid-2" style={{ marginBottom: 0 }}>
               <div className="mpr-field">
-                <label className="mpr-label">Poste dans l&apos;association</label>
+                <label className="mpr-label">{labelOf('associationRole', "Poste dans l'association")}</label>
                 {isEditing ? (
-                  <>
-                    <select className="mpr-select" value={associationRole} onChange={e => { setAssociationRole(e.target.value); if(e.target.value !== 'Autre') setCustomAssociationRole(''); }}>
-                      <option value="">Sélectionnez un poste…</option>
-                      {ASSOCIATION_ROLES.map(r => <option key={r} value={r}>{r}</option>)}
-                    </select>
-                    {associationRole === 'Autre' && (
-                      <input className="mpr-input" style={{ marginTop: '0.4rem' }} value={customAssociationRole} onChange={e => setCustomAssociationRole(e.target.value)} placeholder="Précisez le poste" required />
-                    )}
-                  </>
+                  <ListSelect code="associationRole" value={associationRole} onChange={setAssociationRole} selectClassName="mpr-select" inputClassName="mpr-input" placeholder="Sélectionnez un poste…" freePlaceholder="Précisez le poste" />
                 ) : (
-                  <input className="mpr-input" value={associationRole === 'Autre' ? customAssociationRole : associationRole} disabled />
+                  <input className="mpr-input" value={associationRole} disabled />
                 )}
               </div>
               <div className="mpr-field">
-                <label className="mpr-label">Profession / Situation</label>
-                <select className="mpr-select" value={profession} onChange={e => setProfession(e.target.value)} disabled={!isEditing}>
-                  <option value="">Sélectionnez une profession…</option>
-                  {PROFESSION_LIST.map(p => <option key={p} value={p}>{p}</option>)}
-                </select>
+                <label className="mpr-label">{labelOf('profession', "Profession / Situation")}</label>
+                {isEditing ? (
+                  <ListSelect code="profession" value={profession} onChange={setProfession} selectClassName="mpr-select" inputClassName="mpr-input" placeholder="Sélectionnez une profession…" freePlaceholder="Précisez votre profession" />
+                ) : (
+                  <input className="mpr-input" value={profession} disabled />
+                )}
               </div>
             </div>
           </div>
@@ -799,21 +718,11 @@ export default function MemberProfilePage() {
 
             <div className="mpr-grid-1" style={{ marginBottom: 0 }}>
               <div className="mpr-field">
-                <label className="mpr-label">Pays</label>
+                <label className="mpr-label">{labelOf('country', "Pays")}</label>
                 {isEditing ? (
-                  <>
-                    <select className="mpr-select" value={country} onChange={e => { setCountry(e.target.value); if(e.target.value !== 'Autre') setCustomCountry(''); }}>
-                      <option value="">Sélectionnez un pays...</option>
-                      {COUNTRIES.map(c => (
-                        <option key={`res-${c.code}`} value={c.name}>{c.name}</option>
-                      ))}
-                    </select>
-                    {country === 'Autre' && (
-                      <input className="mpr-input" style={{ marginTop: '0.4rem' }} value={customCountry} onChange={e => setCustomCountry(e.target.value)} placeholder="Précisez votre pays" required />
-                    )}
-                  </>
+                  <ListSelect code="country" value={country} onChange={setCountry} selectClassName="mpr-select" inputClassName="mpr-input" placeholder="Sélectionnez un pays..." freePlaceholder="Précisez votre pays" />
                 ) : (
-                  <input className="mpr-input" value={country === 'Autre' ? customCountry : country} disabled />
+                  <input className="mpr-input" value={country} disabled />
                 )}
               </div>
             </div>

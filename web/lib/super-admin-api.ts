@@ -1,4 +1,7 @@
 // web/lib/super-admin-api.ts
+//
+// v+ — 🔥 AJOUT : `originVillage` (village d'origine) pour la création / modification d'un administrateur d'antenne.
+//
 import type { ApiListResponse } from '../types/api';
 import type { Antenna } from '../types/antenna';
 import type { UserSummary } from '../types/user';
@@ -47,6 +50,7 @@ export type SuperAdminAdminPayload = {
   city?: string;
   country?: string;
   originSubPrefecture?: string;
+  originVillage?: string;
   sendInvite?: boolean;
 };
 

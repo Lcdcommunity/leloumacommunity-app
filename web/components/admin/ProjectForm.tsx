@@ -1,5 +1,7 @@
 // web/components/admin/ProjectForm.tsx
-// web/components/admin/ProjectForm.tsx
+//
+// v+ — 🔥 CORRIGÉ : l'exemple de lieu citait la commune d'une seule association (plateforme multi-tenant).
+//
 'use client';
 
 import { FormEvent, useState, useRef, DragEvent } from 'react';
@@ -144,7 +146,7 @@ export function ProjectForm({ initialValues, submitLabel, loadingMessage, onSubm
             label="Lieu exact" 
             value={values.location} 
             onChange={(e) => setValues({ ...values, location: e.target.value })} 
-            placeholder="Ex: Commune de Lélouma, Quartier Centre"
+            placeholder="Ex: ville, quartier ou village"
           />
           <Input 
             label="Promoteur / Responsable" 

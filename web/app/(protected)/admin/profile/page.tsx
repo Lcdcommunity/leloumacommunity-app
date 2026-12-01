@@ -1,5 +1,8 @@
 //web/app/(protected)/admin/profile/page.tsx
 //
+// v1.2 — 🔥 CORRIGÉ (multi-association) : postes, communes d'origine et pays viennent des listes gérées par le super
+//   admin au lieu d'être écrits en dur ; ajout du village d'origine (filtré par commune).
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -11,51 +14,8 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { AppShell } from '../../../../components/layout/AppShell';
 import { api, type FullUserProfile } from '../../../../lib/api-client';
-
-export const ASSOCIATION_ROLES = [
-  'Membre (simple)',
-  "Secrétaire à l'organisation",
-  'Secrétaire Général(e)',
-  'Trésorier / Trésorière',
-  'Président(e)',
-  'Vice-président(e)',
-  'Chargé(e) de communication',
-  'Conseiller / Conseillère',
-  'Autre',
-];
-
-export const COMMUNES_ORIGINE = [
-  'C. Urbaine', 'Lafou', 'Manda', 'Balaya', 'Thiaguel Bori', 
-  'Parawol', 'Sagalé', 'Hérico', 'Diountou', 'Korbé', 'Linsan', 'Autre'
-];
-
-export const COUNTRIES = [
-  { name: 'Guinée', code: 'GN', dial: '+224', phoneLength: 9 },
-  { name: 'France', code: 'FR', dial: '+33', phoneLength: 9 },
-  { name: 'Sénégal', code: 'SN', dial: '+221', phoneLength: 9 },
-  { name: 'Côte d\'Ivoire', code: 'CI', dial: '+225', phoneLength: 10 },
-  { name: 'Mali', code: 'ML', dial: '+223', phoneLength: 8 },
-  { name: 'Maroc', code: 'MA', dial: '+212', phoneLength: 9 },
-  { name: 'Canada', code: 'CA', dial: '+1', phoneLength: 10 },
-  { name: 'États-Unis', code: 'US', dial: '+1', phoneLength: 10 },
-  { name: 'Belgique', code: 'BE', dial: '+32', phoneLength: 9 },
-  { name: 'Suisse', code: 'CH', dial: '+41', phoneLength: 9 },
-  { name: 'Allemagne', code: 'DE', dial: '+49', phoneLength: 10 },
-  { name: 'Royaume-Uni', code: 'GB', dial: '+44', phoneLength: 10 },
-  { name: 'Espagne', code: 'ES', dial: '+34', phoneLength: 9 },
-  { name: 'Italie', code: 'IT', dial: '+39', phoneLength: 10 },
-  { name: 'Sierra Leone', code: 'SL', dial: '+232', phoneLength: 8 },
-  { name: 'Libéria', code: 'LR', dial: '+231', phoneLength: 8 },
-  { name: 'Guinée-Bissau', code: 'GW', dial: '+245', phoneLength: 9 },
-  { name: 'Gambie', code: 'GM', dial: '+220', phoneLength: 7 },
-  { name: 'Angola', code: 'AO', dial: '+244', phoneLength: 9 },
-  { name: 'Cameroun', code: 'CM', dial: '+237', phoneLength: 9 },
-  { name: 'Niger', code: 'NE', dial: '+227', phoneLength: 8 },
-  { name: 'Afrique du Sud', code: 'ZA', dial: '+27', phoneLength: 9 },
-  { name: 'Mozambique', code: 'MZ', dial: '+258', phoneLength: 9 },
-  { name: 'Portugal', code: 'PT', dial: '+351', phoneLength: 9 },
-  { name: 'Autre', code: 'OTHER', dial: '+', phoneLength: 0 }
-].sort((a, b) => a.name.localeCompare(b.name));
+import { ListSelect } from '../../../../components/form-lists/ListSelect';
+import { useFormLists } from '../../../../hooks/useFormLists';
 
 type ExtendedAdminProfile = FullUserProfile & {
   associationTitle?: string | null;
@@ -88,17 +48,16 @@ export default function AdminProfilePage() {
   const [phone, setPhone]                 = useState('');
   
   const [associationTitle, setAssociationTitle] = useState('');
-  const [customAssociationTitle, setCustomAssociationTitle] = useState('');
 
   const [addressLine1, setAddressLine1]   = useState('');
   const [postalCode, setPostalCode]       = useState('');
   const [city, setCity]                   = useState('');
   
   const [country, setCountry]             = useState('');
-  const [customCountry, setCustomCountry] = useState('');
 
   const [originSubPrefecture, setOriginSubPrefecture] = useState('');
-  const [customOriginSubPrefecture, setCustomOriginSubPrefecture] = useState('');
+  const [originVillage, setOriginVillage] = useState('');
+  const { labelOf } = useFormLists();
 
   const [antennaName, setAntennaName]       = useState('');
   const [antennaCode, setAntennaCode]       = useState('');
@@ -130,35 +89,10 @@ export default function AdminProfilePage() {
     setPostalCode(user.postalCode || '');
     setCity(user.city || '');
 
-    // Hydratation chirurgicale du Pays
-    const uCountry = user.country || '';
-    if (uCountry && !COUNTRIES.find(c => c.name === uCountry)) {
-      setCountry('Autre');
-      setCustomCountry(uCountry);
-    } else {
-      setCountry(uCountry);
-      setCustomCountry('');
-    }
-
-    // Hydratation chirurgicale de l'Origine
-    const uOrigin = user.originSubPrefecture || '';
-    if (uOrigin && !COMMUNES_ORIGINE.includes(uOrigin)) {
-      setOriginSubPrefecture('Autre');
-      setCustomOriginSubPrefecture(uOrigin);
-    } else {
-      setOriginSubPrefecture(uOrigin);
-      setCustomOriginSubPrefecture('');
-    }
-
-    // Hydratation chirurgicale du Poste
-    const uRole = user.associationTitle || user.function || '';
-    if (uRole && !ASSOCIATION_ROLES.includes(uRole)) {
-      setAssociationTitle('Autre');
-      setCustomAssociationTitle(uRole);
-    } else {
-      setAssociationTitle(uRole);
-      setCustomAssociationTitle('');
-    }
+    setCountry(user.country || '');
+    setOriginSubPrefecture(user.originSubPrefecture || '');
+    setOriginVillage(user.originVillage || '');
+    setAssociationTitle(user.associationTitle || user.function || '');
 
     const ant = user.adminAssignments?.[0]?.antenna ?? user.antenna;
     if (ant) {
@@ -220,10 +154,6 @@ export default function AdminProfilePage() {
     setSaving(true);
     setMessage(null);
 
-    const finalCountry = country === 'Autre' ? customCountry : country;
-    const finalOrigin = originSubPrefecture === 'Autre' ? customOriginSubPrefecture : originSubPrefecture;
-    const finalRole = associationTitle === 'Autre' ? customAssociationTitle : associationTitle;
-
     try {
       const payload: Record<string, string | undefined> = {
         firstName:           firstName.trim()           || undefined,
@@ -232,9 +162,11 @@ export default function AdminProfilePage() {
         addressLine1:        addressLine1.trim()        || undefined,
         postalCode:          postalCode.trim()          || undefined,
         city:                city.trim()                || undefined,
-        country:             finalCountry.trim()        || undefined,
-        originSubPrefecture: finalOrigin.trim()         || undefined,
-        function:            finalRole.trim()           || undefined,
+        country:             country.trim()             || undefined,
+        originSubPrefecture: originSubPrefecture.trim() || undefined,
+        // Chaîne vide transmise : permet d'effacer un village (ex. changement de commune).
+        originVillage:       originVillage.trim(),
+        function:            associationTitle.trim()    || undefined,
       };
       
       const updated = await api.updateMyProfile(payload) as ExtendedAdminProfile;
@@ -443,12 +375,13 @@ export default function AdminProfilePage() {
         .aprf-col-full { grid-column: 1 / -1; }
 
         @media (max-width: 640px) {
-          .aprf-grid-2, .aprf-grid-3 { grid-template-columns: 1fr; }
+          .aprf-grid-2, .aprf-grid-3 { grid-template-columns: minmax(0, 1fr); }
+          .aprf-input { font-size: 16px; }
           .aprf-col-full { grid-column: 1; }
         }
 
         /* ── Fields ── */
-        .aprf-field { display: flex; flex-direction: column; gap: 0.38rem; }
+        .aprf-field { display: flex; flex-direction: column; gap: 0.38rem; min-width: 0; }
         .aprf-label {
           font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
           text-transform: uppercase; color: var(--fg-475569, #475569);
@@ -685,19 +618,11 @@ export default function AdminProfilePage() {
                   <input className="aprf-input" value={phone} onChange={e => setPhone(e.target.value)} disabled={!isEditing} placeholder="+33 6 …" />
                 </div>
                 <div className="aprf-field">
-                  <label className="aprf-label">Poste occupé</label>
+                  <label className="aprf-label">{labelOf('associationRole', 'Poste occupé')}</label>
                   {isEditing ? (
-                    <>
-                      <select className="aprf-input" value={associationTitle} onChange={e => { setAssociationTitle(e.target.value); if (e.target.value !== 'Autre') setCustomAssociationTitle(''); }}>
-                        <option value="">Sélectionnez un poste...</option>
-                        {ASSOCIATION_ROLES.map(r => <option key={r} value={r}>{r}</option>)}
-                      </select>
-                      {associationTitle === 'Autre' && (
-                        <input className="aprf-input" style={{ marginTop: '0.4rem' }} value={customAssociationTitle} onChange={e => setCustomAssociationTitle(e.target.value)} placeholder="Précisez le poste" required />
-                      )}
-                    </>
+                    <ListSelect code="associationRole" value={associationTitle} onChange={setAssociationTitle} placeholder="Sélectionnez un poste..." selectClassName="aprf-input" inputClassName="aprf-input" />
                   ) : (
-                    <input className="aprf-input aprf-input-readonly" value={(associationTitle === 'Autre' ? customAssociationTitle : associationTitle) || 'Non défini'} disabled />
+                    <input className="aprf-input aprf-input-readonly" value={associationTitle || 'Non défini'} disabled />
                   )}
                 </div>
               </div>
@@ -743,17 +668,9 @@ export default function AdminProfilePage() {
                 <div className="aprf-field">
                   <label className="aprf-label">Pays</label>
                   {isEditing ? (
-                    <>
-                      <select className="aprf-input" value={country} onChange={e => { setCountry(e.target.value); if (e.target.value !== 'Autre') setCustomCountry(''); }}>
-                        <option value="">Sélectionnez un pays...</option>
-                        {COUNTRIES.map(c => <option key={c.code} value={c.name}>{c.name}</option>)}
-                      </select>
-                      {country === 'Autre' && (
-                        <input className="aprf-input" style={{ marginTop: '0.4rem' }} value={customCountry} onChange={e => setCustomCountry(e.target.value)} placeholder="Précisez votre pays" required />
-                      )}
-                    </>
+                    <ListSelect code="country" value={country} onChange={setCountry} placeholder="Sélectionnez un pays..." selectClassName="aprf-input" inputClassName="aprf-input" />
                   ) : (
-                    <input className="aprf-input" value={country === 'Autre' ? customCountry : country} disabled />
+                    <input className="aprf-input" value={country} disabled />
                   )}
                 </div>
               </div>
@@ -770,21 +687,23 @@ export default function AdminProfilePage() {
                 <span className="aprf-section-title">Origine communautaire</span>
                 <div className="aprf-section-divider" />
               </div>
-              <div className="aprf-field">
-                <label className="aprf-label">Commune d&apos;origine</label>
-                {isEditing ? (
-                  <>
-                    <select className="aprf-input" value={originSubPrefecture} onChange={e => { setOriginSubPrefecture(e.target.value); if(e.target.value !== 'Autre') setCustomOriginSubPrefecture(''); }}>
-                      <option value="">Sélectionnez votre commune...</option>
-                      {COMMUNES_ORIGINE.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                    {originSubPrefecture === 'Autre' && (
-                      <input className="aprf-input" style={{ marginTop: '0.4rem' }} value={customOriginSubPrefecture} onChange={e => setCustomOriginSubPrefecture(e.target.value)} placeholder="Précisez votre commune" required />
-                    )}
-                  </>
-                ) : (
-                  <input className="aprf-input" value={originSubPrefecture === 'Autre' ? customOriginSubPrefecture : originSubPrefecture} disabled />
-                )}
+              <div className="aprf-grid-2">
+                <div className="aprf-field">
+                  <label className="aprf-label">{labelOf('originCommune', "Commune d'origine")}</label>
+                  {isEditing ? (
+                    <ListSelect code="originCommune" value={originSubPrefecture} onChange={setOriginSubPrefecture} placeholder="Sélectionnez votre commune..." selectClassName="aprf-input" inputClassName="aprf-input" />
+                  ) : (
+                    <input className="aprf-input" value={originSubPrefecture} disabled />
+                  )}
+                </div>
+                <div className="aprf-field">
+                  <label className="aprf-label">{labelOf('originVillage', "Village d'origine")}</label>
+                  {isEditing ? (
+                    <ListSelect code="originVillage" value={originVillage} onChange={setOriginVillage} parentValue={originSubPrefecture} selectClassName="aprf-input" inputClassName="aprf-input" />
+                  ) : (
+                    <input className="aprf-input" value={originVillage} disabled />
+                  )}
+                </div>
               </div>
             </div>
 

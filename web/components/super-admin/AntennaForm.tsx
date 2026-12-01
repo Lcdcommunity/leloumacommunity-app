@@ -1,5 +1,8 @@
 // web/components/super-admin/AntennaForm.tsx
 //
+// v1.2 — 🔥 CORRIGÉ : la liste des pays (et la devise associée) était écrite en dur. Elle vient maintenant de la
+//   liste « Pays » de l'association ; la devise reste ajustée automatiquement selon le pays choisi.
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -8,6 +11,8 @@
 'use client';
 
 import { type FormEvent, useState } from 'react';
+import { useFormLists } from '../../hooks/useFormLists';
+import { ListSelect } from '../form-lists/ListSelect';
 
 export interface AntennaFormValues {
   name: string;
@@ -21,28 +26,6 @@ export interface AntennaFormValues {
   isActive: boolean;
   defaultCurrency?: string;
 }
-
-const COUNTRIES = [
-  { name: 'Guinée', code: 'GN', currency: 'GNF' },
-  { name: 'Sénégal', code: 'SN', currency: 'XOF' },
-  { name: 'Côte d\'Ivoire', code: 'CI', currency: 'XOF' },
-  { name: 'Mali', code: 'ML', currency: 'XOF' },
-  { name: 'Burkina Faso', code: 'BF', currency: 'XOF' },
-  { name: 'Togo', code: 'TG', currency: 'XOF' },
-  { name: 'Bénin', code: 'BJ', currency: 'XOF' },
-  { name: 'Niger', code: 'NE', currency: 'XOF' },
-  { name: 'Guinée-Bissau', code: 'GW', currency: 'XOF' },
-  { name: 'France', code: 'FR', currency: 'EUR' },
-  { name: 'Belgique', code: 'BE', currency: 'EUR' },
-  { name: 'Suisse', code: 'CH', currency: 'EUR' },
-  { name: 'Allemagne', code: 'DE', currency: 'EUR' },
-  { name: 'Espagne', code: 'ES', currency: 'EUR' },
-  { name: 'Italie', code: 'IT', currency: 'EUR' },
-  { name: 'États-Unis', code: 'US', currency: 'USD' },
-  { name: 'Canada', code: 'CA', currency: 'USD' },
-  { name: 'Royaume-Uni', code: 'GB', currency: 'EUR' },
-  { name: 'Autre (Non listé)', code: 'OTHER', currency: 'EUR' }
-].sort((a, b) => a.name.localeCompare(b.name));
 
 function Field({
   label,
@@ -122,6 +105,13 @@ export function AntennaForm({
     defaultCurrency: initialValues?.defaultCurrency ?? 'EUR',
   });
 
+  const { lists, labelOf } = useFormLists();
+
+  const handleCountryChange = (country: string) => {
+    const currency = lists?.country.items.find((item) => item.value === country)?.currency;
+    setValues((prev) => ({ ...prev, country, defaultCurrency: currency ?? prev.defaultCurrency }));
+  };
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!readOnly) {
@@ -148,6 +138,10 @@ export function AntennaForm({
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      <style>{`
+        .antf-field:focus { border-color: rgba(37,99,235,.45) !important; box-shadow: 0 0 0 3px rgba(37,99,235,.09); }
+        @media (max-width: 600px) { .antf-field { font-size: 16px !important; } }
+      `}</style>
       <div style={{ padding: 'clamp(1rem, 3vw, 1.5rem)', borderRadius: 16, border: '1px solid rgba(37,99,235,.12)', background: 'rgb(var(--bgc-239-246-255, 239 246 255) / .35)' }}>
         <div style={{ fontSize: '.86rem', fontWeight: 900, color: 'var(--fg-1f2937, #1F2937)', marginBottom: '1rem' }}>Informations de l&apos;antenne</div>
 
@@ -171,30 +165,22 @@ export function AntennaForm({
 
           <div style={{ flex: 1, minWidth: 'min(100%, 220px)' }}>
             <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
-              Pays de l&apos;antenne
+              {labelOf('country', "Pays de l'antenne")}
               {!readOnly && <span style={{ color: 'var(--fg-dc2626, #DC2626)', marginLeft: 3 }}>*</span>}
             </label>
-            <select
+            <ListSelect
+              code="country"
               disabled={readOnly}
               value={values.country ?? ''}
               required
-              onChange={(e) => {
-                const selectedCountryName = e.target.value;
-                const countryData = COUNTRIES.find(c => c.name === selectedCountryName);
-
-                setValues((prev) => ({ 
-                  ...prev, 
-                  country: selectedCountryName,
-                  defaultCurrency: countryData ? countryData.currency : prev.defaultCurrency
-                }));
-              }}
-              style={selectStyle}
-              onFocus={(e) => { if (!readOnly) { e.target.style.borderColor = 'rgba(37,99,235,.45)'; e.target.style.boxShadow = '0 0 0 3px rgba(37,99,235,.09)'; } }}
-              onBlur={(e) => { if (!readOnly) { e.target.style.borderColor = 'rgba(37,99,235,.18)'; e.target.style.boxShadow = 'none'; } }}
-            >
-              <option value="">Sélectionnez un pays</option>
-              {COUNTRIES.map(c => <option key={`ant-${c.code}`} value={c.name}>{c.name}</option>)}
-            </select>
+              onChange={handleCountryChange}
+              selectClassName="antf-field"
+              inputClassName="antf-field"
+              selectStyle={selectStyle}
+              inputStyle={{ ...selectStyle, cursor: 'text' }}
+              placeholder="Sélectionnez un pays"
+              freePlaceholder="Nom du pays"
+            />
           </div>
         </div>
 

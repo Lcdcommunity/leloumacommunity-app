@@ -1,5 +1,7 @@
 // web/app/(protected)/super-admin/admins/new/page.tsx
 //
+// v1.2 — 🔥 CORRIGÉ : le village d'origine saisi est transmis à l'API.
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -35,6 +37,7 @@ export default function NewAdminPage() {
         city: values.city,
         country: values.country,
         originSubPrefecture: values.originSubPrefecture,
+        originVillage: values.originVillage,
         sendInvite: values.sendInvite,
       });
 

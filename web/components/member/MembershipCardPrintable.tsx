@@ -1,4 +1,10 @@
 // web/components/member/MembershipCardPrintable.tsx
+//
+// v1.2 — 🔥 CORRIGÉ (multi-tenant) : drapeau guinéen écrit en dur → emblème de l'association (prop `emblem`).
+//
+// v1.1 — 🔥 CORRIGÉ (multi-tenant) : la carte PDF affichait le nom et le logo d'UNE association pour toutes.
+//   Ils sont maintenant ceux de l'association du membre (prop `organization`) ; sans logo → son initiale.
+//
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 'use client';
 
@@ -6,22 +12,39 @@ import { appLocale } from '../../lib/languages';
 import { RefObject } from 'react';
 import QRCode from 'react-qr-code';
 import type { VirtualCardData } from '../../lib/api-client';
+import type { Emblem } from '../../lib/emblem-api';
+import { EmblemFlag } from '../emblem/EmblemFlag';
 
 const CARD_WIDTH = 640;
 const CARD_HEIGHT = 404; // ratio ID-1 (85.6 x 54mm)
 
+export interface CardOrganization {
+  name: string;
+  logoUrl: string | null;
+}
+
+function OrganizationLogo({ organization }: { organization: CardOrganization }) {
+  if (!organization.logoUrl) {
+    return <span className="mcp-logo-initial">{organization.name.trim().charAt(0).toUpperCase()}</span>;
+  }
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={organization.logoUrl} alt="Logo" crossOrigin="anonymous" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />;
+}
+
 interface MembershipCardPrintableProps {
   card: VirtualCardData;
+  organization: CardOrganization;
+  emblem: Emblem;
   frontRef: RefObject<HTMLDivElement | null>;
   backRef: RefObject<HTMLDivElement | null>;
 }
 
-export function MembershipCardPrintable({ card, frontRef, backRef }: MembershipCardPrintableProps) {
+export function MembershipCardPrintable({ card, organization, emblem, frontRef, backRef }: MembershipCardPrintableProps) {
   const isExpired = card.expiresAt ? new Date(card.expiresAt) < new Date() : false;
 
   const verificationUrl = card.qrToken
-    ? `${typeof window !== 'undefined' ? window.location.origin : 'https://lelouma.com'}/verify-card/${card.qrToken}`
-    : 'https://lelouma.com/verify-card/pending';
+    ? `${typeof window !== 'undefined' ? window.location.origin : ''}/verify-card/${card.qrToken}`
+    : `${typeof window !== 'undefined' ? window.location.origin : ''}/verify-card/pending`;
 
   const expiryFormatted = card.expiresAt
     ? new Date(card.expiresAt).toLocaleDateString(appLocale(), { month: '2-digit', year: '2-digit' })
@@ -43,7 +66,7 @@ export function MembershipCardPrintable({ card, frontRef, backRef }: MembershipC
 
   const avatarUrl =
     card.user.profilePhotoUrl ||
-    `https://ui-avatars.com/api/?name=${safeFirstName || 'L'}+${safeLastName || 'C'}&background=E8D2AB&color=6B4A2B`;
+    `https://ui-avatars.com/api/?name=${safeFirstName || 'M'}+${safeLastName || ''}&background=E8D2AB&color=6B4A2B`;
 
   return (
     <>
@@ -84,8 +107,12 @@ export function MembershipCardPrintable({ card, frontRef, backRef }: MembershipC
         }
         .mcp-org, .mcp-back-org {
           font-size: 0.78rem; font-weight: 800; line-height: 1.12; letter-spacing: 0.13em;
-          text-transform: uppercase; color: #0f3d2e;
+          text-transform: uppercase; color: #0f3d2e; overflow: hidden; overflow-wrap: break-word;
+          display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
         }
+        .mcp-org { max-width: 250px; }
+        .mcp-back-org { max-width: 290px; }
+        .mcp-logo-initial { font-size: 1.1rem; font-weight: 800; color: #0f3d2e; }
 
         .mcp-top-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
         .mcp-status {
@@ -97,12 +124,7 @@ export function MembershipCardPrintable({ card, frontRef, backRef }: MembershipC
         .mcp-status.invalid { background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444; }
         .mcp-status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-        .mcp-guinea-flag, .mcp-guinea-flag-recto {
-          width: 34px; height: 24px; display: flex; border-radius: 2px; overflow: hidden;
-        }
-        .mcp-guinea-flag::before, .mcp-guinea-flag-recto::before { content: ''; flex: 1; background-color: #CE1126; }
-        .mcp-guinea-flag-mid { flex: 1; background-color: #FCD116; }
-        .mcp-guinea-flag::after, .mcp-guinea-flag-recto::after { content: ''; flex: 1; background-color: #009460; }
+        .mcp-emblem { display: block; width: 34px; height: 24px; flex-shrink: 0; border-radius: 2px; overflow: hidden; }
 
         .mcp-mid { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 1rem; align-items: center; }
         .mcp-photo-wrap {
@@ -149,22 +171,16 @@ export function MembershipCardPrintable({ card, frontRef, backRef }: MembershipC
         <div className="mcp-top">
           <div className="mcp-logo-row">
             <div className="mcp-logo-ring">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/images/logolcd.jpg" alt="Logo" crossOrigin="anonymous" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <OrganizationLogo organization={organization} />
             </div>
-            <span className="mcp-org">
-              Lélouma<br />Communauté<br />
-              <span style={{ textTransform: 'none', fontWeight: 600, fontSize: '0.88em' }}>pour le </span>Développement
-            </span>
+            <span className="mcp-org">{organization.name}</span>
           </div>
           <div className="mcp-top-actions">
             <span className={`mcp-status ${!isExpired ? 'valid' : 'invalid'}`}>
               <span className="mcp-status-dot" />
               {!isExpired ? 'Actif' : 'Expiré'}
             </span>
-            <div className="mcp-guinea-flag-recto">
-              <div className="mcp-guinea-flag-mid" />
-            </div>
+            <EmblemFlag emblem={emblem} className="mcp-emblem" />
           </div>
         </div>
 
@@ -209,17 +225,11 @@ export function MembershipCardPrintable({ card, frontRef, backRef }: MembershipC
           <div className="mcp-back-header">
             <div className="mcp-back-logo-group">
               <div className="mcp-back-logo-ring">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/assets/images/logolcd.jpg" alt="Logo" crossOrigin="anonymous" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <OrganizationLogo organization={organization} />
               </div>
-              <div className="mcp-back-org">
-                LÉLOUMA<br />COMMUNAUTÉ<br />
-                <span style={{ textTransform: 'none', fontWeight: 600, fontSize: '0.88em' }}>pour le </span>DÉVELOPPEMENT
-              </div>
+              <div className="mcp-back-org">{organization.name}</div>
             </div>
-            <div className="mcp-guinea-flag">
-              <div className="mcp-guinea-flag-mid" />
-            </div>
+            <EmblemFlag emblem={emblem} className="mcp-emblem" />
           </div>
 
           <div className="mcp-back-sep" />

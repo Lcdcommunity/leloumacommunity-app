@@ -1,5 +1,11 @@
 // backend/src/modules/admin/admin.service.ts
 //
+// v+ — 🆕 ANNUAIRE EN CARTES : listMembers() renvoie en plus la photo et l'antenne de chaque membre, ainsi que le
+//   nombre de comptes par statut (`statusCounts`, même périmètre et même recherche). Tri stable pour la pagination.
+//
+// v+ — 🔥 CORRIGÉ : le « Village d'origine » saisi dans les formulaires n'était jamais enregistré (aucune colonne en
+//   base, champ ignoré ici). Il est désormais lu et écrit (`users.originVillage`).
+//
 // v1.5 — 🔥 CORRIGÉ (audit des projets) : (1) listProjects() construisait `andConditions` (visibilité par antenne +
 //   recherche `q`) sans jamais les appliquer : un admin d'antenne voyait les brouillons / projets « à valider » de
 //   TOUTES les antennes et la recherche était ignorée ; (2) création / modification : statut validé (400),
@@ -437,33 +443,57 @@ export class AdminService {
   async listMembers(adminId: string, page: number, pageSize: number, q?: string, status?: string) {
     const { antennaIds, associationId } = await this.getAdminContext(adminId);
     const skip = (page - 1) * pageSize;
-    const where: Prisma.UserWhereInput = { 
+    // Périmètre + recherche, sans filtre de statut : sert aussi aux compteurs par statut.
+    const scope: Prisma.UserWhereInput = {
       associationId,
       role: UserRole.MEMBER,
       ...(antennaIds ? { memberships: { some: { antennaId: { in: antennaIds } } } } : {}),
-      ...(status ? { status: status as UserStatus } : { NOT: { status: UserStatus.DELETED } }) 
+      ...(q
+        ? {
+            OR: [
+              { firstName: { contains: q, mode: 'insensitive' } },
+              { lastName: { contains: q, mode: 'insensitive' } },
+              { email: { contains: q, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+    const where: Prisma.UserWhereInput = {
+      ...scope,
+      ...(status ? { status: status as UserStatus } : { NOT: { status: UserStatus.DELETED } }),
     };
 
-    if (q) { 
-      where.OR = [
-        { firstName: { contains: q, mode: 'insensitive' } }, 
-        { lastName: { contains: q, mode: 'insensitive' } }, 
-        { email: { contains: q, mode: 'insensitive' } }
-      ]; 
-    }
-
-    const [items, total] = await Promise.all([
+    const [items, total, grouped] = await Promise.all([
       this.prisma.user.findMany({ 
         where, 
         skip, 
         take: pageSize, 
-        orderBy: { lastName: 'asc' },
-        include: { virtualCard: true }
+        orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { id: 'asc' }],
+        include: {
+          virtualCard: true,
+          profilePhoto: { select: { url: true } },
+          memberships: {
+            where: { leftAt: null, ...(antennaIds ? { antennaId: { in: antennaIds } } : {}) },
+            select: { antenna: { select: { name: true } } },
+            take: 1,
+          },
+        },
       }),
       this.prisma.user.count({ where }),
+      this.prisma.user.groupBy({
+        by: ['status'],
+        where: { ...scope, NOT: { status: UserStatus.DELETED } },
+        _count: { _all: true },
+      }),
     ]);
 
-    return { items: items.map(u => memberMapper.userSummary(u)), total, page, pageSize };
+    return {
+      items: items.map(u => ({ ...memberMapper.userSummary(u), antennaName: u.memberships[0]?.antenna?.name ?? null })),
+      total,
+      page,
+      pageSize,
+      statusCounts: Object.fromEntries(grouped.map(g => [g.status, g._count._all])),
+    };
   }
 
   // 🔥 NOUVEAU (v1.3) : consultation de la carte de membre par un admin
@@ -650,6 +680,7 @@ export class AdminService {
         addressLine1: data.addressLine1,
         addressLine2: data.addressLine2,
         originSubPrefecture: data.originSubPrefecture,
+        originVillage: data.originVillage?.trim() || null,
         professionalStatus: data.professionalStatus,
         function: data.function,
         birthDate: data.birthDate ? new Date(data.birthDate) : null,
@@ -775,6 +806,7 @@ export class AdminService {
         ...(data.addressLine1 !== undefined ? { addressLine1: data.addressLine1 } : {}),
         ...(data.addressLine2 !== undefined ? { addressLine2: data.addressLine2 } : {}),
         ...(data.originSubPrefecture !== undefined ? { originSubPrefecture: data.originSubPrefecture } : {}),
+        ...(data.originVillage !== undefined ? { originVillage: String(data.originVillage ?? '').trim() || null } : {}),
         ...(data.professionalStatus !== undefined ? { professionalStatus: data.professionalStatus } : {}),
         ...(data.function !== undefined ? { function: data.function } : {}),
         ...(data.birthDate !== undefined ? { birthDate: data.birthDate ? new Date(data.birthDate) : null } : {}),

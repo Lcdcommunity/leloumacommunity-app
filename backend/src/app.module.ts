@@ -1,5 +1,11 @@
 // backend/src/app.module.ts
 //
+// v+ — 🆕 EMBLÈME PAR ASSOCIATION : EmblemModule (le drapeau affiché sur la carte, le profil et le menu mobile n'est
+//   plus écrit en dur ; chaque super admin le choisit). Module isolé.
+//
+// v+ — 🆕 LISTES DE FORMULAIRES : FormListsModule (communes et villages d'origine, postes, professions, pays gérés
+//   par chaque association — remplace les listes écrites en dur dans le web). Module isolé.
+//
 // v+ — 🆕 RELANCES DE RETARD : LateRemindersModule (push hebdomadaire aux membres en retard de cotisation, envoi manuel
 //   filtré par le super admin, bandeau d'accueil membre). Module isolé, aucun autre module modifié.
 //
@@ -81,6 +87,8 @@ import { AssociationsModule } from './modules/associations/associations.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { UsersModule } from './modules/users/users.module';
 import { ElectionsModule } from './modules/elections/elections.module';
+import { FormListsModule } from './modules/form-lists/form-lists.module';
+import { EmblemModule } from './modules/emblem/emblem.module';
 // 🔥 NOUVEAU : provisioning automatique des domaines custom (Cloudflare + Vercel)
 import { DomainProvisioningModule } from './domain-provisioning/domain-provisioning.module';
 // 🔥 NOUVEAU : page de communication email/SMS (admin/super-admin), module
@@ -167,6 +175,8 @@ import { MemberActivityModule } from './modules/member-activity/member-activity.
     AdminMemberContributionsModule, // 🔥 NOUVEAU : cotiser au nom d'un membre (admin)
     SuperAdminActivityModule, // 🔥 NOUVEAU : dashboard super-admin — actions requises + visibilité
     MemberActivityModule, // 🔥 NOUVEAU : dashboard membre — actions requises + visibilité
+    FormListsModule, // 🆕 listes des formulaires, par association
+    EmblemModule, // 🆕 emblème (drapeau) par association
   ],
   controllers: [],
   providers: [

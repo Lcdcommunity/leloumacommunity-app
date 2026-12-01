@@ -1,5 +1,11 @@
 // web/components/layout/Sidebar.tsx
 //
+// v2.2 — 🆕 AJOUT (emblème par association) : lien « Emblème & drapeau » du super admin (/super-admin/emblem). Page neuve.
+//   🔥 CORRIGÉ : le logo de l'association s'affiche enfin (champ renvoyé par /auth/me) ; balise <img> simple, qui
+//   accepte tous les hébergements de fichiers.
+//
+// v2.1 — 🆕 AJOUT (listes des formulaires) : lien « Listes des formulaires » du super admin (/super-admin/form-lists). Page neuve.
+//
 // v2.0 — 🆕 AJOUT (relances de retard) : lien « Relances de retard » du super admin (/super-admin/late-reminders). Page neuve.
 //
 // v1.9 — 🆕 AJOUT (vitrine publique) : lien « Vitrine publique » du super admin (/super-admin/landing-projects). Page neuve.
@@ -38,7 +44,6 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { api } from '../../lib/api-client';
@@ -83,6 +88,8 @@ const ICO = {
   // 🔥 NOUVEAUX ICÔNES
   lightbulb:  'M9 21h6M12 3a6 6 0 016 6c0 2.22-1.2 4.16-3 5.2V17a1 1 0 01-1 1H10a1 1 0 01-1-1v-2.8C7.2 13.16 6 11.22 6 9a6 6 0 016-6z',
   trendingUp: 'M23 6l-9.5 9.5-5-5L1 18M17 6h6v6',
+  list:       'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  flag:       'M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9',
 };
 
 const systemAdminItems: NavItem[] = [
@@ -126,6 +133,8 @@ const superAdminItems: NavItem[] = [
   { href: '/super-admin/late-reminders',  label: 'Relances de retard',     icon: <Ico d={ICO.bell} /> },
   { href: '/super-admin/landing-projects', label: 'Vitrine publique',       icon: <Ico d={ICO.home} /> },
   { href: '/super-admin/legal',           label: 'Mentions légales',       icon: <Ico d={ICO.doc} /> },
+  { href: '/super-admin/form-lists',      label: 'Listes des formulaires', icon: <Ico d={ICO.list} /> },
+  { href: '/super-admin/emblem',          label: 'Emblème & drapeau',      icon: <Ico d={ICO.flag} /> },
   { href: '/super-admin/settings',        label: 'Paramètres',             icon: <Ico d={ICO.gear} /> },
 ];
 
@@ -370,7 +379,8 @@ export function Sidebar() {
         <div className="sb-brand">
           <div className="sb-logo-wrap">
             {association.logoUrl ? (
-              <Image
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
                 src={association.logoUrl}
                 alt={association.name}
                 width={40}
