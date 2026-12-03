@@ -1,5 +1,9 @@
 // backend/src/modules/late-reminders/late-reminders.service.ts
 //
+// v1.2 — 🔥 CORRIGÉ (retard de cotisation) : le retard part du MOIS DE CRÉATION du compte (avant : `approvedAt || createdAt`,
+//   donc un membre pouvait être relancé alors que son écran le disait à jour) ; calcul unique de
+//   common/utils/contribution-lateness.util.ts.
+//
 // v1.1 — 🧪 AJOUT : `sendTest()` — envoie la relance (même texte, même lien de clic) sur les appareils du SUPER ADMIN
 //   lui-même, sans créer de notification ni compter comme relance : vérifie la chaîne push de bout en bout.
 //
@@ -32,11 +36,8 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import { PushService } from '../notifications/push.service';
-import {
-  ElectionEligibilityService,
-  buildCoveredMonths,
-  computeLateMonths,
-} from '../elections/election-eligibility.service';
+import { ElectionEligibilityService } from '../elections/election-eligibility.service';
+import { lateMonthsOf } from '../../common/utils/contribution-lateness.util';
 import {
   LATE_KIND,
   LATE_SETTING_KEY,
@@ -183,7 +184,6 @@ export class LateRemindersService {
           email: true,
           phone: true,
           createdAt: true,
-          approvedAt: true,
           contributions: {
             where: { status: ContributionStatus.VALIDATED, purpose: { in: QUOTA_PURPOSES } },
             select: { monthReference: true, yearReference: true, validatedAt: true, createdAt: true, amount: true },
@@ -206,7 +206,7 @@ export class LateRemindersService {
     for (const u of users) {
       const antenna = u.memberships[0]?.antenna;
       const price = pricing[antenna?.defaultCurrency ?? 'EUR'] || pricing['EUR'] || 0;
-      const late = computeLateMonths(buildCoveredMonths(u.contributions, price), u.approvedAt || u.createdAt);
+      const late = lateMonthsOf(u.contributions, price, u.createdAt);
       if (late < minLateMonths) continue;
       out.push({
         id: u.id,

@@ -1,5 +1,9 @@
 //web/app/(protected)/member/page.tsx
 //
+// v1.7 — 🆕 AJOUT : <ProfileCompletionBanner /> sous le message de relance : à chaque connexion, tant qu'il manque une
+//   information indispensable à la carte de membre, une alerte invite à compléter le profil (clic → /member/profile).
+//   Composant isolé, invisible quand le profil est complet.
+//
 // v1.6 — 🔥 REFONTE DES PHOTOS DE PROJETS : nouvelle vitrine (grande photo, plein écran, journal d'avancement,
 //   « Avant / Après »), bouton « Voir le projet » relié à la fiche. Toutes les informations des photos sont désormais
 //   transmises (légende, type). 🔧 CORRIGÉ : un projet « Suspendu », « À valider » ou « Vote des membres » s'affichait
@@ -48,6 +52,7 @@ import type { ContentPost } from '../../../types/content';
 import { WelcomePopup } from '../../../components/member/WelcomePopup';
 import { LateReminderBanner } from '../../../components/late-reminders/LateReminderBanner';
 import { PushOptInCard } from '../../../components/late-reminders/PushOptInCard';
+import { ProfileCompletionBanner } from '../../../components/profile-completion/ProfileCompletionBanner';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -1135,6 +1140,7 @@ export default function MemberHomePage() {
       {data && (
         <div className="mb-wrap">
           <LateReminderBanner />
+          <ProfileCompletionBanner />
           <PushOptInCard />
           <div className="mb-header">
             <div>

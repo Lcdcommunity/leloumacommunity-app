@@ -1,5 +1,11 @@
 // web/app/(protected)/member/profile/page.tsx
 //
+// v1.5 — 🆕 AJOUT (complétion du profil) : arrivé depuis l'alerte du tableau de bord (?completer=1), le formulaire s'ouvre
+//   directement en modification et défile vers le premier bloc incomplet. Les informations indispensables à la carte de
+//   membre qui manquent sont surlignées (« requis pour la carte ») et se valident en direct pendant la saisie ; une carte
+//   de progression indique le pourcentage. Champs indispensables = réglage de l'association (GET /profile-completion/me).
+//   Aucune règle d'enregistrement n'est modifiée (la sauvegarde reste inchangée).
+//
 // v1.4 — 🔥 CORRIGÉ (multi-tenant) : le liseré aux couleurs de la Guinée suit maintenant l'emblème de l'association
 //   (masqué s'il n'y en a pas) ; avec une image, elle apparaît en médaillon en haut à droite.
 //
@@ -30,6 +36,7 @@ import { ListSelect } from '../../../../components/form-lists/ListSelect';
 import { useFormLists } from '../../../../hooks/useFormLists';
 import { useEmblem } from '../../../../hooks/useEmblem';
 import { EmblemFlag, emblemGradient } from '../../../../components/emblem/EmblemFlag';
+import { profileCompletionApi, type ProfileCompletion } from '../../../../lib/profile-completion-api';
 
 type FlashMessage = { text: string; ok: boolean } | null;
 
@@ -66,6 +73,9 @@ export default function MemberProfilePage() {
   const [photoMessage, setPhotoMessage] = useState<FlashMessage>(null);
   const [loading, setLoading] = useState(true);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [completion, setCompletion] = useState<ProfileCompletion | null>(null);
+  const [guided, setGuided] = useState(false);
+  const scrolledRef = useRef(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { labelOf } = useFormLists();
@@ -80,6 +90,18 @@ export default function MemberProfilePage() {
         if (!isMounted) return;
         setMe(user);
         populateFields(user);
+        // Complétion du profil : champs indispensables (réglage de l'association) ; ?completer=1 = arrivée depuis l'alerte.
+        const fromAlert = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('completer') === '1';
+        void profileCompletionApi
+          .me()
+          .then((c) => {
+            if (!isMounted) return;
+            setCompletion(c);
+            if (fromAlert && !c.complete) { setGuided(true); setIsEditing(true); }
+          })
+          .catch(() => {
+            if (isMounted && fromAlert) { setGuided(true); setIsEditing(true); }
+          });
       } catch (err) {
         if (!isMounted) return;
         setMessage({ text: err instanceof Error ? err.message : 'Erreur chargement profil', ok: false });
@@ -89,6 +111,15 @@ export default function MemberProfilePage() {
     })();
     return () => { isMounted = false; };
   }, []);
+
+  useEffect(() => {
+    if (loading || !guided || !completion || scrolledRef.current) return;
+    scrolledRef.current = true;
+    const hash = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '';
+    const first = completion.missing[0]?.section;
+    const target = (hash && document.getElementById(hash)) || (first ? document.getElementById(`pf-${first}`) : null);
+    if (target) window.setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
+  }, [loading, guided, completion]);
 
   function populateFields(user: FullUserProfile) {
     setFirstName(user.firstName || '');
@@ -235,6 +266,27 @@ export default function MemberProfilePage() {
   } : null;
 
   const initials = `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase();
+
+  // Validation EN DIRECT des informations indispensables (la liste vient de l'association, pas du code).
+  const filledNow: Record<string, boolean> = {
+    photo: !!currentPhoto,
+    birthDate: !!convertDateToISO(birthDate),
+    originSubPrefecture: !!originSubPrefecture.trim(),
+    originVillage: !!originVillage.trim(),
+    city: !!city.trim(),
+    country: !!country.trim(),
+    addressLine1: !!addressLine1.trim(),
+    phone: !!phone.trim(),
+    placeOfBirth: !!placeOfBirth.trim(),
+    countryOfBirth: !!birthCountry.trim(),
+    occupation: !!(associationRole.trim() || profession.trim()),
+  };
+  const requiredFields = completion?.required ?? [];
+  const liveMissing = requiredFields.filter((f) => !filledNow[f.code]);
+  const isMissing = (code: string) => liveMissing.some((f) => f.code === code);
+  const livePct = requiredFields.length ? Math.round(((requiredFields.length - liveMissing.length) / requiredFields.length) * 100) : 100;
+  const fcls = (code: string) => `mpr-field${isMissing(code) ? ' mpr-missing' : ''}`;
+  const req = (code: string) => (isMissing(code) ? <span className="mpr-req">requis pour la carte</span> : null);
 
   if (loading) {
     return (
@@ -457,6 +509,24 @@ export default function MemberProfilePage() {
         }
         .mpr-btn-cancel:hover { background: var(--bg-e2e8f0, #E2E8F0); }
 
+        .mpr-hero, .mpr-panel { scroll-margin-top: 84px; }
+        .mpr-missing .mpr-input, .mpr-missing .mpr-select { border-color: #F59E0B; background: rgba(245,158,11,0.10); box-shadow: 0 0 0 3px rgba(245,158,11,0.12); }
+        .mpr-missing .mpr-label { color: #D97706; }
+        .mpr-req { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.5rem; border-radius: 99px; background: rgba(245,158,11,0.18); color: #D97706; font-size: 0.58rem; font-weight: 800; letter-spacing: 0; text-transform: none; vertical-align: middle; }
+        .mpr-missing-photo .mpr-edit-photo { animation: mpr-pulse 1.8s ease-out infinite; }
+        @keyframes mpr-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(252,209,22,0.7); } 60% { box-shadow: 0 0 0 12px rgba(252,209,22,0); } }
+        .mpr-comp { background: var(--bg-ffffff, white); border: 1px solid rgba(245,158,11,0.5); border-radius: 20px; padding: 1.1rem 1.2rem; margin-bottom: 1.25rem; box-shadow: 0 8px 24px rgba(245,158,11,0.10); animation: mpr-fadein 0.35s ease; }
+        .mpr-comp.done { border-color: rgba(16,185,129,0.45); box-shadow: 0 8px 24px rgba(16,185,129,0.10); }
+        .mpr-comp-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.92rem; font-weight: 800; color: var(--fg-0f172a, #0F172A); }
+        .mpr-comp-pct { font-family: 'DM Mono', monospace; font-size: 0.85rem; color: #D97706; }
+        .mpr-comp.done .mpr-comp-pct { color: #059669; }
+        .mpr-comp-bar { height: 8px; border-radius: 99px; background: rgba(148,163,184,0.25); overflow: hidden; margin: 0.65rem 0 0.7rem; }
+        .mpr-comp-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #F59E0B, #FCD116); transition: width 0.5s ease; }
+        .mpr-comp.done .mpr-comp-bar i { background: linear-gradient(90deg, #10B981, #34D399); }
+        .mpr-comp-sub { margin: 0 0 0.6rem; font-size: 0.78rem; line-height: 1.5; color: var(--fg-475569, #475569); font-weight: 500; }
+        .mpr-comp-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .mpr-comp-chip { padding: 0.28rem 0.7rem; border-radius: 99px; background: rgba(245,158,11,0.15); color: #D97706; font-size: 0.72rem; font-weight: 700; }
+        .mpr-comp-go { margin-top: 0.85rem; width: 100%; height: 44px; border: none; border-radius: 12px; cursor: pointer; font-weight: 800; font-size: 0.85rem; background: linear-gradient(135deg, #1A4731, #2D6A4F); color: #fff; }
         .mpr-flash {
           margin-top: 1rem; padding: 0.9rem 1rem; border-radius: 14px;
           font-weight: 700; font-size: 0.8rem; text-align: center;
@@ -482,11 +552,11 @@ export default function MemberProfilePage() {
       <div className="mpr-wrap">
 
         {/* ── HERO ── */}
-        <div className="mpr-hero">
+        <div className="mpr-hero" id="pf-photo">
           {emblemStripe && <div className="mpr-emblem-stripe" style={{ background: emblemStripe }} aria-hidden="true" />}
           {emblem?.mode === 'IMAGE' && <EmblemFlag emblem={emblem} className="mpr-emblem-image" />}
 
-          <div className="mpr-avatar-wrap">
+          <div className={`mpr-avatar-wrap${isMissing('photo') ? ' mpr-missing-photo' : ''}`}>
             <div className="mpr-avatar">
               {currentPhoto ? (
                 <Image src={currentPhoto} alt="Profil" width={88} height={88} className="mpr-avatar-img" unoptimized />
@@ -527,6 +597,32 @@ export default function MemberProfilePage() {
             <p className="mpr-hero-email">{me?.email}</p>
           </div>
         </div>
+
+        {/* ── COMPLÉTION DU PROFIL ── */}
+        {requiredFields.length > 0 && (
+          <div className={`mpr-comp${liveMissing.length === 0 ? ' done' : ''}`} role="status" aria-live="polite">
+            <div className="mpr-comp-head">
+              <span>{liveMissing.length === 0 ? '🎉 Profil complet' : 'Complétez votre profil'}</span>
+              <span className="mpr-comp-pct">{livePct}%</span>
+            </div>
+            <div className="mpr-comp-bar"><i style={{ width: `${livePct}%` }} /></div>
+            {liveMissing.length === 0 ? (
+              <p className="mpr-comp-sub" style={{ margin: 0 }}>Votre carte de membre est bien remplie. Merci !</p>
+            ) : (
+              <>
+                <p className="mpr-comp-sub">
+                  {liveMissing.length === 1 ? 'Il manque 1 information' : `Il manque ${liveMissing.length} informations`} pour que votre carte de membre soit bien remplie :
+                </p>
+                <div className="mpr-comp-chips">
+                  {liveMissing.map((f) => <span key={f.code} className="mpr-comp-chip">{f.label}</span>)}
+                </div>
+                {!isEditing && (
+                  <button type="button" className="mpr-comp-go" onClick={() => setIsEditing(true)}>Compléter maintenant</button>
+                )}
+              </>
+            )}
+          </div>
+        )}
 
         {/* ── CARTE VERROUILLÉE ── */}
         {(isLocked || isExpired) && (
@@ -583,7 +679,7 @@ export default function MemberProfilePage() {
         <form onSubmit={handleSubmit}>
 
           {/* IDENTITÉ & CONTACT */}
-          <div className="mpr-panel">
+          <div className="mpr-panel" id="pf-identite">
             <h3 className="mpr-section-title">
               <span className="mpr-section-icon">
                 <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" /></svg>
@@ -601,8 +697,8 @@ export default function MemberProfilePage() {
               </div>
             </div>
             <div className="mpr-grid-2" style={{ marginBottom: 0 }}>
-              <div className="mpr-field">
-                <label className="mpr-label">Téléphone</label>
+              <div className={fcls('phone')}>
+                <label className="mpr-label">Téléphone{req('phone')}</label>
                 <input className="mpr-input" value={phone} onChange={e => setPhone(e.target.value)} disabled={!isEditing} />
               </div>
               <div className="mpr-field">
@@ -613,7 +709,7 @@ export default function MemberProfilePage() {
           </div>
 
           {/* NAISSANCE & ORIGINE */}
-          <div className="mpr-panel">
+          <div className="mpr-panel" id="pf-naissance">
             <h3 className="mpr-section-title">
               <span className="mpr-section-icon">
                 <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zM2 12h20" /></svg>
@@ -621,18 +717,18 @@ export default function MemberProfilePage() {
               Naissance &amp; Origine
             </h3>
             <div className="mpr-grid-2">
-              <div className="mpr-field">
-                <label className="mpr-label">Date (JJ/MM/AAAA)</label>
+              <div className={fcls('birthDate')}>
+                <label className="mpr-label">Date (JJ/MM/AAAA){req('birthDate')}</label>
                 <input className="mpr-input" value={birthDate} onChange={handleBirthDateChange} disabled={!isEditing} placeholder="01/01/1990" />
               </div>
-              <div className="mpr-field">
-                <label className="mpr-label">Lieu de naissance</label>
+              <div className={fcls('placeOfBirth')}>
+                <label className="mpr-label">Lieu de naissance{req('placeOfBirth')}</label>
                 <input className="mpr-input" value={placeOfBirth} onChange={e => setPlaceOfBirth(e.target.value)} disabled={!isEditing} />
               </div>
             </div>
             <div className="mpr-grid-1">
-              <div className="mpr-field">
-                <label className="mpr-label">Pays de naissance</label>
+              <div className={fcls('countryOfBirth')}>
+                <label className="mpr-label">Pays de naissance{req('countryOfBirth')}</label>
                 {isEditing ? (
                   <ListSelect code="country" value={birthCountry} onChange={setBirthCountry} selectClassName="mpr-select" inputClassName="mpr-input" placeholder="Sélectionnez un pays..." freePlaceholder="Précisez votre pays" />
                 ) : (
@@ -642,16 +738,16 @@ export default function MemberProfilePage() {
             </div>
 
             <div className="mpr-grid-2" style={{ marginBottom: 0 }}>
-              <div className="mpr-field">
-                <label className="mpr-label">{labelOf('originCommune', "Commune d'origine")}</label>
+              <div className={fcls('originSubPrefecture')}>
+                <label className="mpr-label">{labelOf('originCommune', "Commune d'origine")}{req('originSubPrefecture')}</label>
                 {isEditing ? (
                   <ListSelect code="originCommune" value={originSubPrefecture} onChange={setOriginSubPrefecture} selectClassName="mpr-select" inputClassName="mpr-input" placeholder="Sélectionnez une commune..." freePlaceholder="Commune, secteur, district..." />
                 ) : (
                   <input className="mpr-input" value={originSubPrefecture} disabled />
                 )}
               </div>
-              <div className="mpr-field">
-                <label className="mpr-label">{labelOf('originVillage', "Village d'origine")}</label>
+              <div className={fcls('originVillage')}>
+                <label className="mpr-label">{labelOf('originVillage', "Village d'origine")}{req('originVillage')}</label>
                 {isEditing ? (
                   <ListSelect code="originVillage" value={originVillage} onChange={setOriginVillage} parentValue={originSubPrefecture} selectClassName="mpr-select" inputClassName="mpr-input" placeholder="Sélectionnez un village..." freePlaceholder="Village ou quartier d'origine" />
                 ) : (
@@ -662,7 +758,7 @@ export default function MemberProfilePage() {
           </div>
 
           {/* POSTE & PROFESSION */}
-          <div className="mpr-panel">
+          <div className="mpr-panel" id="pf-poste">
             <h3 className="mpr-section-title">
               <span className="mpr-section-icon">
                 <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
@@ -670,16 +766,16 @@ export default function MemberProfilePage() {
               Poste &amp; Profession
             </h3>
             <div className="mpr-grid-2" style={{ marginBottom: 0 }}>
-              <div className="mpr-field">
-                <label className="mpr-label">{labelOf('associationRole', "Poste dans l'association")}</label>
+              <div className={fcls('occupation')}>
+                <label className="mpr-label">{labelOf('associationRole', "Poste dans l'association")}{req('occupation')}</label>
                 {isEditing ? (
                   <ListSelect code="associationRole" value={associationRole} onChange={setAssociationRole} selectClassName="mpr-select" inputClassName="mpr-input" placeholder="Sélectionnez un poste…" freePlaceholder="Précisez le poste" />
                 ) : (
                   <input className="mpr-input" value={associationRole} disabled />
                 )}
               </div>
-              <div className="mpr-field">
-                <label className="mpr-label">{labelOf('profession', "Profession / Situation")}</label>
+              <div className={fcls('occupation')}>
+                <label className="mpr-label">{labelOf('profession', "Profession / Situation")}{req('occupation')}</label>
                 {isEditing ? (
                   <ListSelect code="profession" value={profession} onChange={setProfession} selectClassName="mpr-select" inputClassName="mpr-input" placeholder="Sélectionnez une profession…" freePlaceholder="Précisez votre profession" />
                 ) : (
@@ -690,7 +786,7 @@ export default function MemberProfilePage() {
           </div>
 
           {/* ADRESSE DE RÉSIDENCE */}
-          <div className="mpr-panel">
+          <div className="mpr-panel" id="pf-adresse">
             <h3 className="mpr-section-title">
               <span className="mpr-section-icon">
                 <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
@@ -699,8 +795,8 @@ export default function MemberProfilePage() {
             </h3>
 
             <div className="mpr-grid-1">
-              <div className="mpr-field">
-                <label className="mpr-label">Adresse de résidence</label>
+              <div className={fcls('addressLine1')}>
+                <label className="mpr-label">Adresse de résidence{req('addressLine1')}</label>
                 <input className="mpr-input" value={addressLine1} onChange={e => setAddressLine1(e.target.value)} disabled={!isEditing} placeholder="N° et nom de rue" />
               </div>
             </div>
@@ -710,15 +806,15 @@ export default function MemberProfilePage() {
                 <label className="mpr-label">Code postal <span className="opt">(Optionnel)</span></label>
                 <input className="mpr-input" value={postalCode} onChange={e => setPostalCode(e.target.value)} disabled={!isEditing} />
               </div>
-              <div className="mpr-field">
-                <label className="mpr-label">Ville</label>
+              <div className={fcls('city')}>
+                <label className="mpr-label">Ville{req('city')}</label>
                 <input className="mpr-input" value={city} onChange={e => setCity(e.target.value)} disabled={!isEditing} />
               </div>
             </div>
 
             <div className="mpr-grid-1" style={{ marginBottom: 0 }}>
-              <div className="mpr-field">
-                <label className="mpr-label">{labelOf('country', "Pays")}</label>
+              <div className={fcls('country')}>
+                <label className="mpr-label">{labelOf('country', "Pays")}{req('country')}</label>
                 {isEditing ? (
                   <ListSelect code="country" value={country} onChange={setCountry} selectClassName="mpr-select" inputClassName="mpr-input" placeholder="Sélectionnez un pays..." freePlaceholder="Précisez votre pays" />
                 ) : (

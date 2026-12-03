@@ -1,5 +1,9 @@
 // web/app/(protected)/member/contributions/new/page.tsx
 //
+// v1.2 — 🔥 CORRIGÉ (retard de cotisation) : lit `stats.memberSinceMonth/Year` (mois de création du compte) et le passe
+//   au formulaire, qui ne propose plus aucun mois antérieur (un versement « janvier » pour un compte de juin ne couvrait
+//   rien d'utile et laissait le membre en retard).
+//
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
@@ -39,6 +43,9 @@ export default function MemberNewContributionPage() {
   // avant). Sert aussi de plafond côté ContributionCreateForm désormais.
   const [defaultMonthReference, setDefaultMonthReference] = useState<number | undefined>(undefined);
   const [defaultYearReference, setDefaultYearReference] = useState<number | undefined>(undefined);
+  // Mois de création du compte = premier mois proposé dans « Mois de référence » (aucun mois avant n'est dû).
+  const [minMonthReference, setMinMonthReference] = useState<number | undefined>(undefined);
+  const [minYearReference, setMinYearReference] = useState<number | undefined>(undefined);
   const [success, setSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [currencyWarning, setCurrencyWarning] = useState<string | null>(null);
@@ -65,8 +72,17 @@ export default function MemberNewContributionPage() {
         // pré-remplit "Mois de référence" dessus (sinon le champ retombe sur
         // le mois courant côté ContributionCreateForm).
         const stats = dashboard?.stats as
-          | { earliestUnpaidMonth?: number | null; earliestUnpaidYear?: number | null }
+          | {
+              earliestUnpaidMonth?: number | null;
+              earliestUnpaidYear?: number | null;
+              memberSinceMonth?: number | null;
+              memberSinceYear?: number | null;
+            }
           | undefined;
+        if (stats?.memberSinceMonth && stats?.memberSinceYear) {
+          setMinMonthReference(stats.memberSinceMonth);
+          setMinYearReference(stats.memberSinceYear);
+        }
         if (stats?.earliestUnpaidMonth && stats?.earliestUnpaidYear) {
           setDefaultMonthReference(stats.earliestUnpaidMonth);
           setDefaultYearReference(stats.earliestUnpaidYear);
@@ -372,6 +388,8 @@ export default function MemberNewContributionPage() {
                     lateMonths={lateMonths}
                     defaultMonthReference={defaultMonthReference}
                     defaultYearReference={defaultYearReference}
+                    minMonthReference={minMonthReference}
+                    minYearReference={minYearReference}
                   />
                 </>
               )}

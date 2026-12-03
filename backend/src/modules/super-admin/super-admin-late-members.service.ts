@@ -1,5 +1,9 @@
 // backend/src/modules/super-admin/super-admin-late-members.service.ts
 //
+// v1.1 — 🔥 CORRIGÉ (retard de cotisation) : le calcul n'est plus recopié ici ; il vient de
+//   common/utils/contribution-lateness.util.ts et part du MOIS DE CRÉATION du compte (avant : `approvedAt || createdAt`),
+//   comme l'écran du membre et les listes admin : mêmes retardataires partout.
+//
 // Fichier isolé (cf. convention du projet : nouvelles fonctionnalités dans
 // des fichiers indépendants) pour l'export "Retardataires" du Super Admin
 // (super-admin/members/page.tsx, modale d'export PDF/Excel). Reprend le
@@ -27,84 +31,7 @@ import {
   ContributionStatus,
   ContributionPurpose,
 } from '@prisma/client';
-
-// ─── Helpers retard (identiques à member.service.ts / admin.service.ts /
-//   dashboard-member.service.ts — pattern dupliqué volontairement) ────────
-function buildCoveredMonths(
-  contributions: Array<{
-    monthReference: number | null;
-    yearReference: number | null;
-    validatedAt: Date | null;
-    createdAt: Date;
-    amount?: unknown;
-  }>,
-  monthlyPrice: number,
-): Set<string> {
-  const covered = new Set<string>();
-
-  for (const c of contributions) {
-    const amt = c.amount != null ? Number(c.amount) : 0;
-
-    const numMonths =
-      monthlyPrice > 0 && amt > 0
-        ? Math.min(48, Math.max(1, Math.floor(amt / monthlyPrice)))
-        : 1;
-
-    let m: number;
-    let y: number;
-
-    if (c.monthReference && c.yearReference) {
-      m = c.monthReference;
-      y = c.yearReference;
-    } else {
-      const d = new Date(c.validatedAt ?? c.createdAt);
-      m = d.getMonth() + 1;
-      y = d.getFullYear();
-    }
-
-    for (let i = 0; i < numMonths; i++) {
-      covered.add(`${y}-${String(m).padStart(2, '0')}`);
-      m++;
-      if (m > 12) { m = 1; y++; }
-    }
-  }
-
-  return covered;
-}
-
-function computeLateMonths(
-  coveredMonths: Set<string>,
-  joinDate: Date,
-  maxLookback = 24,
-): number {
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
-
-  let lateMonths = 0;
-  let checkMonth = currentMonth - 1;
-  let checkYear = currentYear;
-
-  if (checkMonth < 1) {
-    checkMonth = 12;
-    checkYear--;
-  }
-
-  for (let i = 0; i < maxLookback; i++) {
-    const key = `${checkYear}-${String(checkMonth).padStart(2, '0')}`;
-    const monthStart = new Date(checkYear, checkMonth - 1, 1);
-
-    if (monthStart < new Date(joinDate.getFullYear(), joinDate.getMonth(), 1))
-      break;
-
-    if (!coveredMonths.has(key)) lateMonths++;
-
-    checkMonth--;
-    if (checkMonth < 1) { checkMonth = 12; checkYear--; }
-  }
-
-  return lateMonths;
-}
+import { lateMonthsOf } from '../../common/utils/contribution-lateness.util';
 
 export interface SuperAdminLateMember {
   id: string;
@@ -187,9 +114,7 @@ export class SuperAdminLateMembersService {
           Number(allPricing[antCurrency]?.monthlyQuota) ||
           Number(allPricing['EUR']?.monthlyQuota) ||
           0;
-        const covered = buildCoveredMonths(u.contributions, monthlyPrice);
-        const referenceDate = u.approvedAt || u.createdAt;
-        const lateMonths = computeLateMonths(covered, referenceDate);
+        const lateMonths = lateMonthsOf(u.contributions, monthlyPrice, u.createdAt);
 
         return {
           id: u.id,

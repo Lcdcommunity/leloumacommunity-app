@@ -1,5 +1,8 @@
 // backend/src/app.module.ts
 //
+// v+ — 🆕 COMPLÉTION DU PROFIL : ProfileCompletionModule (alerte « complète ton profil » sur le tableau de bord membre
+//   + rappel e-mail tous les 3 jours). Module isolé, aucun autre module modifié.
+//
 // v+ — 🆕 EMBLÈME PAR ASSOCIATION : EmblemModule (le drapeau affiché sur la carte, le profil et le menu mobile n'est
 //   plus écrit en dur ; chaque super admin le choisit). Module isolé.
 //
@@ -68,6 +71,7 @@ import { ProjectVotesModule } from './modules/project-votes/project-votes.module
 import { LegalProfileModule } from './modules/legal-profile/legal-profile.module';
 import { ShowcaseModule } from './modules/public-showcase/showcase.module';
 import { LateRemindersModule } from './modules/late-reminders/late-reminders.module';
+import { ProfileCompletionModule } from './modules/profile-completion/profile-completion.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
 import { EventsModule } from './modules/events/events.module';
 import { SponsorsModule } from './modules/sponsors/sponsors.module';
@@ -152,6 +156,7 @@ import { MemberActivityModule } from './modules/member-activity/member-activity.
     LegalProfileModule, // 🆕 mentions légales & confidentialité (modèle unique + profil par association)
     ShowcaseModule, // 🆕 vitrine publique des projets par association (page d'accueil)
     LateRemindersModule, // 🆕 relances push hebdomadaires des membres en retard + bandeau d'accueil
+    ProfileCompletionModule, // 🆕 alerte « complète ton profil » + rappel e-mail tous les 3 jours
     ExpensesModule,
     EventsModule,
     SponsorsModule,

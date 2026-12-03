@@ -1,5 +1,9 @@
 // backend/src/modules/communications/communications.service.ts
 //
+// v1.2 — 🔥 CORRIGÉ (retard de cotisation) : le ciblage « membres en retard » recopiait le calcul et partait de
+//   `approvedAt || createdAt` ; il utilise maintenant le calcul unique de common/utils/contribution-lateness.util.ts
+//   (mois de création = mois de départ), donc les mêmes membres que sur les écrans « Retardataires ».
+//
 // v1.1 — 🔥 AJOUT : chaque communication envoyée crée désormais aussi une
 //   notification in-app (+ push si activé) pour chaque destinataire,
 //   indépendamment du succès de l'envoi email/SMS — le message reste
@@ -44,83 +48,12 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CommunicationsMailerService, CommunicationAssociationBranding } from './communications-mailer.service';
 import { TwilioSmsService } from './twilio-sms.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { lateMonthsOf } from '../../common/utils/contribution-lateness.util';
 import {
   SendCommunicationDto,
   CommunicationAudienceType,
   CommunicationSelectionMode,
 } from './dto/send-communication.dto';
-
-// ─── Helpers retard (dupliqués depuis admin.service.ts — voir note en tête
-//   de fichier) ──────────────────────────────────────────────────────────
-function buildCoveredMonths(
-  contributions: Array<{
-    monthReference: number | null;
-    yearReference: number | null;
-    validatedAt: Date | null;
-    createdAt: Date;
-    amount?: unknown;
-  }>,
-  monthlyPrice: number,
-): Set<string> {
-  const covered = new Set<string>();
-
-  for (const c of contributions) {
-    const amt = c.amount != null ? Number(c.amount) : 0;
-
-    const numMonths =
-      monthlyPrice > 0 && amt > 0
-        ? Math.min(48, Math.max(1, Math.floor(amt / monthlyPrice)))
-        : 1;
-
-    let m: number;
-    let y: number;
-
-    if (c.monthReference && c.yearReference) {
-      m = c.monthReference;
-      y = c.yearReference;
-    } else {
-      const d = new Date(c.validatedAt ?? c.createdAt);
-      m = d.getMonth() + 1;
-      y = d.getFullYear();
-    }
-
-    for (let i = 0; i < numMonths; i++) {
-      covered.add(`${y}-${String(m).padStart(2, '0')}`);
-      m++;
-      if (m > 12) { m = 1; y++; }
-    }
-  }
-
-  return covered;
-}
-
-function computeLateMonths(coveredMonths: Set<string>, joinDate: Date, maxLookback = 24): number {
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
-
-  let lateMonths = 0;
-  let checkMonth = currentMonth - 1;
-  let checkYear = currentYear;
-
-  if (checkMonth < 1) {
-    checkMonth = 12;
-    checkYear--;
-  }
-
-  for (let i = 0; i < maxLookback; i++) {
-    const key = `${checkYear}-${String(checkMonth).padStart(2, '0')}`;
-    const monthStart = new Date(checkYear, checkMonth - 1, 1);
-
-    if (monthStart < new Date(joinDate.getFullYear(), joinDate.getMonth(), 1)) break;
-    if (!coveredMonths.has(key)) lateMonths++;
-
-    checkMonth--;
-    if (checkMonth < 1) { checkMonth = 12; checkYear--; }
-  }
-
-  return lateMonths;
-}
 
 export interface CommunicationMemberEntry {
   id: string;
@@ -236,7 +169,6 @@ export class CommunicationsService {
           lastName: true,
           email: true,
           phone: true,
-          approvedAt: true,
           createdAt: true,
           contributions: {
             where: {
@@ -261,9 +193,7 @@ export class CommunicationsService {
         const antenna = u.memberships[0]?.antenna ?? null;
         const currency = antenna?.defaultCurrency ?? 'EUR';
         const monthlyPrice = pricingByCurrency[currency] || pricingByCurrency['EUR'] || 0;
-        const covered = buildCoveredMonths(u.contributions, monthlyPrice);
-        const referenceDate = u.approvedAt || u.createdAt;
-        const lateMonths = computeLateMonths(covered, referenceDate);
+        const lateMonths = lateMonthsOf(u.contributions, monthlyPrice, u.createdAt);
 
         return {
           id: u.id,

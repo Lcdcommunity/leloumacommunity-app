@@ -1,5 +1,10 @@
 //backend/src/modules/contributions/contributions.service.ts
 //
+// v1.4 — 🔥 CORRIGÉ (retard de cotisation) : les helpers de calcul recopiés ici vivent désormais dans
+//   common/utils/contribution-lateness.util.ts (règle unique). Le mois de création du compte du bénéficiaire est
+//   son mois de départ : un mois de référence antérieur est ramené à ce mois à l'enregistrement (le versement reste
+//   entier) et le retard est calculé avec la même règle que partout.
+//
 // v1.1 — 🔥 CORRIGÉ (validateContribution / rejectContribution) : aucun contrôle
 //   de statut. Une 2e validation recréait une LedgerEntry avec le même
 //   contributionId (@unique) → 500 ; une cotisation CANCELLED pouvait être
@@ -43,6 +48,14 @@ import { ValidateContributionDto } from './dto/validate-contribution.dto';
 import { RejectContributionDto } from './dto/reject-contribution.dto';
 import { AuditService } from '../audit/audit.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import {
+  clampToStartMonth,
+  findEarliestUncoveredMonth,
+  buildCoveredMonths,
+  computeLateMonths,
+  startMonthOf,
+  type MonthRef,
+} from '../../common/utils/contribution-lateness.util';
 
 type CreateContributionInputCompat = CreateContributionDto & {
   method?: string;
@@ -53,99 +66,6 @@ type CreateContributionInputCompat = CreateContributionDto & {
   targetMemberId?: string;
   currency?: string;
 };
-
-// ─── Helpers (même pattern que member.service.ts / dashboard-member.service.ts) ──
-function buildCoveredMonths(
-  contributions: Array<{
-    monthReference: number | null;
-    yearReference: number | null;
-    validatedAt: Date | null;
-    createdAt: Date;
-    amount?: unknown;
-  }>,
-  monthlyPrice: number,
-): Set<string> {
-  const covered = new Set<string>();
-
-  for (const c of contributions) {
-    const amt = c.amount != null ? Number(c.amount) : 0;
-
-    const numMonths =
-      monthlyPrice > 0 && amt > 0
-        ? Math.min(48, Math.max(1, Math.floor(amt / monthlyPrice)))
-        : 1;
-
-    let m: number;
-    let y: number;
-
-    if (c.monthReference && c.yearReference) {
-      m = c.monthReference;
-      y = c.yearReference;
-    } else {
-      const d = new Date(c.validatedAt ?? c.createdAt);
-      m = d.getMonth() + 1;
-      y = d.getFullYear();
-    }
-
-    for (let i = 0; i < numMonths; i++) {
-      covered.add(`${y}-${String(m).padStart(2, '0')}`);
-      m++;
-      if (m > 12) { m = 1; y++; }
-    }
-  }
-
-  return covered;
-}
-
-// 🔥 CORRIGÉ (08/08) : ne s'arrête plus au mois courant — même correction
-// que member.service.ts::findEarliestUncoveredMonth / dashboard-member.service.ts
-// (voir leur changelog pour le détail du bug corrigé).
-function findEarliestUncoveredMonth(
-  coveredMonths: Set<string>,
-  joinDate: Date,
-  maxLookahead = 24,
-): { month: number; year: number } | null {
-  let m = joinDate.getMonth() + 1;
-  let y = joinDate.getFullYear();
-
-  for (let i = 0; i < maxLookahead; i++) {
-    const key = `${y}-${String(m).padStart(2, '0')}`;
-    if (!coveredMonths.has(key)) return { month: m, year: y };
-    m++;
-    if (m > 12) { m = 1; y++; }
-  }
-
-  return null;
-}
-
-function computeLateMonths(
-  coveredMonths: Set<string>,
-  joinDate: Date,
-  maxLookback = 24,
-): number {
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
-
-  let lateMonths = 0;
-  let checkMonth = currentMonth - 1;
-  let checkYear = currentYear;
-
-  if (checkMonth < 1) { checkMonth = 12; checkYear--; }
-
-  for (let i = 0; i < maxLookback; i++) {
-    const key = `${checkYear}-${String(checkMonth).padStart(2, '0')}`;
-    const monthStart = new Date(checkYear, checkMonth - 1, 1);
-
-    if (monthStart < new Date(joinDate.getFullYear(), joinDate.getMonth(), 1)) break;
-    if (!coveredMonths.has(key)) lateMonths++;
-
-    checkMonth--;
-    if (checkMonth < 1) { checkMonth = 12; checkYear--; }
-  }
-
-  return lateMonths;
-}
 
 @Injectable()
 export class ContributionsService {
@@ -297,6 +217,8 @@ export class ContributionsService {
     // et défaut de monthReference/yearReference.
     let boundMonth = new Date().getMonth() + 1;
     let boundYear = new Date().getFullYear();
+    // Mois de création du compte du bénéficiaire = mois de départ (aucun versement ne commence avant).
+    let startMonth: MonthRef | null = null;
 
     if (purpose === 'REGULAR_QUOTA' || purpose === 'LATE_QUOTA') {
       const beneficiary = await this.prisma.user.findUnique({
@@ -320,7 +242,8 @@ export class ContributionsService {
       });
 
       if (beneficiary) {
-        const covered = buildCoveredMonths(beneficiary.contributions, monthlyPrice);
+        startMonth = startMonthOf(beneficiary.createdAt);
+        const covered = buildCoveredMonths(beneficiary.contributions, monthlyPrice, beneficiary.createdAt);
         const earliest = findEarliestUncoveredMonth(covered, beneficiary.createdAt);
         if (earliest) {
           boundMonth = earliest.month;
@@ -331,8 +254,15 @@ export class ContributionsService {
 
     const hasExplicitReference =
       dto.monthReference !== undefined || dto.yearReference !== undefined;
-    const refMonth = dto.monthReference ?? boundMonth;
-    const refYear = dto.yearReference ?? boundYear;
+    let refMonth = dto.monthReference ?? boundMonth;
+    let refYear = dto.yearReference ?? boundYear;
+
+    // Un mois antérieur à la création du compte est ramené au mois de création (le versement reste entier).
+    if (startMonth && (purpose === 'REGULAR_QUOTA' || purpose === 'LATE_QUOTA')) {
+      const anchored = clampToStartMonth({ month: refMonth, year: refYear }, startMonth);
+      refMonth = anchored.month;
+      refYear = anchored.year;
+    }
 
     if ((purpose === 'REGULAR_QUOTA' || purpose === 'LATE_QUOTA') && hasExplicitReference) {
       const chosenKey = refYear * 12 + refMonth;
@@ -803,7 +733,7 @@ export class ContributionsService {
           Number(allPricing[currency]?.monthlyQuota) ||
           Number(allPricing['EUR']?.monthlyQuota) ||
           0;
-        const covered = buildCoveredMonths(m.user.contributions, monthlyPrice);
+        const covered = buildCoveredMonths(m.user.contributions, monthlyPrice, m.user.createdAt);
         const lateMonths = computeLateMonths(covered, m.user.createdAt);
         return { ...m, lateMonths };
       })

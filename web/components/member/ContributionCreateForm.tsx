@@ -1,5 +1,11 @@
 //web/components/member/ContributionCreateForm.tsx
 //
+// v1.3 — 🔥 CORRIGÉ (retard de cotisation) : le « Mois de référence » proposait tous les mois depuis 2 ans, y compris
+//   AVANT la création du compte. Un membre qui choisissait « Janvier » alors que son compte datait de juin voyait son
+//   versement couvrir des mois où il n'existait pas encore, et restait « en retard » ensuite. Le sélecteur ne propose
+//   plus de mois antérieur au mois de création du compte (props minMonthReference / minYearReference, pour le paiement
+//   « pour moi-même »), avec une phrase d'explication. Le serveur applique la même règle (jamais avant la création).
+//
 // v1.2 — 🔥 CORRIGÉ (multi-tenant) : les messages de félicitations citaient « Lelouma » dans toutes les associations.
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
@@ -53,6 +59,9 @@ interface Props {
   // pleine à partir d'aujourd'hui ne couvrait pas les mois déjà dus avant).
   defaultMonthReference?: number;
   defaultYearReference?: number;
+  // 🔥 AJOUT (v1.3) : mois de création du compte du membre = premier mois proposé (aucun mois avant lui n'est dû).
+  minMonthReference?: number;
+  minYearReference?: number;
 }
 
 const PURPOSES = [
@@ -235,18 +244,29 @@ interface MonthYearPickerProps {
   month: number;
   year: number;
   onChange: (month: number, year: number) => void;
+  minMonth?: number;
+  minYear?: number;
 }
 
-function MonthYearPicker({ month, year, onChange }: MonthYearPickerProps) {
+function MonthYearPicker({ month, year, onChange, minMonth, minYear }: MonthYearPickerProps) {
   const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i);
+  const hasMin = !!minMonth && !!minYear;
+  const years = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i).filter((y) => !hasMin || y >= (minYear as number));
+  // Jamais de mois antérieur au mois de création du compte : toute sélection plus ancienne est ramenée à ce mois.
+  const emit = (m: number, y: number) => {
+    if (hasMin && y * 12 + m < (minYear as number) * 12 + (minMonth as number)) {
+      onChange(minMonth as number, minYear as number);
+      return;
+    }
+    onChange(m, y);
+  };
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem' }}>
       <div>
         <select
           value={month}
-          onChange={(e) => onChange(Number(e.target.value), year)}
+          onChange={(e) => emit(Number(e.target.value), year)}
           style={{
             width: '100%', height: 48, borderRadius: 12,
             border: '1px solid rgba(5,150,105,0.25)',
@@ -262,14 +282,20 @@ function MonthYearPicker({ month, year, onChange }: MonthYearPickerProps) {
           }}
         >
           {MONTHS_FR.map((m, i) => (
-            <option key={i + 1} value={i + 1}>{m}</option>
+            <option
+              key={i + 1}
+              value={i + 1}
+              disabled={hasMin && year === minYear && i + 1 < (minMonth as number)}
+            >
+              {m}
+            </option>
           ))}
         </select>
       </div>
       <div>
         <select
           value={year}
-          onChange={(e) => onChange(month, Number(e.target.value))}
+          onChange={(e) => emit(month, Number(e.target.value))}
           style={{
             width: '100%', height: 48, borderRadius: 12,
             border: '1px solid rgba(5,150,105,0.25)',
@@ -530,6 +556,8 @@ export function ContributionCreateForm({
   lateMonths: lateMonthsProp,
   defaultMonthReference,
   defaultYearReference,
+  minMonthReference,
+  minYearReference,
 }: Props) {
 
   // Tiers payment
@@ -559,6 +587,10 @@ export function ContributionCreateForm({
   // en a un, sinon repli sur le mois courant comme avant.
   const [refMonth, setRefMonth] = useState<number>(defaultMonthReference ?? now.getMonth() + 1);
   const [refYear, setRefYear] = useState<number>(defaultYearReference ?? now.getFullYear());
+  // Le mois de création du compte ne s'applique qu'au paiement « pour moi-même » (pour un tiers, le serveur
+  // ramène lui-même un mois antérieur à la création de CE membre).
+  const minRefMonth = paymentTarget === 'ME' ? minMonthReference : undefined;
+  const minRefYear = paymentTarget === 'ME' ? minYearReference : undefined;
 
   // Modal state
   const [modal, setModal] = useState<{
@@ -1272,9 +1304,14 @@ export function ContributionCreateForm({
                 month={refMonth}
                 year={refYear}
                 onChange={(m, y) => { setRefMonth(m); setRefYear(y); }}
+                minMonth={minRefMonth}
+                minYear={minRefYear}
               />
               <p style={{ marginTop: '0.5rem', fontSize: '0.7rem', color: 'var(--fg-6b7280, #6B7280)', lineHeight: 1.5 }}>
                 Sélectionnez le mois pour lequel ce paiement est effectué.
+                {minRefMonth && minRefYear && (
+                  <> Votre compte date de <strong>{MONTHS_FR[minRefMonth - 1]} {minRefYear}</strong> : c&apos;est votre premier mois de cotisation, aucun mois avant n&apos;est dû. Payer d&apos;avance est toujours un plus pour l&apos;association.</>
+                )}
                 {showAdvanceNotice && monthsCovered > 1 && (
                   <> Le paiement sera automatiquement réparti sur <strong>{monthsCovered} mois</strong> à partir de ce mois.</>
                 )}

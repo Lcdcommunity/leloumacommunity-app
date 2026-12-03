@@ -1,5 +1,10 @@
 // backend/src/modules/admin/admin.service.ts
 //
+// v1.9 — 🔥 CORRIGÉ (retard de cotisation) : listLateMembers() partait de `approvedAt || createdAt` et recopiait le
+//   calcul ; un membre pouvait donc apparaître « en retard » ici alors que son propre écran le disait à jour (ou
+//   l'inverse). Il utilise maintenant le calcul unique de common/utils/contribution-lateness.util.ts : le mois de
+//   création du compte est le mois de départ, et un versement rattaché à un mois antérieur est compté à partir de ce mois.
+//
 // v+ — 🆕 ANNUAIRE EN CARTES : listMembers() renvoie en plus la photo et l'antenne de chaque membre, ainsi que le
 //   nombre de comptes par statut (`statusCounts`, même périmètre et même recherche). Tri stable pour la pagination.
 //
@@ -101,84 +106,8 @@ import { memberMapper } from '../member/member.mapper';
 import { assertProjectDeletable, assertProjectTransition, archivedAtFor, datePatch, moneyPatch, normalizeProjectStatus, resolveProjectCurrency } from '../project-finance/projects-policy';
 import { NotificationsService } from '../notifications/notifications.service';
 import * as bcrypt from 'bcryptjs';
+import { lateMonthsOf } from '../../common/utils/contribution-lateness.util';
 import { CreateMemberDto } from './dto/create-member.dto';
-
-// ─── Helpers retard (identiques à member.service.ts / dashboard-member.service.ts) ──
-function buildCoveredMonths(
-  contributions: Array<{
-    monthReference: number | null;
-    yearReference: number | null;
-    validatedAt: Date | null;
-    createdAt: Date;
-    amount?: unknown;
-  }>,
-  monthlyPrice: number,
-): Set<string> {
-  const covered = new Set<string>();
-
-  for (const c of contributions) {
-    const amt = c.amount != null ? Number(c.amount) : 0;
-
-    const numMonths =
-      monthlyPrice > 0 && amt > 0
-        ? Math.min(48, Math.max(1, Math.floor(amt / monthlyPrice)))
-        : 1;
-
-    let m: number;
-    let y: number;
-
-    if (c.monthReference && c.yearReference) {
-      m = c.monthReference;
-      y = c.yearReference;
-    } else {
-      const d = new Date(c.validatedAt ?? c.createdAt);
-      m = d.getMonth() + 1;
-      y = d.getFullYear();
-    }
-
-    for (let i = 0; i < numMonths; i++) {
-      covered.add(`${y}-${String(m).padStart(2, '0')}`);
-      m++;
-      if (m > 12) { m = 1; y++; }
-    }
-  }
-
-  return covered;
-}
-
-function computeLateMonths(
-  coveredMonths: Set<string>,
-  joinDate: Date,
-  maxLookback = 24,
-): number {
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
-
-  let lateMonths = 0;
-  let checkMonth = currentMonth - 1;
-  let checkYear = currentYear;
-
-  if (checkMonth < 1) {
-    checkMonth = 12;
-    checkYear--;
-  }
-
-  for (let i = 0; i < maxLookback; i++) {
-    const key = `${checkYear}-${String(checkMonth).padStart(2, '0')}`;
-    const monthStart = new Date(checkYear, checkMonth - 1, 1);
-
-    if (monthStart < new Date(joinDate.getFullYear(), joinDate.getMonth(), 1))
-      break;
-
-    if (!coveredMonths.has(key)) lateMonths++;
-
-    checkMonth--;
-    if (checkMonth < 1) { checkMonth = 12; checkYear--; }
-  }
-
-  return lateMonths;
-}
 
 @Injectable()
 export class AdminService {
@@ -628,9 +557,7 @@ export class AdminService {
           Number(allPricing[antCurrency]?.monthlyQuota) ||
           Number(allPricing['EUR']?.monthlyQuota)        ||
           0;
-        const covered = buildCoveredMonths(u.contributions, monthlyPrice);
-        const referenceDate = u.approvedAt || u.createdAt;
-        const lateMonths = computeLateMonths(covered, referenceDate);
+        const lateMonths = lateMonthsOf(u.contributions, monthlyPrice, u.createdAt);
 
         return {
           ...memberMapper.userSummary(u),

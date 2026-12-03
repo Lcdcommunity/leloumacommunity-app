@@ -1,5 +1,8 @@
 // backend/src/modules/project-votes/project-vote-eligibility.service.ts
 //
+// v1.1 — 🔥 CORRIGÉ (retard de cotisation) : le retard part du MOIS DE CRÉATION du compte (avant : `approvedAt || createdAt`)
+//   et utilise le calcul unique de common/utils/contribution-lateness.util.ts, comme tous les autres écrans.
+//
 // v1.0 — 🆕 NOUVEAU (vote des projets) : condition d'électeur « à jour de cotisation » pour le vote des membres sur
 //   un projet, configurable PAR VOTE (`VoteSession.maxLateMonths` : null = aucune condition = comportement
 //   historique ; 0 = à jour ; n = retard toléré en mois). Même calcul de retard que les scrutins (couverture des
@@ -13,7 +16,7 @@
 import { Injectable } from '@nestjs/common';
 import { ContributionPurpose, ContributionStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import { buildCoveredMonths, computeLateMonths } from '../elections/election-eligibility.service';
+import { lateMonthsOf } from '../../common/utils/contribution-lateness.util';
 
 const CACHE_TTL_MS = 60_000;
 const CACHE_MAX = 300;
@@ -22,7 +25,6 @@ const QUOTA_PURPOSES = [ContributionPurpose.REGULAR_QUOTA, ContributionPurpose.L
 const MEMBER_SELECT = {
   id: true,
   createdAt: true,
-  approvedAt: true,
   contributions: {
     where: { status: ContributionStatus.VALIDATED, purpose: { in: QUOTA_PURPOSES } },
     select: { monthReference: true, yearReference: true, validatedAt: true, createdAt: true, amount: true },
@@ -60,12 +62,12 @@ export class ProjectVoteEligibilityService {
   }
 
   private lateOf(
-    u: { createdAt: Date; approvedAt: Date | null; contributions: Array<{ monthReference: number | null; yearReference: number | null; validatedAt: Date | null; createdAt: Date; amount: unknown }>; memberships: Array<{ antenna: { defaultCurrency: string } | null }> },
+    u: { createdAt: Date; contributions: Array<{ monthReference: number | null; yearReference: number | null; validatedAt: Date | null; createdAt: Date; amount: unknown }>; memberships: Array<{ antenna: { defaultCurrency: string } | null }> },
     pricing: Record<string, number>,
   ): number {
     const currency = u.memberships[0]?.antenna?.defaultCurrency ?? 'EUR';
     const price = pricing[currency] || pricing['EUR'] || 0;
-    return computeLateMonths(buildCoveredMonths(u.contributions, price), u.approvedAt || u.createdAt);
+    return lateMonthsOf(u.contributions, price, u.createdAt);
   }
 
   /** Identifiants des électeurs (déjà filtrés par `where`) qui respectent la condition de retard. */

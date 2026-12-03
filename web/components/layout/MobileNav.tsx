@@ -1,5 +1,7 @@
 // web/components/layout/MobileNav.tsx
 //
+// v2.3 — 🆕 AJOUT (complétion du profil) : « Profils à compléter » (🪪) pour le super admin, vers /super-admin/profile-completion. Page neuve.
+//
 // v2.2 — 🔥 CORRIGÉ (multi-tenant) : le bouton central affichait le drapeau guinéen pour toutes les associations.
 //   Il montre maintenant l'emblème choisi par l'association (drapeau, couleurs, image) ou une icône de menu.
 //   🆕 « Emblème & drapeau » (🏳️) pour le super admin, vers /super-admin/emblem. Page neuve.
@@ -156,6 +158,7 @@ const superAdminItems: NavItem[] = [
   { href: '/super-admin/audit',         label: 'Audit',               ico: E.audit,        section: 'Outils'    },
   { href: '/super-admin/profile',       label: 'Mon profil',          ico: E.profile,      section: 'Outils'    },
   { href: '/super-admin/late-reminders', label: 'Relances de retard', ico: E.bell,        section: 'Outils'    },
+  { href: '/super-admin/profile-completion', label: 'Profils à compléter', ico: '🪪',     section: 'Outils'    },
   { href: '/super-admin/landing-projects', label: 'Vitrine publique',  ico: '🌐',           section: 'Outils'    },
   { href: '/super-admin/legal',         label: 'Mentions légales',    ico: E.document,     section: 'Outils'    },
   { href: '/super-admin/form-lists',    label: 'Listes des formulaires', ico: '📋',         section: 'Outils'    },

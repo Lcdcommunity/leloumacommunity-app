@@ -1,5 +1,7 @@
 // web/components/layout/Sidebar.tsx
 //
+// v2.3 — 🆕 AJOUT (complétion du profil) : lien « Profils à compléter » du super admin (/super-admin/profile-completion). Page neuve.
+//
 // v2.2 — 🆕 AJOUT (emblème par association) : lien « Emblème & drapeau » du super admin (/super-admin/emblem). Page neuve.
 //   🔥 CORRIGÉ : le logo de l'association s'affiche enfin (champ renvoyé par /auth/me) ; balise <img> simple, qui
 //   accepte tous les hébergements de fichiers.
@@ -131,6 +133,7 @@ const superAdminItems: NavItem[] = [
   { href: '/super-admin/audit',           label: 'Audit',                  icon: <Ico d={ICO.audit} /> },
   { href: '/super-admin/profile',         label: 'Mon profil',             icon: <Ico d={ICO.user} /> },
   { href: '/super-admin/late-reminders',  label: 'Relances de retard',     icon: <Ico d={ICO.bell} /> },
+  { href: '/super-admin/profile-completion', label: 'Profils à compléter',  icon: <Ico d={ICO.user} /> },
   { href: '/super-admin/landing-projects', label: 'Vitrine publique',       icon: <Ico d={ICO.home} /> },
   { href: '/super-admin/legal',           label: 'Mentions légales',       icon: <Ico d={ICO.doc} /> },
   { href: '/super-admin/form-lists',      label: 'Listes des formulaires', icon: <Ico d={ICO.list} /> },

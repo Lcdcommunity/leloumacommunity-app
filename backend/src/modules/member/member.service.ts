@@ -1,5 +1,12 @@
 //backend/src/modules/member/member.service.ts
 //
+// v2.3 — 🔥 CORRIGÉ (retard de cotisation) : les trois fonctions de calcul (mois couverts, retard, plus ancien mois
+//   impayé) recopiées ici vivent désormais dans common/utils/contribution-lateness.util.ts (règle unique pour tout le
+//   code). Le MOIS DE CRÉATION du compte est le mois de départ du membre : un versement rattaché à un mois antérieur
+//   (ex. compte créé en juin, 12 € rattachés à « janvier ») n'est plus perdu — il est compté à partir de juin, et
+//   createContribution() enregistre directement ce mois (jamais avant la création du compte). Avant : ce membre
+//   restait « en retard » de juillet à novembre alors qu'il avait payé.
+//
 // v+ — 🔥 CORRIGÉ : le village d'origine est désormais lu et enregistré avec le profil (`users.originVillage`).
 //
 // v2.2 — 🔥 CORRIGÉ (« Vue d'ensemble » / solde global) : getAssociationBalanceSummary()
@@ -80,106 +87,14 @@ import { PaginatedResponseDto } from '../../common/dto/paginated-response.dto';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PushSubscriptionDto } from './dto/push-subscription.dto';
 import { LedgerService } from '../ledger/ledger.service';
-
-// ─── Helper 1 : construit l'ensemble des mois couverts ────────────────────────
-// Un versement peut être une SEULE ligne avec un montant global (ex. 24 € avec
-// monthReference=3) — on déduit le nombre de mois couverts depuis
-// amount/monthlyPrice plutôt que de supposer 1 mois par ligne.
-function buildCoveredMonths(
-  contributions: Array<{
-    monthReference: number | null;
-    yearReference: number | null;
-    validatedAt: Date | null;
-    createdAt: Date;
-    amount?: unknown;
-  }>,
-  monthlyPrice: number,
-): Set<string> {
-  const covered = new Set<string>();
-
-  for (const c of contributions) {
-    const amt = c.amount != null ? Number(c.amount) : 0;
-
-    const numMonths =
-      monthlyPrice > 0 && amt > 0
-        ? Math.min(48, Math.max(1, Math.floor(amt / monthlyPrice)))
-        : 1;
-
-    let m: number;
-    let y: number;
-
-    if (c.monthReference && c.yearReference) {
-      m = c.monthReference;
-      y = c.yearReference;
-    } else {
-      const d = new Date(c.validatedAt ?? c.createdAt);
-      m = d.getMonth() + 1;
-      y = d.getFullYear();
-    }
-
-    for (let i = 0; i < numMonths; i++) {
-      covered.add(`${y}-${String(m).padStart(2, '0')}`);
-      m++;
-      if (m > 12) { m = 1; y++; }
-    }
-  }
-
-  return covered;
-}
-
-// ─── Helper 2 : calcule les mois de retard ────────────────────────────────────
-function computeLateMonths(
-  coveredMonths: Set<string>,
-  joinDate: Date,
-  maxLookback = 24,
-): number {
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth() + 1;
-
-  let lateMonths = 0;
-  let checkMonth = currentMonth - 1;
-  let checkYear = currentYear;
-
-  if (checkMonth < 1) {
-    checkMonth = 12;
-    checkYear--;
-  }
-
-  for (let i = 0; i < maxLookback; i++) {
-    const key = `${checkYear}-${String(checkMonth).padStart(2, '0')}`;
-    const monthStart = new Date(checkYear, checkMonth - 1, 1);
-
-    if (monthStart < new Date(joinDate.getFullYear(), joinDate.getMonth(), 1))
-      break;
-
-    if (!coveredMonths.has(key)) lateMonths++;
-
-    checkMonth--;
-    if (checkMonth < 1) { checkMonth = 12; checkYear--; }
-  }
-
-  return lateMonths;
-}
-
-// ─── Helper 3 : plus ancien mois NON couvert ──────────────────────────────────
-function findEarliestUncoveredMonth(
-  coveredMonths: Set<string>,
-  joinDate: Date,
-  maxLookahead = 24,
-): { month: number; year: number } | null {
-  let m = joinDate.getMonth() + 1;
-  let y = joinDate.getFullYear();
-
-  for (let i = 0; i < maxLookahead; i++) {
-    const key = `${y}-${String(m).padStart(2, '0')}`;
-    if (!coveredMonths.has(key)) return { month: m, year: y };
-    m++;
-    if (m > 12) { m = 1; y++; }
-  }
-
-  return null;
-}
+import {
+  buildCoveredMonths,
+  clampToStartMonth,
+  computeLateMonths,
+  findEarliestUncoveredMonth,
+  startMonthOf,
+  type MonthRef,
+} from '../../common/utils/contribution-lateness.util';
 
 @Injectable()
 export class MemberService {
@@ -360,7 +275,7 @@ export class MemberService {
       Number(allPricing['EUR']?.monthlyQuota)       ||
       0;
 
-    const coveredMonths   = buildCoveredMonths(myRegularContributions, monthlyPrice);
+    const coveredMonths   = buildCoveredMonths(myRegularContributions, monthlyPrice, me.createdAt);
     const lateMonths      = computeLateMonths(coveredMonths, me.createdAt);
     const currentMonthKey = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
 
@@ -597,7 +512,7 @@ export class MemberService {
       const antenna = u.memberships[0]?.antenna;
       const currency = antenna?.defaultCurrency ?? association?.defaultCurrency ?? 'EUR';
       const monthlyPrice = Number(allPricing[currency]?.monthlyQuota) || 0;
-      const covered = buildCoveredMonths(u.contributions, monthlyPrice);
+      const covered = buildCoveredMonths(u.contributions, monthlyPrice, u.createdAt);
       const earliest = findEarliestUncoveredMonth(covered, u.createdAt);
 
       return {
@@ -677,6 +592,8 @@ export class MemberService {
 
     let boundMonth = new Date().getMonth() + 1;
     let boundYear = new Date().getFullYear();
+    // Mois de création du compte du bénéficiaire = mois de départ : un versement ne commence jamais avant.
+    let startMonth: MonthRef | null = null;
 
     if (
       purpose === ContributionPurpose.REGULAR_QUOTA ||
@@ -706,7 +623,8 @@ export class MemberService {
       });
 
       if (beneficiary) {
-        const covered = buildCoveredMonths(beneficiary.contributions, monthlyPrice);
+        startMonth = startMonthOf(beneficiary.createdAt);
+        const covered = buildCoveredMonths(beneficiary.contributions, monthlyPrice, beneficiary.createdAt);
         const earliest = findEarliestUncoveredMonth(covered, beneficiary.createdAt);
         if (earliest) {
           boundMonth = earliest.month;
@@ -716,8 +634,18 @@ export class MemberService {
     }
 
     const hasExplicitReference = dto.monthReference !== undefined || dto.yearReference !== undefined;
-    const refMonth: number = dto.monthReference ?? boundMonth;
-    const refYear: number = dto.yearReference ?? boundYear;
+    let refMonth: number = dto.monthReference ?? boundMonth;
+    let refYear: number = dto.yearReference ?? boundYear;
+
+    // Un mois antérieur à la création du compte est ramené au mois de création (le versement reste entier).
+    if (
+      startMonth &&
+      (purpose === ContributionPurpose.REGULAR_QUOTA || purpose === ContributionPurpose.LATE_QUOTA)
+    ) {
+      const anchored = clampToStartMonth({ month: refMonth, year: refYear }, startMonth);
+      refMonth = anchored.month;
+      refYear = anchored.year;
+    }
 
     if (
       (purpose === ContributionPurpose.REGULAR_QUOTA || purpose === ContributionPurpose.LATE_QUOTA) &&
@@ -1129,7 +1057,7 @@ export class MemberService {
           Number(allPricingLate[antCurrency]?.monthlyQuota) ||
           Number(allPricingLate['EUR']?.monthlyQuota)        ||
           0;
-        const covered = buildCoveredMonths(u.contributions, mPrice);
+        const covered = buildCoveredMonths(u.contributions, mPrice, u.createdAt);
         return {
           id: u.id,
           firstName: u.firstName,
