@@ -1,5 +1,10 @@
 //web/app/(protected)/super-admin/approvals/page.tsx
 //
+// v1.4 — 🆕 AJOUT : carte « Rappel par e-mail » (comptes en attente depuis plus de 5 jours, délai réglable).
+//   🔥 CORRIGÉ : « Traités » affichait toujours 0 et « À approuver » répétait « En attente ». Remplacés par les
+//   comptes au-delà du délai et les comptes validés ce mois-ci (chiffres du serveur ; « En attente » n'est plus
+//   plafonné à 100).
+//
 // v1.3 — 🔥 CORRIGÉ (mobile) : le titre du panneau « Comptes en attente d'approbation » était tronqué
 //   (« …D'A… ») : il passe désormais à la ligne sur petit écran. La liste des comptes (composant
 //   PendingAccountsTable) est devenue une liste de cartes au lieu d'un tableau coupé.
@@ -23,6 +28,8 @@ import { AppShell } from '../../../../components/layout/AppShell';
 import { api } from '../../../../lib/api-client';
 import type { UserSummary } from '../../../../types/user';
 import { PendingAccountsTable } from '../../../../components/super-admin/PendingAccountsTable';
+import { PendingReminderCard } from '../../../../components/pending-accounts/PendingReminderCard';
+import { pendingReminderApi, type PendingAccountsStats } from '../../../../lib/pending-reminder-api';
 
 /* ══════════════════════════════════════════════════════ REJECT MODAL */
 function RejectModal({
@@ -120,16 +127,22 @@ export default function SuperAdminApprovalsPage() {
   const [loadingId,    setLoadingId]    = useState<string | null>(null);
   const [error,        setError]        = useState<string | null>(null);
   const [rejectTarget, setRejectTarget] = useState<UserSummary | null>(null);
+  const [stats,        setStats]        = useState<PendingAccountsStats | null>(null);
+
+  const loadStats = useCallback(() => {
+    pendingReminderApi.stats().then(setStats).catch(() => setStats(null));
+  }, []);
 
   const load = useCallback(async () => {
     setError(null);
+    loadStats();
     try {
       const res = await api.listMembers({ status: 'PENDING_APPROVAL', page: 1, pageSize: 100 });
       setItems(res.items);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur chargement');
     }
-  }, []);
+  }, [loadStats]);
 
   useEffect(() => { queueMicrotask(() => { void load(); }); }, [load]);
 
@@ -176,7 +189,7 @@ export default function SuperAdminApprovalsPage() {
         .sp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1.4rem;opacity:0;transform:translateY(10px);animation:spin .5s .08s cubic-bezier(.22,1,.36,1) forwards;width:100%}
         .sp-stat{background:rgb(var(--bgc-253-253-255, 253 253 255) / .93);border-radius:14px;border:1px solid rgba(220,38,38,.09);border-top:3px solid;box-shadow:0 2px 8px rgba(220,38,38,.04);padding:.8rem 1rem;display:flex;flex-direction:column;justify-content:center}
         .sp-stat-val{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;line-height:1;margin-bottom:.2rem}
-        .sp-stat-lbl{font-size:.65rem;font-weight:800;color:var(--fg-6b7280, #6B7280);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .sp-stat-lbl{font-size:.65rem;font-weight:800;color:var(--fg-6b7280, #6B7280);text-transform:uppercase;letter-spacing:.07em;line-height:1.3;overflow-wrap:break-word}
 
         /* Urgency banner */
         .sp-urgent{display:flex;align-items:center;gap:.7rem;padding:.85rem 1.1rem;background:linear-gradient(135deg,rgba(220,38,38,.07),rgba(239,68,68,.04));border:1px solid rgba(220,38,38,.2);border-radius:13px;margin-bottom:1.25rem;opacity:0;transform:translateY(8px);animation:spin .5s .1s cubic-bezier(.22,1,.36,1) forwards}
@@ -234,10 +247,10 @@ export default function SuperAdminApprovalsPage() {
         {/* Stats */}
         <div className="sp-stats">
           {([
-            { label: 'En attente',   value: items.length,  color: '#DC2626' },
-            { label: 'À approuver',  value: items.length,  color: '#D97706' },
-            { label: 'Traités',      value: 0,             color: '#059669' }, // "Aujourd'hui" retiré pour faire plus propre
-          ] as const).map(s => (
+            { label: 'En attente', value: stats?.pending ?? items.length, color: '#DC2626' },
+            { label: stats ? `Plus de ${stats.delayDays} j` : 'En retard', value: stats?.overdue ?? '—', color: '#D97706' },
+            { label: 'Validés ce mois', value: stats?.approvedThisMonth ?? '—', color: '#059669' },
+          ]).map(s => (
             <div key={s.label} className="sp-stat" style={{ borderTopColor: s.color }}>
               <div className="sp-stat-val" style={{ color: s.color }}>{s.value}</div>
               <div className="sp-stat-lbl" title={s.label}>{s.label}</div>
@@ -309,6 +322,8 @@ export default function SuperAdminApprovalsPage() {
             />
           )}
         </div>
+
+        <PendingReminderCard onSaved={loadStats} />
       </div>
 
       {/* Reject modal */}

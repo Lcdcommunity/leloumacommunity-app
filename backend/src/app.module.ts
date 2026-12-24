@@ -1,4 +1,6 @@
 // backend/src/app.module.ts
+// v+ — 🆕 BADGES : NavBadgesModule (compteurs des menus : comptes, cotisations, dépenses à traiter…). Module isolé.
+// v+ — 🆕 COMPTES EN ATTENTE : PendingAccountsModule (e-mail au super admin après 5 jours, délai réglable).
 //
 // v+ — 🆕 COMPLÉTION DU PROFIL : ProfileCompletionModule (alerte « complète ton profil » sur le tableau de bord membre
 //   + rappel e-mail tous les 3 jours). Module isolé, aucun autre module modifié.
@@ -33,6 +35,8 @@
 // Wallet plateforme — 🆕 AJOUT : PlatformWalletModule (wallet du Grand Chef + virements de commission des
 //   antennes) et ConsoleSsoModule (connexion unique vers Direct Transf'air). Modules isolés, aucun autre module modifié.
 //
+import { PendingAccountsModule } from './modules/pending-accounts/pending-accounts.module';
+import { NavBadgesModule } from './modules/nav-badges/nav-badges.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -114,6 +118,8 @@ import { MemberActivityModule } from './modules/member-activity/member-activity.
 
 @Module({
   imports: [
+    PendingAccountsModule, // 🆕 rappel e-mail des comptes à valider (module isolé)
+    NavBadgesModule, // 🆕 compteurs des badges de navigation (module isolé)
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validateEnv,

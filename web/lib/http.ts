@@ -1,4 +1,6 @@
 // web/lib/http.ts
+// 🆕 BADGES : après une écriture réussie (validation, lecture d'une notification…), les compteurs des menus
+//   sont relus (évènement 'assoc:data-changed', voir lib/nav-badges.ts). Appels inchangés.
 import { env } from './env';
 import {
   getAccessToken,
@@ -149,6 +151,10 @@ export async function http<TResponse, TBody = unknown>(
         : payload?.message || `Erreur HTTP ${res.status}`;
 
     throw new Error(message);
+  }
+
+  if (method !== 'GET' && !normalizedPath.startsWith('/auth/') && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('assoc:data-changed'));
   }
 
   if (res.status === 204) {

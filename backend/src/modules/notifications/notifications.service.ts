@@ -10,6 +10,10 @@
 //   (3) notifyAntennaAdminsWithPush / notifySuperAdminsWithPush ne doublonnent
 //   plus le push. (4) associationId peut être null (Grand Chef).
 //
+// v2.1 — 🔥 CORRIGÉ : une antenne SANS admin actif ne prévenait personne (cotisation, proposition…
+//   en attente invisible). notifyAntennaAdmins() prévient alors les super admins. Exceptions : les rappels
+//   de retard, et les appelants qui ont déjà prévenu le super admin (noSuperAdminFallback).
+//
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsQueryDto } from './dto/notifications-query.dto';
@@ -176,13 +180,19 @@ export class NotificationsService {
     type: NotificationType,
     metadata?: Prisma.InputJsonValue,
     pushTitle?: string,
+    noSuperAdminFallback = false,
   ) {
     const assignments = await this.prisma.antennaAdminAssignment.findMany({
       where: { antennaId, associationId, isActive: true },
       select: { adminUserId: true },
     });
 
-    if (assignments.length === 0) return;
+    if (assignments.length === 0) {
+      if (!noSuperAdminFallback && type !== NotificationType.REMINDER_CONTRIBUTION_DELAY) {
+        await this.notifySuperAdmins(associationId, `Antenne sans admin — ${message}`, type, pushTitle);
+      }
+      return;
+    }
 
     const created = await this.prisma.notification.create({
       data: {

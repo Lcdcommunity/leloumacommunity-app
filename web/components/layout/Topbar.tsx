@@ -1,5 +1,8 @@
 //web/components/layout/Topbar.tsx
 //
+// 🔥 CORRIGÉ (cloche) : le point rouge était affiché EN PERMANENCE, même sans rien à lire. La cloche montre
+//   désormais le nombre réel de notifications non lues, et rien s'il n'y en a pas.
+//
 // v1.3 — 🔥 CORRIGÉ (multi-tenant) : le logo LCD restait affiché pour les membres et admins de TOUTES les
 //   associations. L'en-tête montre le logo de l'association connectée (sinon son initiale).
 //
@@ -18,6 +21,8 @@
 import { appLocale } from '../../lib/languages';
 import { ASSOGLOBAL_BRAND } from '../../lib/brand';
 import { useEffect, useState } from 'react';
+import { useNavBadges } from '../../hooks/useNavBadges';
+import { NavBadge } from './NavBadge';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import { api } from '../../lib/api-client';
@@ -99,6 +104,7 @@ const ROLE_META = {
 type RoleKey = keyof typeof ROLE_META;
 
 export function Topbar({ title }: { title: string }) {
+  const { unread } = useNavBadges();
   const router   = useRouter();
   const pathname = usePathname();
 
@@ -217,15 +223,6 @@ export function Topbar({ title }: { title: string }) {
           color: ${meta.accent};
           transform: translateY(-1px);
           box-shadow: 0 4px 12px ${meta.shadow};
-        }
-        .tb-notif-dot {
-          position: absolute;
-          top: 7px; right: 7px;
-          width: 7px; height: 7px;
-          border-radius: 50%;
-          background: #EF4444;
-          border: 1.5px solid white;
-          animation: tbdot 2s ease-in-out infinite;
         }
         @keyframes tbdot {
           0%,100% { opacity:1; transform:scale(1); }
@@ -376,12 +373,6 @@ export function Topbar({ title }: { title: string }) {
           -webkit-tap-highlight-color: transparent;
         }
         .mtb-notif-btn:active { transform: scale(0.9); background: var(--bg-ffffff, white); }
-        .mtb-notif-badge {
-          position: absolute; top: 6px; right: 6px;
-          width: 8px; height: 8px; border-radius: 50%;
-          background: #EF4444; border: 1.5px solid white;
-          animation: tbdot 2.5s ease-in-out infinite;
-        }
 
         /* Bande contextuelle dashboard */
         .mtb-context {
@@ -430,7 +421,7 @@ export function Topbar({ title }: { title: string }) {
             <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
               <path strokeLinecap="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
             </svg>
-            <span className="tb-notif-dot" />
+            <NavBadge count={unread} floating />
           </button>
 
           <div className="tb-sep" />
@@ -492,7 +483,7 @@ export function Topbar({ title }: { title: string }) {
               <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
                 <path strokeLinecap="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
               </svg>
-              <span className="mtb-notif-badge" />
+              <NavBadge count={unread} floating />
             </button>
           </div>
         </div>

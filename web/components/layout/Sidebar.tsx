@@ -1,5 +1,8 @@
 // web/components/layout/Sidebar.tsx
 //
+// v2.4 — 🔥 CORRIGÉ (aucun badge sur grand écran) : compteur sur chaque lien qui a du travail en attente
+//   (comptes, cotisations, dépenses…) et sur Notifications. Voir lib/nav-badges.ts.
+//
 // v2.3 — 🆕 AJOUT (complétion du profil) : lien « Profils à compléter » du super admin (/super-admin/profile-completion). Page neuve.
 //
 // v2.2 — 🆕 AJOUT (emblème par association) : lien « Emblème & drapeau » du super admin (/super-admin/emblem). Page neuve.
@@ -49,6 +52,9 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { api } from '../../lib/api-client';
+import { useNavBadges } from '../../hooks/useNavBadges';
+import { badgeForHref } from '../../lib/nav-badges';
+import { NavBadge } from './NavBadge';
 import type { UserRole } from '../../types/user';
 
 type NavItem = { href: string; label: string; icon: React.ReactNode };
@@ -248,6 +254,12 @@ export function Sidebar() {
     return () => { mounted = false; };
   }, []);
 
+  const badges = useNavBadges();
+  const renderBadge = (href: string) => {
+    const badge = badgeForHref(badges, href);
+    return badge ? <NavBadge count={badge.count} tone={badge.tone} /> : null;
+  };
+
   const allItems = useMemo(() => {
     if (role === 'SYSTEM_ADMIN')  return systemAdminItems;
     if (role === 'SUPER_ADMIN')   return superAdminItems;
@@ -419,6 +431,7 @@ export function Sidebar() {
             >
               <span className="sb-ico">{item.icon}</span>
               {item.label}
+              {renderBadge(item.href)}
             </Link>
           ))}
         </nav>
@@ -433,6 +446,7 @@ export function Sidebar() {
               >
                 <span className="sb-ico">{item.icon}</span>
                 {item.label}
+                {renderBadge(item.href)}
               </Link>
             ))}
           </div>

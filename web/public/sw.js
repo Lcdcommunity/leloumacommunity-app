@@ -54,7 +54,15 @@ self.addEventListener('push', (event) => {
 
   const title = notification.title || data.title || 'Notification';
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(title, options),
+      // Les onglets ouverts relisent leurs badges sans attendre.
+      clients.matchAll({ type: 'window', includeUncontrolled: true }).then((tabs) => {
+        tabs.forEach((tab) => tab.postMessage({ type: 'push-received' }));
+      }),
+    ]),
+  );
 });
 
 // 3. GESTION DU CLIC SUR LA NOTIFICATION

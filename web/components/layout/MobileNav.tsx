@@ -1,4 +1,6 @@
 // web/components/layout/MobileNav.tsx
+// 🔥 CORRIGÉ (badges) : chaque lien affiche son nombre d'éléments à traiter (menu, onglets, bouton central),
+//   et plus seulement les notifications. Source partagée : lib/nav-badges.ts.
 //
 // v2.3 — 🆕 AJOUT (complétion du profil) : « Profils à compléter » (🪪) pour le super admin, vers /super-admin/profile-completion. Page neuve.
 //
@@ -47,6 +49,9 @@ import Link from 'next/link';
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { api } from '../../lib/api-client';
+import { useNavBadges } from '../../hooks/useNavBadges';
+import { badgeForHref, totalAttention } from '../../lib/nav-badges';
+import { NavBadge } from './NavBadge';
 import { useEmblem } from '../../hooks/useEmblem';
 import { EmblemFlag } from '../emblem/EmblemFlag';
 import type { UserRole } from '../../types/user';
@@ -279,7 +284,8 @@ export function MobileNav() {
   const [associationName, setAssociationName] = useState('Plateforme');
   const [open, setOpen]                       = useState(false);
   const [prevPath, setPrevPath]               = useState(pathname);
-  const [unreadCount, setUnreadCount]         = useState(0);
+  const badges = useNavBadges();
+  const attention = totalAttention(badges);
   const emblem = useEmblem();
 
   if (pathname !== prevPath) {
@@ -311,19 +317,6 @@ export function MobileNav() {
     })();
     return () => { mounted = false; };
   }, []);
-
-  useEffect(() => {
-    let mounted = true;
-    void (async () => {
-      try {
-        const res = await api.listMyNotifications();
-        if (!mounted) return;
-        const data = Array.isArray(res) ? res : (res?.items ?? []);
-        setUnreadCount(data.filter((n: { isRead: boolean }) => !n.isRead).length);
-      } catch { /* silence */ }
-    })();
-    return () => { mounted = false; };
-  }, [pathname, open]);
 
   const allItems = useMemo(() => {
     if (role === 'SYSTEM_ADMIN')  return systemAdminItems;
@@ -477,13 +470,6 @@ export function MobileNav() {
 
         .mn-link-text { flex: 1; }
 
-        .mn-badge-count {
-          background: #EF4444; color: white;
-          font-size: 0.6rem; font-weight: 800;
-          padding: 0.1rem 0.4rem; border-radius: 99px;
-          min-width: 18px; text-align: center; line-height: 1.6;
-        }
-
         .mn-logout-wrap {
           margin-top: 0.75rem; padding-top: 0.75rem;
           border-top: 1px solid rgba(0,0,0,0.06);
@@ -546,13 +532,6 @@ export function MobileNav() {
         }
         .mn-tab.active .mn-tab-dot { opacity: 1; transform: scaleX(1); }
 
-        /* Badge dot sur tab */
-        .mn-badge-dot {
-          position: absolute; top: 0; right: 0;
-          width: 7px; height: 7px; border-radius: 50%;
-          background: #EF4444; border: 1.5px solid white;
-        }
-
         /* ════ FAB CENTRAL — discret & rond ════ */
         .mn-fab-wrap {
           position: relative; width: 56px; height: 56px;
@@ -607,15 +586,6 @@ export function MobileNav() {
         /* Fond légèrement plus sombre quand ouvert */
         .mn-fab.open { background: ${FAB_BG_DARK}; }
 
-        /* Badge sur FAB */
-        .mn-fab-badge {
-          position: absolute; top: -2px; right: -2px;
-          width: 14px; height: 14px;
-          background: #EF4444; border: 2px solid var(--bd-ffffff, #FFFFFF);
-          border-radius: 50%;
-          box-shadow: 0 2px 6px rgba(239,68,68,0.5);
-          pointer-events: none;
-        }
       `}</style>
 
       {/* Overlay */}
@@ -647,7 +617,7 @@ export function MobileNav() {
               <div className="mn-section-label">{section}</div>
               <div className="mn-group">
                 {items.map(item => {
-                  const isNotifLink = item.href.includes('/notifications');
+                  const badge = badgeForHref(badges, item.href);
                   return (
                     <Link
                       key={item.href}
@@ -658,9 +628,7 @@ export function MobileNav() {
                         <Ico d={item.ico} size={17} />
                       </span>
                       <span className="mn-link-text">{item.label}</span>
-                      {isNotifLink && unreadCount > 0 && (
-                        <span className="mn-badge-count">{unreadCount}</span>
-                      )}
+                      {badge && <NavBadge count={badge.count} tone={badge.tone} />}
                     </Link>
                   );
                 })}
@@ -709,9 +677,7 @@ export function MobileNav() {
                     <span className="mn-fab-close" aria-hidden="true">
                       <Ico d={CLOSE_PATH} size={20} />
                     </span>
-                    {unreadCount > 0 && !open && (
-                      <div className="mn-fab-badge" aria-label={`${unreadCount} notifications non lues`} />
-                    )}
+                    {!open && <NavBadge count={attention} floating />}
                   </button>
                 </div>
               )}
@@ -720,9 +686,11 @@ export function MobileNav() {
               <Link href={tab.href} className={`mn-tab ${active ? 'active' : ''}`}>
                 <span className="mn-tab-ico-wrap">
                   <Ico d={tab.ico} size={21} />
-                  {tab.href.includes('/notifications') && unreadCount > 0 && (
-                    <div className="mn-badge-dot" aria-label={`${unreadCount} notifications`} />
-                  )}
+                  <NavBadge
+                    count={badgeForHref(badges, tab.href)?.count ?? 0}
+                    tone={badgeForHref(badges, tab.href)?.tone}
+                    floating
+                  />
                 </span>
                 <span className="mn-tab-label">{tab.label}</span>
                 <div className="mn-tab-dot" aria-hidden="true" />

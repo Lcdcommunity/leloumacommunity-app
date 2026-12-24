@@ -224,6 +224,19 @@ export class PublicService {
       })
     ]);
 
+    // 🔥 CORRIGÉ : le super admin n'était prévenu qu'à l'inscription (« email non vérifié »),
+    // jamais au moment où le compte devient réellement « à valider ».
+    try {
+      await this.notifications.notifySuperAdmins(
+        user.associationId,
+        `Nouveau compte à valider : ${user.firstName} ${user.lastName}.`,
+        NotificationType.SYSTEM_ALERT,
+        '👤 Compte à valider',
+      );
+    } catch (notifErr) {
+      console.error('Échec de la notification de compte à valider', notifErr);
+    }
+
     if (primaryAntennaId) {
       try {
         await this.notifications.notifyAntennaAdmins(
@@ -231,6 +244,9 @@ export class PublicService {
           user.associationId,
           `Nouveau membre à valider : ${user.firstName} ${user.lastName} a vérifié son email.`,
           NotificationType.SYSTEM_ALERT,
+          undefined,
+          undefined,
+          true, // le super admin vient déjà d'être prévenu ci-dessus
         );
       } catch (notifErr) {
         console.error('Échec de la notification de vérification email', notifErr);
