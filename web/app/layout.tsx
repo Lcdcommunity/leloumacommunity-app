@@ -1,4 +1,8 @@
 // web/app/layout.tsx
+// v2.6.0 — 🔌 AJOUT : écran « Service momentanément indisponible » sur les pages publiques
+//          (components/ServiceUnavailable.tsx) quand le serveur ne répond plus, au lieu d'afficher
+//          « Console Grand Chef » sur le site d'une association. Aucun autre changement.
+//
 // v2.5.0 — ☀️ THÈME CLAIR PAR DÉFAUT PARTOUT : `defaultTheme` passe de "system" à "light".
 //          Avant, un visiteur dont l'appareil était en mode sombre voyait toute la plateforme
 //          en sombre sans l'avoir choisi. Désormais tout le monde démarre en clair ; le mode
@@ -62,6 +66,7 @@ import { headers, cookies } from 'next/headers';
 import { ThemeProvider } from '../components/theme-provider';
 import { I18nProvider } from '../components/i18n-provider';
 import StructuredData from '../components/StructuredData';
+import ServiceUnavailable from '../components/ServiceUnavailable';
 import { env } from '../lib/env';
 import { ASSOGLOBAL_LOGO_FULL_URL } from '../components/AssoGlobalHome';
 import { ASSOGLOBAL_BRAND } from '../lib/brand';
@@ -282,6 +287,7 @@ export default async function RootLayout({
             disableTransitionOnChange
           >
             {children}
+            <ServiceUnavailable />
           </ThemeProvider>
         </I18nProvider>
       </body>
