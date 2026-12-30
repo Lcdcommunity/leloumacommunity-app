@@ -1,5 +1,6 @@
 // web/app/(public)/signup/page.tsx
-// v+ — 🔥 CORRIGÉ (30/12/2026) : Le numéro est enregistré avec son indicatif, même saisi au format national.
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Le numéro est enregistré avec son indicatif, même saisi au format national. Numéro ou e-mail
+//   déjà pris : boutons « Se connecter » et « Mot de passe oublié ».
 // v3.6 — 🆕 lien « Voir comment faire » vers le guide animé (/guide), seulement si l'association en a un.
 //
 // v3.5 — 🆕 après l'inscription : vérifier son numéro sur WhatsApp (si configuré).
@@ -42,6 +43,7 @@ import { formListsPublicApi, type FormList } from '../../../lib/form-lists-api';
 import { WhatsAppVerifyButton } from '../../../components/accounts/WhatsAppButtons';
 import { getGuide } from '../../../content/guide';
 import { normalizePhone } from '../../../lib/phone';
+import { ExistingAccountCard } from '../../../components/accounts/ExistingAccountCard';
 
 type PublicAntenna = {
   id: string;
@@ -155,6 +157,8 @@ export default function MemberSignupPage() {
   const [success, setSuccess] = useState(false);
   const [whatsappVerifyUrl, setWhatsappVerifyUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Numéro ou e-mail refusé parce qu'il appartient déjà à un compte. */
+  const [taken, setTaken] = useState<{ kind: 'phone' | 'email'; identifier: string } | null>(null);
 
   const initials = `${firstName[0] ?? ''}${lastName[0] ?? ''}`.toUpperCase();
 
@@ -342,11 +346,13 @@ export default function MemberSignupPage() {
     const err = validateField(key);
     if (err) { setError(err); return; }
     setError(null);
+    setTaken(null);
     goToStep(1);
   }
 
   function prevStep() {
     setError(null);
+    setTaken(null);
     goToStep(-1);
   }
 
@@ -362,6 +368,7 @@ export default function MemberSignupPage() {
     const finalErr = validateField('password') || validateField('terms');
     if (finalErr) { setError(finalErr); return; }
     setError(null);
+    setTaken(null);
     setSubmitting(true);
 
     try {
@@ -383,7 +390,13 @@ export default function MemberSignupPage() {
       setSuccess(true);
       sessionStorage.removeItem('signupFormState');
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('signup.errGlobal', 'Erreur inscription'));
+      const message = err instanceof Error ? err.message : t('signup.errGlobal', 'Erreur inscription');
+      if ((err as { status?: number }).status === 409) {
+        const kind = /mail/i.test(message) && email.trim() ? 'email' : 'phone';
+        setTaken({ kind, identifier: kind === 'email' ? email.trim() : normalizePhone(phone, countryDial) ?? phone.trim() });
+      } else {
+        setError(message);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -919,6 +932,14 @@ export default function MemberSignupPage() {
                   </svg>
                   {error}
                 </div>
+              )}
+
+              {taken && (
+                <ExistingAccountCard
+                  kind={taken.kind}
+                  identifier={taken.identifier}
+                  onFix={() => { setStep(STEP_KEYS.indexOf(taken.kind)); setTaken(null); }}
+                />
               )}
 
               <div className="sp-nav">

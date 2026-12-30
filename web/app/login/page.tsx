@@ -1,4 +1,5 @@
 // web/app/login/page.tsx
+// v+ — 🆕 Identifiant prérempli quand on arrive d'une inscription refusée.
 //
 // v1.6 — 🆕 CONNEXION PAR E-MAIL OU TÉLÉPHONE ; avec un mot de passe provisoire (donné par un admin), on choisit
 //   et confirme le sien avant d'entrer.
@@ -37,6 +38,7 @@ import { api } from '../../lib/api-client';
 import { useTranslation } from 'react-i18next';
 import i18n, { changeAppLanguage } from '../../lib/i18n';
 import { LANGUAGES } from '../../lib/languages';
+import { takeIdentifier } from '../../lib/login-prefill';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,6 +56,12 @@ export default function LoginPage() {
   const [mustChange, setMustChange] = useState<{ firstName: string } | null>(null);
   const [newPwd, setNewPwd]         = useState('');
   const [confirmPwd, setConfirmPwd] = useState('');
+
+  // Arrivée depuis une inscription refusée : l'identifiant est déjà rempli.
+  useEffect(() => {
+    const identifier = takeIdentifier();
+    if (identifier) queueMicrotask(() => setEmail(identifier));
+  }, []);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('reason') === 'idle') {

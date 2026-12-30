@@ -418,7 +418,8 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({})) as { message?: string };
-      throw new Error(err.message ?? 'Erreur lors de l\'inscription.');
+      // `status` : la page d'inscription distingue un numéro ou un e-mail déjà pris (409).
+      throw Object.assign(new Error(err.message ?? 'Erreur lors de l\'inscription.'), { status: res.status });
     }
     return res.json();
   },

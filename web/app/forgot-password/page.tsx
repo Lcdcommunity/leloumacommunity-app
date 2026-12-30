@@ -1,4 +1,5 @@
 // app/forgot-password/page.tsx
+// v+ — 🆕 Identifiant prérempli quand on arrive d'une inscription refusée.
 // v1.4 — 🆕 lien de réinitialisation reçu sur WhatsApp (en premier quand c'est configuré).
 //
 // v1.3 — 🆕 e-mail ou téléphone ; explication pour les comptes sans e-mail (mot de passe provisoire).
@@ -20,6 +21,7 @@
 import { FormEvent, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { http } from '../../lib/http';
+import { takeIdentifier } from '../../lib/login-prefill';
 import { WhatsAppResetCard, useWhatsappStatus } from '../../components/accounts/WhatsAppButtons';
 
 export default function ForgotPasswordPage() {
@@ -33,6 +35,12 @@ export default function ForgotPasswordPage() {
 
   // Pour éviter les erreurs d'hydratation avec les animations
   useEffect(() => { queueMicrotask(() => setMounted(true)); }, []);
+
+  // Arrivée depuis une inscription refusée : l'identifiant est déjà rempli.
+  useEffect(() => {
+    const identifier = takeIdentifier();
+    if (identifier) queueMicrotask(() => setEmail(identifier));
+  }, []);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
