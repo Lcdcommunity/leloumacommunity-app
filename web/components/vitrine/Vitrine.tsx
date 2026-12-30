@@ -1,5 +1,7 @@
 // web/components/vitrine/Vitrine.tsx
 //
+// v1.2 — 🆕 liens vers le guide animé « créer son compte » (/guide) quand l'association en a un.
+//
 // v1.1 — 🔥 AJOUT : la date limite est aussi écrite dans le bloc cotisations (retards), tant qu'elle
 //   n'est pas passée (échéance du 31/12/2026 repoussée au 28/02/2027).
 // v1.0 — 🆕 NOUVEAU : page vitrine publique d'une association (mobile d'abord) : reboisement, année
@@ -10,6 +12,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import localFont from 'next/font/local';
 import type { VitrineContent } from '../../content/vitrine';
+import { getGuide } from '../../content/guide';
 import PublicProjectsSection from '../showcase/PublicProjectsSection';
 import { CopyNumber, FundingBar, Gallery, Orchard, PhoneDemo, Reveal, ShareButton } from './VitrineClient';
 import s from './vitrine.module.css';
@@ -80,6 +83,7 @@ export default function Vitrine({
 }) {
   const { hero, reforestation: r, timeline, partnership, nextYear, contacts, dates } = content;
   const news = notice(dates, new Date());
+  const guide = getGuide(content.domains[0]);
 
   return (
     <div className={`${s.page} ${display.variable}`} data-vitrine>
@@ -124,6 +128,11 @@ export default function Vitrine({
               <a href="#reboisement" className={s.btnGhost}>
                 Voir nos actions
               </a>
+              {guide && (
+                <Link href="/guide" className={s.btnGhost}>
+                  ▶ Comment s’inscrire&nbsp;?
+                </Link>
+              )}
             </div>
           </div>
         </section>
@@ -313,6 +322,11 @@ export default function Vitrine({
             <Link href="/signup" className={s.btnForest}>
               Créer mon compte
             </Link>
+            {guide && (
+              <Link href="/guide" className={s.btnLine}>
+                ▶ Voir le guide animé
+              </Link>
+            )}
             <ShareButton title={content.seoTitle} className={s.btnLine} />
             {contacts.whatsappNumber && (
               <a className={s.btnLine} href={`https://wa.me/${contacts.whatsappNumber}`} target="_blank" rel="noopener noreferrer">

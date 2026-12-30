@@ -1,4 +1,6 @@
 // web/app/(public)/signup/page.tsx
+// v3.6 — 🆕 lien « Voir comment faire » vers le guide animé (/guide), seulement si l'association en a un.
+//
 // v3.5 — 🆕 après l'inscription : vérifier son numéro sur WhatsApp (si configuré).
 //
 // v3.4 — 🆕 E-MAIL FACULTATIF : « Je n'ai pas d'e-mail » → le numéro (avec indicatif) devient l'identifiant.
@@ -37,6 +39,7 @@ import i18n, { changeAppLanguage } from '../../../lib/i18n';
 import { LANGUAGES } from '../../../lib/languages';
 import { formListsPublicApi, type FormList } from '../../../lib/form-lists-api';
 import { WhatsAppVerifyButton } from '../../../components/accounts/WhatsAppButtons';
+import { getGuide } from '../../../content/guide';
 
 type PublicAntenna = {
   id: string;
@@ -597,6 +600,17 @@ export default function MemberSignupPage() {
             </div>
             <h1 className="sp-title">{t('signup.join', 'Rejoindre')} <span>{theme.name}</span></h1>
             <p className="sp-subtitle">{t('signup.subtitleStepByStep', 'Répondez aux questions une par une · Validation par votre antenne')}</p>
+            {getGuide(window.location.hostname) && (
+              <Link
+                href="/guide"
+                style={{
+                  display: 'inline-flex', alignItems: 'center', minHeight: 44, marginTop: '.8rem', padding: '0 1.1rem', borderRadius: 99,
+                  border: `1.5px solid ${theme.primary}`, color: 'var(--fg-1e293b, #1E293B)', fontWeight: 800, fontSize: '.85rem', textDecoration: 'none',
+                }}
+              >
+                {t('signup.guide', '▶ Voir comment faire')}
+              </Link>
+            )}
           </div>
 
           {!success && (
