@@ -1,4 +1,5 @@
 /////// src/modules/auth/auth.tokens.service.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, randomBytes } from 'crypto';
@@ -13,7 +14,7 @@ type TokenUser = {
   associationId: string;
   role: UserRole;
   status: UserStatus; 
-  email: string;
+  email: string | null;
 };
 
 @Injectable()

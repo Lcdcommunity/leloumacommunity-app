@@ -1,5 +1,10 @@
 /////// backend/src/modules/super-admin/super-admin-elections.service.ts
 //
+// v1.4 — 🆕 candidatures des membres : un scrutin ne s'ouvre pas tant qu'elles sont ouvertes ou en attente de
+//   décision ; retirer un candidat marque sa candidature comme refusée.
+//
+// v1.3 — 🔥 CORRIGÉ : électorat figé à la clôture ; un scrutin programmé est annoncé avec sa date de début.
+//
 // v1.2 — 🔥 VOTE ANONYME / RÈGLES : les comptages « ce scrutin / poste / candidat contient-il des votes ? »
 //   incluent maintenant les bulletins anonymes (`ElectionBallot`) en plus des anciens votes (`ElectionVote`) ;
 //   règles par scrutin (vote blanc, quorum, retard de cotisation toléré) à la création et via updateRules()
@@ -46,6 +51,7 @@ import {
   validateElectionDates,
   validateElectionRules,
 } from '../elections/elections-policy';
+import { ElectionsService } from '../elections/elections.service';
 
 const NOTIFY_BATCH = 10;
 
@@ -57,6 +63,7 @@ export class SuperAdminElectionsService {
     private readonly prisma: PrismaService,
     @Optional() private readonly audit?: AuditService,
     @Optional() private readonly notifications?: NotificationsService,
+    @Optional() private readonly elections?: ElectionsService,
   ) {}
 
   // ─── Utilitaires ────────────────────────────────────────────────────────────
@@ -237,6 +244,13 @@ export class SuperAdminElectionsService {
       if (election.endsAt && election.endsAt.getTime() <= Date.now()) {
         throw new BadRequestException('La date de fin du scrutin est déjà dépassée : modifiez-la ou créez un nouveau scrutin.');
       }
+      if (election.candidaciesOpen && election.candidaciesEndAt && election.candidaciesEndAt.getTime() > Date.now()) {
+        throw new BadRequestException('Les candidatures sont encore ouvertes : fermez-les avant de lancer le vote.');
+      }
+      const pending = await this.prisma.electionCandidacy.count({ where: { electionId, status: 'PENDING' } });
+      if (pending > 0) {
+        throw new BadRequestException(`${pending} candidature(s) attendent votre décision.`);
+      }
       const alreadyOpen = await this.prisma.election.findFirst({
         where: { associationId, status: ElectionStatus.OPEN, id: { not: electionId } },
         select: { title: true },
@@ -249,7 +263,7 @@ export class SuperAdminElectionsService {
     // Réservation atomique de la transition (jamais d'écrasement d'un changement concurrent).
     const res = await this.prisma.election.updateMany({
       where: { id: electionId, associationId, status: election.status },
-      data: { status },
+      data: { status, candidaciesOpen: false },
     });
     if (res.count !== 1) {
       throw new ConflictException('Le statut de ce scrutin vient de changer : rechargez la page.');
@@ -260,8 +274,13 @@ export class SuperAdminElectionsService {
       to: status,
     });
 
+    if (status === ElectionStatus.CLOSED && this.elections) {
+      const closed = await this.prisma.election.findFirst({ where: { id: electionId, associationId } });
+      if (closed) await this.elections.electorateFor(closed);
+    }
+
     if (status === ElectionStatus.OPEN) {
-      void this.notifyElectionOpened(associationId, election.id, election.title).catch((err) =>
+      void this.notifyElectionOpened(associationId, election.id, election.title, election.startsAt).catch((err) =>
         this.logger.warn(`Notification d'ouverture non envoyée : ${(err as Error)?.message ?? err}`),
       );
     }
@@ -389,6 +408,10 @@ export class SuperAdminElectionsService {
       throw new ConflictException(`Ce candidat a déjà reçu ${votes} vote(s) : il ne peut plus être retiré.`);
     }
 
+    await this.prisma.electionCandidacy.updateMany({
+      where: { electionId: candidate.position.election.id, userId: candidate.userId, status: 'APPROVED' },
+      data: { status: 'REJECTED', rejectionReason: 'Retiré de la liste par un administrateur.' },
+    });
     return this.prisma.electionCandidate.delete({
       where: { id: candidateId }
     });
@@ -397,7 +420,7 @@ export class SuperAdminElectionsService {
   // ─── Notification d'ouverture ───────────────────────────────────────────────
 
   /** In-app + push à tous les membres actifs, par lots, hors chemin de réponse. */
-  private async notifyElectionOpened(associationId: string, electionId: string, title: string) {
+  private async notifyElectionOpened(associationId: string, electionId: string, title: string, startsAt?: Date | null) {
     if (!this.notifications) return;
     if (process.env.ELECTIONS_NOTIFICATIONS_ENABLED === 'false') return;
 
@@ -405,6 +428,11 @@ export class SuperAdminElectionsService {
       where: { associationId, role: UserRole.MEMBER, status: UserStatus.ACTIVE, deletedAt: null },
       select: { id: true },
     });
+
+    // Scrutin programmé : ne pas annoncer « votez maintenant » avant la date de début.
+    const later = startsAt && startsAt.getTime() > Date.now() + 5 * 60 * 1000
+      ? startsAt.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })
+      : null;
 
     for (let i = 0; i < members.length; i += NOTIFY_BATCH) {
       const batch = members.slice(i, i + NOTIFY_BATCH);
@@ -414,11 +442,13 @@ export class SuperAdminElectionsService {
             associationId,
             userId: m.id,
             type: NotificationType.SYSTEM_ALERT,
-            title: '🗳️ Scrutin ouvert',
-            message: `Le scrutin « ${title} » est ouvert. Rendez-vous dans l'espace électoral pour voter.`,
+            title: later ? '🗳️ Scrutin annoncé' : '🗳️ Scrutin ouvert',
+            message: later
+              ? `Le scrutin « ${title} » est programmé : le vote ouvrira le ${later}.`
+              : `Le scrutin « ${title} » est ouvert. Rendez-vous dans l'espace électoral pour voter.`,
             metadata: { url: '/member/elections', electionId },
-            pushTitle: '🗳️ Scrutin ouvert',
-            pushBody: `« ${title} » : votez dès maintenant.`,
+            pushTitle: later ? '🗳️ Scrutin annoncé' : '🗳️ Scrutin ouvert',
+            pushBody: later ? `« ${title} » : vote à partir du ${later}.` : `« ${title} » : votez dès maintenant.`,
           }),
         ),
       );

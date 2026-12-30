@@ -1,5 +1,7 @@
 // web/app/(protected)/admin/page.tsx
 //
+// v3.8 — 🆕 AJOUT : annonce des résultats des élections (<ElectionHomeBanner />) au-dessus des actions requises.
+//
 // v3.7 — 🔥 REFONTE DES PHOTOS DE PROJETS : nouvelle vitrine (grande photo, plein écran, journal d'avancement,
 //   « Avant / Après »), bouton « Voir le projet » relié à la fiche. Toutes les informations des photos sont désormais
 //   transmises (légende, type). 🔧 CORRIGÉ : les statuts « Suspendu », « À valider » et « Vote des membres »
@@ -67,6 +69,7 @@ import { useRouter } from 'next/navigation';
 import { AppShell } from '../../../components/layout/AppShell';
 import { DashboardCarousel, CarouselProject, CarouselPhoto } from '../../../components/member/DashboardCarousel';
 import { dashboardStatusStyle, pickProjectMedia } from '../../../lib/project-showcase';
+import { ElectionHomeBanner } from '../../../components/candidacies/ElectionHomeBanner';
 import { PendingActionsAlertBar, PendingActionItem } from '../../../components/admin/PendingActionsAlertBar';
 import { api } from '../../../lib/api-client';
 import { formatCurrency, formatDate } from '../../../lib/format';
@@ -999,6 +1002,7 @@ export default function AntennaAdminDashboard() {
 
           {/* 🔥 Bandeau "Actions requises" — emplacement exact demandé, juste
               après la date et avant la grille de stats. */}
+          <ElectionHomeBanner />
           <PendingActionsAlertBar items={pendingActionItems} />
 
           {/* Toutes les statistiques regroupées dans une grille unique de 3 par ligne */}

@@ -1,4 +1,6 @@
 // backend/src/modules/public/public.service.ts
+// 🔥 MODIFIÉ (12/2026) : l'inscription renvoie le lien WhatsApp de vérification du numéro.
+// v+ — 🆕 INSCRIPTION SANS E-MAIL : le téléphone suffit (compte directement « à valider »).
 import { Injectable, BadRequestException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthMailerService } from '../auth/auth.mailer.service';
@@ -8,6 +10,8 @@ import { randomBytes, createHash } from 'crypto';
 import { Prisma, UserStatus, NotificationType, UserRole, TokenType } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
 import { CloudinaryService } from '../uploads/cloudinary.service';
+import { checkIdentifiers } from '../accounts/identifiers.db';
+import { verifyLink } from '../whatsapp/whatsapp.policy';
 
 @Injectable()
 export class PublicService {
@@ -22,12 +26,8 @@ export class PublicService {
    * Inscription d'un nouveau membre via le formulaire public
    */
   async signup(dto: MemberSignupDto, avatar?: Express.Multer.File) {
-    const emailLower = dto.email.toLowerCase().trim();
-
-    const existingUser = await this.prisma.user.findUnique({ where: { email: emailLower } });
-    if (existingUser) {
-      throw new BadRequestException('Un compte existe déjà avec cette adresse email.');
-    }
+    // E-mail OU téléphone : sans e-mail, le numéro (avec indicatif) devient l'identifiant et doit être libre.
+    const { email: emailLower, phone } = await checkIdentifiers(this.prisma, { email: dto.email, phone: dto.phone });
 
     const antenna = await this.prisma.antenna.findUnique({
       where: { id: dto.antennaId },
@@ -67,7 +67,7 @@ export class PublicService {
     const tokenHash = createHash('sha256').update(rawToken).digest('hex');
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
-    let user: { id: string; email: string; firstName: string; lastName: string };
+    let user: { id: string; email: string | null; firstName: string; lastName: string; phone: string | null };
     try {
       user = await this.prisma.$transaction(async (tx) => {
         let profilePhotoFileId: string | null = null;
@@ -85,7 +85,7 @@ export class PublicService {
             passwordHash,
             firstName: dto.firstName.trim(),
             lastName: dto.lastName.trim(),
-            phone: dto.phone,
+            phone,
             city: dto.city,
             country: dto.country,
             addressLine1: dto.addressLine1,
@@ -98,7 +98,8 @@ export class PublicService {
             professionalStatus: dto.professionalStatus,
             birthDate: dto.birthDate ? new Date(dto.birthDate) : null,
             role: UserRole.MEMBER,
-            status: UserStatus.EMAIL_UNVERIFIED,
+            // Sans e-mail il n'y a rien à vérifier : le compte passe directement à la validation par un admin.
+            status: emailLower ? UserStatus.EMAIL_UNVERIFIED : UserStatus.PENDING_APPROVAL,
             associationId: antenna.associationId,
             profilePhotoFileId,
             memberships: {
@@ -118,7 +119,7 @@ export class PublicService {
           });
         }
 
-        await tx.authToken.create({
+        if (newUser.email) await tx.authToken.create({
           data: {
             associationId: antenna.associationId,
             userId: newUser.id,
@@ -133,9 +134,26 @@ export class PublicService {
       });
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-        throw new ConflictException('Un compte existe déjà avec cette adresse email.');
+        throw new ConflictException('Un compte existe déjà avec cet identifiant.');
       }
       throw err;
+    }
+
+    // Sans e-mail : prévenir directement ceux qui valident, puis s'arrêter là.
+    if (!user.email) {
+      const label = `Nouveau compte à valider (sans e-mail) : ${user.firstName} ${user.lastName}.`;
+      await this.notifications
+        .notifySuperAdmins(antenna.associationId, label, NotificationType.SYSTEM_ALERT, '👤 Compte à valider')
+        .catch((e) => console.error('Échec de la notification de compte à valider', e));
+      await this.notifications
+        .notifyAntennaAdmins(antenna.id, antenna.associationId, label, NotificationType.SYSTEM_ALERT, undefined, undefined, true)
+        .catch((e) => console.error('Échec de la notification de compte à valider', e));
+      return {
+        id: user.id,
+        requiresEmailVerification: false,
+        whatsappVerifyUrl: (user.phone && verifyLink(user.id)) || null,
+        message: 'Inscription enregistrée. Un administrateur va valider votre compte ; connectez-vous ensuite avec votre numéro.',
+      };
     }
 
     // Non-bloquant à partir d'ici : le compte et le token de vérification existent déjà.
@@ -168,6 +186,8 @@ export class PublicService {
 
     return {
       id: user.id,
+      requiresEmailVerification: true,
+      whatsappVerifyUrl: (user.phone && verifyLink(user.id)) || null,
       message: 'Inscription enregistrée. Veuillez vérifier votre boîte mail pour confirmer votre adresse.',
     };
   }

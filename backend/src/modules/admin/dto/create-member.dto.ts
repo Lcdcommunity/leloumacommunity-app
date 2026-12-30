@@ -1,5 +1,6 @@
 //////backend/src/modules/admin/dto/create-member.dto.ts
-import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
+// 🔥 MODIFIÉ (12/2026) : e-mail facultatif (le téléphone peut servir d'identifiant).
+import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength, ValidateIf } from 'class-validator';
 
 export class CreateMemberDto {
   @IsNotEmpty()
@@ -10,9 +11,11 @@ export class CreateMemberDto {
   @IsString()
   lastName!: string;
 
-  @IsNotEmpty()
-  @IsEmail()
-  email!: string;
+  /** Facultatif si un numéro de téléphone avec indicatif est donné. */
+  @IsOptional()
+  @ValidateIf((o: { email?: string }) => !!o.email)
+  @IsEmail({}, { message: 'Format d\'email invalide' })
+  email?: string;
 
   // 🔥 NOUVEAU : Mot de passe manuel
   @IsNotEmpty()

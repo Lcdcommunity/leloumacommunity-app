@@ -542,9 +542,14 @@ model Antenna {
 model User {
   id                             String       @id @default(cuid())
   associationId                  String?    
-  email                          String       @unique
+  /// Facultatif : un membre peut n'avoir qu'un numéro de téléphone (identifiant de connexion).
+  email                          String?      @unique
   emailVerifiedAt                DateTime?
   passwordHash                   String
+  /// Non nul = mot de passe provisoire donné par un admin : à remplacer à la connexion, avant cette date.
+  tempPasswordExpiresAt          DateTime?
+  /// Chiffres du numéro prouvé par un message WhatsApp (modules/whatsapp).
+  phoneVerifiedDigits            String?
   role                           UserRole     @default(MEMBER)
   status                         UserStatus   @default(EMAIL_UNVERIFIED)
 
@@ -639,6 +644,7 @@ model User {
   followUpReminderLogs           FollowUpReminderLog[]    @relation("FollowUpReminderUser")
 
   contributions                  Contribution[] @relation("ContributionMember")
+  electionCandidacies            ElectionCandidacy[]
   contributionsValidated         Contribution[] @relation("ContributionValidatedBy")
   contributionsRejected          Contribution[] @relation("ContributionRejectedBy")
   contributionsCancelled         Contribution[] @relation("ContributionCancelledBy")
@@ -1326,6 +1332,8 @@ model VoteSession {
   allowAbstain    Boolean           @default(true)
   /// Vote d'un projet : retard de cotisation toléré pour voter (null = aucune condition, 0 = à jour).
   maxLateMonths   Int?
+  /// Nombre d'inscrits figé à la clôture (le résultat d'un vote clos ne doit plus bouger).
+  electorateSnapshot Int?
 
   createdByUserId String
   publishedAt     DateTime?
@@ -1966,6 +1974,17 @@ model Election {
   blankVoteEnabled Boolean         @default(true)   // autorise le vote blanc
   quorumPercent    Int?                              // participation minimale (%) — null = pas de quorum
   maxLateMonths    Int?                              // retard de cotisation toléré pour voter — null = aucune condition
+  /// Nombre d'inscrits figé à la clôture (le quorum d'un scrutin clos ne doit plus bouger).
+  electorateSnapshot Int?
+  /// Les membres à jour peuvent déposer leur candidature (bouton du super admin, brouillon uniquement).
+  candidaciesOpen    Boolean   @default(false)
+  candidaciesEndAt   DateTime?
+  /// Annonce officielle des résultats (une seule fois) et photographie des vainqueurs annoncés.
+  resultsAnnouncedAt DateTime?
+  announcedResults   Json?
+  /// false = scrutin terminé avant l'arrivée de l'annonce : résultats consultables sans elle.
+  announcementRequired Boolean @default(true)
+  candidacies        ElectionCandidacy[]
   
   association   Association        @relation(fields: [associationId], references: [id], onDelete: Cascade)
   positions     ElectionPosition[]
@@ -1989,6 +2008,7 @@ model ElectionPosition {
   votes       ElectionVote[]
   participations ElectionParticipation[]
   ballots        ElectionBallot[]
+  candidacies    ElectionCandidacy[]
 
   @@map("election_positions")
 }
@@ -2007,6 +2027,36 @@ model ElectionCandidate {
 
   @@unique([positionId, userId]) 
   @@map("election_candidates")
+}
+
+enum CandidacyStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+/// Candidature déposée par un membre : elle ne devient un `ElectionCandidate` qu'après validation du super admin.
+model ElectionCandidacy {
+  id               String          @id @default(cuid())
+  electionId       String
+  positionId       String
+  userId           String
+  motivation       String?         @db.Text
+  status           CandidacyStatus @default(PENDING)
+  rejectionReason  String?         @db.Text
+  reviewedByUserId String?
+  reviewedAt       DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  election Election         @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  position ElectionPosition @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([electionId, userId])
+  @@index([electionId, status])
+  @@map("election_candidacies")
 }
 
 model ElectionVote {

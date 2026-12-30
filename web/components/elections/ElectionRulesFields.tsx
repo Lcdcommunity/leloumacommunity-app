@@ -1,5 +1,8 @@
 // web/components/elections/ElectionRulesFields.tsx
 //
+// v1.1 — un NOUVEAU scrutin propose par défaut « à jour de cotisation » : les membres à jour sont d'office sur la
+//   liste électorale (modifiable à la création et tant que le scrutin est en brouillon).
+//
 // v1.0 — 🆕 NOUVEAU (vote anonyme) : champs « règles du scrutin » réutilisables (création + configuration d'un
 //   brouillon) : vote blanc autorisé, quorum de participation (%), condition de cotisation (retard toléré en
 //   mois). Composant autonome : styles préfixés `erf-`, aucune dépendance à la page, variables CSS thème sombre,
@@ -19,7 +22,7 @@ export interface RulesFormState {
 export const DEFAULT_RULES: RulesFormState = {
   blankVoteEnabled: true,
   quorumPercent: '',
-  lateMode: 'none',
+  lateMode: 'limit',
   maxLateMonths: '0',
 };
 

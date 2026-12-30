@@ -1,4 +1,5 @@
 // backend/src/modules/late-reminders/late-reminders-policy.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.0 — 🆕 NOUVEAU : règles PURES (sans base de données, testables) des relances de cotisation en retard :
 //   lecture des réglages d'une association, fabrication du message (court, clair), lien de clic, filtre texte.
@@ -136,7 +137,7 @@ function norm(s: string): string {
 export interface SearchableMember {
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   phone: string | null;
 }
 
@@ -144,7 +145,7 @@ export interface SearchableMember {
 export function matchesQuery(m: SearchableMember, query: string | undefined | null): boolean {
   const q = (query ?? '').trim();
   if (!q) return true;
-  const hay = norm(`${m.firstName} ${m.lastName} ${m.lastName} ${m.firstName} ${m.email}`);
+  const hay = norm(`${m.firstName} ${m.lastName} ${m.lastName} ${m.firstName} ${m.email ?? ''}`);
   const phoneDigits = (m.phone ?? '').replace(/\D/g, '');
   const qDigits = q.replace(/\D/g, '');
   if (qDigits.length >= 3 && /^[+\d\s.\-()]+$/.test(q) && phoneDigits.includes(qDigits)) return true;

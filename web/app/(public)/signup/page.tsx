@@ -1,4 +1,7 @@
 // web/app/(public)/signup/page.tsx
+// v3.5 — 🆕 après l'inscription : vérifier son numéro sur WhatsApp (si configuré).
+//
+// v3.4 — 🆕 E-MAIL FACULTATIF : « Je n'ai pas d'e-mail » → le numéro (avec indicatif) devient l'identifiant.
 //
 // v3.3 — 🔥 CORRIGÉ : la liste des pays et les indicatifs étaient écrits en dur (identiques pour toutes les
 //   associations). Ils viennent maintenant de la liste « Pays » de l'association résolue par domaine/code
@@ -33,6 +36,7 @@ import { useTranslation } from 'react-i18next';
 import i18n, { changeAppLanguage } from '../../../lib/i18n';
 import { LANGUAGES } from '../../../lib/languages';
 import { formListsPublicApi, type FormList } from '../../../lib/form-lists-api';
+import { WhatsAppVerifyButton } from '../../../components/accounts/WhatsAppButtons';
 
 type PublicAntenna = {
   id: string;
@@ -144,6 +148,7 @@ export default function MemberSignupPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [whatsappVerifyUrl, setWhatsappVerifyUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const initials = `${firstName[0] ?? ''}${lastName[0] ?? ''}`.toUpperCase();
@@ -284,11 +289,13 @@ export default function MemberSignupPage() {
         if (!customCountry.trim()) return t('signup.errCountryOther', 'Veuillez préciser votre pays de résidence.');
         return null;
       case 'email':
-        if (!email.trim()) return t('signup.errEmailReq', 'L\'email est requis.');
-        if (!/\S+@\S+\.\S+/.test(email)) return t('signup.errEmailFmt', 'Format d\'email invalide.');
+        if (email.trim() && !/\S+@\S+\.\S+/.test(email)) return t('signup.errEmailFmt', 'Format d\'email invalide.');
         return null;
       case 'phone': {
         if (!phone.trim()) return t('signup.errPhoneReq', 'Le téléphone est requis.');
+        if (!email.trim() && !/^\s*(\+|00)/.test(phone)) {
+          return t('signup.errPhoneDial', "Sans e-mail, le numéro doit commencer par l'indicatif du pays (ex. +33, +224).");
+        }
         if (countryDial) {
           const phoneWithoutDial = phone.startsWith(countryDial) ? phone.substring(countryDial.length) : phone;
           const numberPart = phoneWithoutDial.replace(/\D/g, '');
@@ -358,14 +365,15 @@ export default function MemberSignupPage() {
       const formData = new FormData();
       formData.append('firstName', firstName.trim());
       formData.append('lastName', lastName.trim());
-      formData.append('email', email.trim());
+      if (email.trim()) formData.append('email', email.trim());
       formData.append('password', password);
       formData.append('antennaId', antennaId);
       formData.append('phone', phone.trim());
       if (finalCountry) formData.append('country', finalCountry.trim());
       formData.append('termsAccepted', String(termsAccepted));
 
-      await api.memberSignup(formData);
+      const created = await api.memberSignup(formData);
+      setWhatsappVerifyUrl(created.whatsappVerifyUrl ?? null);
 
       setSuccess(true);
       sessionStorage.removeItem('signupFormState');
@@ -461,6 +469,8 @@ export default function MemberSignupPage() {
         .sp-explain-text { flex: 1; }
         .sp-explain-example { display: block; margin-top: 0.5rem; font-weight: 700; color: var(--fg-047857, #047857); background: var(--bgw-65, rgba(255,255,255,0.65)); border-radius: 8px; padding: 0.45rem 0.65rem; }
 
+        .sp-noemail-btn { align-self: center; margin-top: -0.25rem; min-height: 42px; padding: 0 1.1rem; border-radius: 99px; border: 1.5px dashed ${theme.primary}; background: transparent; color: var(--fg-1e293b, #1E293B); font-family: var(--font-main); font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: background .2s, transform .2s; }
+        .sp-noemail-btn:hover { background: ${getLightColor(theme.primary, 0.07)}; transform: translateY(-1px); }
         .sp-stack { display: flex; flex-direction: column; gap: 0.2rem; }
         .sp-field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
 
@@ -611,10 +621,22 @@ export default function MemberSignupPage() {
                 </svg>
               </div>
               <p className="sp-success-title">{t('signup.successTitle', 'Inscription enregistrée !')}</p>
-              <p className="sp-success-text">
+              {email.trim() ? (
+                <p className="sp-success-text">
                 {t('signup.successText1', 'Vérifiez votre email pour activer votre compte,')}<br />
                 {t('signup.successText2', 'puis attendez la validation par l\'administrateur')}<br />{t('signup.successText3', 'de votre antenne.')}
               </p>
+              ) : (
+                <p className="sp-success-text">
+                  {t('signup.successNoEmail', 'Un administrateur va valider votre compte. Ensuite, connectez-vous avec ce numéro :')}<br />
+                  <strong translate="no">{phone.trim()}</strong>
+                </p>
+              )}
+              {whatsappVerifyUrl && (
+                <div style={{ marginTop: '1.25rem' }}>
+                  <WhatsAppVerifyButton url={whatsappVerifyUrl} />
+                </div>
+              )}
               <div style={{ marginTop: '1.75rem' }}>
                 <Link href="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: theme.primary, fontWeight: 800, fontSize: '0.9rem', textDecoration: 'none' }}>
                   {t('signup.login', 'Se connecter')}
@@ -633,7 +655,7 @@ export default function MemberSignupPage() {
                     <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" style={{ flexShrink: 0, marginTop: '1px' }}>
                       <circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 8v4m0 4h.01" />
                     </svg>
-                    {t('signup.activationNotice', 'Le compte sera activé après vérification email et validation par l\'administrateur de votre antenne.')}
+                    {t('signup.noticeAccount', "Le compte sera activé après validation par l'administrateur de votre antenne.")}
                   </div>
                   <QuestionHeader title={t('signup.q.firstName.title', 'Comment vous appelez-vous ?')} />
                   <Explain>
@@ -764,10 +786,10 @@ export default function MemberSignupPage() {
 
               {currentKey === 'email' && (
                 <div className="sp-panel sp-stack sp-question-anim" key={step}>
-                  <QuestionHeader title={t('signup.q.email.title', 'Quelle est votre adresse email ?')} />
+                  <QuestionHeader title={t('signup.q.emailOpt.title', 'Avez-vous une adresse e-mail ?')} optional={t('signup.optional', 'Facultatif')} />
                   <Explain>
-                    {t('signup.q.email.explain', 'Une adresse email ressemble à ceci : nom@gmail.com. Si vous n\'en avez pas, demandez à une personne de confiance de vous aider à en créer une avant de continuer.')}
-                    <Example>{t('signup.q.email.example', 'Nous vous enverrons un message à cette adresse pour vérifier votre compte.')}</Example>
+                    {t('signup.q.emailOpt.explain', 'Si oui, écrivez-la. Sinon, laissez vide : vous vous connecterez avec votre numéro de téléphone.')}
+                    <Example>{t('signup.q.emailOpt.example', 'Sans e-mail, si vous oubliez votre mot de passe, un administrateur vous en donnera un nouveau.')}</Example>
                   </Explain>
                   <div className="sp-field">
                     <input
@@ -778,9 +800,11 @@ export default function MemberSignupPage() {
                       onKeyDown={handleEnterAdvance}
                       placeholder="vous@exemple.com"
                       autoFocus
-                      required
                     />
                   </div>
+                  <button type="button" className="sp-noemail-btn" onClick={() => { setEmail(''); setError(null); goToStep(1); }}>
+                    📱 {t('signup.noEmail', "Je n'ai pas d'e-mail")}
+                  </button>
                 </div>
               )}
 

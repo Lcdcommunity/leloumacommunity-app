@@ -1,4 +1,5 @@
 //backend/src/modules/auth/auth.service.ts
+// v1.5 — 🆕 createPasswordResetLink() : le même lien sert à l'e-mail et à WhatsApp.
 //
 // v1.3 — 🔥 CORRIGÉ : GET /auth/me ne renvoyait que associationName / associationLogo alors que le web attend un
 //   objet `association` (en-tête, menus, popup de bienvenue) : le nom manquait sur le popup et le logo dans le menu
@@ -22,8 +23,12 @@
 //   inscrites. Si l'utilisateur est introuvable, une comparaison bcrypt factice
 //   (même coût) est exécutée avant de répondre « Identifiants invalides ».
 //
+// v1.4 — 🆕 Connexion par e-mail OU téléphone ; mot de passe provisoire (donné par un admin) à remplacer avant
+//   toute session (POST /auth/first-password).
+//
 import {
   BadRequestException,
+  ConflictException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -42,7 +47,10 @@ import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { LogoutDto } from './dto/logout.dto';
 import { LoginDto } from './dto/login.dto';
 import { NotificationsService } from '../notifications/notifications.service';
-import { NotificationType } from '@prisma/client';
+import { NotificationType, User } from '@prisma/client';
+import { FirstPasswordDto } from './dto/first-password.dto';
+import { isEmailIdentifier } from '../accounts/identifiers';
+import { findUsersByPhone } from '../accounts/identifiers.db';
 
 @Injectable()
 export class AuthService {
@@ -250,49 +258,142 @@ export class AuthService {
     dto: LoginDto,
     meta?: { userAgent?: string; ipAddress?: string; tenantDomain?: string },
   ) {
-    const user = await this.prisma.user.findUnique({
-      where: { email: dto.email.toLowerCase().trim() },
+    const identifier = this.readIdentifier(dto.identifier, dto.email);
+    const user = await this.verifyCredentials(identifier, dto.password, meta);
+
+    // Mot de passe provisoire : aucune session tant qu'il n'est pas remplacé.
+    if (user.tempPasswordExpiresAt) {
+      return { passwordChangeRequired: true as const, firstName: user.firstName };
+    }
+
+    return this.openSession(user, meta);
+  }
+
+  /** Remplace le mot de passe provisoire (donné par un admin) puis ouvre la session. */
+  async firstPassword(
+    dto: FirstPasswordDto,
+    meta?: { userAgent?: string; ipAddress?: string; tenantDomain?: string },
+  ) {
+    const identifier = this.readIdentifier(dto.identifier);
+    const user = await this.verifyCredentials(identifier, dto.temporaryPassword, meta);
+
+    if (!user.tempPasswordExpiresAt) {
+      throw new BadRequestException("Ce compte n'a pas de mot de passe provisoire. Connectez-vous normalement.");
+    }
+    if (dto.newPassword.trim().toUpperCase() === dto.temporaryPassword.trim().toUpperCase()) {
+      throw new BadRequestException('Choisissez un mot de passe différent du mot de passe provisoire.');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, 12);
+    // Conditionné au provisoire encore en place : un double envoi ne passe qu'une fois.
+    const changed = await this.prisma.user.updateMany({
+      where: { id: user.id, passwordHash: user.passwordHash },
+      data: { passwordHash, tempPasswordExpiresAt: null },
     });
+    if (changed.count !== 1) {
+      throw new ConflictException('Mot de passe déjà modifié. Reconnectez-vous.');
+    }
+
+    return this.openSession(user, meta);
+  }
+
+  private readIdentifier(identifier?: string, email?: string): string {
+    const value = String(identifier || email || '').trim();
+    if (!value) throw new BadRequestException('Indiquez votre e-mail ou votre numéro de téléphone.');
+    return value;
+  }
+
+  /** Espace visité (domaine de l'association) : restreint la recherche par téléphone. */
+  private async associationIdForDomain(tenantDomain?: string): Promise<string | null> {
+    if (!tenantDomain) return null;
+    const domain = this.normalizeUrl(tenantDomain.split(':')[0]);
+    if (!domain || domain === 'localhost' || domain === '127.0.0.1') return null;
+    const association = await this.prisma.association.findFirst({
+      where: { domainName: { in: [domain, `www.${domain}`], mode: 'insensitive' } },
+      select: { id: true },
+    });
+    return association?.id ?? null;
+  }
+
+  private async findCandidates(identifier: string, tenantDomain?: string): Promise<User[]> {
+    if (isEmailIdentifier(identifier)) {
+      const user = await this.prisma.user.findUnique({ where: { email: identifier.toLowerCase() } });
+      return user ? [user] : [];
+    }
+    const associationId = await this.associationIdForDomain(tenantDomain);
+    return (await findUsersByPhone(this.prisma, identifier, associationId)).slice(0, 5);
+  }
+
+  /** Identifiant + mot de passe + blocage + statut + domaine. Commun à la connexion et au premier mot de passe. */
+  private async verifyCredentials(
+    identifier: string,
+    password: string,
+    meta?: { tenantDomain?: string },
+  ): Promise<User> {
+    const candidates = await this.findCandidates(identifier, meta?.tenantDomain);
 
     // 1. Vérification existence utilisateur (temps de réponse égalisé : une
-    //    comparaison bcrypt factice est faite même si l'e-mail est inconnu)
-    if (!user) {
-      await bcrypt.compare(dto.password, await this.getDummyHash());
+    //    comparaison bcrypt factice est faite même si l'identifiant est inconnu)
+    if (candidates.length === 0) {
+      await bcrypt.compare(password, await this.getDummyHash());
       throw new UnauthorizedException('Identifiants invalides');
     }
 
-    // 2. 🔒 Compte temporairement bloqué ? (trop d'échecs récents)
+    // 2. 🔒 + 3. Blocage puis mot de passe. Plusieurs comptes peuvent partager un numéro (famille) : le mot de
+    //    passe désigne le bon.
     const lockoutEnabled = this.lockoutEnabled;
-    const security = lockoutEnabled
-      ? await this.prisma.userSecuritySetting.findUnique({
-          where: { userId: user.id },
-          select: { failedLoginCount: true, lastFailedLoginAt: true, lockedUntil: true },
-        })
-      : null;
+    let user: User | null = null;
+    let locked: Date | null = null;
+    const failed: Array<{ id: string; security: { failedLoginCount: number; lastFailedLoginAt: Date | null; lockedUntil: Date | null } | null }> = [];
 
-    if (security?.lockedUntil && security.lockedUntil > new Date()) {
-      throw this.lockedException(security.lockedUntil);
+    for (const candidate of candidates) {
+      const security = lockoutEnabled
+        ? await this.prisma.userSecuritySetting.findUnique({
+            where: { userId: candidate.id },
+            select: { failedLoginCount: true, lastFailedLoginAt: true, lockedUntil: true },
+          })
+        : null;
+
+      if (security?.lockedUntil && security.lockedUntil > new Date()) {
+        locked = security.lockedUntil;
+        continue;
+      }
+
+      let valid = await bcrypt.compare(password, candidate.passwordHash);
+      // Un mot de passe provisoire recopié en minuscules reste accepté.
+      if (!valid && candidate.tempPasswordExpiresAt && password.trim().toUpperCase() !== password) {
+        valid = await bcrypt.compare(password.trim().toUpperCase(), candidate.passwordHash);
+      }
+      if (!valid) {
+        failed.push({ id: candidate.id, security });
+        continue;
+      }
+
+      user = candidate;
+      if (lockoutEnabled && security && (security.failedLoginCount > 0 || security.lockedUntil)) {
+        await this.clearFailedLogins(candidate.id).catch(() => undefined);
+      }
+      break;
     }
 
-    // 3. Vérification mot de passe
-    const isPasswordValid = await bcrypt.compare(
-      dto.password,
-      user.passwordHash,
-    );
-
-    if (!isPasswordValid) {
+    if (!user) {
       if (lockoutEnabled) {
-        const lockedUntil = await this.registerFailedLogin(user.id, security).catch((e) => {
-          console.error('[Auth-Lockout] enregistrement impossible', e);
-          return null;
-        });
-        if (lockedUntil) throw this.lockedException(lockedUntil);
+        for (const f of failed) {
+          const lockedUntil = await this.registerFailedLogin(f.id, f.security).catch((e) => {
+            console.error('[Auth-Lockout] enregistrement impossible', e);
+            return null;
+          });
+          if (lockedUntil) locked = lockedUntil;
+        }
       }
+      if (locked) throw this.lockedException(locked);
       throw new UnauthorizedException('Identifiants invalides');
     }
 
-    if (lockoutEnabled && security && (security.failedLoginCount > 0 || security.lockedUntil)) {
-      await this.clearFailedLogins(user.id).catch(() => undefined);
+    if (user.tempPasswordExpiresAt && user.tempPasswordExpiresAt <= new Date()) {
+      throw new UnauthorizedException(
+        'Ce mot de passe provisoire a expiré. Demandez-en un nouveau à un administrateur.',
+      );
     }
 
     // 4. Vérification statut du compte
@@ -333,7 +434,10 @@ export class AuthService {
       }
     }
 
-    // 6. Génération des tokens
+    return user;
+  }
+
+  private async openSession(user: User, meta?: { userAgent?: string; ipAddress?: string }) {
     const tokens = await this.tokens.issueLoginTokens(
       {
         id: user.id,
@@ -395,57 +499,67 @@ export class AuthService {
     return { revokedSessions: count, mode: 'all-fallback' as const };
   }
 
-  async forgotPassword(dto: ForgotPasswordDto) {
-    const user = await this.prisma.user.findUnique({
-      where: { email: dto.email.toLowerCase().trim() },
-      include: { association: { include: { logoFile: true } } }
+  /**
+   * Lien de réinitialisation à usage unique (les précédents sont annulés). Il pointe vers le domaine de
+   * l'association du membre. Partagé par « Mot de passe oublié » (e-mail) et par WhatsApp.
+   */
+  async createPasswordResetLink(userId: string): Promise<{ url: string; ttlMinutes: number }> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { id: true, associationId: true, association: { select: { domainName: true } } },
     });
+    const rawToken = randomBytes(32).toString('hex');
+    const ttlMinutes = Number(this.config.get('auth.passwordResetTokenTtlMinutes') ?? 30);
+
+    await this.prisma.passwordResetToken.updateMany({
+      where: { userId: user.id, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    await this.prisma.passwordResetToken.create({
+      data: {
+        associationId: user.associationId,
+        userId: user.id,
+        tokenHash: this.sha256(rawToken),
+        expiresAt: new Date(Date.now() + ttlMinutes * 60_000),
+      },
+    });
+
+    const front = this.getAssociationBaseUrl(user.association?.domainName);
+    return { url: `${front}/reset-password?token=${encodeURIComponent(rawToken)}`, ttlMinutes };
+  }
+
+  async forgotPassword(dto: ForgotPasswordDto, tenantDomain?: string) {
+    const identifier = this.readIdentifier(dto.identifier, dto.email);
+
+    // Par téléphone : le lien part vers l'e-mail du compte, seulement s'il n'y a AUCUNE ambiguïté (un numéro
+    // partagé ne doit pas envoyer le lien d'un proche).
+    const candidates = await this.findCandidates(identifier, tenantDomain);
+    const user =
+      candidates.length === 1 && candidates[0].email
+        ? await this.prisma.user.findUnique({
+            where: { id: candidates[0].id },
+            include: { association: { include: { logoFile: true } } },
+          })
+        : null;
 
     const generic = {
       success: true,
-      message: 'Si un compte existe avec cet email, un lien a été envoyé.',
+      message:
+        'Si un compte avec une adresse e-mail correspond, un lien a été envoyé. Sans e-mail, demandez un mot de passe provisoire à un administrateur.',
     };
 
     if (!user || user.status === 'REJECTED' || user.status === 'DELETED') {
       return generic;
     }
 
-    const rawToken = randomBytes(32).toString('hex');
-    const tokenHash = this.sha256(rawToken);
-    const ttlMinutes = Number(this.config.get('auth.passwordResetTokenTtlMinutes') ?? 30);
-    const expiresAt = new Date(Date.now() + ttlMinutes * 60_000);
-
-    await this.prisma.passwordResetToken.updateMany({
-      where: { userId: user.id, usedAt: null },
-      data: { usedAt: new Date() },
-    });
-
-    await this.prisma.passwordResetToken.create({
-      data: {
-        associationId: user.associationId,
-        userId: user.id,
-        tokenHash,
-        expiresAt,
-      },
-    });
-
-    // 🔥 CORRIGÉ : utilisait getFrontendBaseUrl() (FRONTEND_URL/APP_URL —
-    // domaine GLOBAL de la plateforme, dkmoney.store), quelle que soit
-    // l'association du membre. Un membre de ajvk.site recevait donc un
-    // lien de réinitialisation pointant vers dkmoney.store au lieu de son
-    // propre domaine. Corrigé pour utiliser en priorité
-    // user.association.domainName, exactement comme
-    // super-admin.service.ts::createAntennaAdmin() le fait déjà pour
-    // l'email de bienvenue.
-    const front = this.getAssociationBaseUrl(user.association?.domainName);
-    const resetUrl = `${front}/reset-password?token=${encodeURIComponent(rawToken)}`;
+    const { url: resetUrl } = await this.createPasswordResetLink(user.id);
 
     // Le token existe déjà en base à ce stade. Un incident SMTP ne doit ni
     // casser la réponse générique anti-énumération, ni la transformer en
     // signal indirect — on log et on renvoie quand même `generic`.
     try {
       await this.authMailer.sendPasswordResetEmail({
-        to: user.email,
+        to: user.email!, // filtré plus haut : seuls les comptes avec e-mail
         resetUrl,
         appName: user.association?.name || 'Lélouma Community',
         logoUrl: user.association?.logoFile?.url,
@@ -472,7 +586,7 @@ export class AuthService {
     await this.prisma.$transaction(async (tx) => {
       await tx.user.update({
         where: { id: record.userId },
-        data: { passwordHash },
+        data: { passwordHash, tempPasswordExpiresAt: null },
       });
 
       await tx.passwordResetToken.update({
@@ -485,7 +599,7 @@ export class AuthService {
         data: { revokedAt: new Date() },
       });
 
-      // Le mot de passe vient d'être réinitialisé via un lien reçu par e-mail :
+      // Le mot de passe vient d'être réinitialisé via un lien (e-mail ou WhatsApp) :
       // on lève le blocage éventuel (échecs de connexion).
       await tx.userSecuritySetting.updateMany({
         where: { userId: record.userId },

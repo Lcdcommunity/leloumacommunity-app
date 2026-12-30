@@ -1,4 +1,5 @@
 //backend/src/main.ts
+// v+ — 🆕 corps brut conservé pour le webhook WhatsApp (contrôle de signature).
 //
 // v1.5 — 🔥 CORRIGÉ (sécurité) : les empreintes de mot de passe (et secrets 2FA) ne sortent plus jamais dans une
 //   réponse JSON (common/utils/json-secrets.util.ts, réglage Express `json replacer`).
@@ -189,7 +190,13 @@ async function bootstrap() {
   // Middlewares
   app.use(securityHeaders);
   app.use(cookieParser());
-  app.use(json({ limit: '10mb' }));
+  // Webhook WhatsApp : la signature de Meta se vérifie sur le corps brut.
+  app.use(json({
+    limit: '10mb',
+    verify: (req, _res, buf) => {
+      if (req.url?.startsWith('/api/whatsapp/webhook')) (req as unknown as { rawBody?: Buffer }).rawBody = buf;
+    },
+  }));
   app.use(urlencoded({ extended: true, limit: '10mb' }));
   app.use(paginationGuard);
 

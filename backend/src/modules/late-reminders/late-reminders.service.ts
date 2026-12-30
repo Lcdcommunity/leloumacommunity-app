@@ -1,4 +1,5 @@
 // backend/src/modules/late-reminders/late-reminders.service.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.2 — 🔥 CORRIGÉ (retard de cotisation) : le retard part du MOIS DE CRÉATION du compte (avant : `approvedAt || createdAt`,
 //   donc un membre pouvait être relancé alors que son écran le disait à jour) ; calcul unique de
@@ -60,7 +61,7 @@ export interface LateMember {
   id: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   antennaId: string | null;
   antennaName: string | null;

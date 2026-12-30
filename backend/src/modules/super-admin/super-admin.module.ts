@@ -1,4 +1,5 @@
 // backend/src/modules/super-admin/super-admin.module.ts
+// 🔥 MODIFIÉ (12/2026) : votes : éligibilité disponible dans l'administration des élections.
 // v1.2 — 🔥 AJOUT : AuditModule importé (journal d'audit des actions sur les scrutins, cf.
 //   super-admin-elections.service.ts v1.1).
 // v1.1 — 🔥 AJOUT : SuperAdminProjectsController (POST /super-admin/projects,
@@ -32,9 +33,10 @@ import { SuperAdminLateMembersService } from './super-admin-late-members.service
 
 // 🔥 AJOUT : création de projet (Super Admin) — fichier isolé
 import { SuperAdminProjectsController } from './super-admin-projects.controller';
+import { ElectionsModule } from '../elections/elections.module';
 
 @Module({
-  imports: [NotificationsModule, AuditModule],
+  imports: [NotificationsModule, AuditModule, ElectionsModule], // ElectionsModule : électorat figé à la clôture
   controllers: [
     SuperAdminController,
     SuperAdminElectionsController, // ⚡ Ajout du contrôleur des élections

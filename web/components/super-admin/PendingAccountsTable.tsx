@@ -1,4 +1,5 @@
 //web/components/super-admin/PendingAccountsTable.tsx
+// v1.2 — 🆕 « Numéro vérifié » (prouvé par WhatsApp).
 //
 // v1.1 — 🔥 CORRIGÉ (mobile) : le tableau (5 colonnes) débordait de l'écran et se retrouvait coupé
 //   (« Nom | Email | S… »). Remplacé par une liste de CARTES ombrées, une par compte : nom, e-mail
@@ -86,6 +87,7 @@ export function PendingAccountsTable({
               <span className="pa-chip">{STATUS_LABEL[u.status] ?? u.status}</span>
               <span>Inscrit le {formatDate(u.createdAt)}</span>
               {u.phone ? <span>· {u.phone}</span> : null}
+              {u.phoneVerified ? <span style={{ fontWeight: 700, color: 'var(--fg-15803d, #15803D)' }}>✅ Numéro vérifié</span> : null}
             </div>
 
             <div className="pa-actions">

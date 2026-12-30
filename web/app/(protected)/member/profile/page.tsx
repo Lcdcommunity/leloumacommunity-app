@@ -1,4 +1,5 @@
 // web/app/(protected)/member/profile/page.tsx
+// 🔥 MODIFIÉ : un membre sans e-mail voit son numéro et peut ajouter une adresse.
 //
 // v1.5 — 🆕 AJOUT (complétion du profil) : arrivé depuis l'alerte du tableau de bord (?completer=1), le formulaire s'ouvre
 //   directement en modification et défile vers le premier bloc incomplet. Les informations indispensables à la carte de
@@ -37,6 +38,7 @@ import { useFormLists } from '../../../../hooks/useFormLists';
 import { useEmblem } from '../../../../hooks/useEmblem';
 import { EmblemFlag, emblemGradient } from '../../../../components/emblem/EmblemFlag';
 import { profileCompletionApi, type ProfileCompletion } from '../../../../lib/profile-completion-api';
+import { MyPhoneVerification } from '../../../../components/accounts/WhatsAppButtons';
 
 type FlashMessage = { text: string; ok: boolean } | null;
 
@@ -48,6 +50,7 @@ export default function MemberProfilePage() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
+  const [newEmail, setNewEmail] = useState('');
 
   const [originSubPrefecture, setOriginSubPrefecture] = useState('');
   const [originVillage, setOriginVillage] = useState('');
@@ -209,6 +212,8 @@ export default function MemberProfilePage() {
         firstName: firstName.trim() || undefined,
         lastName: lastName.trim() || undefined,
         phone: phone.trim() || undefined,
+        // Uniquement pour un compte sans adresse : on peut en ajouter une.
+        email: !me?.email && newEmail.trim() ? newEmail.trim() : undefined,
         originSubPrefecture: originSubPrefecture.trim(),
         originVillage: originVillage.trim(),
         birthDate: formattedDate,
@@ -594,7 +599,7 @@ export default function MemberProfilePage() {
               ID: {me?.id ? me.id.substring(0, 8) : '—'}
             </div>
 
-            <p className="mpr-hero-email">{me?.email}</p>
+            <p className="mpr-hero-email">{me?.email || me?.phone}</p>
           </div>
         </div>
 
@@ -700,10 +705,15 @@ export default function MemberProfilePage() {
               <div className={fcls('phone')}>
                 <label className="mpr-label">Téléphone{req('phone')}</label>
                 <input className="mpr-input" value={phone} onChange={e => setPhone(e.target.value)} disabled={!isEditing} />
+                {!isEditing && <MyPhoneVerification phone={me?.phone} />}
               </div>
               <div className="mpr-field">
-                <label className="mpr-label">Email (fixe)</label>
-                <input className="mpr-input" value={me?.email || ''} disabled />
+                <label className="mpr-label">{me?.email ? 'Email (fixe)' : 'Email (facultatif)'}</label>
+                {me?.email ? (
+                  <input className="mpr-input" value={me.email} disabled />
+                ) : (
+                  <input className="mpr-input" type="email" value={newEmail} onChange={e => setNewEmail(e.target.value)} disabled={!isEditing} placeholder="Aucune adresse enregistrée" />
+                )}
               </div>
             </div>
           </div>

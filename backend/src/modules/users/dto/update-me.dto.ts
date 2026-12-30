@@ -1,8 +1,9 @@
 // backend/src/modules/users/dto/update-me.dto.ts
+// 🔥 MODIFIÉ (12/2026) : un compte sans e-mail peut en ajouter un.
 //
 // v+ — 🔥 AJOUT : `originVillage` (village d'origine) accepté sur PATCH /users/me.
 //
-import { IsDateString, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsDateString, IsEmail, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
 
 export class UpdateMeDto {
   @IsOptional()
@@ -19,6 +20,12 @@ export class UpdateMeDto {
   @IsString()
   @MaxLength(20)
   phone?: string;
+
+  /** 🆕 Uniquement pour AJOUTER un e-mail à un compte qui n'en a pas. */
+  @IsOptional()
+  @ValidateIf((o: { email?: string }) => !!o.email)
+  @IsEmail()
+  email?: string;
 
   @IsOptional()
   @IsDateString({}, { message: 'La date de naissance doit être une date valide au format YYYY-MM-DD' })

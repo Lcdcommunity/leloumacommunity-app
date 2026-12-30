@@ -9,6 +9,7 @@
 //   getLiveResults() pour ne renvoyer l'e-mail / la sous-préfecture des
 //   candidats qu'aux administrateurs (cf. elections.service.ts v1.1).
 //
+// v+ — les scrutins clôturés indiquent si leurs résultats sont encore masqués au lecteur.
 import { Controller, Get, Post, Body, Param, UseGuards, BadRequestException } from '@nestjs/common';
 import { ElectionsService } from './elections.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -43,7 +44,7 @@ export class ElectionsController {
 
   @Get('closed')
   listClosedElections(@CurrentUser() user: AuthUser) {
-    return this.service.listClosedElections(user.associationId);
+    return this.service.listClosedElections(user.associationId, undefined, user.role);
   }
 
   @Post('vote')

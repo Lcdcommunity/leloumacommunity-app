@@ -1,4 +1,5 @@
 // src/modules/member/member.mapper.ts
+// 🔥 MODIFIÉ (12/2026) : `phoneVerified` (numéro prouvé par WhatsApp).
 //
 // v+ — 🔥 CORRIGÉ : `originVillage` renvoyait la COMMUNE faute de colonne : la fiche affichait la commune comme
 //   village. Il renvoie désormais le vrai village (`users.originVillage`), ou null. La carte de membre est inchangée.
@@ -10,6 +11,8 @@
 // s'appelle countryOfBirth (écrit par updateAntennaMember/toMeResponse), pas
 // birthCountry. La modale "Détails du compte" affichait donc "Non renseigné"
 // pour le pays de naissance juste après un enregistrement réussi.
+import { isPhoneVerified } from '../whatsapp/whatsapp.policy';
+
 function toIso(value: unknown): string | null {
   if (!value) return null;
   if (value instanceof Date) return value.toISOString();
@@ -97,6 +100,7 @@ export const memberMapper = {
       name: `${u.firstName ?? ''} ${u.lastName ?? ''}`.trim(),
       email: u.email,
       phone: u.phone ?? null,
+      phoneVerified: isPhoneVerified(u.phone, u.phoneVerifiedDigits),
       role: u.role,
       status: u.status,
       antennaId: u.antennaId ?? null,

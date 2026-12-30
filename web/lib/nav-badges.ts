@@ -31,6 +31,7 @@ const HREF_KEYS: Record<string, string> = {
   '/member/events': 'events',
   '/member/project-votes': 'projectVotes',
   '/member/elections': 'elections',
+  '/super-admin/elections': 'elections',
   '/system-admin/wallet': 'commissions',
 };
 

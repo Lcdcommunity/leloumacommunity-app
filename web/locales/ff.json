@@ -2255,5 +2255,22 @@
   "Pas encore de photo": "Walaa foto taw",
   "Photos": "Foto'en",
   "Voir le projet": "Yi'u projet",
-  "Vote des membres": "Wote membre'en"
+  "Vote des membres": "Wote membre'en",
+  "login.identifierLabel": "Iimeel walla noddirde",
+  "login.identifierPlaceholder": "email@maa.com walla +224 620 00 00 00",
+  "login.newPasswordTitle": "Suɓee finnde mon suturo",
+  "login.newPasswordText": "Finnde nde keɓuɗon ko sahaa seeɗa. Suɓee nde mon ngam jokkude.",
+  "login.newPassword": "Finnde suturo hesere",
+  "login.confirmPassword": "Teeŋtinee finnde suturo nden",
+  "login.saveAndContinue": "Danndu jokkaa",
+  "login.passwordTooShort": "Ko famɗi fof karfeeje 8.",
+  "login.passwordMismatch": "Finndeeji ɗiɗi ɗin wootaa.",
+  "signup.q.emailOpt.title": "Aɗa jogii iimeel?",
+  "signup.q.emailOpt.explain": "So aɗa jogii ɗum, winndu ɗum. So alaa, accu ɗum: a naatirta ko limngal noddirde maa.",
+  "signup.q.emailOpt.example": "So alaa iimeel, so a yejjitii finnde suturo, ardiiɗo hokkete hesere.",
+  "signup.noEmail": "Mi alaa iimeel",
+  "signup.optional": "Haajaaka",
+  "signup.errPhoneDial": "So alaa iimeel, limngal ngal ena haani fuɗɗoraade koode leydi ndi (yeru +33, +224).",
+  "signup.noticeAccount": "Konte ndee huɓɓinte ko ɓaawo nde ardiiɗo lowre maa jaɓi ɗum.",
+  "signup.successNoEmail": "Ardiiɗo maa jaɓ konte maa. Caggal ɗuum, naatir ɗee limngal:"
 }

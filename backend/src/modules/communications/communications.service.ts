@@ -1,4 +1,5 @@
 // backend/src/modules/communications/communications.service.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.2 — 🔥 CORRIGÉ (retard de cotisation) : le ciblage « membres en retard » recopiait le calcul et partait de
 //   `approvedAt || createdAt` ; il utilise maintenant le calcul unique de common/utils/contribution-lateness.util.ts
@@ -59,7 +60,7 @@ export interface CommunicationMemberEntry {
   id: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   antennaId: string | null;
   antennaName: string | null;
@@ -267,7 +268,7 @@ export class CommunicationsService {
       throw new BadRequestException('Choisis au moins un canal (email ou SMS).');
     }
 
-    let recipients: Array<{ id: string; email: string; phone: string | null }>;
+    let recipients: Array<{ id: string; email: string | null; phone: string | null }>;
 
     if (dto.selectionMode === CommunicationSelectionMode.INDIVIDUAL) {
       if (!dto.recipientUserIds || dto.recipientUserIds.length === 0) {

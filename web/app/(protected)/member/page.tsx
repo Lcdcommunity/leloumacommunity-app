@@ -1,5 +1,7 @@
 //web/app/(protected)/member/page.tsx
 //
+// v1.8 — 🆕 AJOUT : <ElectionHomeBanner /> en tête : candidatures ouvertes et annonce des résultats des élections.
+//
 // v1.7 — 🆕 AJOUT : <ProfileCompletionBanner /> sous le message de relance : à chaque connexion, tant qu'il manque une
 //   information indispensable à la carte de membre, une alerte invite à compléter le profil (clic → /member/profile).
 //   Composant isolé, invisible quand le profil est complet.
@@ -50,6 +52,7 @@ import type { Contribution } from '../../../types/contribution';
 import type { Project } from '../../../types/project';
 import type { ContentPost } from '../../../types/content';
 import { WelcomePopup } from '../../../components/member/WelcomePopup';
+import { ElectionHomeBanner } from '../../../components/candidacies/ElectionHomeBanner';
 import { LateReminderBanner } from '../../../components/late-reminders/LateReminderBanner';
 import { PushOptInCard } from '../../../components/late-reminders/PushOptInCard';
 import { ProfileCompletionBanner } from '../../../components/profile-completion/ProfileCompletionBanner';
@@ -1139,6 +1142,7 @@ export default function MemberHomePage() {
 
       {data && (
         <div className="mb-wrap">
+          <ElectionHomeBanner />
           <LateReminderBanner />
           <ProfileCompletionBanner />
           <PushOptInCard />

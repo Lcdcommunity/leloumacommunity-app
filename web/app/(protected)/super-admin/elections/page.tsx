@@ -1,4 +1,7 @@
 // web/app/(protected)/super-admin/elections/page.tsx
+// 🔥 MODIFIÉ (12/2026) : réglage « résultats en direct ou à la clôture ».
+// 🆕 (12/2026) : candidatures des membres (bouton + validation), liste électorale et annonce des résultats
+//   dans chaque carte de scrutin (`CandidacyAdminPanel`).
 //
 // v1.3 — (vote anonyme) : (1) règles du scrutin à la création et en configuration d'un brouillon (vote blanc,
 //   quorum, condition de cotisation) via `ElectionRulesFields` ; (2) boutons « Procès-verbal PDF » et « Archiver »
@@ -29,8 +32,10 @@ import {
   ElectionRulesFields, DEFAULT_RULES, rulesFromElection, rulesToPayload, type RulesFormState,
 } from '../../../../components/elections/ElectionRulesFields';
 import { ElectionExtraActions } from '../../../../components/elections/ElectionExtraActions';
+import { CandidacyAdminPanel } from '../../../../components/candidacies/CandidacyAdminPanel';
 import { electionsExtraApi } from '../../../../lib/elections-extra-api';
 import { formatDate } from '../../../../lib/format';
+import { ResultsVisibilityCard } from '../../../../components/elections/ResultsVisibilityCard';
 
 export default function SuperAdminElectionsPage() {
   const [elections, setElections] = useState<Election[]>([]);
@@ -816,6 +821,8 @@ export default function SuperAdminElectionsPage() {
           </button>
         </div>
 
+        <ResultsVisibilityCard scope="elections" />
+
         {loading ? (
           <div style={{ textAlign: 'center', padding: '5rem', color: 'var(--muted)', fontWeight: 600 }}>Chargement…</div>
         ) : (
@@ -893,6 +900,7 @@ export default function SuperAdminElectionsPage() {
                     onChanged={loadElections}
                     notify={showToast}
                   />
+                  <CandidacyAdminPanel election={election} onChanged={loadElections} notify={showToast} />
                 </div>
               ))}
             </div>

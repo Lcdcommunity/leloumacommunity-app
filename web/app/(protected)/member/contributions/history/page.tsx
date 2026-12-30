@@ -2,6 +2,8 @@
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
+// v1.2 — 🆕 lien « Mon solde sur WhatsApp » (affiché seulement si WhatsApp est configuré).
+//
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
 //
@@ -14,6 +16,7 @@ import { api } from '../../../../../lib/api-client';
 import type { Contribution } from '../../../../../types/contribution';
 import { ContributionHistoryTable } from '../../../../../components/member/ContributionHistoryTable';
 import { formatDate, formatCurrency } from '../../../../../lib/format';
+import { WhatsAppDuesLink } from '../../../../../components/accounts/WhatsAppButtons';
 
 const STATUS_OPTIONS = [
   { value: '', label: 'Tous les statuts' },
@@ -348,6 +351,8 @@ export default function MemberContributionsHistoryPage() {
             </Link>
           </div>
         </div>
+
+        <WhatsAppDuesLink />
 
         <div className="ch-stats">
           <div className="ch-stat-card" style={{ borderBottomColor:'#2563EB' }}>

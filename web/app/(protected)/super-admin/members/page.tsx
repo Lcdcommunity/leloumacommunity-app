@@ -1,4 +1,5 @@
 // web/app/(protected)/super-admin/members/page.tsx
+// 🔥 MODIFIÉ : membres sans e-mail (affichage, confirmation de suppression, mot de passe provisoire).
 //
 // v1.2 — 🔥 CORRIGÉ (multi-association) : postes, professions, communes d'origine et pays viennent des listes de
 //   l'association au lieu d'être écrits en dur ; ajout du village d'origine ; fiche en une colonne sur petit écran.
@@ -17,6 +18,7 @@ import Image from 'next/image';
 import { MemberCardPreviewModal } from '../../../../components/admin/MemberCardPreviewModal';
 import { ListSelect } from '../../../../components/form-lists/ListSelect';
 import { useFormLists } from '../../../../hooks/useFormLists';
+import { TemporaryPasswordButton } from '../../../../components/accounts/TemporaryPasswordButton';
 
 /* ══════════════════════════════════════════════════════ EXTENDED TYPE */
 type ExtendedUser = UserSummary & {
@@ -200,6 +202,10 @@ function MemberModal({
             )}
           </div>
 
+          {!isEditing && user.status !== 'REJECTED' && user.status !== 'DELETED' && (
+            <TemporaryPasswordButton key={user.id} userId={user.id} name={fullName(user)} disabled={busy} />
+          )}
+
           <div className="sm-section-divider">Identité & Contact</div>
           <div className="sm-dp-grid">
             <div className="sm-dp-field">
@@ -212,7 +218,7 @@ function MemberModal({
             </div>
             <div className="sm-dp-field full">
               <label>Email</label>
-              {isEditing ? <input className="sm-dp-input" type="email" value={editValues.email || ''} onChange={e => handleChange('email', e.target.value)} /> : <div className="sm-dp-value">{user.email}</div>}
+              {isEditing ? <input className="sm-dp-input" type="email" value={editValues.email || ''} onChange={e => handleChange('email', e.target.value)} /> : <div className="sm-dp-value">{user.email || '-'}</div>}
             </div>
             <div className="sm-dp-field">
               <label>Téléphone</label>
@@ -917,7 +923,7 @@ export default function SuperAdminMembersPage() {
                         <Initials name={fullName(u)} url={u.profilePhotoUrl} />
                         <div>
                           <div style={{ fontWeight: 700 }}>{fullName(u)}</div>
-                          <div style={{ fontSize: '.7rem', color: 'var(--fg-64748b, #64748b)' }}>{u.email}</div>
+                          <div style={{ fontSize: '.7rem', color: 'var(--fg-64748b, #64748b)' }}>{u.email || u.phone}</div>
                         </div>
                       </div>
                     </td>
@@ -938,7 +944,7 @@ export default function SuperAdminMembersPage() {
                   <Initials name={fullName(u)} url={u.profilePhotoUrl} />
                   <div className="sm-mc-info">
                     <div className="sm-member-name">{fullName(u)}</div>
-                    <div className="sm-member-email">{u.email}</div>
+                    <div className="sm-member-email">{u.email || u.phone}</div>
                   </div>
                   <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--fg-94a3b8, #94a3b8)" strokeWidth="3"><path d="M9 5l7 7-7 7" /></svg>
                 </div>
@@ -1052,13 +1058,13 @@ export default function SuperAdminMembersPage() {
             </p>
             <div style={{ background: 'var(--bg-f8fafc, #f8fafc)', padding: '1rem', borderRadius: 12, marginBottom: '1.5rem', textAlign: 'left', border: '1px solid var(--bd-e2e8f0, #e2e8f0)' }}>
               <label style={{ display: 'block', fontSize: '.75rem', fontWeight: 800, color: 'var(--fg-475569, #475569)', marginBottom: '.5rem' }}>
-                Saisissez <span style={{ color: 'var(--fg-dc2626, #DC2626)', userSelect: 'all' }}>{selectedUser.email}</span> pour confirmer :
+                Saisissez <span style={{ color: 'var(--fg-dc2626, #DC2626)', userSelect: 'all' }}>{selectedUser.email || selectedUser.phone || fullName(selectedUser)}</span> pour confirmer :
               </label>
-              <input type="text" value={deleteConfirmText} onChange={e => setDeleteConfirmText(e.target.value)} style={{ width: '100%', height: 40, borderRadius: 8, border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '0 .75rem', fontSize: '.85rem', outline: 'none' }} placeholder="Tapez l'email ici..." />
+              <input type="text" value={deleteConfirmText} onChange={e => setDeleteConfirmText(e.target.value)} style={{ width: '100%', height: 40, borderRadius: 8, border: '1px solid var(--bd-cbd5e1, #cbd5e1)', padding: '0 .75rem', fontSize: '.85rem', outline: 'none' }} placeholder="Recopiez ici..." />
             </div>
             <div className="confirm-actions">
               <button className="btn-confirm-cancel" onClick={() => setShowDeleteConfirm(false)}>Annuler</button>
-              <button className="btn-confirm-del" onClick={executeDelete} disabled={actionBusy || deleteConfirmText !== selectedUser.email} style={{ opacity: (actionBusy || deleteConfirmText !== selectedUser.email) ? 0.5 : 1, cursor: (actionBusy || deleteConfirmText !== selectedUser.email) ? 'not-allowed' : 'pointer' }}>
+              <button className="btn-confirm-del" onClick={executeDelete} disabled={actionBusy || deleteConfirmText !== (selectedUser.email || selectedUser.phone || fullName(selectedUser))} style={{ opacity: (actionBusy || deleteConfirmText !== (selectedUser.email || selectedUser.phone || fullName(selectedUser))) ? 0.5 : 1, cursor: (actionBusy || deleteConfirmText !== (selectedUser.email || selectedUser.phone || fullName(selectedUser))) ? 'not-allowed' : 'pointer' }}>
                 {actionBusy ? 'Suppression...' : 'Oui, supprimer'}
               </button>
             </div>

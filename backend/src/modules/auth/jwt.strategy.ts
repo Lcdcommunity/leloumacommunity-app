@@ -1,4 +1,5 @@
 //src/modules/auth/jwt.strategy.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.1 — 🔥 CORRIGÉ (sécurité) : validate() faisait entièrement confiance au
 //   contenu du token (rôle, association, statut) jusqu'à son expiration. Un
@@ -41,7 +42,7 @@ type JwtPayload = {
   associationId: string;
   role: string;
   status: string;
-  email: string;
+  email: string | null;
 };
 
 type CachedUser = {
@@ -49,7 +50,7 @@ type CachedUser = {
   associationId: string;
   role: string;
   status: string;
-  email: string;
+  email: string | null;
   antennaIds: string[];
 } | null;
 

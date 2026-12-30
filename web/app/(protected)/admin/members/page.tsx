@@ -1,4 +1,5 @@
 // web/app/(protected)/admin/members/page.tsx
+// 🔥 MODIFIÉ : membres sans e-mail (création, affichage, confirmation de suppression, mot de passe provisoire).
 //
 // v1.5 — 🔁 RETOUR AUX LIGNES CLIQUABLES (choix du propriétaire) : l'annuaire en cartes est abandonné, la liste
 //   redevient celle d'avant. Les boutons d'action (Appeler, WhatsApp, Email, Carte) sont désormais DANS la fiche
@@ -36,6 +37,7 @@ import { CreatedAccountCard } from '../../../../components/admin/CreatedAccountC
 import { MemberQuickActions } from '../../../../components/admin/MemberQuickActions';
 import { ListSelect } from '../../../../components/form-lists/ListSelect';
 import { useFormLists } from '../../../../hooks/useFormLists';
+import { TemporaryPasswordButton } from '../../../../components/accounts/TemporaryPasswordButton';
 
 /* ══════════════════════════════════════════════════════ TYPES */
 type ExtendedMember = UserSummary & {
@@ -459,9 +461,11 @@ export default function AdminMembersDirectoryPage() {
 
   const handleDelete = async () => {
     if (!selectedUser) return;
-    const confirmEmail = window.prompt(`ATTENTION : Vous êtes sur le point de supprimer définitivement le compte de ${fullName(selectedUser)}.\n\nPour confirmer, veuillez taper son adresse email exacte (${selectedUser.email}) :`);
-    if (confirmEmail !== selectedUser.email) {
-      if (confirmEmail !== null) alert("L'adresse email saisie est incorrecte. Suppression annulée.");
+    // Compte sans e-mail : on confirme avec le numéro de téléphone.
+    const expected = selectedUser.email || selectedUser.phone || fullName(selectedUser);
+    const typed = window.prompt(`ATTENTION : Vous êtes sur le point de supprimer définitivement le compte de ${fullName(selectedUser)}.\n\nPour confirmer, veuillez taper exactement : ${expected}`);
+    if (typed !== expected) {
+      if (typed !== null) alert('La saisie ne correspond pas. Suppression annulée.');
       return;
     }
     setActionLoading('DELETE');
@@ -521,10 +525,15 @@ export default function AdminMembersDirectoryPage() {
       return;
     }
     try {
+      if (!formData.email.trim() && !/^\s*(\+|00)/.test(formData.phone)) {
+        alert("Sans e-mail, saisissez un numéro de téléphone avec l'indicatif (ex. +33, +224).");
+        setIsCreating(false);
+        return;
+      }
       await api.createAntennaMember({
         firstName: formData.firstName,
         lastName: formData.lastName,
-        email: formData.email,
+        email: formData.email.trim() || undefined,
         password: formData.password,
         phone: formData.phone || undefined,
         antennaId: antennaId || undefined,
@@ -926,12 +935,12 @@ export default function AdminMembersDirectoryPage() {
                           <Initials name={fullName(u)} />
                           <div style={{ minWidth: 0, flex: 1 }}>
                             <div style={{ fontWeight: 700, fontSize: '.82rem', color: 'var(--fg-0f172a, #0F172A)', overflowWrap: 'anywhere', lineHeight: 1.3 }}>{fullName(u)}</div>
-                            <div className="hide-desktop" style={{ fontSize: '.68rem', color: 'var(--fg-6b7280, #6B7280)', overflowWrap: 'anywhere' }}>{u.email}</div>
+                            <div className="hide-desktop" style={{ fontSize: '.68rem', color: 'var(--fg-6b7280, #6B7280)', overflowWrap: 'anywhere' }}>{u.email || u.phone}</div>
                           </div>
                         </div>
                       </td>
                       <td className="hide-mobile" style={tdStyle}>
-                        <div style={{ fontSize: '.8rem', color: 'var(--fg-6b7280, #6B7280)', overflowWrap: 'anywhere' }}>{u.email}</div>
+                        <div style={{ fontSize: '.8rem', color: 'var(--fg-6b7280, #6B7280)', overflowWrap: 'anywhere' }}>{u.email || u.phone}</div>
                       </td>
                       <td style={tdStyle}>
                         <UserStatusBadge status={u.status} />
@@ -1072,12 +1081,12 @@ export default function AdminMembersDirectoryPage() {
                           <input required className="aa-form-input" type="text" value={formData.lastName} onChange={e => setFormData({ ...formData, lastName: e.target.value })} />
                         </div>
                         <div className="aa-form-group">
-                          <label className="aa-form-label">Adresse Email *</label>
-                          <input required className="aa-form-input" type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value.toLowerCase() })} />
+                          <label className="aa-form-label">Adresse Email (facultatif)</label>
+                          <input className="aa-form-input" type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value.toLowerCase() })} />
                         </div>
                         <div className="aa-form-group">
-                          <label className="aa-form-label">Téléphone</label>
-                          <input className="aa-form-input" type="text" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} />
+                          <label className="aa-form-label">{formData.email.trim() ? 'Téléphone' : 'Téléphone * (identifiant)'}</label>
+                          <input required={!formData.email.trim()} className="aa-form-input" type="tel" placeholder="+33 6 12 34 56 78" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} />
                         </div>
                         <div className="aa-form-group full">
                           <label className="aa-form-label" style={{ color: 'var(--fg-059669, #059669)' }}>Mot de passe initial *</label>
@@ -1190,7 +1199,7 @@ export default function AdminMembersDirectoryPage() {
                   <BigInitials name={fullName(selectedUser)} color={USER_STATUS_MAP[selectedUser.status]?.color || '#2563EB'} photoUrl={selectedUser.profilePhotoUrl} />
                   <div className="aa-user-hero-info">
                     <div className="aa-user-hero-name">{fullName(selectedUser)}</div>
-                    <div className="aa-user-hero-email">{selectedUser.email}</div>
+                    <div className="aa-user-hero-email">{selectedUser.email || selectedUser.phone}</div>
                     <div className="aa-user-hero-email">Membre depuis le {formatDate(selectedUser.createdAt)}</div>
                     <div style={{ marginTop: '0.2rem' }}>
                       <UserStatusBadge status={selectedUser.status} />
@@ -1204,6 +1213,15 @@ export default function AdminMembersDirectoryPage() {
                     email={selectedUser.email}
                     phone={selectedUser.phone}
                     onCard={() => setViewingCard(selectedUser)}
+                    disabled={actionLoading !== null}
+                  />
+                )}
+
+                {!isEditing && selectedUser.status !== 'REJECTED' && selectedUser.status !== 'DELETED' && (
+                  <TemporaryPasswordButton
+                    key={selectedUser.id}
+                    userId={selectedUser.id}
+                    name={fullName(selectedUser)}
                     disabled={actionLoading !== null}
                   />
                 )}
@@ -1283,7 +1301,7 @@ export default function AdminMembersDirectoryPage() {
                     </div>
                     <div className="aa-form-group full">
                       <label className="aa-form-label">Email (Non modifiable)</label>
-                      <input className="aa-form-input" value={selectedUser.email} disabled />
+                      <input className="aa-form-input" value={selectedUser.email ?? ''} placeholder="Aucune adresse e-mail" disabled />
                     </div>
                     <div className="aa-form-group">
                       <label className="aa-form-label">Téléphone</label>

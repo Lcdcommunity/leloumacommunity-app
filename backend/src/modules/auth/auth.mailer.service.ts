@@ -28,6 +28,27 @@ export class AuthMailerService {
     );
   }
 
+  /** Alerte : un administrateur vient de remplacer le mot de passe (le provisoire n'est jamais envoyé ici). */
+  async sendAdminResetNotice(params: { to: string; firstName: string; adminName: string; appName?: string }): Promise<void> {
+    const appName = params.appName || this.config.get<string>('APP_NAME') || 'Lélouma Community';
+    const safe = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    try {
+      await this.transporter.sendMail({
+        from: this.getMailFrom(appName, 'Support'),
+        to: params.to,
+        subject: `Votre mot de passe a été réinitialisé - ${appName}`,
+        html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#111827;max-width:560px;margin:0 auto;padding:24px">
+          <p>Bonjour ${safe(params.firstName)},</p>
+          <p><strong>${safe(params.adminName)}</strong> a réinitialisé le mot de passe de votre compte <strong>${safe(appName)}</strong>. L'ancien ne fonctionne plus.</p>
+          <p>Si vous n'avez rien demandé, prévenez le bureau de votre association ou utilisez « Mot de passe oublié » sur la page de connexion.</p>
+        </div>`,
+      });
+    } catch (error: unknown) {
+      this.logger.error(`❌ Échec alerte de réinitialisation -> ${params.to}`, error);
+      throw error;
+    }
+  }
+
   async sendPasswordResetEmail(params: {
     to: string;
     resetUrl: string;

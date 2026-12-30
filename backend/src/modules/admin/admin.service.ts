@@ -99,6 +99,9 @@
 //   restent supprimables comme avant. Le front (DELETE /admin/contributions/:id,
 //   statut « Annulée » déjà géré) n'a pas à changer.
 //
+// 🔥 CORRIGÉ (votes) : modifier le statut d'un projet annule son vote devenu sans objet.
+//
+// v+ — 🆕 MEMBRES SANS E-MAIL : création et modification contrôlent l'identifiant (e-mail ou téléphone).
 import { Injectable, NotFoundException, ForbiddenException, ConflictException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UserStatus, ContributionStatus, ContributionPurpose, ProjectStatus, PostStatus, Prisma, UserRole, ProposalStatus, NotificationType, LedgerEntryType } from '@prisma/client';
@@ -108,6 +111,8 @@ import { NotificationsService } from '../notifications/notifications.service';
 import * as bcrypt from 'bcryptjs';
 import { lateMonthsOf } from '../../common/utils/contribution-lateness.util';
 import { CreateMemberDto } from './dto/create-member.dto';
+import { cancelOrphanProjectVotes } from '../project-votes/project-votes-sync';
+import { checkIdentifiers, identifierChanges } from '../accounts/identifiers.db';
 
 @Injectable()
 export class AdminService {
@@ -492,7 +497,7 @@ export class AdminService {
     });
 
     const header = "Nom;Prenom;Email;Statut;Date d'inscription\n";
-    const rows = members.map(m => `${m.lastName};${m.firstName};${m.email};${m.status};${m.createdAt.toISOString()}`).join('\n');
+    const rows = members.map(m => `${m.lastName};${m.firstName};${m.email ?? ''};${m.phone ?? ''};${m.status};${m.createdAt.toISOString()}`).join('\n');
     return header + rows;
   }
 
@@ -585,10 +590,7 @@ export class AdminService {
   async createMember(adminId: string, data: CreateMemberDto & { antennaId?: string }) {
     const { antennaIds, associationId } = await this.getAdminContext(adminId);
 
-    const existing = await this.prisma.user.findUnique({ where: { email: data.email } });
-    if (existing) {
-      throw new ConflictException("Cet email est déjà utilisé.");
-    }
+    const identifiers = await checkIdentifiers(this.prisma, { email: data.email, phone: data.phone });
 
     const passwordHash = await bcrypt.hash(data.password, 10);
 
@@ -596,11 +598,11 @@ export class AdminService {
 
     const newUser = await this.prisma.user.create({
       data: {
-        email: data.email,
+        email: identifiers.email,
         passwordHash,
         firstName: data.firstName,
         lastName: data.lastName,
-        phone: data.phone,
+        phone: identifiers.phone,
         city: data.city,
         country: data.country,
         postalCode: data.postalCode,
@@ -721,12 +723,14 @@ export class AdminService {
     });
     if (!user) throw new NotFoundException("Membre introuvable.");
 
+    const identifiers = await identifierChanges(this.prisma, user, { phone: data.phone });
+
     return this.prisma.user.update({ 
       where: { id: userId }, 
       data: { 
         ...(data.firstName !== undefined ? { firstName: data.firstName } : {}),
         ...(data.lastName !== undefined ? { lastName: data.lastName } : {}),
-        ...(data.phone !== undefined ? { phone: data.phone } : {}),
+        ...identifiers,
         ...(data.city !== undefined ? { city: data.city } : {}),
         ...(data.country !== undefined ? { country: data.country } : {}),
         ...(data.postalCode !== undefined ? { postalCode: data.postalCode } : {}),
@@ -1458,6 +1462,8 @@ export class AdminService {
     // supprimait la dernière photo restante — l'ancienne pièce jointe
     // restait en base et réapparaissait au chargement suivant. Seul le
     // createMany (recréation) reste conditionné à un tableau non vide.
+    await cancelOrphanProjectVotes(this.prisma, associationId, projectId);
+
     if (Array.isArray(data.photoIds)) {
       await this.prisma.projectAttachment.deleteMany({ where: { projectId } });
       if (data.photoIds.length > 0) {

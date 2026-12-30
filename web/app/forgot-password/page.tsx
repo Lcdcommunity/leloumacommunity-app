@@ -1,4 +1,7 @@
 // app/forgot-password/page.tsx
+// v1.4 — 🆕 lien de réinitialisation reçu sur WhatsApp (en premier quand c'est configuré).
+//
+// v1.3 — 🆕 e-mail ou téléphone ; explication pour les comptes sans e-mail (mot de passe provisoire).
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
@@ -17,6 +20,7 @@
 import { FormEvent, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { http } from '../../lib/http';
+import { WhatsAppResetCard, useWhatsappStatus } from '../../components/accounts/WhatsAppButtons';
 
 export default function ForgotPasswordPage() {
   const [mounted, setMounted] = useState(false);
@@ -24,6 +28,8 @@ export default function ForgotPasswordPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const whatsapp = useWhatsappStatus();
 
   // Pour éviter les erreurs d'hydratation avec les animations
   useEffect(() => { queueMicrotask(() => setMounted(true)); }, []);
@@ -35,10 +41,10 @@ export default function ForgotPasswordPage() {
     setError(null);
 
     try {
-      const res = await http<{ message: string }, { email: string }>('/auth/forgot-password', {
+      const res = await http<{ message: string }, { identifier: string }>('/auth/forgot-password', {
         method: 'POST',
         auth: false,
-        body: { email },
+        body: { identifier: email.trim() },
       });
       setMessage(res.message);
     } catch (err) {
@@ -127,6 +133,7 @@ export default function ForgotPasswordPage() {
         .sp-error { display: flex; align-items: center; gap: 0.55rem; padding: 0.8rem 1rem; background: rgba(185,28,28,0.06); border: 1px solid rgba(185,28,28,0.18); border-radius: 12px; color: var(--error-c); font-size: 0.8rem; margin-bottom: 1.5rem; }
         .sp-success-box { padding: 1.5rem; background: var(--bg-ecfdf5, #ECFDF5); border: 1px solid var(--bd-a7f3d0, #A7F3D0); border-radius: 16px; text-align: center; color: var(--fg-065f46, #065F46); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem; }
         
+        .sp-noemail { margin-top: 1.25rem; padding: 0.8rem 0.95rem; border-radius: 14px; background: rgba(37,99,235,0.06); border: 1px solid rgba(37,99,235,0.14); font-size: 0.8rem; line-height: 1.55; color: var(--text); }
         .sp-footer { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(37,99,235,0.09); text-align: center; font-size: 0.8rem; color: var(--mist); }
         .sp-footer a { color: var(--blue); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem; transition: color 0.2s; }
         .sp-footer a:hover { color: var(--blue-light); }
@@ -140,8 +147,14 @@ export default function ForgotPasswordPage() {
         <div className={`sp-card ${mounted ? 'visible' : ''}`}>
           <div className="sp-header">
             <h1 className="sp-title">Mot de passe oublié</h1>
-            <p className="sp-subtitle">Entrez votre adresse email pour recevoir un lien de réinitialisation sécurisé.</p>
+            <p className="sp-subtitle">
+              {whatsapp?.enabled
+                ? 'Recevez votre lien de réinitialisation sur WhatsApp ou par e-mail.'
+                : 'Entrez votre e-mail ou votre numéro : le lien de réinitialisation est envoyé à l’adresse e-mail du compte.'}
+            </p>
           </div>
+
+          {!message && whatsapp?.enabled && whatsapp.number && <WhatsAppResetCard number={whatsapp.number} />}
 
           {message ? (
             <div className="sp-success-box">
@@ -149,19 +162,20 @@ export default function ForgotPasswordPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <br />
-              <strong>Lien envoyé !</strong><br /><br />
+              <strong>Demande enregistrée</strong><br /><br />
               {message}
             </div>
           ) : (
             <form onSubmit={onSubmit}>
               <div className="sp-field">
-                <label className="sp-label">Adresse Email</label>
+                <label className="sp-label">{whatsapp?.enabled ? 'Ou par e-mail' : 'E-mail ou téléphone'}</label>
                 <input
                   className="sp-input"
-                  type="email"
+                  type="text"
+                  autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="vous@exemple.com"
+                  placeholder="E-mail ou +33 6 12 34 56 78"
                   required
                 />
               </div>
@@ -187,6 +201,11 @@ export default function ForgotPasswordPage() {
               </button>
             </form>
           )}
+
+          <p className="sp-noemail">
+            📱 Toujours bloqué ? Un administrateur de votre antenne peut vous donner un <strong>mot de passe provisoire</strong> :
+            puis connectez-vous avec votre numéro : vous choisirez aussitôt le vôtre.
+          </p>
 
           <div className="sp-footer">
             <Link href="/login">

@@ -1,17 +1,19 @@
 // web/components/project-life/ProjectVotesBoard.tsx
 //
+// v1.1 — 🆕 emplacement `toolbar` sous l'en-tête (réglage de visibilité des résultats, page du bureau).
+//
 // v1.0 — 🆕 NOUVEAU (enrichissement des projets) : tableau des votes de projets, partagé par la page membre
 //   (« Votes des projets » : voter, voir le résultat) et la page du bureau (suivre, clôturer, appliquer la décision).
 //   Cartes ombrées empilées (jamais de <table>), onglets En cours / Terminés, mobile d'abord.
 //
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { projectVotesApi, type ProjectVote } from '../../lib/project-votes-api';
 import { LifeStyles, useLoad } from './life-ui';
 import { ProjectVoteView } from './ProjectVoteView';
 
-export function ProjectVotesBoard({ mode }: { mode: 'member' | 'bureau' }) {
+export function ProjectVotesBoard({ mode, toolbar }: { mode: 'member' | 'bureau'; toolbar?: ReactNode }) {
   const { data, error, reload } = useLoad<ProjectVote[]>(
     () => (mode === 'member' ? projectVotesApi.mine() : projectVotesApi.admin()),
     mode,
@@ -36,6 +38,8 @@ export function ProjectVotesBoard({ mode }: { mode: 'member' | 'bureau' }) {
             : 'Suivez les votes, clôturez-les puis appliquez la décision au projet. Pour ouvrir un vote : fiche du projet, onglet « Vote ».'}
         </p>
       </div>
+
+      {toolbar}
 
       <div className="plf-tabs" role="tablist">
         <button type="button" role="tab" className="plf-tab" aria-selected={tab === 'open'} onClick={() => setTab('open')}>

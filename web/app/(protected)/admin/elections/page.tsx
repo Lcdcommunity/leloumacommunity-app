@@ -1,4 +1,5 @@
 // web/app/(protected)/admin/elections/page.tsx
+// 🔥 MODIFIÉ (12/2026) : un scrutin archivé est affiché « Archivée ».
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
@@ -114,7 +115,7 @@ export default function AdminElectionsPage() {
                 >
                   <div className={`el-badge ${election.status}`}>
                     {election.status === 'OPEN' && <span className="pulse-dot" />}
-                    {election.status === 'OPEN' ? 'En cours' : election.status === 'DRAFT' ? 'À venir' : 'Clôturée'}
+                    {election.status === 'OPEN' ? 'En cours' : election.status === 'DRAFT' ? 'À venir' : election.status === 'ARCHIVED' ? 'Archivée' : 'Clôturée'}
                   </div>
                   <h2 className="el-card-title">{election.title}</h2>
                   <p className="el-card-desc">{election.description || "Aucune description fournie pour ce scrutin."}</p>

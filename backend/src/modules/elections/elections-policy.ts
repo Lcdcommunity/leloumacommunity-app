@@ -11,12 +11,13 @@
 //     `updateMany`, sans cron). Avant : il restait « OPEN » indéfiniment ; les membres voyaient encore le
 //     bureau de vote ouvert alors que tout vote était refusé.
 //   • Visibilité des résultats pour les membres, réglable par association sans redéploiement :
-//     AssociationSetting clé `elections.resultsVisibility` = {"mode":"LIVE"} (défaut, comportement actuel)
+//     AssociationSetting clé `elections.resultsVisibility` = {"mode":"AFTER_ANNOUNCE"} (défaut : masqués jusqu'à
+//     l'annonce officielle), {"mode":"LIVE"} (en direct)
 //     ou {"mode":"AFTER_CLOSE"} (résultats masqués aux membres tant que le scrutin est ouvert).
 //
 // v1.1 — validateElectionRules() : bornes du quorum (0–100 %) et du retard de cotisation toléré (0–60 mois).
 //
-import { ElectionStatus } from '@prisma/client';
+import { ElectionStatus, UserRole } from '@prisma/client';
 import type { PrismaService } from '../../prisma/prisma.service';
 
 export const ELECTION_TRANSITIONS: Record<ElectionStatus, ElectionStatus[]> = {
@@ -71,9 +72,9 @@ export async function closeExpiredElections(
   }
 }
 
-export type ResultsVisibilityMode = 'LIVE' | 'AFTER_CLOSE';
+export type ResultsVisibilityMode = 'LIVE' | 'AFTER_CLOSE' | 'AFTER_ANNOUNCE';
 
-/** Lit le réglage de visibilité des résultats (défaut LIVE = comportement historique). */
+/** Lit le réglage de visibilité des résultats (défaut : masqués jusqu'à l'annonce officielle). */
 export async function getResultsVisibility(
   prisma: PrismaService,
   associationId: string,
@@ -84,11 +85,33 @@ export async function getResultsVisibility(
       select: { value: true },
     });
     const v = row?.value as { mode?: unknown } | null | undefined;
-    if (v && typeof v === 'object' && v.mode === 'AFTER_CLOSE') return 'AFTER_CLOSE';
+    if (v && typeof v === 'object' && (v.mode === 'LIVE' || v.mode === 'AFTER_CLOSE')) return v.mode;
   } catch {
     // réglage illisible : défaut
   }
-  return 'LIVE';
+  return 'AFTER_ANNOUNCE';
+}
+
+export type ResultsViewer = 'BUREAU' | 'ANTENNA' | 'MEMBER';
+
+export function resultsViewer(role: UserRole | undefined): ResultsViewer {
+  if (role === UserRole.SUPER_ADMIN || role === UserRole.SYSTEM_ADMIN) return 'BUREAU';
+  return role === UserRole.ANTENNA_ADMIN ? 'ANTENNA' : 'MEMBER';
+}
+
+/**
+ * Les résultats de ce scrutin sont-ils masqués à ce lecteur ?
+ * Le super admin les voit toujours ; « jusqu'à l'annonce » vaut aussi pour les admins d'antenne.
+ */
+export function resultsHiddenFor(
+  election: { status: ElectionStatus; resultsAnnouncedAt: Date | null; announcementRequired: boolean },
+  mode: ResultsVisibilityMode,
+  viewer: ResultsViewer,
+): boolean {
+  if (viewer === 'BUREAU' || election.status === ElectionStatus.DRAFT) return false;
+  const open = election.status === ElectionStatus.OPEN;
+  if (mode === 'AFTER_ANNOUNCE') return open || (election.announcementRequired && !election.resultsAnnouncedAt);
+  return viewer === 'MEMBER' && mode === 'AFTER_CLOSE' && open;
 }
 
 /** Valide un couple de dates ; renvoie un message d'erreur ou null. */

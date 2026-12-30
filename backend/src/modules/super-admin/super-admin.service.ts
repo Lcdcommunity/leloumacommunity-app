@@ -33,6 +33,10 @@
 //      correspondre exactement à ce qu'envoie le formulaire, comme le fait
 //      déjà admin.service.ts::updateProject.
 //
+// 🔥 CORRIGÉ (votes) : modifier le statut d'un projet annule son vote devenu sans objet.
+//
+// 🔥 MODIFIÉ (membres sans e-mail) : updateUser() n'écrit plus jamais un e-mail vide et contrôle le téléphone.
+//
 import {
   BadRequestException,
   ConflictException,
@@ -55,8 +59,11 @@ import { AuthMailerService } from '../auth/auth.mailer.service';
 import { CreateAntennaDto } from './dto/create-antenna.dto';
 import { CreateAntennaAdminDto } from './dto/create-antenna-admin.dto';
 import { memberMapper } from '../member/member.mapper';
+import { isPhoneVerified } from '../whatsapp/whatsapp.policy';
 import { assertProjectDeletable, assertProjectTransition, archivedAtFor, datePatch, moneyPatch, normalizeProjectStatus } from '../project-finance/projects-policy';
 import { NotificationsService } from '../notifications/notifications.service';
+import { cancelOrphanProjectVotes } from '../project-votes/project-votes-sync';
+import { identifierChanges } from '../accounts/identifiers.db';
 
 const WELCOME_SET_PASSWORD_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -308,7 +315,7 @@ export class SuperAdminService {
     ]);
 
     return {
-      items,
+      items: items.map((u) => ({ ...u, phoneVerified: isPhoneVerified(u.phone, u.phoneVerifiedDigits) })),
       total,
       page,
       pageSize,
@@ -428,13 +435,19 @@ export class SuperAdminService {
   }
 
   async updateUser(userId: string, data: any, associationId: string) {
+    const current = await this.prisma.user.findFirst({
+      where: { id: userId, associationId },
+      select: { id: true, email: true, phone: true },
+    });
+    if (!current) throw new NotFoundException('Utilisateur introuvable.');
+    const identifiers = await identifierChanges(this.prisma, current, { email: data.email, phone: data.phone });
+
     return this.prisma.user.update({
       where: { id: userId, associationId },
       data: {
         firstName: data.firstName,
         lastName: data.lastName,
-        email: data.email,
-        phone: data.phone,
+        ...identifiers,
         birthDate: data.birthDate ? new Date(data.birthDate) : undefined,
         originSubPrefecture: data.originSubPrefecture,
         originVillage: data.originVillage === undefined ? undefined : String(data.originVillage ?? '').trim() || null,
@@ -573,7 +586,7 @@ export class SuperAdminService {
       const setPasswordUrl = `${base}/reset-password?token=${encodeURIComponent(result.rawToken)}&welcome=1`;
 
       await this.authMailer.sendWelcomeSetPasswordEmail({
-        to: result.user.email,
+        to: result.user.email!,
         firstName: result.user.firstName,
         associationName: association?.name ?? antennaNames,
         setPasswordUrl,
@@ -902,6 +915,8 @@ export class SuperAdminService {
         amountRaised: moneyPatch(data.budgetRaised, 'Fonds collectés'),
       },
     });
+
+    await cancelOrphanProjectVotes(this.prisma, associationId, id);
 
     if (Array.isArray(data.photoIds)) {
       await this.prisma.projectAttachment.deleteMany({ where: { projectId: id } });

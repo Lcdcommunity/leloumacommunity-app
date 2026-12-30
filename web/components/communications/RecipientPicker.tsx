@@ -1,4 +1,5 @@
 // web/components/communications/RecipientPicker.tsx
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.2 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
@@ -143,7 +144,7 @@ export function RecipientPicker({
     if (!q) return [];
     return pool.filter((m) =>
       `${m.firstName} ${m.lastName}`.toLowerCase().includes(q) ||
-      m.email.toLowerCase().includes(q) ||
+      (m.email ?? '').toLowerCase().includes(q) ||
       (m.phone ?? '').toLowerCase().includes(q),
     );
   }, [pool, search]);

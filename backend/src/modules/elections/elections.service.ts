@@ -24,10 +24,17 @@
 // v1.1 — 🔥 CORRIGÉ (intégrité du scrutin) : le candidat doit appartenir au poste voté ; e-mail / sous-préfecture
 //   des candidats réservés aux administrateurs.
 //
+// v2.1 — 🔥 CORRIGÉ : (1) participation / quorum d'un scrutin CLOS figés (electorateFor) ; (2) scrutin ouvert
+//   mais pas encore commencé : `opensAt` + canVote=false (avant : bouton « Voter » puis refus).
+//
+// v2.2 — 🔥 RÉSULTATS MASQUÉS JUSQU'À L'ANNONCE (nouveau défaut) : ni pendant le vote ni après la clôture tant
+//   que le super admin n'a pas annoncé. Lui seul les voit avant. Les scrutins terminés avant cette version
+//   restent consultables.
+//
 import { Injectable, BadRequestException, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ElectionStatus, UserRole } from '@prisma/client';
-import { closeExpiredElections, getResultsVisibility } from './elections-policy';
+import { closeExpiredElections, getResultsVisibility, resultsHiddenFor, resultsViewer } from './elections-policy';
 import { ElectionEligibilityService } from './election-eligibility.service';
 
 const RESULTS_CACHE_TTL_MS = 3_000;
@@ -61,6 +68,8 @@ export interface PositionResultDto {
   tie: boolean;
   results: CandidateResult[];
 }
+
+const START_MARGIN_MS = 5 * 60 * 1000;
 
 @Injectable()
 export class ElectionsService {
@@ -130,8 +139,25 @@ export class ElectionsService {
       if (!elig.ok) ineligibleReason = ElectionEligibilityService.reason(elig.lateMonths, elig.max as number);
     }
 
+    // Scrutin ouvert mais pas encore commencé : on le dit AVANT le clic (même marge que castVote).
+    const opensAt =
+      election.startsAt && Date.now() + START_MARGIN_MS < election.startsAt.getTime()
+        ? election.startsAt.toISOString()
+        : null;
+    if (opensAt) {
+      canVote = false;
+      ineligibleReason = "Le vote n'a pas encore commencé.";
+    }
+
+    // Le bouton « résultats en direct » n'est proposé que si le membre peut vraiment les voir.
+    const resultsMode = await getResultsVisibility(this.prisma, associationId);
+    const resultsHidden = resultsHiddenFor(election, resultsMode, 'MEMBER');
+
     return {
       ...election,
+      resultsHidden,
+      resultsMode,
+      opensAt,
       votedPositionIds,
       canVote,
       ineligibleReason,
@@ -146,14 +172,21 @@ export class ElectionsService {
   }
 
   /** Scrutins clôturés récents : le résultat final reste consultable par les membres. */
-  async listClosedElections(associationId: string, limit = 5) {
+  async listClosedElections(associationId: string, limit = 5, role?: UserRole) {
     await closeExpiredElections(this.prisma, associationId);
-    return this.prisma.election.findMany({
+    const [elections, mode] = await Promise.all([
+      this.prisma.election.findMany({
       where: { associationId, status: ElectionStatus.CLOSED },
       orderBy: [{ endsAt: 'desc' }, { updatedAt: 'desc' }],
       take: Math.min(Math.max(limit, 1), 20),
-      select: { id: true, title: true, description: true, startsAt: true, endsAt: true, status: true },
-    });
+      select: { id: true, title: true, description: true, startsAt: true, endsAt: true, status: true, resultsAnnouncedAt: true, announcementRequired: true },
+    }),
+      getResultsVisibility(this.prisma, associationId),
+    ]);
+    return elections.map(({ announcementRequired, ...e }) => ({
+      ...e,
+      resultsHidden: resultsHiddenFor({ ...e, announcementRequired }, mode, resultsViewer(role)),
+    }));
   }
 
   // ─── Vote ───────────────────────────────────────────────────────────────────
@@ -197,8 +230,7 @@ export class ElectionsService {
 
     // Marge de 5 minutes avant le début (dérive d'horloge serveur / client).
     const now = new Date();
-    const safetyMargin = 5 * 60 * 1000;
-    if (election.startsAt && now.getTime() + safetyMargin < election.startsAt.getTime()) {
+    if (election.startsAt && now.getTime() + START_MARGIN_MS < election.startsAt.getTime()) {
       throw new BadRequestException("Le scrutin n'a pas encore démarré selon le calendrier.");
     }
     if (election.endsAt && now > election.endsAt) {
@@ -259,6 +291,35 @@ export class ElectionsService {
     }
   }
 
+  // ─── Électorat ──────────────────────────────────────────────────────────────
+
+  /**
+   * Nombre d'inscrits : en direct tant que le scrutin n'est pas clos, puis FIGÉ. Sans cela, chaque nouvelle
+   * inscription faisait baisser la participation d'un scrutin terminé (un quorum atteint ne l'était plus).
+   * La date de référence est celle de la clôture (fin prévue, ou clôture manuelle anticipée).
+   */
+  async electorateFor(election: {
+    id: string;
+    associationId: string;
+    status: ElectionStatus;
+    maxLateMonths: number | null;
+    endsAt: Date | null;
+    updatedAt: Date;
+    electorateSnapshot: number | null;
+  }): Promise<number> {
+    const closed = election.status === ElectionStatus.CLOSED || election.status === ElectionStatus.ARCHIVED;
+    if (!closed) return this.eligibility.countElectorate(election.associationId, election.maxLateMonths);
+    if (election.electorateSnapshot !== null) return election.electorateSnapshot;
+
+    const asOf = election.endsAt && election.endsAt < election.updatedAt ? election.endsAt : election.updatedAt;
+    const value = await this.eligibility.countElectorate(election.associationId, election.maxLateMonths, asOf);
+    await this.prisma.election.updateMany({
+      where: { id: election.id, electorateSnapshot: null },
+      data: { electorateSnapshot: value },
+    });
+    return value;
+  }
+
   // ─── Résultats en direct ────────────────────────────────────────────────────
 
   private invalidateResults(electionId: string) {
@@ -282,14 +343,19 @@ export class ElectionsService {
     });
     if (!election) throw new NotFoundException('Élection introuvable.');
 
-    // Un membre ne lit ni un brouillon, ni (si réglé ainsi) un scrutin encore ouvert. Défaut : en direct.
-    if (!isAdminViewer) {
-      if (election.status === ElectionStatus.DRAFT) throw new NotFoundException('Élection introuvable.');
-      if (election.status === ElectionStatus.OPEN) {
-        const mode = await getResultsVisibility(this.prisma, associationId);
-        if (mode === 'AFTER_CLOSE') {
-          throw new ForbiddenException('Les résultats seront publiés à la clôture du scrutin.');
-        }
+    // Un membre ne lit jamais un brouillon. Ensuite, selon le réglage (défaut : masqués jusqu'à l'annonce).
+    if (!isAdminViewer && election.status === ElectionStatus.DRAFT) {
+      throw new NotFoundException('Élection introuvable.');
+    }
+    const viewer = resultsViewer(role);
+    if (viewer !== 'BUREAU') {
+      const mode = await getResultsVisibility(this.prisma, associationId);
+      if (resultsHiddenFor(election, mode, viewer)) {
+        throw new ForbiddenException(
+          mode === 'AFTER_ANNOUNCE'
+            ? 'Les résultats seront dévoilés lors de l’annonce officielle.'
+            : 'Les résultats seront publiés à la clôture du scrutin.',
+        );
       }
     }
 
@@ -332,7 +398,7 @@ export class ElectionsService {
         where: { electionId },
         _count: { _all: true },
       }),
-      this.eligibility.countElectorate(associationId, election.maxLateMonths),
+      this.electorateFor(election),
     ]);
 
     // votes[positionId][candidateId | '__blank__']

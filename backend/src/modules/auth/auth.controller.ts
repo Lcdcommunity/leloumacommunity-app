@@ -8,6 +8,8 @@
 //   mot de passe par heure. Ajout de @Throttle par route : login 15/min,
 //   forgot-password 5/min, reset-password 10/min, refresh 60/min (par IP).
 //
+// v1.2 — 🆕 POST /auth/first-password ; la connexion et l'oubli acceptent e-mail ou téléphone.
+//
 import { Body, Controller, Post, Get, Req, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
@@ -16,6 +18,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { LogoutDto } from './dto/logout.dto';
+import { FirstPasswordDto } from './dto/first-password.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthUser } from '../../common/types/auth-user.type';
@@ -64,6 +67,16 @@ export class AuthController {
     });
   }
 
+  @Post('first-password')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async firstPassword(@Body() dto: FirstPasswordDto, @Req() req: Request) {
+    return this.authService.firstPassword(dto, {
+      userAgent: req.headers['user-agent'],
+      ipAddress: this.getClientIp(req),
+      tenantDomain: this.getTenantDomain(req),
+    });
+  }
+
   @Post('refresh')
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   async refresh(@Body() dto: RefreshTokenDto, @Req() req: Request) {
@@ -81,8 +94,8 @@ export class AuthController {
 
   @Post('forgot-password')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  async forgotPassword(@Body() dto: ForgotPasswordDto) {
-    return this.authService.forgotPassword(dto);
+  async forgotPassword(@Body() dto: ForgotPasswordDto, @Req() req: Request) {
+    return this.authService.forgotPassword(dto, this.getTenantDomain(req));
   }
 
   @Post('reset-password')

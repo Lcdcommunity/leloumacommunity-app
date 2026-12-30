@@ -1,4 +1,5 @@
 // backend/src/modules/profile-completion/profile-completion.service.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.1 — 🆕 AJOUT (page super admin) : statistiques PAR ANTENNE dans getAdminView (membres actifs / profils incomplets) et
 //   `sendTest()` : envoie l'e-mail de rappel à l'adresse du super admin lui-même (vérifie le SMTP, aucune trace, aucun compteur).
@@ -230,7 +231,7 @@ export class ProfileCompletionService {
 
   /** Parcourt les membres ACTIFS par pages (montée en charge) et retient ceux dont le profil est incomplet. */
   private async scanIncomplete(associationId: string, settings: ProfileCompletionSettings) {
-    const members: Array<{ id: string; email: string; firstName: string; antennaId: string | null; createdAt: Date; missing: MissingField[] }> = [];
+    const members: Array<{ id: string; email: string | null; firstName: string; antennaId: string | null; createdAt: Date; missing: MissingField[] }> = [];
     let total = 0;
     const perAntenna = new Map<string, { members: number; incomplete: number }>();
     let cursor: string | undefined;
@@ -360,7 +361,7 @@ export class ProfileCompletionService {
 
         const one = async (m: (typeof due)[number]) => {
           const ok = await this.mailer.sendReminder({
-            to: m.email,
+            to: m.email!,
             firstName: m.firstName,
             association: assoc.branding,
             missing: m.missing,

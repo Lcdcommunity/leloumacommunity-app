@@ -57,5 +57,22 @@
  "signup.successText1": "Vérifiez votre email pour activer votre compte,",
  "signup.successText2": "puis attendez la validation par l'administrateur",
  "signup.successText3": "de votre antenne.",
- "signup.successTitle": "Inscription enregistrée !"
+ "signup.successTitle": "Inscription enregistrée !",
+  "login.identifierLabel": "E-mail ou téléphone",
+  "login.identifierPlaceholder": "votre@email.com ou +33 6 12 34 56 78",
+  "login.newPasswordTitle": "Choisissez votre mot de passe",
+  "login.newPasswordText": "Le mot de passe reçu est provisoire. Choisissez le vôtre pour continuer.",
+  "login.newPassword": "Nouveau mot de passe",
+  "login.confirmPassword": "Confirmez le mot de passe",
+  "login.saveAndContinue": "Enregistrer et continuer",
+  "login.passwordTooShort": "8 caractères au minimum.",
+  "login.passwordMismatch": "Les deux mots de passe ne sont pas identiques.",
+  "signup.q.emailOpt.title": "Avez-vous une adresse e-mail ?",
+  "signup.q.emailOpt.explain": "Si oui, écrivez-la. Sinon, laissez vide : vous vous connecterez avec votre numéro de téléphone.",
+  "signup.q.emailOpt.example": "Sans e-mail, si vous oubliez votre mot de passe, un administrateur vous en donnera un nouveau.",
+  "signup.noEmail": "Je n'ai pas d'e-mail",
+  "signup.optional": "Facultatif",
+  "signup.errPhoneDial": "Sans e-mail, le numéro doit commencer par l'indicatif du pays (ex. +33, +224).",
+  "signup.noticeAccount": "Le compte sera activé après validation par l'administrateur de votre antenne.",
+  "signup.successNoEmail": "Un administrateur va valider votre compte. Ensuite, connectez-vous avec ce numéro :"
 }

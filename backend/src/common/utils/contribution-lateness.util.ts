@@ -1,5 +1,7 @@
 // backend/src/common/utils/contribution-lateness.util.ts
 //
+// v1.1 — 🆕 `lateMonthList` (quels mois sont dus) et `paidUntil`, pour la réponse « cotisation » sur WhatsApp.
+//
 // v1.0 — 🆕 NOUVEAU (retard de cotisation : UNE seule règle pour tout le code).
 //
 //   Problème corrigé : le calcul « mois couverts / mois de retard » était recopié dans une dizaine de fichiers
@@ -155,4 +157,43 @@ export function lateMonthsOf(
   now: Date = new Date(),
 ): number {
   return computeLateMonths(buildCoveredMonths(contributions, monthlyPrice, joinDate), joinDate, 24, now);
+}
+
+/** Les mois dus, du plus ancien au plus récent : même fenêtre et même règle que `computeLateMonths`. */
+export function lateMonthList(covered: Set<string>, joinDate: Date, maxLookback = 24, now: Date = new Date()): MonthRef[] {
+  const startIdx = monthIndex(startMonthOf(joinDate));
+  let month = now.getMonth();
+  let year = now.getFullYear();
+  if (month < 1) {
+    month = 12;
+    year--;
+  }
+
+  const late: MonthRef[] = [];
+  for (let i = 0; i < maxLookback; i++) {
+    if (year * 12 + month < startIdx) break;
+    if (!covered.has(monthKey(year, month))) late.unshift({ month, year });
+    month--;
+    if (month < 1) {
+      month = 12;
+      year--;
+    }
+  }
+  return late;
+}
+
+/** Dernier mois payé sans interruption à partir du mois courant, ou null si le mois courant n'est pas encore payé. */
+export function paidUntil(covered: Set<string>, now: Date = new Date()): MonthRef | null {
+  let month = now.getMonth() + 1;
+  let year = now.getFullYear();
+  let last: MonthRef | null = null;
+  while (covered.has(monthKey(year, month))) {
+    last = { month, year };
+    month++;
+    if (month > 12) {
+      month = 1;
+      year++;
+    }
+  }
+  return last;
 }

@@ -1,4 +1,5 @@
 // backend/src/modules/system-admin/system-admin.service.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.2 — 🆕 CONTRAT : createAssociationWithSuperAdmin() accepte un bloc facultatif `contract`
 //   (type achat/location, montant, devise, périodicité, durée…). Si présent : conditions validées AVANT
@@ -188,7 +189,7 @@ export class SystemAdminService {
             associationId: association.id,
             associationName: association.name,
             signatoryName: `${superAdmin.firstName} ${superAdmin.lastName}`.trim(),
-            signatoryEmail: superAdmin.email,
+            signatoryEmail: superAdmin.email!,
           })
         : null;
 
@@ -222,7 +223,7 @@ export class SystemAdminService {
     if (!contractEmailed) {
       try {
         await this.authMailer.sendWelcomeSetPasswordEmail({
-          to: result.superAdmin.email,
+          to: result.superAdmin.email!,
           firstName: result.superAdmin.firstName,
           associationName: result.association.name,
           setPasswordUrl,

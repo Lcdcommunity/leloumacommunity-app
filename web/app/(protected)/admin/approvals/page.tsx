@@ -1,4 +1,5 @@
 // web/app/(protected)/admin/approvals/page.tsx
+// 🔥 MODIFIÉ : membres sans e-mail (numéro affiché et recherché).
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
@@ -153,7 +154,8 @@ export default function AdminApprovalsPage() {
     return (
       u.firstName?.toLowerCase().includes(q) ||
       u.lastName?.toLowerCase().includes(q) ||
-      u.email?.toLowerCase().includes(q)
+      u.email?.toLowerCase().includes(q) ||
+      u.phone?.toLowerCase().includes(q)
     );
   });
 
@@ -417,7 +419,8 @@ export default function AdminApprovalsPage() {
                             <Initials firstName={u.firstName} lastName={u.lastName} />
                             <div>
                               <div className="aa-member-name">{u.firstName} {u.lastName}</div>
-                              <div className="aa-member-email">{u.email}</div>
+                              <div className="aa-member-email">{u.email || u.phone}</div>
+                          {u.phoneVerified && <div style={{ fontSize: '.68rem', fontWeight: 700, color: 'var(--fg-15803d, #15803D)' }}>✅ Numéro vérifié</div>}
                             </div>
                           </div>
                         </td>
@@ -445,7 +448,8 @@ export default function AdminApprovalsPage() {
                         <Initials firstName={u.firstName} lastName={u.lastName} />
                         <div>
                           <div className="aa-member-name">{u.firstName} {u.lastName}</div>
-                          <div className="aa-member-email">{u.email}</div>
+                          <div className="aa-member-email">{u.email || u.phone}</div>
+                          {u.phoneVerified && <div style={{ fontSize: '.68rem', fontWeight: 700, color: 'var(--fg-15803d, #15803D)' }}>✅ Numéro vérifié</div>}
                         </div>
                       </div>
                       <div className="aa-mcard-meta">
@@ -485,7 +489,8 @@ export default function AdminApprovalsPage() {
                 <BigInitials firstName={selectedUser.firstName} lastName={selectedUser.lastName} color={USER_STATUS_MAP[selectedUser.status as UserStatus]?.color || '#D97706'} />
                 <div className="aa-user-hero-info">
                   <div className="aa-user-hero-name">{selectedUser.firstName} {selectedUser.lastName}</div>
-                  <div className="aa-user-hero-email">{selectedUser.email}</div>
+                  <div className="aa-user-hero-email">{selectedUser.email || selectedUser.phone}</div>
+                  {selectedUser.phoneVerified && <div className="aa-user-hero-email">✅ Numéro {selectedUser.phone} vérifié sur WhatsApp</div>}
                   <div style={{ marginTop: '0.2rem' }}>
                     <UserStatusBadge status={selectedUser.status} />
                   </div>

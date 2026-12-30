@@ -2336,5 +2336,22 @@
   "Pas encore de photo": "No photo yet",
   "Photos": "Photos",
   "Voir le projet": "View project",
-  "Vote des membres": "Members’ vote"
+  "Vote des membres": "Members’ vote",
+  "login.identifierLabel": "Email or phone number",
+  "login.identifierPlaceholder": "you@email.com or +33 6 12 34 56 78",
+  "login.newPasswordTitle": "Choose your password",
+  "login.newPasswordText": "The password you received is temporary. Choose your own to continue.",
+  "login.newPassword": "New password",
+  "login.confirmPassword": "Confirm password",
+  "login.saveAndContinue": "Save and continue",
+  "login.passwordTooShort": "At least 8 characters.",
+  "login.passwordMismatch": "The two passwords do not match.",
+  "signup.q.emailOpt.title": "Do you have an email address?",
+  "signup.q.emailOpt.explain": "If so, type it. If not, leave it empty: you will sign in with your phone number.",
+  "signup.q.emailOpt.example": "Without email, if you forget your password, an administrator will give you a new one.",
+  "signup.noEmail": "I don't have an email",
+  "signup.optional": "Optional",
+  "signup.errPhoneDial": "Without email, the number must start with the country code (e.g. +33, +224).",
+  "signup.noticeAccount": "Your account will be activated once your branch administrator approves it.",
+  "signup.successNoEmail": "An administrator will approve your account. Then sign in with this number:"
 }

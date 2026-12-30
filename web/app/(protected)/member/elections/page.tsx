@@ -1,4 +1,12 @@
 // web/app/(protected)/member/elections/page.tsx
+// v1.8 — résultats masqués jusqu'à l'annonce ; lien vers la page « Les candidats ».
+//
+// v1.7 — 🆕 candidature à un poste quand le super admin ouvre les candidatures (`MemberCandidacy`).
+//
+// v1.6 — le bouton des résultats tient compte du réglage « à la clôture ».
+//
+// v1.5 — 🔥 CORRIGÉ : scrutin programmé annoncé comme tel (plus de bouton « Voter » avant l'heure) ; après un
+//   vote, on passe au premier poste restant au lieu d'afficher les résultats alors qu'il en reste.
 //
 // v1.4 — (vote anonyme) : (1) VOTE BLANC : carte « Vote blanc » (si le scrutin l'autorise : `blankVoteEnabled`),
 //   confirmation dédiée, envoi `blank: true` ; (2) CONDITION DE VOTE : si `canVote === false` (cotisations en
@@ -34,6 +42,8 @@ import { api } from '../../../../lib/api-client';
 import { electionsExtraApi } from '../../../../lib/elections-extra-api';
 import type { Election, ElectionPosition, ClosedElection } from '../../../../types/election';
 import { LiveResults } from '../../../../components/elections/LiveResults';
+import { MemberCandidacy } from '../../../../components/candidacies/MemberCandidacy';
+import { CandidatesLink } from '../../../../components/candidacies/CandidatesLink';
 
 export default function ElectionPage() {
   const [election, setElection] = useState<Election | null>(null);
@@ -94,16 +104,16 @@ export default function ElectionPage() {
           ? { positionId: confirmVoteData.positionId, blank: true }
           : { positionId: confirmVoteData.positionId, candidateId: confirmVoteData.candidateId },
       );
-      setVotedPositionIds(prev => [...prev, confirmVoteData.positionId]);
+      const votedNow = [...votedPositionIds, confirmVoteData.positionId];
+      setVotedPositionIds(votedNow);
       showToast('Votre suffrage a été enregistré avec succès.', 'success');
       setConfirmVoteData(null);
 
       setTimeout(() => {
-        if (election && currentStep < election.positions.length - 1) {
-          setCurrentStep(prev => prev + 1);
-        } else {
-          setView('RESULTS');
-        }
+        // Poste suivant NON voté (y compris un poste passé plus haut), sinon les résultats.
+        const next = election ? election.positions.findIndex((p) => !votedNow.includes(p.id)) : -1;
+        if (next === -1) setView('RESULTS');
+        else setCurrentStep(next);
       }, 1200);
     } catch (err: unknown) {
       showToast(err instanceof Error ? err.message : "Erreur lors de l'enregistrement.", 'error');
@@ -147,6 +157,8 @@ export default function ElectionPage() {
           .ev-closed-date { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--fg-64748b, #64748B); white-space: nowrap; }
           .ev-closed-results { padding: 0.25rem 0.75rem 0.75rem; }
         `}</style>
+        <MemberCandidacy />
+        <CandidatesLink />
         <div className="ev-empty">
           <div className="ev-empty-orb">🗳️</div>
           <h2>Aucun scrutin en cours</h2>
@@ -163,7 +175,7 @@ export default function ElectionPage() {
                   >
                     <span>{ce.title}</span>
                     <span className="ev-closed-date">
-                      {ce.endsAt ? new Date(ce.endsAt).toLocaleDateString('fr-FR') : 'Clôturé'}
+                      {ce.resultsHidden ? '🔒 À annoncer' : ce.endsAt ? new Date(ce.endsAt).toLocaleDateString('fr-FR') : 'Clôturé'}
                     </span>
                   </button>
                   {openClosedId === ce.id && (
@@ -649,6 +661,9 @@ export default function ElectionPage() {
 
       <div className="ev-page">
 
+        <MemberCandidacy />
+        <CandidatesLink />
+
         {/* NAV VOTE / RÉSULTATS */}
         <div className="ev-nav">
           <div className="ev-toggle">
@@ -668,7 +683,7 @@ export default function ElectionPage() {
               <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
               </svg>
-              En direct
+              {election.resultsHidden ? 'Résultats' : 'En direct'}
             </button>
           </div>
         </div>
@@ -680,7 +695,7 @@ export default function ElectionPage() {
               <div className="ev-hero-inner">
                 <div className="ev-hero-label">
                   <span className="ev-hero-dot" />
-                  Scrutin en cours
+                  {election.opensAt ? 'Scrutin bientôt ouvert' : 'Scrutin en cours'}
                 </div>
                 <h1>{election.title}</h1>
                 <p className="ev-hero-desc">
@@ -746,7 +761,11 @@ export default function ElectionPage() {
                 <h2>Vote enregistré !</h2>
                 <p>Tous vos suffrages ont été déposés dans l&apos;urne numérique.<br />Merci pour votre participation.</p>
                 <button className="ev-results-link" onClick={() => setView('RESULTS')}>
-                  Voir les résultats en direct
+                  {!election.resultsHidden
+                    ? 'Voir les résultats en direct'
+                    : election.resultsMode === 'AFTER_ANNOUNCE'
+                      ? 'Résultats dévoilés à l’annonce'
+                      : 'Résultats publiés à la clôture'}
                   <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                   </svg>
@@ -771,7 +790,9 @@ export default function ElectionPage() {
                       padding: '0.8rem 1rem', margin: '0 0 1rem', fontSize: '0.85rem', fontWeight: 600, lineHeight: 1.5,
                     }}
                   >
-                    🔒 {election.ineligibleReason || "Vous ne remplissez pas les conditions pour voter à ce scrutin."}
+                    {election.opensAt
+                      ? `⏳ Le vote ouvrira le ${new Date(election.opensAt).toLocaleDateString('fr-FR')} à ${new Date(election.opensAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}. Vous pouvez déjà découvrir les candidats.`
+                      : `🔒 ${election.ineligibleReason || 'Vous ne remplissez pas les conditions pour voter à ce scrutin.'}`}
                   </div>
                 )}
 

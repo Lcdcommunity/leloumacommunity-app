@@ -2399,5 +2399,22 @@
   "Pas encore de photo": "Ainda sem fotografia",
   "Photos": "Fotos",
   "Voir le projet": "Ver projeto",
-  "Vote des membres": "Votação dos membros"
+  "Vote des membres": "Votação dos membros",
+  "login.identifierLabel": "E-mail ou telefone",
+  "login.identifierPlaceholder": "voce@email.com ou +33 6 12 34 56 78",
+  "login.newPasswordTitle": "Escolha a sua senha",
+  "login.newPasswordText": "A senha recebida é provisória. Escolha a sua para continuar.",
+  "login.newPassword": "Nova senha",
+  "login.confirmPassword": "Confirme a senha",
+  "login.saveAndContinue": "Guardar e continuar",
+  "login.passwordTooShort": "Pelo menos 8 caracteres.",
+  "login.passwordMismatch": "As duas senhas não são iguais.",
+  "signup.q.emailOpt.title": "Tem um endereço de e-mail?",
+  "signup.q.emailOpt.explain": "Se sim, escreva-o. Se não, deixe vazio: entrará com o seu número de telefone.",
+  "signup.q.emailOpt.example": "Sem e-mail, se esquecer a senha, um administrador dar-lhe-á uma nova.",
+  "signup.noEmail": "Não tenho e-mail",
+  "signup.optional": "Opcional",
+  "signup.errPhoneDial": "Sem e-mail, o número deve começar com o indicativo do país (ex. +33, +224).",
+  "signup.noticeAccount": "A conta será ativada após validação pelo administrador da sua antena.",
+  "signup.successNoEmail": "Um administrador vai validar a sua conta. Depois, entre com este número:"
 }

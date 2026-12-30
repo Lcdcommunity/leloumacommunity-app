@@ -1,4 +1,5 @@
 // web/types/user.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 export type UserRole = 'SYSTEM_ADMIN' | 'SUPER_ADMIN' | 'ANTENNA_ADMIN' | 'MEMBER';
 
 export type UserStatus =
@@ -13,13 +14,16 @@ export interface UserSummary {
   id: string;
   associationId?: string | null;
   antennaId?: string | null;
-  email: string;
+  /** null : compte identifié par son numéro de téléphone. */
+  email: string | null;
   firstName: string;
   lastName: string;
   phone?: string | null;
   role: UserRole;
   status: UserStatus;
   emailVerifiedAt?: string | null;
+  /** Numéro prouvé par un message WhatsApp. */
+  phoneVerified?: boolean;
   createdAt: string;
   updatedAt: string;
 

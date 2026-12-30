@@ -22,6 +22,9 @@
 //   • notifications (in-app + push) aux électeurs à l'ouverture et au résultat, par lots, hors chemin de
 //     réponse ; coupe-circuit PROJECT_VOTES_NOTIFICATIONS_ENABLED=false.
 //
+// v1.2 — 🔥 CORRIGÉ : (1) résultat d'un vote clos figé (électorat à la clôture) ; (2) vote annulé si le projet
+//   n'est plus « À valider par les membres » (avant : vote coincé).
+//
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { AuditAction, NotificationType, Prisma, ProjectStatus, UserRole, UserStatus, VoteChoice, VoteSessionStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -41,6 +44,7 @@ import {
   type Tally,
   type VoteOutcome,
 } from './project-votes-policy';
+import { cancelOrphanProjectVotes } from './project-votes-sync';
 
 const NOTIFY_BATCH = 25;
 const BUREAU: UserRole[] = [UserRole.SUPER_ADMIN, UserRole.SYSTEM_ADMIN];
@@ -118,6 +122,7 @@ export class ProjectVotesService {
 
   /** Clôture (idempotente) les votes ouverts dont l'échéance est dépassée. Appelée à la lecture, sans cron. */
   async closeExpired(associationId: string): Promise<void> {
+    await cancelOrphanProjectVotes(this.prisma, associationId);
     const due = await this.prisma.voteSession.findMany({
       where: { associationId, status: VoteSessionStatus.OPEN, endsAt: { lt: new Date() }, projectId: { not: null } },
       select: { id: true, title: true },
@@ -134,7 +139,28 @@ export class ProjectVotesService {
 
   // ─── Dépouillement ─────────────────────────────────────────────────────────
 
-  private async tallies(sessions: Array<Pick<SessionRow, 'id' | 'associationId' | 'antennaId' | 'quorumPercent' | 'approvalPercent' | 'maxLateMonths'>>) {
+  /**
+   * Nombre d'inscrits d'un vote : en direct tant qu'il est ouvert, puis FIGÉ à la clôture (sinon de nouvelles
+   * inscriptions faisaient passer un vote « Approuvé » à « Quorum non atteint » avant même la décision).
+   */
+  private async electorateOf(s: SessionRow): Promise<number> {
+    const where = this.electorateWhere(s.associationId, s.antennaId);
+    if (s.status === VoteSessionStatus.OPEN) {
+      return this.eligibility.countEligible(s.associationId, s.antennaId, where, s.maxLateMonths);
+    }
+    if (s.electorateSnapshot !== null) return s.electorateSnapshot;
+
+    const closedAt = s.closedAt ?? s.endsAt ?? new Date();
+    const asOf = s.endsAt && s.endsAt < closedAt ? s.endsAt : closedAt;
+    const value = await this.eligibility.countEligibleAt(s.associationId, where, s.maxLateMonths, asOf);
+    await this.prisma.voteSession.updateMany({
+      where: { id: s.id, electorateSnapshot: null },
+      data: { electorateSnapshot: value },
+    });
+    return value;
+  }
+
+  private async tallies(sessions: SessionRow[]) {
     const out = new Map<string, Tally>();
     if (sessions.length === 0) return out;
     const ids = sessions.map((s) => s.id);
@@ -143,11 +169,7 @@ export class ProjectVotesService {
       where: { voteSessionId: { in: ids } },
       _count: { _all: true },
     });
-    const sizes = await Promise.all(
-      sessions.map((s) =>
-        this.eligibility.countEligible(s.associationId, s.antennaId, this.electorateWhere(s.associationId, s.antennaId), s.maxLateMonths),
-      ),
-    );
+    const sizes = await Promise.all(sessions.map((s) => this.electorateOf(s)));
     sessions.forEach((s, i) => {
       const count = (c: VoteChoice) => grouped.find((g) => g.voteSessionId === s.id && g.choice === c)?._count._all ?? 0;
       out.set(

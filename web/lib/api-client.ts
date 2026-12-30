@@ -1,4 +1,5 @@
 //web/lib/api-client.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.9 — 🆕 listAntennaMembers() expose `statusCounts` (compteurs de l'annuaire en cartes).
 //
@@ -384,23 +385,6 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
   // ==========================================
   // AUTH / ENRÔLEMENT MEMBRE
   // ==========================================
-  login: (body: { email: string; password: string }) =>
-    http<{
-      accessToken: string;
-      refreshToken: string;
-      refreshTokenExpiresAt?: string;
-      user: {
-        id: string;
-        email: string;
-        role: string;
-        firstName: string;
-        lastName: string;
-      };
-    }, typeof body>('/auth/login', {
-      method: 'POST',
-      body,
-    }),
-
   logout: (
     refreshToken?: string,
     body?: {
@@ -426,7 +410,7 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
       },
     }),
 
-  memberSignup: async (formData: FormData): Promise<{ id: string; message: string }> => {
+  memberSignup: async (formData: FormData): Promise<{ id: string; message: string; requiresEmailVerification?: boolean; whatsappVerifyUrl?: string | null }> => {
     const baseUrl = (env.apiUrl?.trim() ?? '').replace(/\/+$/, '');
     const res = await fetch(`${baseUrl}/public/signup`, {
       method: 'POST',
@@ -913,7 +897,7 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
   createAntennaMember: (body: {
     firstName: string;
     lastName: string;
-    email: string;
+    email?: string;
     password?: string;
     phone?: string;
     city?: string;

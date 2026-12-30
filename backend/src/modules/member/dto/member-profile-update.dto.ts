@@ -1,8 +1,9 @@
 //backend/src/modules/member/dto/member-profile-update.dto.ts
+// 🔥 MODIFIÉ (12/2026) : un membre sans e-mail peut en ajouter un.
 //
 // v+ — 🔥 AJOUT : `originVillage` (village d'origine) accepté à la mise à jour du profil.
 //
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
 
 export class MemberProfileUpdateDto {
   @IsOptional()
@@ -19,6 +20,12 @@ export class MemberProfileUpdateDto {
   @IsString()
   @MaxLength(30)
   phone?: string;
+
+  /** 🆕 Uniquement pour AJOUTER un e-mail à un compte qui n'en a pas. */
+  @IsOptional()
+  @ValidateIf((o: { email?: string }) => !!o.email)
+  @IsEmail()
+  email?: string;
 
   @IsOptional()
   @IsString()

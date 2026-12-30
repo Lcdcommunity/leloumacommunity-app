@@ -1,4 +1,5 @@
 // backend/src/modules/events/event-notifications.service.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.1 — 🌍 LANGUES : les notifications (in-app + push) et les emails
 //   « événement modifié » / « rappel » sont rédigés dans la langue du membre
@@ -129,7 +130,7 @@ export class EventNotificationsService {
     });
     return users
       .filter((u) => !!u.email)
-      .map(({ preferences, ...u }) => ({ ...u, language: normalizeMailLang(preferences?.language) }));
+      .map(({ preferences, ...u }) => ({ ...u, email: u.email!, language: normalizeMailLang(preferences?.language) }));
   }
 
   private async inBatches<T>(items: T[], worker: (item: T) => Promise<void>): Promise<void> {

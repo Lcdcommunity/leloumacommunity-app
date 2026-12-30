@@ -5,6 +5,8 @@
 //   la liste annoncent le même chiffre. « action » = à traiter par ce rôle ; « info » = pour information.
 //   Lecture seule. Un compteur en erreur est ignoré sans faire tomber les autres.
 //
+// v1.1 — super admin : badge « Élections » (candidatures à valider, résultats à annoncer).
+//
 import { Injectable, Logger } from '@nestjs/common';
 import {
   ContributionStatus, ElectionStatus, EventStatus, ExpenseStatus, ProjectStatus, ProposalStatus,
@@ -15,6 +17,7 @@ import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { resolveAntennaScope } from '../../common/utils/antenna-scope.util';
 import { EventsService } from '../events/events.service';
 import { ElectionsService } from '../elections/elections.service';
+import { closeExpiredElections } from '../elections/elections-policy';
 import { ProjectVotesService } from '../project-votes/project-votes.service';
 
 export type BadgeKey =
@@ -111,6 +114,19 @@ export class NavBadgesService {
 
     if (isBureau) {
       counters.push(
+        // Candidatures à valider + scrutins clos dont les résultats attendent l'annonce.
+        ['elections', 'action', async () => {
+          await closeExpiredElections(this.prisma, associationId);
+          const [pending, toAnnounce] = await Promise.all([
+            this.prisma.electionCandidacy.count({
+              where: { status: 'PENDING', election: { associationId, status: ElectionStatus.DRAFT } },
+            }),
+            this.prisma.election.count({
+              where: { associationId, status: ElectionStatus.CLOSED, announcementRequired: true, resultsAnnouncedAt: null },
+            }),
+          ]);
+          return pending + toAnnounce;
+        }],
         ['expenses', 'action', () => this.prisma.expense.count({
           where: { associationId, status: ExpenseStatus.PENDING_VALIDATION },
         })],

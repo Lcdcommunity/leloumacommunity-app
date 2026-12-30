@@ -1,4 +1,5 @@
 // backend/src/modules/contracts/contracts.service.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.0 — 🆕 NOUVEAU : cœur du contrat Grand Chef ⇄ association.
 //   • prepare()/persist()     : valide les conditions, fige le texte intégral + son empreinte SHA-256,
@@ -416,7 +417,7 @@ export class ContractsService {
         country: asso.country,
         representativeFirstName: admin.firstName,
         representativeLastName: admin.lastName,
-        representativeEmail: admin.email,
+        representativeEmail: admin.email ?? '',
         representativePhone: admin.phone,
       },
       { ...termsInput, currency: termsInput.currency ?? asso.defaultCurrency },
@@ -426,7 +427,7 @@ export class ContractsService {
     try {
       contract = await this.persist(this.prisma, prepared, {
         associationId, associationName: asso.name,
-        signatoryName: `${admin.firstName} ${admin.lastName}`.trim(), signatoryEmail: admin.email, createdByUserId,
+        signatoryName: `${admin.firstName} ${admin.lastName}`.trim(), signatoryEmail: admin.email ?? '', createdByUserId,
       });
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {

@@ -11,6 +11,8 @@
 //     notification (in-app + push) au créateur / responsable du projet.
 //   Cloisonnement : associationId du JWT ; ANTENNA_ADMIN limité à ses antennes ET au droit `canManageProjects`.
 //
+// 🔥 CORRIGÉ (votes) : quitter « À valider par les membres » annule le vote resté en cours ou en attente.
+//
 import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { AuditAction, ExpenseStatus, NotificationType, Prisma, ProjectStatus, UserRole } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -26,6 +28,7 @@ import {
   PROJECT_STATUS_LABELS,
   type ProjectFinance,
 } from './projects-policy';
+import { cancelOrphanProjectVotes } from '../project-votes/project-votes-sync';
 
 const ADMIN_ROLES: UserRole[] = [UserRole.SUPER_ADMIN, UserRole.SYSTEM_ADMIN, UserRole.ANTENNA_ADMIN];
 const LINKABLE_STATUSES: ExpenseStatus[] = [ExpenseStatus.PENDING_VALIDATION, ExpenseStatus.VALIDATED];
@@ -247,6 +250,8 @@ export class ProjectFinanceService {
       data: { status: to, archivedAt: archivedAtFor(to, from) },
     });
     if (res.count !== 1) throw new ConflictException('Le statut de ce projet vient de changer. Rechargez la page.');
+    // Le projet quitte « À valider par les membres » : un vote resté ouvert ou en attente est annulé.
+    await cancelOrphanProjectVotes(this.prisma, user.associationId, projectId);
 
     const note = typeof comment === 'string' && comment.trim() ? comment.trim().slice(0, 500) : null;
     await this.logAudit(AuditAction.CHANGE_PROJECT_STATUS, user, 'Project', projectId, {

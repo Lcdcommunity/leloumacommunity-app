@@ -1,4 +1,5 @@
 // web/components/admin/MemberQuickActions.tsx
+// v1.1 — pas de bouton « Email » pour un membre sans adresse.
 //
 // v1.0 — 🆕 NOUVEAU : boutons de contact en un geste dans la fiche d'un membre (Appeler, WhatsApp, Email, Carte).
 //   Un bouton n'apparaît que s'il peut aboutir : pas d'appel sans numéro, pas de WhatsApp sans indicatif.
@@ -8,7 +9,7 @@
 
 interface MemberQuickActionsProps {
   name: string;
-  email: string;
+  email: string | null;
   phone?: string | null;
   /** Ouvre l'aperçu de la carte de membre. */
   onCard: () => void;
@@ -57,9 +58,11 @@ export function MemberQuickActions({ name, email, phone, onCard, disabled = fals
             <Icon d={ICONS.chat} /><span>WhatsApp</span>
           </a>
         )}
-        <a href={`mailto:${email}`} aria-label={`Envoyer un email à ${name}`}>
-          <Icon d={ICONS.mail} /><span>Email</span>
-        </a>
+        {email && (
+          <a href={`mailto:${email}`} aria-label={`Envoyer un email à ${name}`}>
+            <Icon d={ICONS.mail} /><span>Email</span>
+          </a>
+        )}
         <button type="button" onClick={onCard} disabled={disabled} aria-label={`Voir la carte de ${name}`}>
           <Icon d={ICONS.card} /><span>Carte</span>
         </button>

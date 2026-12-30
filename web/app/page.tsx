@@ -1,4 +1,7 @@
 // web/app/page.tsx
+// v3.3.0 — 🌳 VITRINE PUBLIQUE : une association qui a un contenu dans `content/vitrine/` (aujourd'hui
+//          leloumacommunity.com) affiche sa page vitrine à la place de l'onboarding. Tous les autres
+//          domaines (console Grand Chef comprise) sont strictement inchangés.
 // v3.0.0 — Scindé en deux fichiers pour permettre des métadonnées SEO
 //          dynamiques par association (impossible depuis un composant
 //          'use client'). Toute la logique d'UI (slides, swipe, thème
@@ -25,6 +28,9 @@ import { headers } from 'next/headers';
 import { env } from '../lib/env';
 import OnboardingClient from '../components/OnboardingClient';
 import AssoGlobalHome from '../components/AssoGlobalHome';
+import Vitrine from '../components/vitrine/Vitrine';
+import { loadVitrineTheme, vitrineMetadata } from '../components/vitrine/server';
+import { getVitrine } from '../content/vitrine';
 
 // Domaine officiel de la plateforme Grand Chef elle-même (hors association).
 const PLATFORM_CANONICAL_HOST = 'www.dkmoney.store';
@@ -47,6 +53,8 @@ async function getOrgData(domain: string) {
 export async function generateMetadata(): Promise<Metadata> {
   const headersList = await headers();
   const rawHost = (headersList.get('host') || '').replace(/^www\./, '');
+  const vitrine = getVitrine(rawHost);
+  if (vitrine) return vitrineMetadata(vitrine);
   const org = await getOrgData(rawHost);
 
   if (!org?.name) {
@@ -104,6 +112,11 @@ export default async function Page() {
   // besoin de logique côté client pour distinguer ce cas.
   if (rawHost === GRAND_CHEF_HOST) {
     return <AssoGlobalHome />;
+  }
+
+  const vitrine = getVitrine(rawHost);
+  if (vitrine) {
+    return <Vitrine content={vitrine} {...await loadVitrineTheme(vitrine.domains[0])} />;
   }
 
   return <OnboardingClient />;

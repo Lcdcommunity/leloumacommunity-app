@@ -1,4 +1,5 @@
 //web/app/(protected)/super-admin/approvals/page.tsx
+// 🔥 MODIFIÉ : membres sans e-mail (numéro affiché).
 //
 // v1.4 — 🆕 AJOUT : carte « Rappel par e-mail » (comptes en attente depuis plus de 5 jours, délai réglable).
 //   🔥 CORRIGÉ : « Traités » affichait toujours 0 et « À approuver » répétait « En attente ». Remplacés par les
@@ -76,7 +77,7 @@ function RejectModal({
         <p style={{ fontSize: '.82rem', color: 'var(--fg-6b7280, #6B7280)', textAlign: 'center', marginBottom: '1.25rem', fontWeight: 600, lineHeight: 1.55 }}>
           <strong style={{ color: 'var(--fg-111827, #111827)' }}>{user.firstName} {user.lastName}</strong>
           <br />
-          <span style={{ fontSize: '.75rem' }}>{user.email}</span>
+          <span style={{ fontSize: '.75rem' }}>{user.email || user.phone}</span>
         </p>
 
         {/* Reason textarea */}

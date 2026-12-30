@@ -1,4 +1,5 @@
 // backend/src/modules/super-admin/super-admin-late-members.service.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.1 — 🔥 CORRIGÉ (retard de cotisation) : le calcul n'est plus recopié ici ; il vient de
 //   common/utils/contribution-lateness.util.ts et part du MOIS DE CRÉATION du compte (avant : `approvedAt || createdAt`),
@@ -37,7 +38,7 @@ export interface SuperAdminLateMember {
   id: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   role: UserRole;
   status: UserStatus;

@@ -1,4 +1,6 @@
 // web/types/election.ts
+// v1.3 — 🆕 candidatures ouvertes / date limite et date d'annonce des résultats.
+// 🔥 MODIFIÉ (12/2026) : date d'ouverture (opensAt) d'un scrutin.
 //
 // v1.2 — (vote anonyme) : règles du scrutin (`blankVoteEnabled`, `quorumPercent`, `maxLateMonths`), droit de
 //   vote de l'appelant (`canVote`, `ineligibleReason`) et résultats enrichis (suffrages exprimés, blancs,
@@ -41,6 +43,11 @@ export interface Election {
   startsAt?: string | null;
   endsAt?: string | null;
   positions: ElectionPosition[];
+  /** Candidatures des membres : ouvertes (bouton du super admin) et date limite. */
+  candidaciesOpen?: boolean;
+  candidaciesEndAt?: string | null;
+  /** Date de l'annonce officielle des résultats. */
+  resultsAnnouncedAt?: string | null;
   /** Postes où l'utilisateur connecté a déjà voté (sans dire pour qui). */
   votedPositionIds?: string[];
   /** Règles du scrutin. */
@@ -49,10 +56,17 @@ export interface Election {
   maxLateMonths?: number | null;
   /** Droit de vote de l'utilisateur connecté (condition de cotisation éventuelle). */
   canVote?: boolean;
+  /** Résultats masqués aux membres jusqu'à la clôture. */
+  resultsHidden?: boolean;
+  resultsMode?: 'LIVE' | 'AFTER_CLOSE' | 'AFTER_ANNOUNCE';
   ineligibleReason?: string | null;
+  /** Date d'ouverture si le scrutin est lancé mais pas encore commencé. */
+  opensAt?: string | null;
 }
 
 export interface ClosedElection {
+  /** Résultats pas encore dévoilés à l'utilisateur connecté. */
+  resultsHidden?: boolean;
   id: string;
   title: string;
   description?: string | null;

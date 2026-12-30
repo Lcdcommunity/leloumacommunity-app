@@ -1,4 +1,5 @@
 //backend/src/modules/events/events.service.ts
+// 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.5 — 🌍 LANGUES : la notification de publication (in-app + push) et l'email
 //   de convocation sont rédigés dans la langue du membre (UserPreference.language :
@@ -529,7 +530,7 @@ export class EventsService {
       .map(u => {
         const language = normalizeMailLang(u.preferences?.language);
         return this.mailService.sendEventInvitation({
-          to: u.email,
+          to: u.email!,
           firstName: u.firstName,
           lastName: u.lastName,
           associationName,

@@ -1,4 +1,5 @@
 // web/app/(protected)/admin/members/[id]/page.tsx
+// 🔥 MODIFIÉ : membres sans e-mail.
 //
 // v1.2 — 🔥 CORRIGÉ (multi-association) : communes et villages d'origine, postes, professions et pays viennent des
 //   listes gérées par le super admin (<ListSelect>) au lieu d'être écrits en dur ; le village est filtré par commune.
@@ -19,6 +20,7 @@ import { formatDate, fullName } from '../../../../../lib/format';
 import { ListSelect } from '../../../../../components/form-lists/ListSelect';
 import { useFormLists } from '../../../../../hooks/useFormLists';
 import type { UserSummary } from '../../../../../types/user';
+import { TemporaryPasswordButton } from '../../../../../components/accounts/TemporaryPasswordButton';
 
 const USER_STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = {
   ACTIVE:           { label: 'Actif',              color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
@@ -177,12 +179,14 @@ export default function AdminMemberDetailPage() {
   async function handleDelete() {
     if (!user || busy) return;
 
-    const confirmEmail = window.prompt(
-      `ATTENTION : Vous êtes sur le point de supprimer définitivement le compte de ${fullName(user)}.\n\nPour confirmer, veuillez saisir son adresse email exacte (${user.email}) :`
+    // Compte sans e-mail : on confirme avec le numéro de téléphone.
+    const expected = user.email || user.phone || fullName(user);
+    const typed = window.prompt(
+      `ATTENTION : Vous êtes sur le point de supprimer définitivement le compte de ${fullName(user)}.\n\nPour confirmer, veuillez saisir exactement : ${expected}`
     );
 
-    if (confirmEmail !== user.email) {
-      if (confirmEmail !== null) alert("L'adresse email saisie est incorrecte. La suppression a été annulée.");
+    if (typed !== expected) {
+      if (typed !== null) alert('La saisie ne correspond pas. La suppression a été annulée.');
       return;
     }
 
@@ -526,7 +530,7 @@ export default function AdminMemberDetailPage() {
                                     </div>
                   <div className="md-edit-field">
                     <label className="md-edit-label">Email (Non modifiable)</label>
-                    <input className="md-edit-input" value={user.email} disabled />
+                    <input className="md-edit-input" value={user.email ?? ''} placeholder="Aucune adresse e-mail" disabled />
                   </div>
                   <div className="md-edit-field">
                     <label className="md-edit-label">Téléphone</label>
@@ -643,7 +647,8 @@ export default function AdminMemberDetailPage() {
             </div>
             <div className="md-field">
               <span className="md-field-label">Email</span>
-              <span className="md-field-value">{user.email}</span>
+              <span className="md-field-value">{user.email || '-'}</span>
+              {user.status !== 'REJECTED' && user.status !== 'DELETED' && <TemporaryPasswordButton userId={user.id} name={fullName(user)} />}
             </div>
             <div className="md-field">
               <span className="md-field-label">Date d&apos;inscription</span>

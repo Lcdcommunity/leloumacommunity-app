@@ -1,4 +1,5 @@
 // web/app/(protected)/system-admin/profile/page.tsx
+// 🔥 MODIFIÉ : e-mail devenu facultatif dans le type utilisateur.
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
@@ -381,7 +382,7 @@ export default function SystemAdminProfile() {
                   <div className="gc-row">
                     <div className="gc-col">
                       <label className="prof-label"><IconMail /> Email (Identifiant)</label>
-                      <input className="prof-input" value={user.email} disabled />
+                      <input className="prof-input" value={user.email ?? ''} disabled />
                       <p className="prof-hint">Verrouillé pour la sécurité du compte système.</p>
                     </div>
                   </div>

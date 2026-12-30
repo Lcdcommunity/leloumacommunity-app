@@ -13,6 +13,8 @@
 //   • canVote()      : test d'un membre précis `{ ok, lateMonths, max }` (refus 403 explicite + motif sur l'écran).
 //   Sans condition (null), aucune requête de cotisation n'est faite : coût identique à avant.
 //
+// v1.2 — countEligibleAt() : électorat à la date de clôture (résultat d'un vote clos figé).
+//
 import { Injectable } from '@nestjs/common';
 import { ContributionPurpose, ContributionStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -64,14 +66,15 @@ export class ProjectVoteEligibilityService {
   private lateOf(
     u: { createdAt: Date; contributions: Array<{ monthReference: number | null; yearReference: number | null; validatedAt: Date | null; createdAt: Date; amount: unknown }>; memberships: Array<{ antenna: { defaultCurrency: string } | null }> },
     pricing: Record<string, number>,
+    asOf?: Date,
   ): number {
     const currency = u.memberships[0]?.antenna?.defaultCurrency ?? 'EUR';
     const price = pricing[currency] || pricing['EUR'] || 0;
-    return lateMonthsOf(u.contributions, price, u.createdAt);
+    return lateMonthsOf(u.contributions, price, u.createdAt, asOf);
   }
 
   /** Identifiants des électeurs (déjà filtrés par `where`) qui respectent la condition de retard. */
-  async eligibleIds(associationId: string, where: Prisma.UserWhereInput, maxLateMonths: number | null | undefined, take = 5000): Promise<string[]> {
+  async eligibleIds(associationId: string, where: Prisma.UserWhereInput, maxLateMonths: number | null | undefined, take = 5000, asOf?: Date): Promise<string[]> {
     if (maxLateMonths === null || maxLateMonths === undefined) {
       const rows = await this.prisma.user.findMany({ where, select: { id: true }, take });
       return rows.map((r) => r.id);
@@ -80,7 +83,14 @@ export class ProjectVoteEligibilityService {
       this.prisma.user.findMany({ where, select: MEMBER_SELECT, take }),
       this.pricingMap(associationId),
     ]);
-    return users.filter((u) => this.lateOf(u, pricing) <= maxLateMonths).map((u) => u.id);
+    return users.filter((u) => this.lateOf(u, pricing, asOf) <= maxLateMonths).map((u) => u.id);
+  }
+
+  /** Électorat À UNE DATE (comptes créés avant elle), sans cache : sert à figer un vote clos. */
+  async countEligibleAt(associationId: string, where: Prisma.UserWhereInput, maxLateMonths: number | null | undefined, asOf: Date): Promise<number> {
+    const at: Prisma.UserWhereInput = { ...where, createdAt: { lte: asOf } };
+    if (maxLateMonths === null || maxLateMonths === undefined) return this.prisma.user.count({ where: at });
+    return (await this.eligibleIds(associationId, at, maxLateMonths, 20000, asOf)).length;
   }
 
   async countEligible(associationId: string, antennaId: string | null, where: Prisma.UserWhereInput, maxLateMonths: number | null | undefined): Promise<number> {

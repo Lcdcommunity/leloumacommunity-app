@@ -51,6 +51,9 @@
 //      pattern que admin.service.ts::listLateMembers(), qui affichait
 //      déjà correctement ces mêmes membres côté admin.
 //
+// 🔥 MODIFIÉ (connexion par téléphone) : le téléphone est contrôlé s'il sert d'identifiant ; un membre sans
+//   e-mail peut en ajouter un depuis son profil.
+//
 import {
   BadRequestException,
   ConflictException,
@@ -95,6 +98,7 @@ import {
   startMonthOf,
   type MonthRef,
 } from '../../common/utils/contribution-lateness.util';
+import { identifierChanges } from '../accounts/identifiers.db';
 
 @Injectable()
 export class MemberService {
@@ -355,12 +359,22 @@ export class MemberService {
   async updateProfile(userId: string, dto: MemberProfileUpdateDto) {
     const me = await this.getMeOrThrow(userId);
 
+    const current = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { id: true, email: true, phone: true },
+    });
+    // Un membre ne peut qu'AJOUTER un e-mail s'il n'en a pas ; en changer reste impossible ici, comme avant.
+    const identifiers = await identifierChanges(this.prisma, current, {
+      phone: dto.phone,
+      ...(!current.email && dto.email ? { email: dto.email } : {}),
+    });
+
     const updated = await this.prisma.user.update({
       where: { id: userId, associationId: me.associationId },
       data: {
         ...(dto.firstName !== undefined ? { firstName: dto.firstName.trim() } : {}),
         ...(dto.lastName !== undefined ? { lastName: dto.lastName.trim() } : {}),
-        ...(dto.phone !== undefined ? { phone: dto.phone.trim() || null } : {}),
+        ...identifiers,
         ...(dto.addressLine1 !== undefined
           ? { addressLine1: dto.addressLine1.trim() || null }
           : {}),

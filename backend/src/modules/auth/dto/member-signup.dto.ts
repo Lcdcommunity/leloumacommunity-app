@@ -1,5 +1,6 @@
 // backend/src/modules/auth/dto/member-signup.dto.ts
-import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
+// 🔥 MODIFIÉ (12/2026) : e-mail facultatif (le téléphone peut servir d'identifiant).
+import { IsEmail, IsOptional, IsString, MinLength, ValidateIf } from 'class-validator';
 
 export class MemberSignupDto {
   @IsString()
@@ -11,8 +12,11 @@ export class MemberSignupDto {
   @IsString()
   lastName!: string;
 
-  @IsEmail()
-  email!: string;
+  /** Facultatif si un numéro de téléphone avec indicatif est donné. */
+  @IsOptional()
+  @ValidateIf((o: { email?: string }) => !!o.email)
+  @IsEmail({}, { message: 'Format d\'email invalide' })
+  email?: string;
 
   @IsString()
   @MinLength(8)

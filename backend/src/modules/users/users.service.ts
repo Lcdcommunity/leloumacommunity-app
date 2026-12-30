@@ -9,6 +9,8 @@
 //   une 401, que le front interprète comme « session expirée » et déconnecte).
 //   Le nouveau mot de passe doit aussi différer de l'ancien.
 //
+// 🔥 MODIFIÉ (connexion par téléphone) : changer son mot de passe lève le caractère provisoire.
+//
 import {
   BadRequestException,
   Injectable,
@@ -21,6 +23,7 @@ import { UpdateMeDto } from './dto/update-me.dto';
 import { CloudinaryService } from '../uploads/cloudinary.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import * as bcrypt from 'bcryptjs'; // 👈 CORRECTION ICI : bcryptjs au lieu de bcrypt
+import { identifierChanges } from '../accounts/identifiers.db';
 
 type RequestMeta = {
   ipAddress?: string;
@@ -72,7 +75,14 @@ export class UsersService {
 
     if (dto.firstName?.trim()) data.firstName = dto.firstName.trim();
     if (dto.lastName?.trim())  data.lastName  = dto.lastName.trim();
-    if (dto.phone               !== undefined) data.phone               = this.normalize(dto.phone);
+    // Compte sans e-mail : le téléphone est son identifiant (contrôlé) ; il peut aussi AJOUTER un e-mail.
+    const addedEmail = !existingUser.email && dto.email ? dto.email : undefined;
+    if (dto.phone !== undefined || addedEmail) {
+      Object.assign(data, await identifierChanges(this.prisma, existingUser, {
+        phone: dto.phone === undefined ? undefined : this.normalize(dto.phone),
+        email: addedEmail,
+      }));
+    }
     if (dto.birthDate           !== undefined) data.birthDate           = dto.birthDate ? new Date(dto.birthDate) : null;
     if (dto.placeOfBirth        !== undefined) data.placeOfBirth        = this.normalize(dto.placeOfBirth);
     if (dto.countryOfBirth      !== undefined) data.countryOfBirth      = this.normalize(dto.countryOfBirth);
@@ -149,7 +159,7 @@ export class UsersService {
 
     await this.prisma.user.update({
       where: { id: userId },
-      data: { passwordHash },
+      data: { passwordHash, tempPasswordExpiresAt: null },
     });
 
     // 🔥 AJOUT CHIRURGICAL : Alerte de sécurité (In-App + Push)

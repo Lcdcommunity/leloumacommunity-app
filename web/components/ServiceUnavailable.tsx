@@ -1,5 +1,8 @@
 // web/components/ServiceUnavailable.tsx
 //
+// v1.1 — 🌳 La page vitrine publique ([data-vitrine]) reste lisible quand le serveur dort ou est en
+//   panne : son contenu ne dépend pas de l'API. Les autres pages publiques sont inchangées.
+//
 // v1.0 — 🆕 NOUVEAU : écran « Service momentanément indisponible » sur les pages publiques.
 //   Avant : quand le serveur ne répondait plus, le site d'une association affichait l'identité de la
 //   plateforme (« Console Grand Chef », « AssoGlobal ») et un formulaire de connexion inutilisable.
@@ -43,7 +46,7 @@ export default function ServiceUnavailable() {
   const [seconds, setSeconds] = useState(RETRY_SECONDS);
 
   useEffect(() => {
-    if (!watched) return;
+    if (!watched || document.querySelector('[data-vitrine]')) return;
     let alive = true;
     serverIsDown().then((result) => {
       if (alive) setDown(result);

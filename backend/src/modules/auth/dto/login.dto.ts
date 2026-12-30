@@ -1,9 +1,17 @@
 //src/modules/auth/dto/login.dto.ts
-import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
+// v1.1 — 🆕 `identifier` : e-mail OU numéro de téléphone. `email` reste accepté (anciens écrans en cache).
+import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class LoginDto {
-  @IsEmail({}, { message: 'Format d\'email invalide' })
-  email: string;
+  @IsOptional()
+  @IsString()
+  @MaxLength(190)
+  identifier?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(190)
+  email?: string;
 
   @IsString()
   @IsNotEmpty({ message: 'Le mot de passe est requis' })

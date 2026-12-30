@@ -1,5 +1,8 @@
 // web/app/login/page.tsx
 //
+// v1.6 — 🆕 CONNEXION PAR E-MAIL OU TÉLÉPHONE ; avec un mot de passe provisoire (donné par un admin), on choisit
+//   et confirme le sien avant d'entrer.
+//
 // v1.5 — 📱 FORMULAIRE SANS DÉFILEMENT SUR MOBILE : bandeau compact (PageHero `compact`), carte et
 //   champs resserrés, sélecteur de langue replacé en haut à droite de la carte (ne prend plus de
 //   ligne), logo 72 px, pied de page et aide plus serrés. Bureau (> 640 px) : seul le logo passe de
@@ -29,7 +32,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { AdaptiveLogo } from '../../components/AdaptiveLogo';
 import PageHero from '../../components/PageHero';
-import { login } from '../../lib/auth';
+import { login, firstPassword, needsNewPassword } from '../../lib/auth';
 import { api } from '../../lib/api-client';
 import { useTranslation } from 'react-i18next';
 import i18n, { changeAppLanguage } from '../../lib/i18n';
@@ -47,6 +50,10 @@ export default function LoginPage() {
   const [email, setEmail]           = useState('');
   const [password, setPassword]     = useState('');
   const [error, setError]           = useState<string | null>(null);
+  // Mot de passe provisoire (donné par un admin) : on demande le nouveau avant d'ouvrir la session.
+  const [mustChange, setMustChange] = useState<{ firstName: string } | null>(null);
+  const [newPwd, setNewPwd]         = useState('');
+  const [confirmPwd, setConfirmPwd] = useState('');
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('reason') === 'idle') {
@@ -169,16 +176,40 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const res  = await login(email, password);
-      const role = res.user?.role;
-      setShowCurtain(true);
-      setCurtainOpen(false);
-      let target = '/dashboard';
-      if      (role === 'SYSTEM_ADMIN')  target = '/system-admin';
-      else if (role === 'SUPER_ADMIN')   target = '/super-admin';
-      else if (role === 'ANTENNA_ADMIN') target = '/admin';
-      else if (role === 'MEMBER')        target = '/member';
-      timerRef.current = window.setTimeout(() => setCurtainOpen(true),        1500) as unknown as number;
-      timerRef.current = window.setTimeout(() => router.replace(target),      4500) as unknown as number;
+      if (needsNewPassword(res)) {
+        setMustChange({ firstName: res.firstName });
+        setLoading(false);
+        return;
+      }
+      enter(res.user?.role);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('login.error', 'Identifiants incorrects.'));
+      setLoading(false);
+    }
+  }
+
+  /** Rideau d'accueil puis redirection vers l'espace du rôle. */
+  function enter(role?: string) {
+    setShowCurtain(true);
+    setCurtainOpen(false);
+    let target = '/dashboard';
+    if      (role === 'SYSTEM_ADMIN')  target = '/system-admin';
+    else if (role === 'SUPER_ADMIN')   target = '/super-admin';
+    else if (role === 'ANTENNA_ADMIN') target = '/admin';
+    else if (role === 'MEMBER')        target = '/member';
+    timerRef.current = window.setTimeout(() => setCurtainOpen(true),        1500) as unknown as number;
+    timerRef.current = window.setTimeout(() => router.replace(target),      4500) as unknown as number;
+  }
+
+  async function onSubmitNewPassword(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (newPwd.length < 8) { setError(t('login.passwordTooShort', '8 caractères au minimum.')); return; }
+    if (newPwd !== confirmPwd) { setError(t('login.passwordMismatch', 'Les deux mots de passe ne sont pas identiques.')); return; }
+    setLoading(true);
+    try {
+      const res = await firstPassword(email, password, newPwd);
+      enter(res.user?.role);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('login.error', 'Identifiants incorrects.'));
       setLoading(false);
@@ -288,6 +319,10 @@ export default function LoginPage() {
         }
         .lp-title span { display: block; color: var(--floa-accent); font-size: 0.9em; margin-top: 0.4rem; font-weight: 600; font-family: var(--font-main); }
 
+        .lp-newpwd { animation: lp-newpwd-in .45s cubic-bezier(.22,1,.36,1); }
+        @keyframes lp-newpwd-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .lp-newpwd-intro { text-align: center; color: var(--text-deep); font-size: 0.95rem; margin-bottom: 1rem; line-height: 1.5; }
+        .lp-newpwd-intro span { display: block; color: var(--text-muted); font-size: 0.8rem; margin-top: 0.3rem; }
         .lp-field { margin-bottom: 1.25rem; }
         .lp-label {
           display: block; font-size: 0.72rem; font-weight: 700;
@@ -616,15 +651,43 @@ export default function LoginPage() {
             </div>
           )}
 
+          {mustChange ? (
+          <form onSubmit={onSubmitNewPassword} className="lp-newpwd">
+            <p className="lp-newpwd-intro">
+              <strong>{mustChange.firstName}</strong> — {t('login.newPasswordTitle', 'Choisissez votre mot de passe')}
+              <span>{t('login.newPasswordText', 'Le mot de passe reçu est provisoire. Choisissez le vôtre pour continuer.')}</span>
+            </p>
+            <div className="lp-field">
+              <label className="lp-label">{t('login.newPassword', 'Nouveau mot de passe')}</label>
+              <div className="lp-input-wrap">
+                <input className="lp-input" type={showPassword ? 'text' : 'password'} value={newPwd}
+                  onChange={(e) => setNewPwd(e.target.value)} required minLength={8} autoComplete="new-password" autoFocus />
+                <button type="button" className="lp-toggle-btn" onClick={() => setShowPassword(!showPassword)}>
+                  {showPassword ? '🙈' : '👁️'}
+                </button>
+              </div>
+            </div>
+            <div className="lp-field">
+              <label className="lp-label">{t('login.confirmPassword', 'Confirmez le mot de passe')}</label>
+              <div className="lp-input-wrap">
+                <input className="lp-input" type={showPassword ? 'text' : 'password'} value={confirmPwd}
+                  onChange={(e) => setConfirmPwd(e.target.value)} required autoComplete="new-password" />
+              </div>
+            </div>
+            <button type="submit" className="lp-btn" disabled={loading}>
+              {loading ? <div className="spinner" /> : t('login.saveAndContinue', 'Enregistrer et continuer')}
+            </button>
+          </form>
+          ) : (
           <form onSubmit={onSubmit}>
             <div className="lp-field">
-              <label className="lp-label">{t('login.emailLabel', 'Adresse email')}</label>
+              <label className="lp-label">{t('login.identifierLabel', 'E-mail ou téléphone')}</label>
               <div className="lp-input-wrap">
                 <input
-                  className="lp-input" type="email" value={email}
+                  className="lp-input" type="text" value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t('login.emailPlaceholder', 'votre@email.com')}
-                  required autoComplete="email"
+                  placeholder={t('login.identifierPlaceholder', 'votre@email.com ou +33 6 12 34 56 78')}
+                  required autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                 />
               </div>
             </div>
@@ -648,6 +711,7 @@ export default function LoginPage() {
               {loading ? <div className="spinner" /> : t('login.submitBtn', 'Accéder à mon espace')}
             </button>
           </form>
+          )}
 
           {!isGrandChefDomain && (
             <footer className="lp-footer">

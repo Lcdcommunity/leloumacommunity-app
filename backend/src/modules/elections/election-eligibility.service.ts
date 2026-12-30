@@ -1,5 +1,8 @@
 // backend/src/modules/elections/election-eligibility.service.ts
 //
+// v1.2 — countElectorate(…, asOf) : nombre d'inscrits À UNE DATE (comptes créés avant elle, retard calculé à
+//   cette date), pour figer l'électorat d'un scrutin clos.
+//
 // v1.1 — 🔥 CORRIGÉ (retard de cotisation) : le calcul du retard vit désormais dans UN seul fichier
 //   (common/utils/contribution-lateness.util.ts) et part du MOIS DE CRÉATION du compte (avant : `approvedAt || createdAt`,
 //   donc un résultat différent de l'écran du membre). Un versement rattaché à un mois antérieur à la création est
@@ -100,13 +103,19 @@ export class ElectionEligibilityService {
   }
 
   /** Nombre d'inscrits (électeurs potentiels) pour le taux de participation. */
-  async countElectorate(associationId: string, maxLateMonths: number | null | undefined): Promise<number> {
+  async countElectorate(associationId: string, maxLateMonths: number | null | undefined, asOf?: Date): Promise<number> {
     const key = `${associationId}|${maxLateMonths ?? 'none'}`;
     const now = Date.now();
-    const hit = this.electorateCache.get(key);
+    const hit = asOf ? undefined : this.electorateCache.get(key);
     if (hit && hit.expiresAt > now) return hit.value;
 
-    const base = { associationId, role: UserRole.MEMBER, status: UserStatus.ACTIVE, deletedAt: null };
+    const base = {
+      associationId,
+      role: UserRole.MEMBER,
+      status: UserStatus.ACTIVE,
+      deletedAt: null,
+      ...(asOf ? { createdAt: { lte: asOf } } : {}),
+    };
     let value: number;
 
     if (maxLateMonths === null || maxLateMonths === undefined) {
@@ -133,10 +142,11 @@ export class ElectionEligibilityService {
       value = users.filter((u) => {
         const currency = u.memberships[0]?.antenna?.defaultCurrency ?? 'EUR';
         const price = pricing[currency] || pricing['EUR'] || 0;
-        return lateMonthsOf(u.contributions, price, u.createdAt) <= maxLateMonths;
+        return lateMonthsOf(u.contributions, price, u.createdAt, asOf) <= maxLateMonths;
       }).length;
     }
 
+    if (asOf) return value;
     if (this.electorateCache.size >= ELECTORATE_CACHE_MAX) this.electorateCache.clear();
     this.electorateCache.set(key, { value, expiresAt: now + ELECTORATE_CACHE_TTL_MS });
     return value;
