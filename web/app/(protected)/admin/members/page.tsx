@@ -1,4 +1,5 @@
 // web/app/(protected)/admin/members/page.tsx
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : champ commun (indicatif automatique) ; un numéro effacé est bien envoyé au serveur.
 // 🔥 MODIFIÉ : membres sans e-mail (création, affichage, confirmation de suppression, mot de passe provisoire).
 //
 // v1.5 — 🔁 RETOUR AUX LIGNES CLIQUABLES (choix du propriétaire) : l'annuaire en cartes est abandonné, la liste
@@ -38,6 +39,7 @@ import { MemberQuickActions } from '../../../../components/admin/MemberQuickActi
 import { ListSelect } from '../../../../components/form-lists/ListSelect';
 import { useFormLists } from '../../../../hooks/useFormLists';
 import { TemporaryPasswordButton } from '../../../../components/accounts/TemporaryPasswordButton';
+import { PhoneInput } from '../../../../components/phone/PhoneInput';
 
 /* ══════════════════════════════════════════════════════ TYPES */
 type ExtendedMember = UserSummary & {
@@ -489,7 +491,8 @@ export default function AdminMembersDirectoryPage() {
       await api.updateAntennaMember(selectedUser.id, {
         firstName: editData.firstName.trim() || undefined, 
         lastName: editData.lastName.trim() || undefined,
-        phone: editData.phone.trim() || undefined, 
+        // Chaîne vide transmise : elle efface le numéro.
+        phone: editData.phone.trim(), 
         professionalStatus: editData.professionalStatus || undefined,
         function: editData.function.trim() || undefined, 
         birthDate: convertDateToISO(editData.birthDate) || undefined,
@@ -525,7 +528,7 @@ export default function AdminMembersDirectoryPage() {
       return;
     }
     try {
-      if (!formData.email.trim() && !/^\s*(\+|00)/.test(formData.phone)) {
+      if (!formData.email.trim() && !formData.country && !/^\s*(\+|00)/.test(formData.phone)) {
         alert("Sans e-mail, saisissez un numéro de téléphone avec l'indicatif (ex. +33, +224).");
         setIsCreating(false);
         return;
@@ -1086,7 +1089,7 @@ export default function AdminMembersDirectoryPage() {
                         </div>
                         <div className="aa-form-group">
                           <label className="aa-form-label">{formData.email.trim() ? 'Téléphone' : 'Téléphone * (identifiant)'}</label>
-                          <input required={!formData.email.trim()} className="aa-form-input" type="tel" placeholder="+33 6 12 34 56 78" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} />
+                          <PhoneInput required={!formData.email.trim()} value={formData.phone} onChange={v => setFormData(f => ({ ...f, phone: v }))} country={formData.country} className="aa-form-input" />
                         </div>
                         <div className="aa-form-group full">
                           <label className="aa-form-label" style={{ color: 'var(--fg-059669, #059669)' }}>Mot de passe initial *</label>
@@ -1305,7 +1308,7 @@ export default function AdminMembersDirectoryPage() {
                     </div>
                     <div className="aa-form-group">
                       <label className="aa-form-label">Téléphone</label>
-                      <input className="aa-form-input" value={editData.phone} onChange={e => setEditData({ ...editData, phone: e.target.value })} />
+                      <PhoneInput value={editData.phone} onChange={v => setEditData(d => ({ ...d, phone: v }))} country={editData.country} className="aa-form-input" />
                     </div>
                     <div className="aa-form-group">
                       <label className="aa-form-label">Date naissance (JJ/MM/AAAA)</label>

@@ -1,4 +1,5 @@
 // web/app/(protected)/system-admin/profile/page.tsx
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : champ commun (indicatif automatique).
 // 🔥 MODIFIÉ : e-mail devenu facultatif dans le type utilisateur.
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
@@ -12,6 +13,8 @@ import React, { useEffect, useState, useCallback, type FormEvent } from 'react';
 import { AppShell } from '../../../../components/layout/AppShell';
 import { api, type FullUserProfile } from '../../../../lib/api-client';
 import { formatDate } from '../../../../lib/format';
+import { PhoneInput } from '../../../../components/phone/PhoneInput';
+import { PhoneStatus } from '../../../../components/phone/PhoneStatus';
 
 // On utilise directement FullUserProfile (renvoyé par /users/me), qui contient
 // déjà addressLine1 / addressLine2 / postalCode / city / country / phone.
@@ -418,7 +421,8 @@ export default function SystemAdminProfile() {
                         la vraie colonne pour garder le même alignement visuel. */}
                     <div className="gc-col" style={{ maxWidth: 'calc(50% - 0.375rem)' }}>
                       <label className="prof-label"><IconPhone /> Téléphone</label>
-                      <input className={`prof-input ${isEditing ? 'editing' : ''}`} value={phone} onChange={e => setPhone(e.target.value)} disabled={!isEditing} placeholder="+33 6..." />
+                      <PhoneInput value={phone} onChange={setPhone} country={country} disabled={!isEditing} className={`prof-input ${isEditing ? 'editing' : ''}`} />
+                      {!isEditing && <PhoneStatus phone={user?.phone} />}
                     </div>
                   </div>
 

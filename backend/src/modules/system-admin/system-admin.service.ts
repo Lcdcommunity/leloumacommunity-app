@@ -1,4 +1,5 @@
 // backend/src/modules/system-admin/system-admin.service.ts
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : indicatif du pays ajouté automatiquement, un numéro par compte.
 // 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.2 — 🆕 CONTRAT : createAssociationWithSuperAdmin() accepte un bloc facultatif `contract`
@@ -19,6 +20,7 @@ import { AuthMailerService } from '../auth/auth.mailer.service';
 import { VercelProvider } from '../../domain-provisioning/providers/vercel.provider';
 import { NotificationsService } from '../notifications/notifications.service';
 import { normalizeDomain } from '../../common/utils/domain.util';
+import { checkIdentifiers } from '../accounts/identifiers.db';
 import * as bcrypt from 'bcryptjs';
 import { UserRole, UserStatus, CurrencyCode, NotificationType } from '@prisma/client';
 import { resolveDefaultCurrencyForCountry } from '../../common/utils/default-currency.util';
@@ -99,6 +101,14 @@ export class SystemAdminService {
     const existingUser = await this.prisma.user.findUnique({ where: { email: data.adminEmail } });
     if (existingUser) throw new ConflictException("Cet email est déjà utilisé.");
 
+    // 'NOUVELLE' : l'association n'existe pas encore, seuls les comptes de la plateforme peuvent entrer en conflit.
+    const { phone: adminPhone } = await checkIdentifiers(this.prisma, {
+      email: data.adminEmail,
+      phone: data.adminPhone,
+      associationId: 'NOUVELLE',
+      countries: [data.country],
+    });
+
     const domainName = normalizeDomain(data.domain);
     if (domainName) {
       const existingDomain = await this.prisma.association.findUnique({ where: { domainName } });
@@ -159,7 +169,7 @@ export class SystemAdminService {
           firstName: data.adminFirstName,
           lastName: data.adminLastName,
           email: data.adminEmail,
-          phone: data.adminPhone,
+          phone: adminPhone,
           passwordHash,
           role: UserRole.SUPER_ADMIN,
           status: UserStatus.ACTIVE,

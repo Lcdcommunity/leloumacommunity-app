@@ -1,4 +1,9 @@
 // web/app/(protected)/member/profile/page.tsx
+//
+// v1.6 — 🔥 CORRIGÉ : un champ vidé (téléphone, ville, code postal, adresse, lieu de naissance) n'était pas transmis
+//   au serveur et l'ancienne valeur revenait. Après enregistrement, le formulaire reprend les valeurs du serveur.
+//   Indicatif automatique et avertissement de numéro partagé. Le message d'enregistrement reste visible sur téléphone.
+//
 // 🔥 MODIFIÉ : un membre sans e-mail voit son numéro et peut ajouter une adresse.
 //
 // v1.5 — 🆕 AJOUT (complétion du profil) : arrivé depuis l'alerte du tableau de bord (?completer=1), le formulaire s'ouvre
@@ -38,7 +43,8 @@ import { useFormLists } from '../../../../hooks/useFormLists';
 import { useEmblem } from '../../../../hooks/useEmblem';
 import { EmblemFlag, emblemGradient } from '../../../../components/emblem/EmblemFlag';
 import { profileCompletionApi, type ProfileCompletion } from '../../../../lib/profile-completion-api';
-import { MyPhoneVerification } from '../../../../components/accounts/WhatsAppButtons';
+import { PhoneInput } from '../../../../components/phone/PhoneInput';
+import { PhoneStatus } from '../../../../components/phone/PhoneStatus';
 
 type FlashMessage = { text: string; ok: boolean } | null;
 
@@ -211,18 +217,19 @@ export default function MemberProfilePage() {
       const payload: Record<string, string | undefined> = {
         firstName: firstName.trim() || undefined,
         lastName: lastName.trim() || undefined,
-        phone: phone.trim() || undefined,
+        // Chaînes vides transmises : elles effacent la valeur enregistrée.
+        phone: phone.trim(),
         // Uniquement pour un compte sans adresse : on peut en ajouter une.
         email: !me?.email && newEmail.trim() ? newEmail.trim() : undefined,
         originSubPrefecture: originSubPrefecture.trim(),
         originVillage: originVillage.trim(),
         birthDate: formattedDate,
-        placeOfBirth: placeOfBirth.trim() || undefined,
+        placeOfBirth: placeOfBirth.trim(),
         countryOfBirth: birthCountry.trim(),
-        city: city.trim() || undefined,
+        city: city.trim(),
         country: country.trim(),
-        postalCode: postalCode.trim() || undefined,
-        addressLine1: addressLine1.trim() || undefined,
+        postalCode: postalCode.trim(),
+        addressLine1: addressLine1.trim(),
         function: associationRole.trim(),
         professionalStatus: profession.trim(),
       };
@@ -231,6 +238,7 @@ export default function MemberProfilePage() {
 
       const nextUser = await api.updateMyProfile(payload);
       setMe(nextUser as FullUserProfile);
+      populateFields(nextUser as FullUserProfile);
       setIsEditing(false);
       setMessage({ text: 'Profil mis à jour avec succès.', ok: true });
     } catch (err: unknown) {
@@ -540,6 +548,8 @@ export default function MemberProfilePage() {
         }
         .mpr-flash.ok { background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-065f46, #065F46); border: 1px solid var(--bd-a7f3d0, #A7F3D0); }
         .mpr-flash.err { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-b91c1c, #B91C1C); border: 1px solid var(--bd-fecaca, #FECACA); }
+        /* Sur téléphone, le message reste visible au-dessus du menu, où que l'on soit dans la page. */
+        @media (max-width: 768px) { .mpr-flash { position: fixed; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 1200; box-shadow: 0 10px 28px rgba(0,0,0,.16); } }
         @keyframes mpr-fadein { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
         @media (max-width: 520px) {
@@ -704,8 +714,8 @@ export default function MemberProfilePage() {
             <div className="mpr-grid-2" style={{ marginBottom: 0 }}>
               <div className={fcls('phone')}>
                 <label className="mpr-label">Téléphone{req('phone')}</label>
-                <input className="mpr-input" value={phone} onChange={e => setPhone(e.target.value)} disabled={!isEditing} />
-                {!isEditing && <MyPhoneVerification phone={me?.phone} />}
+                <PhoneInput value={phone} onChange={setPhone} country={country} disabled={!isEditing} className="mpr-input" />
+                {!isEditing && <PhoneStatus phone={me?.phone} />}
               </div>
               <div className="mpr-field">
                 <label className="mpr-label">{me?.email ? 'Email (fixe)' : 'Email (facultatif)'}</label>

@@ -1,4 +1,5 @@
 // web/app/(protected)/super-admin/admins/[id]/page.tsx
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : champ commun (indicatif automatique) ; un numéro effacé est bien envoyé au serveur.
 //
 // v1.2 — 🔥 CORRIGÉ (multi-association) : postes, communes d'origine et pays viennent des listes de l'association
 //   au lieu d'être écrits en dur ; ajout du village d'origine.
@@ -20,6 +21,7 @@ import { fullName } from '../../../../../lib/format';
 import type { Antenna } from '../../../../../types/antenna';
 import { ListSelect } from '../../../../../components/form-lists/ListSelect';
 import { useFormLists } from '../../../../../hooks/useFormLists';
+import { PhoneInput } from '../../../../../components/phone/PhoneInput';
 
 export default function AdminDetailPage() {
   const { id } = useParams() as { id: string };
@@ -159,7 +161,7 @@ export default function AdminDetailPage() {
       await superAdminApi.updateAntennaAdmin(id, {
         firstName: fFirstName.trim() || undefined,
         lastName: fLastName.trim() || undefined,
-        phone: fPhone.trim() || undefined,
+        phone: fPhone.trim(),
         city: fCity.trim() || undefined,
         country: fCountry.trim() || undefined,
         postalCode: fPostalCode.trim() || undefined,
@@ -552,7 +554,7 @@ export default function AdminDetailPage() {
                   </div>
                   <div className="sadd-edit-field sadd-col-span-2">
                     <label className="sadd-edit-label">Téléphone</label>
-                    <input className="sadd-edit-input" value={fPhone} onChange={e => setFPhone(e.target.value)} placeholder="+33 6 …" />
+                    <PhoneInput value={fPhone} onChange={setFPhone} country={fCountry} className="sadd-edit-input" />
                   </div>
                 </div>
               </div>

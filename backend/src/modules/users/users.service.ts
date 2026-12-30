@@ -1,4 +1,5 @@
 // backend/src/modules/users/users.service.ts
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : indicatif du pays ajouté automatiquement, un numéro par compte.
 //
 // v1.2 — 🔥 CORRIGÉ : (1) la « Fonction officielle » du profil super admin (`associationTitle`) était acceptée puis
 //   ignorée — elle n'était jamais enregistrée ; (2) le village d'origine est désormais lu et enregistré.
@@ -81,6 +82,7 @@ export class UsersService {
       Object.assign(data, await identifierChanges(this.prisma, existingUser, {
         phone: dto.phone === undefined ? undefined : this.normalize(dto.phone),
         email: addedEmail,
+        country: dto.country,
       }));
     }
     if (dto.birthDate           !== undefined) data.birthDate           = dto.birthDate ? new Date(dto.birthDate) : null;

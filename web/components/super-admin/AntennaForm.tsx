@@ -1,4 +1,5 @@
 // web/components/super-admin/AntennaForm.tsx
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : champ commun (indicatif automatique).
 //
 // v1.2 — 🔥 CORRIGÉ : la liste des pays (et la devise associée) était écrite en dur. Elle vient maintenant de la
 //   liste « Pays » de l'association ; la devise reste ajustée automatiquement selon le pays choisi.
@@ -13,6 +14,7 @@
 import { type FormEvent, useState } from 'react';
 import { useFormLists } from '../../hooks/useFormLists';
 import { ListSelect } from '../form-lists/ListSelect';
+import { PhoneInput } from '../phone/PhoneInput';
 
 export interface AntennaFormValues {
   name: string;
@@ -147,7 +149,10 @@ export function AntennaForm({
 
         <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap' }}>
           <Field readOnly={readOnly} label="Nom de l'antenne" value={values.name} onChange={(v) => setValues((prev) => ({ ...prev, name: v }))} required placeholder="Ex: Antenne Paris Nord" />
-          <Field readOnly={readOnly} label="Téléphone" value={values.phone ?? ''} onChange={(v) => setValues((prev) => ({ ...prev, phone: v }))} placeholder="+33 ..." />
+          <div style={{ flex: 1, minWidth: 'min(100%, 220px)' }}>
+            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>Téléphone</label>
+            <PhoneInput value={values.phone ?? ''} onChange={(v) => setValues((prev) => ({ ...prev, phone: v }))} country={values.country} disabled={readOnly} fieldStyle={{ height: 42, borderRadius: 11, boxSizing: 'border-box', border: '1.5px solid rgba(220,38,38,.18)', background: 'var(--bg-ffffff, white)', color: 'var(--fg-111827, #111827)', padding: '0 .95rem', fontSize: '.86rem', fontWeight: 600 }} />
+          </div>
         </div>
 
         <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap', marginTop: '1rem' }}>

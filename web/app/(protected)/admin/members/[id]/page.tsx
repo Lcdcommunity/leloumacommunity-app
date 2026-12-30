@@ -1,4 +1,5 @@
 // web/app/(protected)/admin/members/[id]/page.tsx
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : champ commun (indicatif automatique) ; un numéro effacé est bien envoyé au serveur.
 // 🔥 MODIFIÉ : membres sans e-mail.
 //
 // v1.2 — 🔥 CORRIGÉ (multi-association) : communes et villages d'origine, postes, professions et pays viennent des
@@ -21,6 +22,7 @@ import { ListSelect } from '../../../../../components/form-lists/ListSelect';
 import { useFormLists } from '../../../../../hooks/useFormLists';
 import type { UserSummary } from '../../../../../types/user';
 import { TemporaryPasswordButton } from '../../../../../components/accounts/TemporaryPasswordButton';
+import { PhoneInput } from '../../../../../components/phone/PhoneInput';
 
 const USER_STATUS_MAP: Record<string, { label: string; color: string; bg: string; border: string }> = {
   ACTIVE:           { label: 'Actif',              color: '#059669', bg: 'var(--bg-ecfdf5, #ECFDF5)', border: 'var(--bd-a7f3d0, #A7F3D0)' },
@@ -211,7 +213,7 @@ export default function AdminMemberDetailPage() {
       await api.updateAntennaMember(id, {
         firstName: fFirstName.trim() || undefined,
         lastName: fLastName.trim() || undefined,
-        phone: fPhone.trim() || undefined,
+        phone: fPhone.trim(),
         professionalStatus: fProfession || undefined,
         function: fAssociationRole.trim() || undefined,
         birthDate: convertDateToISO(fBirthDate) || undefined,
@@ -534,7 +536,7 @@ export default function AdminMemberDetailPage() {
                   </div>
                   <div className="md-edit-field">
                     <label className="md-edit-label">Téléphone</label>
-                    <input className="md-edit-input" value={fPhone} onChange={e => setFPhone(e.target.value)} placeholder="+33 6 …" />
+                    <PhoneInput value={fPhone} onChange={setFPhone} country={fCountry} className="md-edit-input" />
                   </div>
                 </div>
               </div>

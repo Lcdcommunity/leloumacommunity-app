@@ -1,4 +1,5 @@
 // web/app/(protected)/super-admin/settings/page.tsx
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : champ commun (indicatif automatique).
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
@@ -52,6 +53,7 @@ import { changeAppLanguage } from '../../../../lib/i18n';
 import { LANGUAGES } from '../../../../lib/languages';
 import { usePushNotifications } from '../../../../hooks/usePushNotifications';
 import { PushTestButton } from '../../../../components/settings/PushTestButton';
+import { PhoneInput } from '../../../../components/phone/PhoneInput';
 
 type PricingMap = Record<string, { monthlyQuota: string; membershipCard: string; expenseValidationThreshold: string }>;
 const SUPPORTED_CURRENCIES = ['EUR', 'GNF', 'USD', 'XOF'];
@@ -573,15 +575,18 @@ export default function SuperAdminSettingsPage() {
                         </div>
 
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem' }}>
-                          <Field
-                            label={t('settings.phone', 'Téléphone')}
-                            value={phone}
-                            onChange={setPhone}
-                            placeholder="Ex : +33 6 12 34 56 78"
-                            type="tel"
-                            disabled={!isEditing}
-                            isRTL={isRTL}
-                          />
+                          <div>
+                            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>
+                              {t('settings.phone', 'Téléphone')}
+                            </label>
+                            <PhoneInput
+                              value={phone}
+                              onChange={setPhone}
+                              country={country}
+                              disabled={!isEditing}
+                              fieldStyle={{ height: 42, borderRadius: 11, boxSizing: 'border-box', border: '1.5px solid rgba(220,38,38,.18)', background: isEditing ? 'var(--bg-ffffff, white)' : 'var(--bg-f3f4f6, #F3F4F6)', color: 'var(--fg-111827, #111827)', padding: '0 .95rem', fontSize: '.86rem', fontWeight: 600 }}
+                            />
+                          </div>
                           <Field
                             label={t('settings.contactEmail', 'Email de contact')}
                             value={email}

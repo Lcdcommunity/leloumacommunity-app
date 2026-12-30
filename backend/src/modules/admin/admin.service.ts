@@ -1,4 +1,5 @@
 // backend/src/modules/admin/admin.service.ts
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : indicatif du pays ajouté automatiquement, un numéro par compte.
 //
 // v1.9 — 🔥 CORRIGÉ (retard de cotisation) : listLateMembers() partait de `approvedAt || createdAt` et recopiait le
 //   calcul ; un membre pouvait donc apparaître « en retard » ici alors que son propre écran le disait à jour (ou
@@ -590,7 +591,12 @@ export class AdminService {
   async createMember(adminId: string, data: CreateMemberDto & { antennaId?: string }) {
     const { antennaIds, associationId } = await this.getAdminContext(adminId);
 
-    const identifiers = await checkIdentifiers(this.prisma, { email: data.email, phone: data.phone });
+    const identifiers = await checkIdentifiers(this.prisma, {
+      email: data.email,
+      phone: data.phone,
+      associationId,
+      countries: [data.country],
+    });
 
     const passwordHash = await bcrypt.hash(data.password, 10);
 
@@ -723,7 +729,7 @@ export class AdminService {
     });
     if (!user) throw new NotFoundException("Membre introuvable.");
 
-    const identifiers = await identifierChanges(this.prisma, user, { phone: data.phone });
+    const identifiers = await identifierChanges(this.prisma, user, { phone: data.phone, country: data.country });
 
     return this.prisma.user.update({ 
       where: { id: userId }, 

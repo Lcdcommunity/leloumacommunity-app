@@ -5,6 +5,8 @@
 //
 // v2.3 — 🆕 AJOUT (complétion du profil) : lien « Profils à compléter » du super admin (/super-admin/profile-completion). Page neuve.
 //
+// v+ — 🆕 AJOUT : lien « Numéros de téléphone » du super admin (/super-admin/phones). Page neuve.
+//
 // v2.2 — 🆕 AJOUT (emblème par association) : lien « Emblème & drapeau » du super admin (/super-admin/emblem). Page neuve.
 //   🔥 CORRIGÉ : le logo de l'association s'affiche enfin (champ renvoyé par /auth/me) ; balise <img> simple, qui
 //   accepte tous les hébergements de fichiers.
@@ -144,6 +146,7 @@ const superAdminItems: NavItem[] = [
   { href: '/super-admin/legal',           label: 'Mentions légales',       icon: <Ico d={ICO.doc} /> },
   { href: '/super-admin/form-lists',      label: 'Listes des formulaires', icon: <Ico d={ICO.list} /> },
   { href: '/super-admin/emblem',          label: 'Emblème & drapeau',      icon: <Ico d={ICO.flag} /> },
+  { href: '/super-admin/phones',          label: 'Numéros de téléphone',   icon: <Ico d={ICO.list} /> },
   { href: '/super-admin/settings',        label: 'Paramètres',             icon: <Ico d={ICO.gear} /> },
 ];
 

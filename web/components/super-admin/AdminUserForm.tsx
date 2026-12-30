@@ -1,4 +1,5 @@
 // web/components/super-admin/AdminUserForm.tsx
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : champ commun (indicatif automatique) ; un numéro effacé est bien envoyé au serveur.
 //
 // v1.2 — 🔥 CORRIGÉ : postes, statuts, pays et communes étaient écrits en dur (données d'une seule association).
 //   Ils viennent maintenant des listes gérées par chaque association (/super-admin/form-lists), avec le village
@@ -17,6 +18,7 @@ import { api } from '../../lib/api-client';
 import { useFormLists } from '../../hooks/useFormLists';
 import type { FormListCode } from '../../lib/form-lists-api';
 import { ListSelect } from '../form-lists/ListSelect';
+import { PhoneInput } from '../phone/PhoneInput';
 
 export type AdminFormValues = {
   antennaIds: string[];
@@ -179,7 +181,7 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
 
     await onSubmit({
       antennaIds,
-      firstName, lastName, email, phone: phone || undefined,
+      firstName, lastName, email, phone: phone.trim(),
       associationTitle: associationTitle.trim() || undefined,
       professionalStatus: professionalStatus.trim() || undefined,
       addressLine1: addressLine1 || undefined,
@@ -279,7 +281,10 @@ export function AdminUserForm({ onSubmit, busy = false }: AdminUserFormProps) {
 
         <div className="sauf-grid">
           <Field type="email" label="Adresse Email" value={email} onChange={setEmail} placeholder="jean.dupont@email.com" required hint="Reçoit l'invitation et le mot de passe." />
-          <Field type="tel" label="T&eacute;l&eacute;phone" value={phone} onChange={setPhone} placeholder="+33 6 00 00 00 00" />
+          <div style={{ width: '100%' }}>
+            <label style={{ display: 'block', fontSize: '.72rem', fontWeight: 900, color: 'var(--fg-374151, #374151)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: '.45rem' }}>T&eacute;l&eacute;phone</label>
+            <PhoneInput value={phone} onChange={setPhone} country={country} fieldStyle={{ height: 42, borderRadius: 11, boxSizing: 'border-box', border: '1.5px solid rgba(220,38,38,.18)', background: 'var(--bg-ffffff, white)', color: 'var(--fg-111827, #111827)', padding: '0 .95rem', fontSize: '.86rem', fontWeight: 600 }} />
+          </div>
         </div>
 
         <div className="sauf-grid">

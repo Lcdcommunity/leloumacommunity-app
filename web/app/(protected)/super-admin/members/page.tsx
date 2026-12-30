@@ -1,4 +1,5 @@
 // web/app/(protected)/super-admin/members/page.tsx
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : champ commun (indicatif automatique).
 // 🔥 MODIFIÉ : membres sans e-mail (affichage, confirmation de suppression, mot de passe provisoire).
 //
 // v1.2 — 🔥 CORRIGÉ (multi-association) : postes, professions, communes d'origine et pays viennent des listes de
@@ -19,6 +20,7 @@ import { MemberCardPreviewModal } from '../../../../components/admin/MemberCardP
 import { ListSelect } from '../../../../components/form-lists/ListSelect';
 import { useFormLists } from '../../../../hooks/useFormLists';
 import { TemporaryPasswordButton } from '../../../../components/accounts/TemporaryPasswordButton';
+import { PhoneInput } from '../../../../components/phone/PhoneInput';
 
 /* ══════════════════════════════════════════════════════ EXTENDED TYPE */
 type ExtendedUser = UserSummary & {
@@ -222,7 +224,7 @@ function MemberModal({
             </div>
             <div className="sm-dp-field">
               <label>Téléphone</label>
-              {isEditing ? <input className="sm-dp-input" value={editValues.phone || ''} onChange={e => handleChange('phone', e.target.value)} /> : <div className="sm-dp-value">{user.phone || '-'}</div>}
+              {isEditing ? <PhoneInput value={editValues.phone || ''} onChange={v => handleChange('phone', v)} country={editValues.country} className="sm-dp-input" /> : <div className="sm-dp-value">{user.phone || '-'}</div>}
             </div>
           </div>
 

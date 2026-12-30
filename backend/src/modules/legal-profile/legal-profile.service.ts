@@ -6,6 +6,8 @@
 //   • Écriture réservée au super admin de l'association (la sienne) et au Grand Chef (n'importe laquelle).
 //   • Les valeurs de repli viennent des colonnes existantes de l'association (nom, adresse, téléphone…).
 //
+// v1.1 — 🆕 Le téléphone saisi reçoit automatiquement l'indicatif du pays de l'association.
+//
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { AuditAction, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -15,6 +17,7 @@ import type { AuthUser } from '../../common/decorators/current-user.decorator';
 import type { LegalAssociationFacts, LegalDocument, StoredLegalProfile } from './legal.types';
 import { LEGAL_SETTING_KEY, parseFactsInput, parseProfileInput, readStoredProfile } from './legal-profile-policy';
 import { buildMentionsDocument, buildPrivacyDocument } from './legal-template';
+import { formatOrgPhone } from '../accounts/identifiers.db';
 import { LEGAL_TEMPLATE_VERSION } from './legal-platform.constants';
 
 export interface LegalBundle {
@@ -135,6 +138,7 @@ export class LegalProfileService {
     if (!assoc) throw new NotFoundException('Association introuvable.');
     const { value, errors } = parseProfileInput(body);
     if (errors.length) throw new BadRequestException(errors.join(' '));
+    if (value.phone) value.phone = (await formatOrgPhone(this.prisma, value.phone, { associationId })) ?? value.phone;
 
     await this.prisma.associationSetting.upsert({
       where: { associationId_key: { associationId, key: LEGAL_SETTING_KEY } },

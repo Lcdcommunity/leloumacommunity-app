@@ -1,4 +1,5 @@
 // web/components/late-reminders/LateRemindersManager.tsx
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : champ commun (indicatif automatique).
 //
 // v1.1 — 🧪 AJOUT : bouton « Tester sur mon téléphone » (active les notifications de CET appareil si besoin, puis envoie la
 //   relance telle que la recevra un membre) et explication quand un envoi n'a atteint aucun appareil.
@@ -21,6 +22,7 @@ import {
   type LateSendResult,
   type LateSettings,
 } from '../../lib/late-reminders-api';
+import { PhoneInput } from '../phone/PhoneInput';
 
 type Draft = Omit<LateSettings, never>;
 
@@ -231,7 +233,7 @@ export function LateRemindersManager() {
           </label>
           <label className="lr-field">
             <span className="lr-t">Numéro à créditer</span>
-            <input className="lr-in" value={draft.paymentPhone} inputMode="tel" maxLength={24} onChange={(e) => setDraft({ ...draft, paymentPhone: e.target.value })} placeholder="+224628400056" />
+            <PhoneInput value={draft.paymentPhone} onChange={(v) => setDraft((d) => (d ? { ...d, paymentPhone: v } : d))} className="lr-in" />
           </label>
         </div>
 

@@ -1,4 +1,5 @@
 // web/app/(protected)/system-admin/associations/new/page.tsx
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : champ commun (indicatif automatique).
 //
 // v1.3 — 🆕 MENTIONS LÉGALES : nouvelle carte « Mentions légales » (identité légale, contact, représentant, sections
 //   libres propres à l'association) + bouton « Aperçu des mentions légales ». Enregistrées juste après la création
@@ -29,6 +30,7 @@ import { ContractTermsFields } from '../../../../../components/contract/Contract
 import { ContractPreviewModal } from '../../../../../components/contract/ContractPreviewModal';
 import { LegalPreviewModal, LegalProfileEditor } from '../../../../../components/legal/LegalProfileEditor';
 import { emptyLegalForm, legalSystemAdminApi, toLegalPayload, type LegalBundle, type LegalProfileForm } from '../../../../../lib/legal-api';
+import { PhoneInput } from '../../../../../components/phone/PhoneInput';
 
 interface FONT_OPTION {
   name: string;
@@ -607,7 +609,7 @@ export default function CreateAssociationPage() {
                       </div>
                       <div className="gc-col">
                         <label className="label">Téléphone *</label>
-                        <input type="tel" className="input-custom" value={adminPhone} onChange={e => setAdminPhone(e.target.value)} required placeholder="+33 6..." />
+                        <PhoneInput value={adminPhone} onChange={setAdminPhone} country={country} required className="input-custom" />
                       </div>
                     </div>
 

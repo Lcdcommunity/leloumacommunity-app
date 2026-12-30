@@ -1,4 +1,5 @@
 // backend/src/modules/super-admin/super-admin.service.ts
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : indicatif du pays ajouté automatiquement, un numéro par compte.
 //
 // v+ — 🔥 CORRIGÉ : le « Village d'origine » saisi dans les formulaires n'était jamais enregistré (aucune colonne en
 //   base, champ ignoré ici). Il est désormais lu et écrit (`users.originVillage`).
@@ -63,7 +64,7 @@ import { isPhoneVerified } from '../whatsapp/whatsapp.policy';
 import { assertProjectDeletable, assertProjectTransition, archivedAtFor, datePatch, moneyPatch, normalizeProjectStatus } from '../project-finance/projects-policy';
 import { NotificationsService } from '../notifications/notifications.service';
 import { cancelOrphanProjectVotes } from '../project-votes/project-votes-sync';
-import { identifierChanges } from '../accounts/identifiers.db';
+import { checkIdentifiers, formatOrgPhone, identifierChanges } from '../accounts/identifiers.db';
 
 const WELCOME_SET_PASSWORD_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -237,7 +238,7 @@ export class SuperAdminService {
         postalCode: data.postalCode,
         city: data.city,
         country: data.country,
-        phone: data.phone,
+        phone: await formatOrgPhone(this.prisma, data.phone, { associationId, countries: [data.country] }),
         email: data.email,
         isActive: data.isActive ?? true,
         defaultCurrency: data.defaultCurrency,
@@ -256,6 +257,10 @@ export class SuperAdminService {
   }
 
   async updateAntenna(id: string, data: Partial<CreateAntennaDto>, associationId: string) {
+    const phone =
+      data.phone === undefined
+        ? undefined
+        : await formatOrgPhone(this.prisma, data.phone, { associationId, countries: [data.country] });
     return this.prisma.antenna.update({
       where: { id, associationId },
       data: {
@@ -266,7 +271,7 @@ export class SuperAdminService {
         ...(data.postalCode !== undefined ? { postalCode: data.postalCode } : {}),
         ...(data.city !== undefined ? { city: data.city } : {}),
         ...(data.country !== undefined ? { country: data.country } : {}),
-        ...(data.phone !== undefined ? { phone: data.phone } : {}),
+        ...(phone !== undefined ? { phone } : {}),
         ...(data.email !== undefined ? { email: data.email } : {}),
         ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
         ...(data.defaultCurrency !== undefined ? { defaultCurrency: data.defaultCurrency } : {}),
@@ -440,7 +445,7 @@ export class SuperAdminService {
       select: { id: true, email: true, phone: true },
     });
     if (!current) throw new NotFoundException('Utilisateur introuvable.');
-    const identifiers = await identifierChanges(this.prisma, current, { email: data.email, phone: data.phone });
+    const identifiers = await identifierChanges(this.prisma, current, { email: data.email, phone: data.phone, country: data.country });
 
     return this.prisma.user.update({
       where: { id: userId, associationId },
@@ -608,6 +613,9 @@ export class SuperAdminService {
 
     if (!admin) throw new NotFoundException('Administrateur introuvable.');
 
+    // Contrôlé AVANT de toucher aux affectations : un numéro refusé ne doit rien modifier.
+    const identifiers = await identifierChanges(this.prisma, admin, { phone: data.phone, country: data.country });
+
     if (data.antennaIds && data.antennaIds.length > 0) {
       const antennas = await this.prisma.antenna.findMany({
         where: { id: { in: data.antennaIds }, associationId },
@@ -677,7 +685,7 @@ export class SuperAdminService {
       data: {
         ...(data.firstName !== undefined ? { firstName: data.firstName } : {}),
         ...(data.lastName !== undefined ? { lastName: data.lastName } : {}),
-        ...(data.phone !== undefined ? { phone: data.phone } : {}),
+        ...identifiers,
         ...(data.city !== undefined ? { city: data.city } : {}),
         ...(data.country !== undefined ? { country: data.country } : {}),
         ...(data.postalCode !== undefined ? { postalCode: data.postalCode } : {}),
@@ -1111,6 +1119,12 @@ export class SuperAdminService {
   private async createAntennaAdminRecord(prisma: PrismaLike, payload: InternalAdminPayload, actorId: string) {
     const existing = await prisma.user.findUnique({ where: { email: payload.email } });
     if (existing) throw new ConflictException('Email déjà utilisé.');
+    const { phone } = await checkIdentifiers(prisma as Prisma.TransactionClient, {
+      email: payload.email,
+      phone: payload.phone,
+      associationId: payload.associationId,
+      countries: [payload.country],
+    });
 
     const randomPlaceholderPassword = randomBytes(24).toString('hex');
     const passwordHash = await bcrypt.hash(randomPlaceholderPassword, 10);
@@ -1126,7 +1140,7 @@ export class SuperAdminService {
         emailVerifiedAt: now,
         firstName: payload.firstName,
         lastName: payload.lastName,
-        phone: payload.phone,
+        phone,
         city: payload.city,
         country: payload.country,
         postalCode: payload.postalCode,

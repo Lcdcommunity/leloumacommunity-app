@@ -1,5 +1,9 @@
 //web/app/(protected)/admin/profile/page.tsx
 //
+// v1.3 — 🔥 CORRIGÉ : un champ vidé (téléphone, adresse, ville…) n'était pas transmis au serveur et l'ancienne valeur
+//   revenait. Les chaînes vides sont désormais envoyées. Indicatif automatique, avertissement de numéro partagé et
+//   vérification par WhatsApp. Le message d'enregistrement reste visible sur téléphone.
+//
 // v1.2 — 🔥 CORRIGÉ (multi-association) : postes, communes d'origine et pays viennent des listes gérées par le super
 //   admin au lieu d'être écrits en dur ; ajout du village d'origine (filtré par commune).
 //
@@ -16,6 +20,8 @@ import { AppShell } from '../../../../components/layout/AppShell';
 import { api, type FullUserProfile } from '../../../../lib/api-client';
 import { ListSelect } from '../../../../components/form-lists/ListSelect';
 import { useFormLists } from '../../../../hooks/useFormLists';
+import { PhoneInput } from '../../../../components/phone/PhoneInput';
+import { PhoneStatus } from '../../../../components/phone/PhoneStatus';
 
 type ExtendedAdminProfile = FullUserProfile & {
   associationTitle?: string | null;
@@ -158,15 +164,15 @@ export default function AdminProfilePage() {
       const payload: Record<string, string | undefined> = {
         firstName:           firstName.trim()           || undefined,
         lastName:            lastName.trim()            || undefined,
-        phone:               phone.trim()               || undefined,
-        addressLine1:        addressLine1.trim()        || undefined,
-        postalCode:          postalCode.trim()          || undefined,
-        city:                city.trim()                || undefined,
-        country:             country.trim()             || undefined,
-        originSubPrefecture: originSubPrefecture.trim() || undefined,
-        // Chaîne vide transmise : permet d'effacer un village (ex. changement de commune).
+        // Chaînes vides transmises : elles effacent la valeur enregistrée.
+        phone:               phone.trim(),
+        addressLine1:        addressLine1.trim(),
+        postalCode:          postalCode.trim(),
+        city:                city.trim(),
+        country:             country.trim(),
+        originSubPrefecture: originSubPrefecture.trim(),
         originVillage:       originVillage.trim(),
-        function:            associationTitle.trim()    || undefined,
+        function:            associationTitle.trim(),
       };
       
       const updated = await api.updateMyProfile(payload) as ExtendedAdminProfile;
@@ -494,6 +500,8 @@ export default function AdminProfilePage() {
         }
         .aprf-toast.ok  { background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-065f46, #065F46); border-color: var(--bd-a7f3d0, #A7F3D0); }
         .aprf-toast.err { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-b91c1c, #B91C1C); border-color: var(--bd-fecaca, #FECACA); }
+        /* Sur téléphone, le message reste visible au-dessus du menu, où que l'on soit dans la page. */
+        @media (max-width: 768px) { .aprf-toast { position: fixed; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 1200; box-shadow: 0 10px 28px rgba(0,0,0,.16); } }
 
         @keyframes aprfin  { to { opacity: 1; transform: translateY(0); } }
         @keyframes aprfspin { to { transform: rotate(360deg); } }
@@ -615,7 +623,8 @@ export default function AdminProfilePage() {
               <div className="aprf-grid-2" style={{ marginBottom: '1rem' }}>
                 <div className="aprf-field">
                   <label className="aprf-label">Téléphone</label>
-                  <input className="aprf-input" value={phone} onChange={e => setPhone(e.target.value)} disabled={!isEditing} placeholder="+33 6 …" />
+                  <PhoneInput value={phone} onChange={setPhone} country={country} disabled={!isEditing} className="aprf-input" />
+                  {!isEditing && <PhoneStatus phone={me?.phone} />}
                 </div>
                 <div className="aprf-field">
                   <label className="aprf-label">{labelOf('associationRole', 'Poste occupé')}</label>

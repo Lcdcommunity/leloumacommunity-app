@@ -1,5 +1,15 @@
 //web/app/(protected)/super-admin/profile/page.tsx
 //
+// v1.3 — 🔥 CORRIGÉ (« le numéro de téléphone ne s'enregistre pas ») :
+//   • le message de réussite ou d'erreur s'affichait en haut de page, hors écran sur téléphone : il est maintenant
+//     fixé au-dessus du menu du bas et reste visible ; la réponse du serveur est comparée au numéro saisi ;
+//   • un champ vidé n'était pas transmis (l'ancienne valeur revenait) : il est désormais réellement effacé ;
+//   • profil et association sont enregistrés séparément : une erreur sur l'un n'est plus confondue avec l'autre ;
+//   • le « Site web » n'était jamais enregistré (mauvais nom de champ) ;
+//   • « Square Jean Macé » n'est plus coupé en « N° Square » ;
+//   • champs verrouillés visuellement distincts, bouton « Modifier » aussi en haut de chaque fiche ;
+//   • indicatif choisi d'après le pays, avertissement si le numéro est partagé, vérification par WhatsApp.
+//
 // v1.2 — 🔥 CORRIGÉ (multi-association) : fonctions, communes d'origine et pays viennent des listes de l'association
 //   au lieu d'être écrits en dur ; ajout du village d'origine. La fonction officielle est désormais réellement
 //   enregistrée par le serveur : plus de valeur par défaut « Super Administrateur » injectée dans le formulaire.
@@ -18,6 +28,8 @@ import { api, type FullUserProfile } from '../../../../lib/api-client';
 import type { Association } from '../../../../types/association';
 import { ListSelect } from '../../../../components/form-lists/ListSelect';
 import { useFormLists } from '../../../../hooks/useFormLists';
+import { PhoneInput } from '../../../../components/phone/PhoneInput';
+import { PhoneStatus } from '../../../../components/phone/PhoneStatus';
 
 type FlashMessage = { text: string; ok: boolean } | null;
 
@@ -27,6 +39,17 @@ const CURRENCIES = [
   { value: 'EUR', label: 'EUR — Euro' },
   { value: 'USD', label: 'USD — Dollar américain' },
 ];
+
+/** Sépare « 12 bis … » en N° + voie, uniquement si l'adresse commence vraiment par un numéro. */
+function splitAddress(line: string): [string, string] {
+  const match = line.match(/^(\d+\S*)\s+(.*)/);
+  return match ? [match[1], match[2]] : ['', line];
+}
+
+/** Chiffres significatifs d'un numéro : « +33… », « 0033… » et les espaces désignent le même. */
+function phoneDigits(value?: string | null): string {
+  return (value ?? '').replace(/\D/g, '').replace(/^00/, '');
+}
 
 function resolveMediaUrl(url?: string | null): string | null {
   if (!url) return null;
@@ -47,6 +70,8 @@ export default function SuperAdminProfilePage() {
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [isEditingAssoc, setIsEditingAssoc] = useState(false);
+  const [savingAssoc, setSavingAssoc] = useState(false);
   const [message, setMessage] = useState<FlashMessage>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -113,6 +138,13 @@ export default function SuperAdminProfilePage() {
     return () => { if (avatarPreview?.startsWith('blob:')) URL.revokeObjectURL(avatarPreview); };
   }, [avatarPreview]);
 
+  // Une réussite disparaît seule ; une erreur reste jusqu'à ce qu'on la ferme.
+  useEffect(() => {
+    if (!message?.ok) return;
+    const timer = window.setTimeout(() => setMessage(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
   function populateUserFields(user: FullUserProfile | null) {
     if (!user) return;
     setFirstName(user.firstName || '');
@@ -121,10 +153,9 @@ export default function SuperAdminProfilePage() {
     
     setAssociationTitle(user.associationTitle || user.function || '');
 
-    const line1 = user.addressLine1 || '';
-    const numMatch = line1.match(/^(\S+)\s+(.*)/);
-    if (numMatch) { setAddrNum(numMatch[1]); setAddrLabel(numMatch[2]); }
-    else { setAddrNum(''); setAddrLabel(line1); }
+    const [num, label] = splitAddress(user.addressLine1 || '');
+    setAddrNum(num);
+    setAddrLabel(label);
     
     setPostalCode(user.postalCode || '');
     setCity(user.city || '');
@@ -141,10 +172,9 @@ export default function SuperAdminProfilePage() {
     setAssocRegNumber(assoc.registrationNumber || '');
     setAssocEmail(assoc.email || '');
     setAssocPhone(assoc.phone || '');
-    const a1 = assoc.addressLine1 || '';
-    const nm = a1.match(/^(\S+)\s+(.*)/);
-    if (nm) { setAssocAddrNum(nm[1]); setAssocAddrLabel(nm[2]); }
-    else { setAssocAddrNum(''); setAssocAddrLabel(a1); }
+    const [num, label] = splitAddress(assoc.addressLine1 || '');
+    setAssocAddrNum(num);
+    setAssocAddrLabel(label);
     setAssocPostalCode(assoc.postalCode || '');
     setAssocCity(assoc.city || '');
     setAssocCountry(assoc.country || '');
@@ -153,12 +183,27 @@ export default function SuperAdminProfilePage() {
     setAssocDescription(assoc.description || '');
   }
 
-  function handleCancel() {
+  function startProfileEdit() {
+    setMessage(null);
+    setIsEditing(true);
+  }
+
+  function cancelProfileEdit() {
     populateUserFields(me);
-    populateAssocFields(association);
     setIsEditing(false);
     setMessage(null);
     setAvatarPreview(null);
+  }
+
+  function startAssocEdit() {
+    setMessage(null);
+    setIsEditingAssoc(true);
+  }
+
+  function cancelAssocEdit() {
+    populateAssocFields(association);
+    setIsEditingAssoc(false);
+    setMessage(null);
   }
 
   async function uploadAvatar(file: File) {
@@ -192,26 +237,25 @@ export default function SuperAdminProfilePage() {
     await uploadAvatar(file);
   }
 
-  async function handleSubmit(e: FormEvent) {
+  async function saveProfile(e: FormEvent) {
     e.preventDefault();
+    if (!isEditing) return;
     setSaving(true);
     setMessage(null);
-    
-    try {
-      const addressLine1 = [addrNum.trim(), addrLabel.trim()].filter(Boolean).join(' ') || undefined;
-      const assocAddressLine1 = [assocAddrNum.trim(), assocAddrLabel.trim()].filter(Boolean).join(' ') || undefined;
 
+    try {
+      const sentPhone = phone.trim();
+      // Les chaînes vides sont transmises : elles effacent la valeur enregistrée.
       const userPayload: Partial<FullUserProfile> = {
         firstName: firstName.trim() || undefined,
         lastName: lastName.trim() || undefined,
-        phone: phone.trim() || undefined,
-        // Chaîne vide transmise : permet d'effacer la fonction ou le village.
+        phone: sentPhone,
         associationTitle: associationTitle.trim(),
-        addressLine1,
-        postalCode: postalCode.trim() || undefined,
-        city: city.trim() || undefined,
-        country: country.trim() || undefined,
-        originSubPrefecture: originSubPrefecture.trim() || undefined,
+        addressLine1: [addrNum.trim(), addrLabel.trim()].filter(Boolean).join(' '),
+        postalCode: postalCode.trim(),
+        city: city.trim(),
+        country: country.trim(),
+        originSubPrefecture: originSubPrefecture.trim(),
         originVillage: originVillage.trim(),
       };
 
@@ -219,33 +263,56 @@ export default function SuperAdminProfilePage() {
       setMe(updatedUser);
       populateUserFields(updatedUser);
 
-      if (association?.id) {
-        const assocPayload = {
-          name: assocName.trim() || undefined,
-          legalName: assocLegalName.trim() || undefined,
-          registrationNumber: assocRegNumber.trim() || undefined,
-          email: assocEmail.trim() || undefined,
-          phone: assocPhone.trim() || undefined,
-          addressLine1: assocAddressLine1,
-          postalCode: assocPostalCode.trim() || undefined,
-          city: assocCity.trim() || undefined,
-          country: assocCountry.trim() || undefined,
-          defaultCurrency: assocCurrency || undefined,
-          website: assocWebsite.trim() || undefined,
-          description: assocDescription.trim() || undefined,
-        };
-        const updatedAssoc = await api.updateAssociation(assocPayload);
-        setAssociation(updatedAssoc);
-        populateAssocFields(updatedAssoc);
+      // Le serveur peut avoir ajouté l'indicatif : on compare la fin du numéro.
+      const kept = sentPhone ? phoneDigits(updatedUser.phone).endsWith(phoneDigits(sentPhone).replace(/^0+/, '')) : !updatedUser.phone;
+      if (!kept) {
+        setMessage({ text: `Le serveur a gardé le numéro « ${updatedUser.phone || 'vide'} » au lieu de « ${sentPhone || 'vide'} ».`, ok: false });
+        return;
       }
-
       setIsEditing(false);
-      setMessage({ text: 'Profil et association mis à jour avec succès.', ok: true });
+      setMessage({ text: updatedUser.phone ? `Profil enregistré. Téléphone : ${updatedUser.phone}` : 'Profil enregistré.', ok: true });
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : 'Erreur de sauvegarde';
-      setMessage({ text: errorMsg, ok: false });
+      setMessage({ text: `Profil non enregistré : ${errorMsg}`, ok: false });
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function saveAssociation(e: FormEvent) {
+    e.preventDefault();
+    if (!isEditingAssoc) return;
+    if (!association?.id) {
+      setMessage({ text: "Les informations de l'association n'ont pas pu être chargées. Rechargez la page.", ok: false });
+      return;
+    }
+    setSavingAssoc(true);
+    setMessage(null);
+
+    try {
+      const updatedAssoc = await api.updateAssociation({
+        name: assocName.trim() || undefined,
+        legalName: assocLegalName.trim(),
+        registrationNumber: assocRegNumber.trim(),
+        email: assocEmail.trim(),
+        phone: assocPhone.trim(),
+        addressLine1: [assocAddrNum.trim(), assocAddrLabel.trim()].filter(Boolean).join(' '),
+        postalCode: assocPostalCode.trim(),
+        city: assocCity.trim(),
+        country: assocCountry.trim(),
+        defaultCurrency: assocCurrency || undefined,
+        websiteUrl: assocWebsite.trim(),
+        description: assocDescription.trim(),
+      });
+      setAssociation(updatedAssoc);
+      populateAssocFields(updatedAssoc);
+      setIsEditingAssoc(false);
+      setMessage({ text: 'Association enregistrée.', ok: true });
+    } catch (err: unknown) {
+      const errorMsg = err instanceof Error ? err.message : 'Erreur de sauvegarde';
+      setMessage({ text: `Association non enregistrée : ${errorMsg}`, ok: false });
+    } finally {
+      setSavingAssoc(false);
     }
   }
 
@@ -299,8 +366,6 @@ export default function SuperAdminProfilePage() {
         .saprf-role-dot { width: 5px; height: 5px; background: #DC2626; border-radius: 50%; }
         .saprf-assoc-tag { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.63rem; font-weight: 700; background: var(--bg-fff7ed, #FFF7ED); color: var(--fg-c2410c, #C2410C); padding: 0.28rem 0.7rem; border-radius: 99px; border: 1px solid var(--bd-fed7aa, #FED7AA); letter-spacing: 0.03em; }
 
-        .saprf-compact-feedback { margin-bottom: 1rem; }
-
         /* Panel */
         .saprf-panel { background: var(--bgw-95, rgba(255,255,255,0.95)); backdrop-filter: blur(16px); border-radius: 22px; border: 1px solid rgba(220,38,38,0.09); box-shadow: 0 4px 24px rgba(220,38,38,0.06), 0 1px 2px rgba(0,0,0,0.03); overflow: hidden; opacity: 0; transform: translateY(12px); animation: saprfin 0.55s 0.2s cubic-bezier(.22,1,.36,1) forwards; margin-bottom: 1.25rem; }
         .saprf-section { padding: 1.5rem 1.75rem; border-bottom: 1px solid rgba(220,38,38,0.06); }
@@ -308,7 +373,7 @@ export default function SuperAdminProfilePage() {
         .saprf-section-head { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
         .saprf-section-ico { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-dc2626, #DC2626); }
         .saprf-section-title { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 600; color: var(--fg-991b1b, #991B1B); letter-spacing: -0.01em; }
-        .saprf-section-divider { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(220,38,38,0.18), transparent); min-width: 60px; }
+        .saprf-section-divider { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(220,38,38,0.18), transparent); min-width: 12px; }
 
         /* Grilles */
         .saprf-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
@@ -327,7 +392,7 @@ export default function SuperAdminProfilePage() {
           box-sizing: border-box; -webkit-appearance: none; appearance: none;
         }
         .saprf-input:focus, .saprf-select:focus { border-color: rgba(220,38,38,0.55); box-shadow: 0 0 0 3px rgba(220,38,38,0.10); }
-        .saprf-input:disabled, .saprf-select:disabled { background: var(--bg-ffffff, #ffffff); color: var(--fg-000000, #000000); cursor: default; border-color: rgba(220,38,38,0.10); }
+        .saprf-input:disabled, .saprf-select:disabled { background: var(--bg-fafafa, #FAFAFA); color: var(--fg-000000, #000000); -webkit-text-fill-color: currentColor; opacity: 1; cursor: default; border: 1.5px dashed rgba(148,163,184,0.45); }
         .saprf-input::placeholder { color: rgba(0,0,0,0.35); }
         .saprf-input-readonly { background: var(--bg-fafafa, #FAFAFA) !important; color: var(--fg-64748b, #64748B) !important; border-color: rgba(220,38,38,0.08) !important; }
         .saprf-input.mono, .saprf-select.mono { font-family: 'DM Mono', monospace; }
@@ -337,7 +402,7 @@ export default function SuperAdminProfilePage() {
 
         .saprf-textarea { width: 100%; min-height: 88px; padding: 0.75rem 1rem; border-radius: 11px; border: 1.5px solid rgba(220,38,38,0.15); background: var(--bg-ffffff, #ffffff); font-family: 'DM Sans', sans-serif; font-size: 0.875rem; color: var(--fg-000000, #000000); font-weight: 500; outline: none; resize: vertical; transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box; }
         .saprf-textarea:focus { border-color: rgba(220,38,38,0.55); box-shadow: 0 0 0 3px rgba(220,38,38,0.10); }
-        .saprf-textarea:disabled { background: var(--bg-ffffff, #ffffff); color: var(--fg-000000, #000000); cursor: default; border-color: rgba(220,38,38,0.10); }
+        .saprf-textarea:disabled { background: var(--bg-fafafa, #FAFAFA); color: var(--fg-000000, #000000); -webkit-text-fill-color: currentColor; opacity: 1; cursor: default; border: 1.5px dashed rgba(148,163,184,0.45); }
 
         .saprf-footer { padding: 1.25rem 1.75rem; border-top: 1px solid rgba(220,38,38,0.07); display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; background: rgb(var(--bgc-254-242-242, 254 242 242) / 0.35); }
         .saprf-btn-primary { height: 46px; padding: 0 1.5rem; background: linear-gradient(135deg, #991B1B, #DC2626); border: none; border-radius: 11px; color: white; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; box-shadow: 0 4px 16px rgba(220,38,38,0.28); transition: transform 0.15s, box-shadow 0.2s; white-space: nowrap; }
@@ -347,9 +412,14 @@ export default function SuperAdminProfilePage() {
         .saprf-btn-secondary:hover:not(:disabled) { background: var(--bg-fef2f2, #FEF2F2); border-color: rgba(220,38,38,0.38); }
         .saprf-spinner-btn { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: saprfspin 0.7s linear infinite; }
 
-        .saprf-toast { display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1rem; border-radius: 11px; font-size: 0.8rem; font-weight: 700; border: 1px solid; animation: saprfin 0.3s cubic-bezier(.22,1,.36,1); }
+        .saprf-toast { position: fixed; z-index: 1200; right: 24px; bottom: 24px; max-width: min(440px, calc(100vw - 24px)); display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 1rem; border-radius: 14px; font-size: 0.85rem; line-height: 1.4; font-weight: 700; border: 1px solid; box-shadow: 0 10px 30px rgba(0,0,0,0.18); animation: saprfpop 0.3s cubic-bezier(.22,1,.36,1); }
+        .saprf-toast-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .saprf-toast-close { background: none; border: none; color: inherit; font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 0 0.15rem; }
         .saprf-toast.ok { background: var(--bg-ecfdf5, #ECFDF5); color: var(--fg-065f46, #065F46); border-color: var(--bd-a7f3d0, #A7F3D0); }
         .saprf-toast.err { background: var(--bg-fef2f2, #FEF2F2); color: var(--fg-b91c1c, #B91C1C); border-color: var(--bd-fecaca, #FECACA); }
+        @keyframes saprfpop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .saprf-pill { margin-left: auto; height: 32px; padding: 0 0.95rem; border-radius: 99px; border: 1.5px solid rgba(220,38,38,0.3); background: var(--bg-ffffff, #ffffff); color: var(--fg-991b1b, #991B1B); font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
 
         @keyframes saprfin { to { opacity: 1; transform: translateY(0); } }
         @keyframes saprfspin { to { transform: rotate(360deg); } }
@@ -358,10 +428,13 @@ export default function SuperAdminProfilePage() {
           .saprf-wrap { padding: 0.85rem 0.85rem 4rem; }
           .saprf-section { padding: 1.1rem 1rem; }
           .saprf-footer { flex-direction: column; align-items: stretch; }
-          .saprf-btn-primary, .saprf-btn-secondary, .saprf-toast { width: 100%; justify-content: center; }
+          .saprf-btn-primary, .saprf-btn-secondary { width: 100%; justify-content: center; }
           .saprf-avatar-wrap { width: 84px; height: 84px; }
           .saprf-avatar { width: 84px; height: 84px; }
           .saprf-avatar-edit-btn { width: 34px; height: 34px; right: -4px; bottom: -4px; }
+        }
+        @media (max-width: 768px) {
+          .saprf-toast { left: 12px; right: 12px; margin: 0 auto; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
         }
         @media (max-width: 430px) {
           .saprf-grid-2 { grid-template-columns: minmax(0, 1fr); }
@@ -422,20 +495,8 @@ export default function SuperAdminProfilePage() {
           </div>
         </div>
 
-        {message && (
-          <div className="saprf-compact-feedback">
-            <div className={`saprf-toast ${message.ok ? 'ok' : 'err'}`}>
-              {message.ok
-                ? <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
-                : <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><path strokeLinecap="round" d="M12 8v4m0 4h.01" /></svg>}
-              {message.text}
-            </div>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit}>
-
-          {/* ══ PANEL 1 — PROFIL PERSONNEL ══ */}
+        {/* ══ PANEL 1 — PROFIL PERSONNEL ══ */}
+        <form onSubmit={saveProfile}>
           <div className="saprf-panel">
 
             {/* Identité & Contact */}
@@ -446,6 +507,9 @@ export default function SuperAdminProfilePage() {
                 </div>
                 <span className="saprf-section-title">Identité &amp; Contact</span>
                 <div className="saprf-section-divider" />
+                {!isEditing && (
+                  <button type="button" className="saprf-pill" onClick={startProfileEdit}>Modifier</button>
+                )}
               </div>
 
               <div className="saprf-grid-2" style={{ marginBottom: '1rem' }}>
@@ -466,7 +530,8 @@ export default function SuperAdminProfilePage() {
                 </div>
                 <div className="saprf-field">
                   <label className="saprf-label">Téléphone</label>
-                  <input className="saprf-input" value={phone} onChange={e => setPhone(e.target.value)} disabled={!isEditing} placeholder="+33 6 …" />
+                  <PhoneInput value={phone} onChange={setPhone} country={country} disabled={!isEditing} className="saprf-input" selectClassName="saprf-select" />
+                  {!isEditing && <PhoneStatus phone={me?.phone} />}
                 </div>
               </div>
 
@@ -553,22 +618,25 @@ export default function SuperAdminProfilePage() {
 
             <div className="saprf-footer">
               {!isEditing ? (
-                <button type="button" className="saprf-btn-primary" onClick={() => setIsEditing(true)}>
+                <button type="button" className="saprf-btn-primary" onClick={startProfileEdit}>
                   <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                   Modifier mes informations
                 </button>
               ) : (
                 <>
-                  <button type="button" className="saprf-btn-secondary" onClick={handleCancel} disabled={saving}>Annuler</button>
+                  <button type="button" className="saprf-btn-secondary" onClick={cancelProfileEdit} disabled={saving}>Annuler</button>
                   <button type="submit" className="saprf-btn-primary" disabled={saving}>
-                    {saving ? <><div className="saprf-spinner-btn" />Enregistrement…</> : <><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>Enregistrer tout</>}
+                    {saving ? <><div className="saprf-spinner-btn" />Enregistrement…</> : <><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>Enregistrer mon profil</>}
                   </button>
                 </>
               )}
             </div>
           </div>
 
-          {/* ══ PANEL 2 — ASSOCIATION ══ */}
+        </form>
+
+        {/* ══ PANEL 2 — ASSOCIATION ══ */}
+        <form onSubmit={saveAssociation}>
           <div className="saprf-panel">
 
             {/* Identité légale */}
@@ -579,27 +647,30 @@ export default function SuperAdminProfilePage() {
                 </div>
                 <span className="saprf-section-title">Identité légale de l&apos;association</span>
                 <div className="saprf-section-divider" />
+                {!isEditingAssoc && (
+                  <button type="button" className="saprf-pill" onClick={startAssocEdit}>Modifier</button>
+                )}
               </div>
 
               <div className="saprf-grid-2" style={{ marginBottom: '1rem' }}>
                 <div className="saprf-field">
                   <label className="saprf-label">Nom usuel</label>
-                  <input className="saprf-input" value={assocName} onChange={e => setAssocName(e.target.value)} disabled={!isEditing} placeholder="Ex : LCD" />
+                  <input className="saprf-input" value={assocName} onChange={e => setAssocName(e.target.value)} disabled={!isEditingAssoc} placeholder="Ex : LCD" />
                 </div>
                 <div className="saprf-field">
                   <label className="saprf-label">Nom légal complet</label>
-                  <input className="saprf-input" value={assocLegalName} onChange={e => setAssocLegalName(e.target.value)} disabled={!isEditing} placeholder="Ex : Lélouma Communauté Diaspora" />
+                  <input className="saprf-input" value={assocLegalName} onChange={e => setAssocLegalName(e.target.value)} disabled={!isEditingAssoc} placeholder="Ex : Lélouma Communauté Diaspora" />
                 </div>
               </div>
 
               <div className="saprf-field" style={{ marginBottom: '1rem' }}>
                 <label className="saprf-label">N° Enregistrement</label>
-                <input className="saprf-input mono" value={assocRegNumber} onChange={e => setAssocRegNumber(e.target.value)} disabled={!isEditing} placeholder="Ex : W751234567" />
+                <input className="saprf-input mono" value={assocRegNumber} onChange={e => setAssocRegNumber(e.target.value)} disabled={!isEditingAssoc} placeholder="Ex : W751234567" />
               </div>
 
               <div className="saprf-field">
                 <label className="saprf-label">Description <span className="opt">Optionnel</span></label>
-                <textarea className="saprf-textarea" value={assocDescription} onChange={e => setAssocDescription(e.target.value)} disabled={!isEditing} placeholder="Présentation de l'association, ses missions…" />
+                <textarea className="saprf-textarea" value={assocDescription} onChange={e => setAssocDescription(e.target.value)} disabled={!isEditingAssoc} placeholder="Présentation de l'association, ses missions…" />
               </div>
             </div>
 
@@ -616,17 +687,17 @@ export default function SuperAdminProfilePage() {
               <div className="saprf-grid-2" style={{ marginBottom: '1rem' }}>
                 <div className="saprf-field">
                   <label className="saprf-label">Email officiel</label>
-                  <input className="saprf-input" value={assocEmail} onChange={e => setAssocEmail(e.target.value)} disabled={!isEditing} placeholder="contact@association.org" />
+                  <input className="saprf-input" value={assocEmail} onChange={e => setAssocEmail(e.target.value)} disabled={!isEditingAssoc} placeholder="contact@association.org" />
                 </div>
                 <div className="saprf-field">
                   <label className="saprf-label">Téléphone siège</label>
-                  <input className="saprf-input" value={assocPhone} onChange={e => setAssocPhone(e.target.value)} disabled={!isEditing} placeholder="+224 6…" />
+                  <PhoneInput value={assocPhone} onChange={setAssocPhone} country={assocCountry} disabled={!isEditingAssoc} className="saprf-input" selectClassName="saprf-select" />
                 </div>
               </div>
 
               <div className="saprf-field">
                 <label className="saprf-label">Site web <span className="opt">Optionnel</span></label>
-                <input className="saprf-input" value={assocWebsite} onChange={e => setAssocWebsite(e.target.value)} disabled={!isEditing} placeholder="https://…" />
+                <input className="saprf-input" value={assocWebsite} onChange={e => setAssocWebsite(e.target.value)} disabled={!isEditingAssoc} placeholder="https://…" />
               </div>
             </div>
 
@@ -643,27 +714,27 @@ export default function SuperAdminProfilePage() {
               <div className="saprf-grid-num" style={{ marginBottom: '1rem' }}>
                 <div className="saprf-field">
                   <label className="saprf-label">N°</label>
-                  <input className="saprf-input" value={assocAddrNum} onChange={e => setAssocAddrNum(e.target.value)} disabled={!isEditing} placeholder="12" />                </div>
+                  <input className="saprf-input" value={assocAddrNum} onChange={e => setAssocAddrNum(e.target.value)} disabled={!isEditingAssoc} placeholder="12" />                </div>
                 <div className="saprf-field">
                   <label className="saprf-label">Libellé de voie</label>
-                  <input className="saprf-input" value={assocAddrLabel} onChange={e => setAssocAddrLabel(e.target.value)} disabled={!isEditing} placeholder="Rue des Acacias…" />
+                  <input className="saprf-input" value={assocAddrLabel} onChange={e => setAssocAddrLabel(e.target.value)} disabled={!isEditingAssoc} placeholder="Rue des Acacias…" />
                 </div>
               </div>
 
               <div className="saprf-grid-2" style={{ marginBottom: '1rem' }}>
                 <div className="saprf-field">
                   <label className="saprf-label">Code postal</label>
-                  <input className="saprf-input" value={assocPostalCode} onChange={e => setAssocPostalCode(e.target.value)} disabled={!isEditing} placeholder="75001" />
+                  <input className="saprf-input" value={assocPostalCode} onChange={e => setAssocPostalCode(e.target.value)} disabled={!isEditingAssoc} placeholder="75001" />
                 </div>
                 <div className="saprf-field">
                   <label className="saprf-label">Ville</label>
-                  <input className="saprf-input" value={assocCity} onChange={e => setAssocCity(e.target.value)} disabled={!isEditing} placeholder="Paris" />
+                  <input className="saprf-input" value={assocCity} onChange={e => setAssocCity(e.target.value)} disabled={!isEditingAssoc} placeholder="Paris" />
                 </div>
               </div>
 
               <div className="saprf-field">
                 <label className="saprf-label">Pays</label>
-                {isEditing ? (
+                {isEditingAssoc ? (
                   <ListSelect code="country" value={assocCountry} onChange={setAssocCountry} placeholder="Sélectionnez un pays..." selectClassName="saprf-select" inputClassName="saprf-input" />
                 ) : (
                   <input className="saprf-input" value={assocCountry} disabled placeholder="France" />
@@ -683,7 +754,7 @@ export default function SuperAdminProfilePage() {
 
               <div className="saprf-field" style={{ maxWidth: 320 }}>
                 <label className="saprf-label">Devise principale</label>
-                <select className="saprf-select mono" value={assocCurrency} onChange={e => setAssocCurrency(e.target.value)} disabled={!isEditing}>
+                <select className="saprf-select mono" value={assocCurrency} onChange={e => setAssocCurrency(e.target.value)} disabled={!isEditingAssoc}>
                   {CURRENCIES.map(c => (
                     <option key={c.value} value={c.value}>{c.label}</option>
                   ))}
@@ -692,16 +763,16 @@ export default function SuperAdminProfilePage() {
             </div>
 
             <div className="saprf-footer">
-              {!isEditing ? (
-                <button type="button" className="saprf-btn-primary" onClick={() => setIsEditing(true)}>
+              {!isEditingAssoc ? (
+                <button type="button" className="saprf-btn-primary" onClick={startAssocEdit}>
                   <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                   Modifier l&apos;association
                 </button>
               ) : (
                 <>
-                  <button type="button" className="saprf-btn-secondary" onClick={handleCancel} disabled={saving}>Annuler</button>
-                  <button type="submit" className="saprf-btn-primary" disabled={saving}>
-                    {saving ? <><div className="saprf-spinner-btn" />Enregistrement…</> : <><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>Enregistrer tout</>}
+                  <button type="button" className="saprf-btn-secondary" onClick={cancelAssocEdit} disabled={savingAssoc}>Annuler</button>
+                  <button type="submit" className="saprf-btn-primary" disabled={savingAssoc}>
+                    {savingAssoc ? <><div className="saprf-spinner-btn" />Enregistrement…</> : <><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>Enregistrer l&apos;association</>}
                   </button>
                 </>
               )}
@@ -709,6 +780,13 @@ export default function SuperAdminProfilePage() {
           </div>
 
         </form>
+
+        {message && (
+          <div className={`saprf-toast ${message.ok ? 'ok' : 'err'}`} role={message.ok ? 'status' : 'alert'}>
+            <span className="saprf-toast-text">{message.text}</span>
+            <button type="button" className="saprf-toast-close" onClick={() => setMessage(null)} aria-label="Fermer le message">×</button>
+          </div>
+        )}
       </div>
     </AppShell>
   );

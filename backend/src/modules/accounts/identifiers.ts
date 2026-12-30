@@ -2,12 +2,17 @@
 //
 // v1.0 — 🆕 Règles PURES de l'identifiant de connexion : e-mail OU numéro de téléphone.
 //
-// Les numéros restent saisis librement en base. On les compare sur les chiffres :
+// v1.1 — 🆕 normalizePhone : ajoute l'indicatif du pays à un numéro national (enregistrement au format « +… »).
+//
+// On compare les numéros sur les chiffres :
 //   « +33 6 12 34 56 78 », « 0033612345678 » et « 06 12 34 56 78 » désignent le même téléphone.
 //
 
 /** Indicatifs dont le « 0 » national disparaît après l'indicatif (+33 06… → +336…). Ailleurs (ex. +225) il compte. */
-const TRUNK_ZERO_DIALS = ['33', '32', '41', '44', '49', '31'];
+const TRUNK_ZERO_DIALS = ['33', '32', '41', '44', '49', '31', '212'];
+
+/** Pays où le « 0 » initial fait partie du numéro international (+225 07…, +229 01…). */
+const KEEP_ZERO_DIALS = ['225', '229', '242', '39'];
 
 export function isEmailIdentifier(raw: string): boolean {
   return raw.includes('@');
@@ -36,6 +41,22 @@ export function toInternationalPhone(raw: string | null | undefined): string | n
     }
   }
   return digits.length >= 8 && digits.length <= 15 ? `+${digits}` : null;
+}
+
+/**
+ * Numéro au format international « +33612345678 ». `dial` = indicatif à ajouter à un numéro national.
+ * Null si le numéro est illisible, ou national sans indicatif connu.
+ */
+export function normalizePhone(raw: string | null | undefined, dial?: string | null): string | null {
+  const value = String(raw ?? '').trim();
+  if (value.startsWith('+') || value.startsWith('00')) return toInternationalPhone(value);
+  const code = digitsOf(dial);
+  let digits = digitsOf(value);
+  if (!code || digits.length < 6) return null;
+  // Indicatif déjà tapé sans « + » (224622343131) : on ne l'ajoute pas deux fois.
+  if (digits.startsWith(code) && digits.length - code.length >= 8) return toInternationalPhone(`+${digits}`);
+  if (digits.startsWith('0') && !KEEP_ZERO_DIALS.includes(code)) digits = digits.slice(1);
+  return toInternationalPhone(`+${code}${digits}`);
 }
 
 /** 7 derniers chiffres : clé de recherche (index SQL `users_phone_tail_idx`). Null si trop court. */

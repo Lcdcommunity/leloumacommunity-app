@@ -1,4 +1,5 @@
 //backend/src/modules/member/member.service.ts
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : indicatif du pays ajouté automatiquement, un numéro par compte.
 //
 // v2.3 — 🔥 CORRIGÉ (retard de cotisation) : les trois fonctions de calcul (mois couverts, retard, plus ancien mois
 //   impayé) recopiées ici vivent désormais dans common/utils/contribution-lateness.util.ts (règle unique pour tout le
@@ -366,6 +367,7 @@ export class MemberService {
     // Un membre ne peut qu'AJOUTER un e-mail s'il n'en a pas ; en changer reste impossible ici, comme avant.
     const identifiers = await identifierChanges(this.prisma, current, {
       phone: dto.phone,
+      country: dto.country,
       ...(!current.email && dto.email ? { email: dto.email } : {}),
     });
 

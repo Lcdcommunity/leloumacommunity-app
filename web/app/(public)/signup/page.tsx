@@ -1,4 +1,5 @@
 // web/app/(public)/signup/page.tsx
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Le numéro est enregistré avec son indicatif, même saisi au format national.
 // v3.6 — 🆕 lien « Voir comment faire » vers le guide animé (/guide), seulement si l'association en a un.
 //
 // v3.5 — 🆕 après l'inscription : vérifier son numéro sur WhatsApp (si configuré).
@@ -40,6 +41,7 @@ import { LANGUAGES } from '../../../lib/languages';
 import { formListsPublicApi, type FormList } from '../../../lib/form-lists-api';
 import { WhatsAppVerifyButton } from '../../../components/accounts/WhatsAppButtons';
 import { getGuide } from '../../../content/guide';
+import { normalizePhone } from '../../../lib/phone';
 
 type PublicAntenna = {
   id: string;
@@ -296,7 +298,7 @@ export default function MemberSignupPage() {
         return null;
       case 'phone': {
         if (!phone.trim()) return t('signup.errPhoneReq', 'Le téléphone est requis.');
-        if (!email.trim() && !/^\s*(\+|00)/.test(phone)) {
+        if (!email.trim() && !countryDial && !/^\s*(\+|00)/.test(phone)) {
           return t('signup.errPhoneDial', "Sans e-mail, le numéro doit commencer par l'indicatif du pays (ex. +33, +224).");
         }
         if (countryDial) {
@@ -371,7 +373,7 @@ export default function MemberSignupPage() {
       if (email.trim()) formData.append('email', email.trim());
       formData.append('password', password);
       formData.append('antennaId', antennaId);
-      formData.append('phone', phone.trim());
+      formData.append('phone', normalizePhone(phone, countryDial) ?? phone.trim());
       if (finalCountry) formData.append('country', finalCountry.trim());
       formData.append('termsAccepted', String(termsAccepted));
 
@@ -643,7 +645,7 @@ export default function MemberSignupPage() {
               ) : (
                 <p className="sp-success-text">
                   {t('signup.successNoEmail', 'Un administrateur va valider votre compte. Ensuite, connectez-vous avec ce numéro :')}<br />
-                  <strong translate="no">{phone.trim()}</strong>
+                  <strong translate="no">{normalizePhone(phone, countryDial) ?? phone.trim()}</strong>
                 </p>
               )}
               {whatsappVerifyUrl && (

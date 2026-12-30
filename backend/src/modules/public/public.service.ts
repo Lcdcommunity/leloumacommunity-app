@@ -1,4 +1,5 @@
 // backend/src/modules/public/public.service.ts
+// v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : indicatif du pays ajouté automatiquement, un numéro par compte.
 // 🔥 MODIFIÉ (12/2026) : l'inscription renvoie le lien WhatsApp de vérification du numéro.
 // v+ — 🆕 INSCRIPTION SANS E-MAIL : le téléphone suffit (compte directement « à valider »).
 import { Injectable, BadRequestException, ConflictException } from '@nestjs/common';
@@ -26,9 +27,6 @@ export class PublicService {
    * Inscription d'un nouveau membre via le formulaire public
    */
   async signup(dto: MemberSignupDto, avatar?: Express.Multer.File) {
-    // E-mail OU téléphone : sans e-mail, le numéro (avec indicatif) devient l'identifiant et doit être libre.
-    const { email: emailLower, phone } = await checkIdentifiers(this.prisma, { email: dto.email, phone: dto.phone });
-
     const antenna = await this.prisma.antenna.findUnique({
       where: { id: dto.antennaId },
       include: { association: { include: { logoFile: true } } }
@@ -41,6 +39,14 @@ export class PublicService {
     if (!antenna.association.isActive) {
       throw new BadRequestException("Cette association n'accepte plus de nouvelles inscriptions pour le moment.");
     }
+
+    // E-mail OU téléphone : le numéro, mis au format international, ne doit appartenir à aucun autre compte.
+    const { email: emailLower, phone } = await checkIdentifiers(this.prisma, {
+      email: dto.email,
+      phone: dto.phone,
+      associationId: antenna.associationId,
+      countries: [dto.country, antenna.country],
+    });
 
     const passwordHash = await bcrypt.hash(dto.password, 12);
 

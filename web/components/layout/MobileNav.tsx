@@ -8,6 +8,8 @@
 //   Il montre maintenant l'emblème choisi par l'association (drapeau, couleurs, image) ou une icône de menu.
 //   🆕 « Emblème & drapeau » (🏳️) pour le super admin, vers /super-admin/emblem. Page neuve.
 //
+// v+ — 🆕 AJOUT : lien « Numéros de téléphone » du super admin (/super-admin/phones). Page neuve.
+//
 // v2.1 — 🆕 AJOUT (listes des formulaires) : « Listes des formulaires » (📋) pour le super admin, vers /super-admin/form-lists. Page neuve.
 //
 // v2.0 — 🆕 AJOUT (relances de retard) : « Relances de retard » (🔔) pour le super admin, vers /super-admin/late-reminders. Page neuve.
@@ -168,6 +170,7 @@ const superAdminItems: NavItem[] = [
   { href: '/super-admin/legal',         label: 'Mentions légales',    ico: E.document,     section: 'Outils'    },
   { href: '/super-admin/form-lists',    label: 'Listes des formulaires', ico: '📋',         section: 'Outils'    },
   { href: '/super-admin/emblem',        label: 'Emblème & drapeau',   ico: '🏳️',           section: 'Outils'    },
+  { href: '/super-admin/phones',        label: 'Numéros de téléphone', ico: '📞',          section: 'Outils'    },
   { href: '/super-admin/settings',      label: 'Paramètres',          ico: E.settings,     section: 'Outils'    },
 ];
 
