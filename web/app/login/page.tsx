@@ -25,12 +25,12 @@
 // v1.1 — 🔒 Message « déconnecté pour inactivité » : /login?reason=idle (redirection
 //   de la déconnexion automatique) affiche un avis dans le bandeau d'erreur existant.
 //
+// v+ — 🆕 La plante qui pousse remplace le rideau d'accueil (composant transitions/GrowingPlant).
 'use client';
 
 import { FormEvent, useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import { AdaptiveLogo } from '../../components/AdaptiveLogo';
 import PageHero from '../../components/PageHero';
 import { login, firstPassword, needsNewPassword } from '../../lib/auth';
@@ -39,11 +39,11 @@ import { useTranslation } from 'react-i18next';
 import i18n, { changeAppLanguage } from '../../lib/i18n';
 import { LANGUAGES } from '../../lib/languages';
 import { takeIdentifier } from '../../lib/login-prefill';
+import { GrowingPlant } from '../../components/transitions/GrowingPlant';
 
 export const dynamic = 'force-dynamic';
 
 
-const FOLDS_TOTAL = 14;
 
 export default function LoginPage() {
   const router = useRouter();
@@ -73,8 +73,7 @@ export default function LoginPage() {
   const [loading, setLoading]       = useState(false);
   const [mounted, setMounted]       = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showCurtain, setShowCurtain]   = useState(false);
-  const [curtainOpen, setCurtainOpen]   = useState(false);
+  const [showPlant, setShowPlant]       = useState(false);
   const [helpOpen, setHelpOpen]     = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -196,17 +195,15 @@ export default function LoginPage() {
     }
   }
 
-  /** Rideau d'accueil puis redirection vers l'espace du rôle. */
+  /** Animation d'accueil (la plante qui pousse) puis redirection vers l'espace du rôle. */
   function enter(role?: string) {
-    setShowCurtain(true);
-    setCurtainOpen(false);
+    setShowPlant(true);
     let target = '/dashboard';
     if      (role === 'SYSTEM_ADMIN')  target = '/system-admin';
     else if (role === 'SUPER_ADMIN')   target = '/super-admin';
     else if (role === 'ANTENNA_ADMIN') target = '/admin';
     else if (role === 'MEMBER')        target = '/member';
-    timerRef.current = window.setTimeout(() => setCurtainOpen(true),        1500) as unknown as number;
-    timerRef.current = window.setTimeout(() => router.replace(target),      4500) as unknown as number;
+    timerRef.current = window.setTimeout(() => router.replace(target),      4700) as unknown as number;
   }
 
   async function onSubmitNewPassword(e: FormEvent) {
@@ -224,11 +221,6 @@ export default function LoginPage() {
     }
   }
 
-  const curtainFolds = Array.from({ length: FOLDS_TOTAL }, (_, i) => {
-    const goLeft     = i < FOLDS_TOTAL / 2;
-    const distCenter = Math.abs(i - (FOLDS_TOTAL / 2 - 0.5));
-    return { id: i, goLeft, openDelay: distCenter * 0.12 };
-  });
 
   const fullAddress = [theme.addressLine1, theme.addressLine2, theme.postalCode, theme.city, theme.country]
     .filter(Boolean)
@@ -473,59 +465,6 @@ export default function LoginPage() {
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .tc-container { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
-        .tc-emblem {
-          position: fixed; inset: 0; z-index: 10000;
-          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
-          opacity: 1; transform: scale(1);
-          transition: opacity 0.8s ease, transform 0.8s ease;
-        }
-        .tc-emblem--fade { opacity: 0; transform: scale(1.15); }
-        .tc-logo-wrap {
-          width: 140px; height: 140px;
-          background: var(--bg-ffffff, white); border-radius: 50%; padding: 12px;
-          box-shadow: 0 15px 40px rgba(0,0,0,0.5), inset 0 0 10px rgba(0,0,0,0.1);
-          border: 4px solid var(--gold-accent); position: relative;
-        }
-        .tc-text {
-          font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 700;
-          color: var(--gold-accent); letter-spacing: 0.18em; text-transform: uppercase;
-          text-shadow: 0 4px 15px rgba(0,0,0,0.6);
-          animation: tc-pulse 2s ease-in-out infinite alternate;
-        }
-        @keyframes tc-pulse {
-          from { opacity: 0.85; text-shadow: 0 4px 10px rgba(0,0,0,0.4); }
-          to   { opacity: 1;    text-shadow: 0 6px 20px rgba(0,0,0,0.7); }
-        }
-        .tc-fold {
-          position: absolute; top: -10px; bottom: 0;
-          transform-origin: top center;
-          box-shadow: 4px 0 20px rgba(0,0,0,0.4);
-          will-change: transform, opacity;
-        }
-        .tc-fabric {
-          position: absolute; inset: 0;
-          background: linear-gradient(90deg, var(--floa-dark) 0%, var(--floa-blue) 30%, var(--floa-mid) 65%, var(--floa-dark) 100%);
-          box-shadow: inset 5px 0 15px rgba(0,0,0,0.4), inset -5px 0 15px rgba(0,0,0,0.4);
-          border-bottom: 15px solid var(--gold-accent);
-        }
-        .tc-fabric::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%); }
-        .tc-fold--open[data-go="left"]  { animation: tc-open-left  2.6s cubic-bezier(0.65,0,0.25,1) both; }
-        .tc-fold--open[data-go="right"] { animation: tc-open-right 2.6s cubic-bezier(0.65,0,0.25,1) both; }
-        @keyframes tc-open-left {
-          0%   { transform: scaleX(1) translateX(0) skewX(0);             opacity: 1; }
-          15%  { transform: scaleX(1.03) translateX(2px) skewX(0);        opacity: 1; }
-          45%  { transform: scaleX(0.4) translateX(-15vw) skewX(8deg);    opacity: 0.9; }
-          100% { transform: scaleX(0.04) translateX(-120vw) skewX(15deg); opacity: 0; }
-        }
-        @keyframes tc-open-right {
-          0%   { transform: scaleX(1) translateX(0) skewX(0);             opacity: 1; }
-          15%  { transform: scaleX(1.03) translateX(-2px) skewX(0);       opacity: 1; }
-          45%  { transform: scaleX(0.4) translateX(15vw) skewX(-8deg);    opacity: 0.9; }
-          100% { transform: scaleX(0.04) translateX(120vw) skewX(-15deg); opacity: 0; }
-        }
-
-
         /* ── 🌙 MODE SOMBRE : palette locale de la page (la classe .dark est posée sur <html>) ── */
         .dark {
           --floa-sky:    color-mix(in srgb, ${theme.primary} 30%, #0B1220);
@@ -559,8 +498,6 @@ export default function LoginPage() {
           .lp-root { padding: 2rem 0 3rem; background: linear-gradient(160deg, var(--floa-sky) 0%, #BFDBFE 50%, #93C5FD 100%); }
           .lp-card { border-radius: 28px; background: var(--bgw-95, rgba(255,255,255,0.95)); box-shadow: none; margin: 0 1rem; }
           .lp-orb { display: none; }
-          .tc-logo-wrap { width: 110px; height: 110px; }
-          .tc-text { font-size: 2.2rem; }
         }
 
         /* ── 📱 Compact : tout le formulaire visible sans défiler (téléphones) ── */
@@ -597,32 +534,7 @@ export default function LoginPage() {
         compact
       />
 
-      {showCurtain && (
-        <div className="tc-container" aria-hidden>
-          <div className={`tc-emblem ${curtainOpen ? 'tc-emblem--fade' : ''}`}>
-            {theme.logoUrl && (
-              <div className="tc-logo-wrap">
-                <Image src={theme.logoUrl} alt="Emblème" fill style={{ objectFit: 'contain', padding: '8px' }} unoptimized />
-              </div>
-            )}
-            <div className="tc-text">BIENVENUE</div>
-          </div>
-          {curtainFolds.map((fold) => (
-            <div
-              key={fold.id}
-              className={`tc-fold ${curtainOpen ? 'tc-fold--open' : ''}`}
-              data-go={fold.goLeft ? 'left' : 'right'}
-              style={{
-                left: `${(fold.id / FOLDS_TOTAL) * 100}%`,
-                width: `${100 / FOLDS_TOTAL + 0.5}%`,
-                animationDelay: curtainOpen ? `${fold.openDelay}s` : '0s',
-              }}
-            >
-              <div className="tc-fabric" />
-            </div>
-          ))}
-        </div>
-      )}
+      {showPlant && <GrowingPlant variant="welcome" name={theme.name} logoUrl={theme.logoUrl} />}
 
       <div className="lp-root" dir={isRTL ? 'rtl' : 'ltr'}>
         <div className="lp-orb lp-orb-1" />
