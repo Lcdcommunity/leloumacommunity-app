@@ -1,4 +1,5 @@
 // backend/src/modules/project-votes/project-vote-eligibility.service.ts
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 //
 // v1.1 — 🔥 CORRIGÉ (retard de cotisation) : le retard part du MOIS DE CRÉATION du compte (avant : `approvedAt || createdAt`)
 //   et utilise le calcul unique de common/utils/contribution-lateness.util.ts, comme tous les autres écrans.
@@ -29,7 +30,7 @@ const MEMBER_SELECT = {
   createdAt: true,
   contributions: {
     where: { status: ContributionStatus.VALIDATED, purpose: { in: QUOTA_PURPOSES } },
-    select: { monthReference: true, yearReference: true, validatedAt: true, createdAt: true, amount: true },
+    select: { monthReference: true, yearReference: true, coversPriorMonths: true, validatedAt: true, createdAt: true, amount: true },
   },
   memberships: {
     orderBy: { isPrimary: 'desc' as const },
@@ -64,7 +65,7 @@ export class ProjectVoteEligibilityService {
   }
 
   private lateOf(
-    u: { createdAt: Date; contributions: Array<{ monthReference: number | null; yearReference: number | null; validatedAt: Date | null; createdAt: Date; amount: unknown }>; memberships: Array<{ antenna: { defaultCurrency: string } | null }> },
+    u: { createdAt: Date; contributions: Array<{ monthReference: number | null; yearReference: number | null; coversPriorMonths: boolean; validatedAt: Date | null; createdAt: Date; amount: unknown }>; memberships: Array<{ antenna: { defaultCurrency: string } | null }> },
     pricing: Record<string, number>,
     asOf?: Date,
   ): number {

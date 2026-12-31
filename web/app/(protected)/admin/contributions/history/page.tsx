@@ -1,4 +1,5 @@
 // web/app/(protected)/admin/contributions/history/page.tsx
+// v+ — 🆕 Indique un rattrapage de mois d'avant l'inscription.
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
 //
@@ -79,6 +80,7 @@ const MONTHS_FR = [
 type ContributionWithReference = Contribution & {
   monthReference?: number | null;
   yearReference?: number | null;
+  coversPriorMonths?: boolean;
 };
 
 function formatMonthRef(c: Contribution): string | null {
@@ -96,7 +98,7 @@ function formatMonthRef(c: Contribution): string | null {
     return null;
   }
 
-  return `${MONTHS_FR[month - 1]} ${year}`;
+  return `${MONTHS_FR[month - 1]} ${year}${contribution.coversPriorMonths ? ' (avant inscription)' : ''}`;
 }
 
 function StatusBadge({ status }: { status: ContributionStatus | string }) {

@@ -1,4 +1,5 @@
 // backend/src/modules/elections/election-eligibility.service.ts
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 //
 // v1.2 — countElectorate(…, asOf) : nombre d'inscrits À UNE DATE (comptes créés avant elle, retard calculé à
 //   cette date), pour figer l'électorat d'un scrutin clos.
@@ -62,7 +63,7 @@ export class ElectionEligibilityService {
           createdAt: true,
           contributions: {
             where: { status: ContributionStatus.VALIDATED, purpose: { in: QUOTA_PURPOSES } },
-            select: { monthReference: true, yearReference: true, validatedAt: true, createdAt: true, amount: true },
+            select: { monthReference: true, yearReference: true, coversPriorMonths: true, validatedAt: true, createdAt: true, amount: true },
           },
           memberships: {
             orderBy: { isPrimary: 'desc' },
@@ -128,7 +129,7 @@ export class ElectionEligibilityService {
             createdAt: true,
             contributions: {
               where: { status: ContributionStatus.VALIDATED, purpose: { in: QUOTA_PURPOSES } },
-              select: { monthReference: true, yearReference: true, validatedAt: true, createdAt: true, amount: true },
+              select: { monthReference: true, yearReference: true, coversPriorMonths: true, validatedAt: true, createdAt: true, amount: true },
             },
             memberships: {
               orderBy: { isPrimary: 'desc' },

@@ -1,4 +1,5 @@
 //backend/src/modules/contributions/contributions.service.ts
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 //
 // v1.4 — 🔥 CORRIGÉ (retard de cotisation) : les helpers de calcul recopiés ici vivent désormais dans
 //   common/utils/contribution-lateness.util.ts (règle unique). Le mois de création du compte du bénéficiaire est
@@ -233,6 +234,7 @@ export class ContributionsService {
             select: {
               monthReference: true,
               yearReference: true,
+              coversPriorMonths: true,
               validatedAt: true,
               createdAt: true,
               amount: true,
@@ -713,6 +715,7 @@ export class ContributionsService {
               select: {
                 monthReference: true,
                 yearReference: true,
+                coversPriorMonths: true,
                 validatedAt: true,
                 createdAt: true,
                 amount: true,

@@ -1,4 +1,5 @@
 // web/app/(protected)/super-admin/settings/page.tsx
+// v+ — 🆕 Carte « Mois d'avant l'inscription » : activer / limiter le rattrapage pour l'association.
 // v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : champ commun (indicatif automatique).
 //
 // 🌙 MODE SOMBRE (correctif) : fonds clairs oubliés (dégradés, rgba quasi blancs, palettes locales) convertis en variables --bg-*/--bgc-* (palette dans app/theme-dark.css). Mode clair strictement identique.
@@ -54,6 +55,7 @@ import { LANGUAGES } from '../../../../lib/languages';
 import { usePushNotifications } from '../../../../hooks/usePushNotifications';
 import { PushTestButton } from '../../../../components/settings/PushTestButton';
 import { PhoneInput } from '../../../../components/phone/PhoneInput';
+import { PriorMonthsSettingsCard } from '../../../../components/contributions/PriorMonthsSettingsCard';
 
 type PricingMap = Record<string, { monthlyQuota: string; membershipCard: string; expenseValidationThreshold: string }>;
 const SUPPORTED_CURRENCIES = ['EUR', 'GNF', 'USD', 'XOF'];
@@ -744,6 +746,9 @@ export default function SuperAdminSettingsPage() {
                   </div>
                 )}
               </div>
+
+              {/* Rattrapage des mois d'avant l'inscription (carte autonome) */}
+              <PriorMonthsSettingsCard />
 
               {/* Panel 2 : Paramètres & Préférences */}
               <form onSubmit={handlePreferencesSubmit}>

@@ -1,4 +1,5 @@
 // backend/src/modules/late-reminders/late-reminders.service.ts
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 // 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.2 — 🔥 CORRIGÉ (retard de cotisation) : le retard part du MOIS DE CRÉATION du compte (avant : `approvedAt || createdAt`,
@@ -187,7 +188,7 @@ export class LateRemindersService {
           createdAt: true,
           contributions: {
             where: { status: ContributionStatus.VALIDATED, purpose: { in: QUOTA_PURPOSES } },
-            select: { monthReference: true, yearReference: true, validatedAt: true, createdAt: true, amount: true },
+            select: { monthReference: true, yearReference: true, coversPriorMonths: true, validatedAt: true, createdAt: true, amount: true },
           },
           memberships: {
             where: { ...okMembership, ...(antennaIds.length ? { antennaId: { in: antennaIds } } : {}) },

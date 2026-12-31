@@ -1,4 +1,5 @@
 // backend/src/modules/whatsapp/whatsapp.service.ts
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 //
 // v1.2 — 🆕 « cotisation » : le membre reçoit ses mois à régler (mêmes règles de numéro exact et de calcul du
 //   retard que le reste de l'application).
@@ -151,7 +152,7 @@ export class WhatsappService {
       this.prisma.association.findUnique({ where: { id: user.associationId }, select: { name: true, domainName: true } }),
       this.prisma.contribution.findMany({
         where: { memberUserId: user.id, status: ContributionStatus.VALIDATED, purpose: { in: quota } },
-        select: { monthReference: true, yearReference: true, validatedAt: true, createdAt: true, amount: true },
+        select: { monthReference: true, yearReference: true, coversPriorMonths: true, validatedAt: true, createdAt: true, amount: true },
       }),
       this.prisma.contribution.count({ where: { memberUserId: user.id, status: ContributionStatus.PENDING_VALIDATION, purpose: { in: quota } } }),
       this.prisma.membership.findFirst({

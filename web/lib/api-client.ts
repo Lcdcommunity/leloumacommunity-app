@@ -1,4 +1,5 @@
 //web/lib/api-client.ts
+// v+ — 🆕 Cotisations : champ facultatif `coversPriorMonths` (mois d'avant l'inscription).
 // 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.9 — 🆕 listAntennaMembers() expose `statusCounts` (compteurs de l'annuaire en cartes).
@@ -864,6 +865,8 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
        currency?: string | null;
        earliestUnpaidMonth?: number | null;
        earliestUnpaidYear?: number | null;
+      memberSinceMonth?: number | null;
+      memberSinceYear?: number | null;
      }>>(`/member/search-users?q=${encodeURIComponent(q)}`),
 
   // 🔥 AJOUT : recherche de membre côté admin (formulaire "Cotiser pour un
@@ -1005,6 +1008,9 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
     purpose?: string;
     receiptFileAssetId?: string | null;
     targetMemberId?: string;
+    monthReference?: number;
+    yearReference?: number;
+    coversPriorMonths?: boolean;
   }) =>
     http<Contribution, typeof body>('/member/contributions', { method: 'POST', body }),
 
@@ -1022,6 +1028,7 @@ getPublicOriginLocalities: (domain?: string, code?: string) => {
     purpose?: string;
     monthReference?: number;
     yearReference?: number;
+    coversPriorMonths?: boolean;
   }) =>
     http<Contribution, typeof body>('/admin/contributions/for-member', { method: 'POST', body }),
 

@@ -1,5 +1,8 @@
 // backend/src/common/utils/contribution-lateness.util.ts
 //
+// v1.2 — 🆕 Rattrapage FACULTATIF des mois d'avant l'inscription (`coversPriorMonths`, choisi explicitement) :
+//   ces mois peuvent être payés mais ne sont jamais dus. Les versements sans ce choix sont comptés comme avant.
+//
 // v1.1 — 🆕 `lateMonthList` (quels mois sont dus) et `paidUntil`, pour la réponse « cotisation » sur WhatsApp.
 //
 // v1.0 — 🆕 NOUVEAU (retard de cotisation : UNE seule règle pour tout le code).
@@ -29,6 +32,8 @@ export interface QuotaContribution {
   validatedAt: Date | null;
   createdAt: Date;
   amount?: unknown;
+  /** Obligatoire : toute lecture destinée à ce calcul doit sélectionner ce champ. */
+  coversPriorMonths: boolean;
 }
 
 export interface MonthRef {
@@ -37,6 +42,8 @@ export interface MonthRef {
 }
 
 const MAX_MONTHS_PER_PAYMENT = 48;
+/** Jusqu'où un membre peut rattraper, à titre facultatif, des mois d'avant son inscription. */
+export const MAX_PRIOR_MONTHS = 24;
 
 export function monthKey(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, '0')}`;
@@ -58,6 +65,22 @@ export function clampToStartMonth(ref: MonthRef, start: MonthRef): MonthRef {
 }
 
 /**
+ * Mois de référence à enregistrer. Sans demande explicite, un mois antérieur à l'inscription est ramené au mois
+ * d'inscription (règle 2). Avec `wantsPrior`, il est conservé (rattrapage facultatif, MAX_PRIOR_MONTHS au plus).
+ */
+export function anchorReference(
+  ref: MonthRef,
+  start: MonthRef,
+  wantsPrior: boolean,
+): { month: number; year: number; coversPriorMonths: boolean } {
+  if (!wantsPrior || monthIndex(ref) >= monthIndex(start)) {
+    return { ...clampToStartMonth(ref, start), coversPriorMonths: false };
+  }
+  const index = Math.max(monthIndex(ref), monthIndex(start) - MAX_PRIOR_MONTHS);
+  return { month: ((index - 1) % 12) + 1, year: Math.floor((index - 1) / 12), coversPriorMonths: true };
+}
+
+/**
  * Mois couverts par les versements. Un seul versement peut couvrir plusieurs mois (montant ÷ tarif mensuel).
  * Avec `joinDate`, aucun versement ne commence avant le mois de création du compte (règle 2).
  */
@@ -69,7 +92,10 @@ export function buildCoveredMonths(
   const covered = new Set<string>();
   const start = joinDate ? startMonthOf(joinDate) : null;
 
-  for (const c of contributions) {
+  // Les rattrapages d'avant l'inscription passent en dernier : ils ne recouvrent jamais un mois déjà payé.
+  const ordered = [...contributions].sort((a, b) => Number(a.coversPriorMonths) - Number(b.coversPriorMonths));
+
+  for (const c of ordered) {
     const amt = c.amount != null ? Number(c.amount) : 0;
     const numMonths =
       monthlyPrice > 0 && amt > 0
@@ -83,10 +109,18 @@ export function buildCoveredMonths(
       const d = new Date(c.validatedAt ?? c.createdAt);
       ref = { month: d.getMonth() + 1, year: d.getFullYear() };
     }
-    if (start) ref = clampToStartMonth(ref, start);
+    if (start && !c.coversPriorMonths) ref = clampToStartMonth(ref, start);
 
     let { month: m, year: y } = ref;
     for (let i = 0; i < numMonths; i++) {
+      // Rattrapage : le surplus glisse sur le prochain mois non payé, la somme versée n'est jamais perdue.
+      while (c.coversPriorMonths && covered.has(monthKey(y, m))) {
+        m++;
+        if (m > 12) {
+          m = 1;
+          y++;
+        }
+      }
       covered.add(monthKey(y, m));
       m++;
       if (m > 12) {

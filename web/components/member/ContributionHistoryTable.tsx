@@ -1,4 +1,5 @@
 // web/components/member/ContributionHistoryTable.tsx
+// v+ — 🆕 Indique un rattrapage de mois d'avant l'inscription.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
@@ -15,6 +16,7 @@ type ExtendedContribution = Contribution & {
   purpose?: string | null;
   monthReference?: number | null;
   yearReference?: number | null;
+  coversPriorMonths?: boolean;
   submitter?: { firstName: string; lastName: string } | null;
   beneficiary?: { firstName: string; lastName: string } | null;
 };
@@ -26,9 +28,9 @@ const MONTHS_FR = [
   'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
 ];
 
-function formatMonthRef(month?: number | null, year?: number | null): string | null {
+function formatMonthRef(month?: number | null, year?: number | null, prior?: boolean): string | null {
   if (!month || !year) return null;
-  return `${MONTHS_FR[(month - 1) % 12]} ${year}`;
+  return `${MONTHS_FR[(month - 1) % 12]} ${year}${prior ? ' (avant inscription)' : ''}`;
 }
 
 function getStatusConfig(status: string) {
@@ -83,8 +85,8 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function MonthRefPill({ month, year }: { month?: number | null; year?: number | null }) {
-  const label = formatMonthRef(month, year);
+function MonthRefPill({ month, year, prior }: { month?: number | null; year?: number | null; prior?: boolean }) {
+  const label = formatMonthRef(month, year, prior);
   if (!label) {
     return <span style={{ color: '#CBD5E1', fontSize: '0.72rem', fontStyle: 'italic' }}>—</span>;
   }
@@ -314,7 +316,7 @@ function DetailPanel({
 
             <div className="dp-row">
               <span className="dp-row-label">Mois concerné</span>
-              <MonthRefPill month={item.monthReference} year={item.yearReference} />
+              <MonthRefPill month={item.monthReference} year={item.yearReference} prior={item.coversPriorMonths} />
             </div>
 
             <div className="dp-row">
@@ -531,7 +533,7 @@ export function ContributionHistoryTable({
           {sorted.map(item => {
             const purposeCfg = getPurposeConfig(item.purpose);
             const isPending = item.status === 'PENDING_VALIDATION' || item.status === 'PENDING';
-            const monthLabel = formatMonthRef(item.monthReference, item.yearReference);
+            const monthLabel = formatMonthRef(item.monthReference, item.yearReference, item.coversPriorMonths);
 
             return (
               <div

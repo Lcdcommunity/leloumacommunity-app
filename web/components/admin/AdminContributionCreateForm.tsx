@@ -1,5 +1,6 @@
 // v3.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
+// v3.2 — 🆕 Rattrapage facultatif des mois d'avant l'inscription ; les mois antérieurs ne sont plus proposés sinon.
 //
 // 🌍 LANGUES : dates et montants formatés dans la langue active (appLocale()) au lieu de 'fr-FR' en dur.
 //
@@ -20,6 +21,8 @@
 import { appLocale } from '../../lib/languages';
 import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../../lib/api-client';
+import { PriorMonthsPicker, monthIndexOf, priorStartMonth } from '../contributions/PriorMonthsPicker';
+import { usePriorMonths } from '../../hooks/usePriorMonths';
 
 const MONTHS_FR = [
   'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
@@ -98,6 +101,8 @@ export interface AdminTargetMemberResult {
   lateMonths?: number;
   earliestUnpaidMonth?: number | null;
   earliestUnpaidYear?: number | null;
+  memberSinceMonth?: number | null;
+  memberSinceYear?: number | null;
 }
 
 export interface AdminContributionValues {
@@ -110,6 +115,7 @@ export interface AdminContributionValues {
   purpose: string;
   monthReference?: number;
   yearReference?: number;
+  coversPriorMonths?: boolean;
 }
 
 interface Props {
@@ -132,6 +138,10 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
   const now = new Date();
   const [refMonth, setRefMonth] = useState(now.getMonth() + 1);
   const [refYear, setRefYear] = useState(now.getFullYear());
+  // Rattrapage facultatif d'avant l'inscription : désactivé tant qu'on ne le demande pas.
+  const [priorOn, setPriorOn] = useState(false);
+  const [priorPick, setPriorPick] = useState<number | null>(null);
+  const priorRule = usePriorMonths();
 
   // 🔥 CORRIGÉ : plus de setState synchrone dans le corps de l'effet — il
   // ne fait que lancer la recherche debouncée. La liste affichée est
@@ -155,6 +165,10 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
 
   const selectMember = (m: AdminTargetMemberResult) => {
     setMember(m);
+    setPriorOn(false);
+    setPriorPick(null);
+    setRefMonth(now.getMonth() + 1);
+    setRefYear(now.getFullYear());
     setResults([]);
     setSearchQuery('');
     if (m.earliestUnpaidMonth && m.earliestUnpaidYear) {
@@ -194,7 +208,22 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
     ? new Date(member.membershipCardExpiresAt).toLocaleDateString(appLocale())
     : null;
 
-  const years = Array.from({ length: 5 }, (_, i) => now.getFullYear() - 2 + i);
+  const startRef = member?.memberSinceMonth && member?.memberSinceYear
+    ? { month: member.memberSinceMonth, year: member.memberSinceYear }
+    : null;
+  const monthsCovered = member?.monthlyQuota && amountNum > 0 ? Math.floor(amountNum / member.monthlyQuota) : 0;
+  const priorAllowed = !!priorRule?.enabled && !!startRef;
+  const priorActive = isQuota && priorOn && priorAllowed;
+  const priorRef = startRef && priorRule ? priorStartMonth(startRef, priorPick, monthsCovered, priorRule.maxMonths) : null;
+  /** Jamais un mois d'avant l'inscription hors rattrapage. */
+  const pickMonth = (m: number, y: number) => {
+    const before = startRef && monthIndexOf({ month: m, year: y }) < monthIndexOf(startRef);
+    setRefMonth(before ? startRef.month : m);
+    setRefYear(before ? startRef.year : y);
+  };
+
+  const years = Array.from({ length: 5 }, (_, i) => now.getFullYear() - 2 + i)
+    .filter((y) => !startRef || y >= startRef.year);
 
   const isSubmitDisabled =
     isSubmitting ||
@@ -215,8 +244,9 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
       depositedAt,
       note,
       purpose,
-      monthReference: isQuota ? refMonth : undefined,
-      yearReference: isQuota ? refYear : undefined,
+      monthReference: isQuota ? (priorActive && priorRef ? priorRef.month : refMonth) : undefined,
+      yearReference: isQuota ? (priorActive && priorRef ? priorRef.year : refYear) : undefined,
+      ...(priorActive ? { coversPriorMonths: true } : {}),
     });
   };
 
@@ -504,15 +534,30 @@ export function AdminContributionCreateForm({ onSubmit, isSubmitting }: Props) {
               <span className="acf-label-badge">Mois concerné</span>
             </span>
             <div className="acf-month-ref-section">
+              {!priorActive && (
               <div className="acf-month-picker">
-                <select className="acf-select" value={refMonth} onChange={(e) => setRefMonth(Number(e.target.value))}>
-                  {MONTHS_FR.map((m, i) => <option key={i + 1} value={i + 1}>{m}</option>)}
+                <select className="acf-select" value={refMonth} onChange={(e) => pickMonth(Number(e.target.value), refYear)}>
+                  {MONTHS_FR.map((m, i) => (
+                    <option key={i + 1} value={i + 1} disabled={!!startRef && refYear === startRef.year && i + 1 < startRef.month}>{m}</option>
+                  ))}
                 </select>
-                <select className="acf-select" value={refYear} onChange={(e) => setRefYear(Number(e.target.value))}>
+                <select className="acf-select" value={refYear} onChange={(e) => pickMonth(refMonth, Number(e.target.value))}>
                   {years.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
               </div>
-              {member?.earliestUnpaidMonth && refMonth === member.earliestUnpaidMonth && refYear === member.earliestUnpaidYear && (
+              )}
+              {priorAllowed && startRef && priorRef && priorRule && (
+                <PriorMonthsPicker
+                  maxMonths={priorRule.maxMonths}
+                  start={startRef}
+                  enabled={priorOn}
+                  onToggle={(next) => { setPriorOn(next); setPriorPick(null); }}
+                  value={priorRef}
+                  onPick={(i) => setPriorPick(i)}
+                  self={false}
+                />
+              )}
+              {!priorActive && member?.earliestUnpaidMonth && refMonth === member.earliestUnpaidMonth && refYear === member.earliestUnpaidYear && (
                 <p className="acf-month-hint">
                   💡 Pré-rempli sur le plus ancien mois impayé de ce membre ({MONTHS_FR[member.earliestUnpaidMonth - 1]} {member.earliestUnpaidYear}), pour rattraper son retard en premier. Changez-le si besoin.
                 </p>

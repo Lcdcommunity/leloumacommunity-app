@@ -1,4 +1,6 @@
 //backend/src/modules/member/member.service.ts
+// v+ — 🆕 Le rattrapage d'avant l'inscription respecte le réglage de l'association (modules/prior-months).
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 // v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : indicatif du pays ajouté automatiquement, un numéro par compte.
 //
 // v2.3 — 🔥 CORRIGÉ (retard de cotisation) : les trois fonctions de calcul (mois couverts, retard, plus ancien mois
@@ -93,12 +95,14 @@ import { PushSubscriptionDto } from './dto/push-subscription.dto';
 import { LedgerService } from '../ledger/ledger.service';
 import {
   buildCoveredMonths,
-  clampToStartMonth,
+  anchorReference,
   computeLateMonths,
   findEarliestUncoveredMonth,
   startMonthOf,
   type MonthRef,
 } from '../../common/utils/contribution-lateness.util';
+import { priorMonthsRefusal } from '../prior-months/prior-months-policy';
+import { readPriorMonthsSettings } from '../prior-months/prior-months-settings';
 import { identifierChanges } from '../accounts/identifiers.db';
 
 @Injectable()
@@ -246,6 +250,7 @@ export class MemberService {
         select: {
           monthReference: true,
           yearReference: true,
+          coversPriorMonths: true,
           validatedAt: true,
           createdAt: true,
           amount: true,
@@ -516,6 +521,7 @@ export class MemberService {
           select: {
             monthReference: true,
             yearReference: true,
+            coversPriorMonths: true,
             validatedAt: true,
             createdAt: true,
             amount: true,
@@ -542,6 +548,8 @@ export class MemberService {
         currency,
         earliestUnpaidMonth: earliest?.month ?? null,
         earliestUnpaidYear: earliest?.year ?? null,
+        memberSinceMonth: startMonthOf(u.createdAt).month,
+        memberSinceYear: startMonthOf(u.createdAt).year,
       };
     });
   }
@@ -630,6 +638,7 @@ export class MemberService {
             select: {
               monthReference: true,
               yearReference: true,
+              coversPriorMonths: true,
               validatedAt: true,
               createdAt: true,
               amount: true,
@@ -653,14 +662,22 @@ export class MemberService {
     let refMonth: number = dto.monthReference ?? boundMonth;
     let refYear: number = dto.yearReference ?? boundYear;
 
-    // Un mois antérieur à la création du compte est ramené au mois de création (le versement reste entier).
+    // Un mois antérieur à la création du compte est ramené au mois de création (le versement reste entier),
+    // sauf rattrapage facultatif demandé explicitement.
+    let coversPriorMonths = false;
     if (
       startMonth &&
       (purpose === ContributionPurpose.REGULAR_QUOTA || purpose === ContributionPurpose.LATE_QUOTA)
     ) {
-      const anchored = clampToStartMonth({ month: refMonth, year: refYear }, startMonth);
+      if (dto.coversPriorMonths === true) {
+        const rule = await readPriorMonthsSettings(this.prisma, me.associationId);
+        const refusal = priorMonthsRefusal(rule, { month: refMonth, year: refYear }, startMonth);
+        if (refusal) throw new BadRequestException(refusal);
+      }
+      const anchored = anchorReference({ month: refMonth, year: refYear }, startMonth, dto.coversPriorMonths === true);
       refMonth = anchored.month;
       refYear = anchored.year;
+      coversPriorMonths = anchored.coversPriorMonths;
     }
 
     if (
@@ -738,11 +755,13 @@ export class MemberService {
         amount: new Prisma.Decimal(totalAmount),
         monthReference: refMonth,
         yearReference: refYear,
+        coversPriorMonths,
       });
     } else {
       contributionsToCreate.push({
         ...baseData,
         amount: new Prisma.Decimal(totalAmount),
+        coversPriorMonths,
         monthReference:
           purpose === ContributionPurpose.REGULAR_QUOTA || purpose === ContributionPurpose.LATE_QUOTA
             ? refMonth
@@ -1050,6 +1069,7 @@ export class MemberService {
             select: {
               monthReference: true,
               yearReference: true,
+              coversPriorMonths: true,
               validatedAt: true,
               createdAt: true,
               amount: true,

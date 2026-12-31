@@ -1,4 +1,5 @@
 // web/app/(protected)/member/contributions/new/page.tsx
+// v1.3 — 🔥 CORRIGÉ : le mois de référence choisi n'était pas envoyé au serveur ; ajout du rattrapage facultatif.
 //
 // v1.2 — 🔥 CORRIGÉ (retard de cotisation) : lit `stats.memberSinceMonth/Year` (mois de création du compte) et le passe
 //   au formulaire, qui ne propose plus aucun mois antérieur (un versement « janvier » pour un compte de juin ne couvrait
@@ -28,6 +29,9 @@ type ContributionFormData = {
   purpose?: string;
   receiptFileAssetId?: string;
   targetMemberId?: string;
+  monthReference?: number;
+  yearReference?: number;
+  coversPriorMonths?: boolean;
 };
 
 export default function MemberNewContributionPage() {
@@ -144,6 +148,10 @@ export default function MemberNewContributionPage() {
         purpose: values.purpose,
         receiptFileAssetId: values.receiptFileAssetId ?? null,
         targetMemberId: values.targetMemberId,
+        monthReference: values.monthReference,
+        yearReference: values.yearReference,
+        // Envoyé seulement quand le rattrapage est demandé.
+        ...(values.coversPriorMonths ? { coversPriorMonths: true } : {}),
       });
 
       setSuccess(true);

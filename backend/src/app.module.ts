@@ -1,4 +1,5 @@
 // v+ — 🆕 CANDIDATURES : CandidaciesModule (candidatures aux élections, liste électorale, annonce des résultats).
+// v+ — 🆕 RATTRAPAGE RÉGLABLE : PriorMonthsModule (le super admin active / limite les mois d'avant l'inscription).
 // v+ — 🆕 WHATSAPP et RÉGLAGE DES VOTES : WhatsappModule, VoteSettingsModule.
 // v+ — 🆕 COMPTES : AccountsModule (mot de passe provisoire par un admin).
 // backend/src/app.module.ts
@@ -43,6 +44,7 @@ import { NavBadgesModule } from './modules/nav-badges/nav-badges.module';
 import { AccountsModule } from './modules/accounts/accounts.module';
 import { WhatsappModule } from './modules/whatsapp/whatsapp.module';
 import { VoteSettingsModule } from './modules/vote-settings/vote-settings.module';
+import { PriorMonthsModule } from './modules/prior-months/prior-months.module';
 import { CandidaciesModule } from './modules/candidacies/candidacies.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -131,6 +133,7 @@ import { MemberActivityModule } from './modules/member-activity/member-activity.
     WhatsappModule, // 🆕 mot de passe oublié et vérification du numéro par WhatsApp (module isolé)
     CandidaciesModule,
     VoteSettingsModule, // 🆕 résultats des votes en direct ou à la clôture (module isolé)
+    PriorMonthsModule, // 🆕 réglage du rattrapage des mois d'avant l'inscription (module isolé)
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validateEnv,

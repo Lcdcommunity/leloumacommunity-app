@@ -1,4 +1,5 @@
 // backend/src/modules/admin/admin.service.ts
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 // v+ — 🔥 CORRIGÉ (30/12/2026) : Numéros de téléphone : indicatif du pays ajouté automatiquement, un numéro par compte.
 //
 // v1.9 — 🔥 CORRIGÉ (retard de cotisation) : listLateMembers() partait de `approvedAt || createdAt` et recopiait le
@@ -529,6 +530,7 @@ export class AdminService {
             select: {
               monthReference: true,
               yearReference: true,
+              coversPriorMonths: true,
               validatedAt: true,
               createdAt: true,
               amount: true,

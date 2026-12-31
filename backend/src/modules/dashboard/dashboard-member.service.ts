@@ -1,4 +1,5 @@
 //backend/src/modules/dashboard/dashboard-member.service.ts
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 //
 // v1.9 — 🔥 CORRIGÉ (retard de cotisation) : les trois fonctions de calcul recopiées ici vivent désormais dans
 //   common/utils/contribution-lateness.util.ts (règle unique). Le mois de création du compte est le mois de départ :
@@ -189,6 +190,7 @@ export class DashboardMemberService {
           select: {
             monthReference: true,
             yearReference: true,
+            coversPriorMonths: true,
             validatedAt: true,
             createdAt: true,
             amount: true,
@@ -325,6 +327,7 @@ export class DashboardMemberService {
           select: {
             monthReference: true,
             yearReference: true,
+            coversPriorMonths: true,
             validatedAt: true,
             createdAt: true,
             amount: true,

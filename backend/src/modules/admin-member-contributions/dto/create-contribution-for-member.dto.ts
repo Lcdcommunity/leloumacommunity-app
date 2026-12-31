@@ -1,4 +1,5 @@
 // backend/src/modules/admin-member-contributions/dto/create-contribution-for-member.dto.ts
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 //
 // v1.1 — 🔥 CORRIGÉ : ajout de @Max(999999999999.99) sur `amount` (colonne
 //   Decimal(14,2)) : au-delà, l'écriture échouait en erreur 500.
@@ -14,7 +15,7 @@ import {
   PaymentMethod,
   ContributionPurpose,
 } from '@prisma/client';
-import { IsDateString, IsEnum, IsInt, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, Min, Max } from 'class-validator';
+import { IsDateString, IsEnum, IsInt, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, Min, Max, IsBoolean } from 'class-validator';
 
 export class CreateContributionForMemberDto {
   @IsNotEmpty()
@@ -55,4 +56,9 @@ export class CreateContributionForMemberDto {
   @IsInt()
   @Min(2000)
   yearReference?: number;
+
+  /** Rattrapage facultatif de mois antérieurs à la création du compte. */
+  @IsOptional()
+  @IsBoolean()
+  coversPriorMonths?: boolean;
 }

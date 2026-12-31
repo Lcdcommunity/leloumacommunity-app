@@ -1,4 +1,6 @@
 //web/components/member/ContributionCreateForm.tsx
+// v1.4 — 🆕 Rattrapage facultatif des mois d'avant l'inscription (PriorMonthsPicker).
+// v1.4 — 🔥 CORRIGÉ : le mois choisi n'était pas transmis par la page ; il l'est désormais quand le membre le change.
 //
 // v1.3 — 🔥 CORRIGÉ (retard de cotisation) : le « Mois de référence » proposait tous les mois depuis 2 ans, y compris
 //   AVANT la création du compte. Un membre qui choisissait « Janvier » alors que son compte datait de juin voyait son
@@ -20,6 +22,8 @@
 import { appLocale } from '../../lib/languages';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { api } from '../../lib/api-client';
+import { PriorMonthsPicker, monthFromIndex, monthIndexOf, monthLabel, priorStartMonth } from '../contributions/PriorMonthsPicker';
+import { usePriorMonths } from '../../hooks/usePriorMonths';
 
 type SupportedCurrency = 'GNF' | 'EUR' | 'USD' | 'XOF' | 'GBP' | 'CAD' | 'CHF' | '';
 
@@ -32,6 +36,10 @@ export interface SearchMemberResult {
   antennaId?: string | null;
   antennaName?: string | null;
   currency?: string | null;
+  earliestUnpaidMonth?: number | null;
+  earliestUnpaidYear?: number | null;
+  memberSinceMonth?: number | null;
+  memberSinceYear?: number | null;
 }
 
 interface ContributionValues {
@@ -44,6 +52,7 @@ interface ContributionValues {
   targetMemberId?: string;
   monthReference?: number;
   yearReference?: number;
+  coversPriorMonths?: boolean;
 }
 
 interface Props {
@@ -587,10 +596,23 @@ export function ContributionCreateForm({
   // en a un, sinon repli sur le mois courant comme avant.
   const [refMonth, setRefMonth] = useState<number>(defaultMonthReference ?? now.getMonth() + 1);
   const [refYear, setRefYear] = useState<number>(defaultYearReference ?? now.getFullYear());
-  // Le mois de création du compte ne s'applique qu'au paiement « pour moi-même » (pour un tiers, le serveur
-  // ramène lui-même un mois antérieur à la création de CE membre).
-  const minRefMonth = paymentTarget === 'ME' ? minMonthReference : undefined;
-  const minRefYear = paymentTarget === 'ME' ? minYearReference : undefined;
+  // Mois d'inscription du bénéficiaire (moi, ou le membre choisi).
+  const minRefMonth = paymentTarget === 'ME' ? minMonthReference : selectedMember?.memberSinceMonth ?? undefined;
+  const minRefYear = paymentTarget === 'ME' ? minYearReference : selectedMember?.memberSinceYear ?? undefined;
+  // Tant que le membre n'a pas touché au mois, le serveur prend lui-même le plus ancien mois impayé.
+  const [monthTouched, setMonthTouched] = useState(false);
+  // Rattrapage facultatif d'avant l'inscription : désactivé tant qu'on ne le demande pas.
+  const [priorOn, setPriorOn] = useState(false);
+  const [priorPick, setPriorPick] = useState<number | null>(null);
+  const priorRule = usePriorMonths();
+
+  const resetMonthChoice = (m?: SearchMemberResult | null) => {
+    setRefMonth((m ? m.earliestUnpaidMonth : defaultMonthReference) ?? now.getMonth() + 1);
+    setRefYear((m ? m.earliestUnpaidYear : defaultYearReference) ?? now.getFullYear());
+    setMonthTouched(false);
+    setPriorOn(false);
+    setPriorPick(null);
+  };
 
   // Modal state
   const [modal, setModal] = useState<{
@@ -659,6 +681,17 @@ export function ContributionCreateForm({
 
   const showAdvanceNotice = isQuota && monthlyPrice > 0 && amountNum > monthlyPrice;
   const monthsCovered = monthlyPrice > 0 && amountNum > 0 ? Math.floor(amountNum / monthlyPrice) : 0;
+
+  const startRef = minRefMonth && minRefYear ? { month: minRefMonth, year: minRefYear } : null;
+  const priorAllowed = !!priorRule?.enabled && !!startRef;
+  const priorActive = isQuota && priorOn && priorAllowed;
+  const priorRef = startRef && priorRule ? priorStartMonth(startRef, priorPick, monthsCovered, priorRule.maxMonths) : null;
+  /** Champs « mois » envoyés au serveur pour une cotisation. */
+  const monthFields = (): Pick<ContributionValues, 'monthReference' | 'yearReference' | 'coversPriorMonths'> => {
+    if (!isQuota) return {};
+    if (priorActive && priorRef) return { monthReference: priorRef.month, yearReference: priorRef.year, coversPriorMonths: true };
+    return monthTouched ? { monthReference: refMonth, yearReference: refYear } : {};
+  };
 
   // 🔥 AJOUT : re-synchronise le montant "carte membre" quand la devise
   // détectée change (ex. on bascule vers un membre tiers dont l'antenne a
@@ -745,8 +778,7 @@ export function ContributionCreateForm({
           note: values.note,
           purpose: purposeSnapshot,
           targetMemberId: paymentTarget === 'OTHER' && selectedMember ? selectedMember.id : undefined,
-          monthReference: refMonth,
-          yearReference: refYear,
+          ...monthFields(),
         };
         setCelebrationPurpose(purposeSnapshot);
         setPendingPayload(payload);
@@ -767,8 +799,7 @@ export function ContributionCreateForm({
           note: values.note,
           purpose: purposeSnapshot,
           targetMemberId: paymentTarget === 'OTHER' && selectedMember ? selectedMember.id : undefined,
-          monthReference: refMonth,
-          yearReference: refYear,
+          ...monthFields(),
         };
 
         if (donationAmount > 0) {
@@ -866,15 +897,19 @@ export function ContributionCreateForm({
   const anticipatedMonths = useMemo(() => {
     if (!showAdvanceNotice || monthsCovered <= 0) return [];
     const months: string[] = [];
-    let m = refMonth;
-    let y = refYear;
-    for (let i = 0; i < monthsCovered && i < 12; i++) {
+    let m = priorActive && priorRef ? priorRef.month : refMonth;
+    let y = priorActive && priorRef ? priorRef.year : refYear;
+    // Rattrapage : au-delà du mois d'inscription, le surplus va sur les mois encore impayés.
+    const limit = priorActive && priorRef && startRef ? monthIndexOf(startRef) - monthIndexOf(priorRef) : 12;
+    for (let i = 0; i < monthsCovered && i < Math.min(limit, 24); i++) {
       months.push(`${MONTHS_FR[m - 1]} ${y}`);
       m++;
       if (m > 12) { m = 1; y++; }
     }
+    if (priorActive && monthsCovered > limit) months.push(`+ ${monthsCovered - limit} mois non payés ensuite`);
     return months;
-  }, [showAdvanceNotice, monthsCovered, refMonth, refYear]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showAdvanceNotice, monthsCovered, refMonth, refYear, priorActive, priorRef?.month, priorRef?.year]);
 
   const isMembershipCardPriceLocked = isMembershipCard && cardPrice > 0 && !!selectedCurrency;
 
@@ -912,7 +947,8 @@ export function ContributionCreateForm({
     // la déclenchait jamais alors qu'il correspond exactement à l'année.
     // Ici : dès que le versement couvre plus de 12 mois, il dépasse la
     // cotisation annuelle, quel que soit le mois de départ.
-    if (isQuota && monthlyPrice > 0 && monthsCovered > 12) {
+    // Un rattrapage de mois passés n'est pas une avance : pas de proposition de conversion en don.
+    if (!priorActive && isQuota && monthlyPrice > 0 && monthsCovered > 12) {
       const annualQuota = 12 * monthlyPrice;
       const excessMonths = monthsCovered - 12;
       const excessAmount = excessMonths * monthlyPrice;
@@ -958,8 +994,7 @@ export function ContributionCreateForm({
       note: values.note,
       purpose: purposeSnapshot,
       targetMemberId: paymentTarget === 'OTHER' && selectedMember ? selectedMember.id : undefined,
-      monthReference: isQuota ? refMonth : undefined,
-      yearReference: isQuota ? refYear : undefined,
+      ...monthFields(),
     };
 
     setCelebrationPurpose(purposeSnapshot);
@@ -1209,10 +1244,10 @@ export function ContributionCreateForm({
         <div className="ccf-field">
           <span className="ccf-label">Pour qui effectuez-vous ce versement ?</span>
           <div className="ccf-target-tabs">
-            <button type="button" className={`ccf-target-tab ${paymentTarget === 'ME' ? 'active' : ''}`} onClick={() => { setPaymentTarget('ME'); setSelectedMember(null); setSearchQuery(''); setSearchResults([]); }}>
+            <button type="button" className={`ccf-target-tab ${paymentTarget === 'ME' ? 'active' : ''}`} onClick={() => { setPaymentTarget('ME'); setSelectedMember(null); setSearchQuery(''); setSearchResults([]); resetMonthChoice(); }}>
               Pour moi-même
             </button>
-            <button type="button" className={`ccf-target-tab ${paymentTarget === 'OTHER' ? 'active' : ''}`} onClick={() => setPaymentTarget('OTHER')}>
+            <button type="button" className={`ccf-target-tab ${paymentTarget === 'OTHER' ? 'active' : ''}`} onClick={() => { setPaymentTarget('OTHER'); resetMonthChoice(); }}>
               Pour un autre membre
             </button>
           </div>
@@ -1246,7 +1281,7 @@ export function ContributionCreateForm({
                   {searchQuery && visibleResults.length > 0 && (
                     <div className="ccf-search-results">
                       {visibleResults.map(m => (
-                        <div key={m.id} className="ccf-search-item" onClick={() => setSelectedMember(m)}>
+                        <div key={m.id} className="ccf-search-item" onClick={() => { setSelectedMember(m); resetMonthChoice(m); }}>
                           <span className="ccf-search-name">{m.firstName} {m.lastName}</span>
                           <span className="ccf-search-meta">
                             {[m.antennaName, m.email, m.phone].filter(Boolean).join(' • ')}
@@ -1300,17 +1335,19 @@ export function ContributionCreateForm({
               <span className="ccf-label-badge">Mois concerné</span>
             </span>
             <div className="ccf-month-ref-section">
+              {!priorActive && (
+                <>
               <MonthYearPicker
                 month={refMonth}
                 year={refYear}
-                onChange={(m, y) => { setRefMonth(m); setRefYear(y); }}
+                onChange={(m, y) => { setRefMonth(m); setRefYear(y); setMonthTouched(true); }}
                 minMonth={minRefMonth}
                 minYear={minRefYear}
               />
               <p style={{ marginTop: '0.5rem', fontSize: '0.7rem', color: 'var(--fg-6b7280, #6B7280)', lineHeight: 1.5 }}>
                 Sélectionnez le mois pour lequel ce paiement est effectué.
                 {minRefMonth && minRefYear && (
-                  <> Votre compte date de <strong>{MONTHS_FR[minRefMonth - 1]} {minRefYear}</strong> : c&apos;est votre premier mois de cotisation, aucun mois avant n&apos;est dû. Payer d&apos;avance est toujours un plus pour l&apos;association.</>
+                  <> {paymentTarget === 'ME' ? 'Votre compte' : 'Son compte'} date de <strong>{MONTHS_FR[minRefMonth - 1]} {minRefYear}</strong> : c&apos;est le premier mois de cotisation dû. Payer d&apos;avance est toujours un plus pour l&apos;association.</>
                 )}
                 {showAdvanceNotice && monthsCovered > 1 && (
                   <> Le paiement sera automatiquement réparti sur <strong>{monthsCovered} mois</strong> à partir de ce mois.</>
@@ -1321,6 +1358,19 @@ export function ContributionCreateForm({
                 <p style={{ marginTop: '0.4rem', fontSize: '0.7rem', color: 'var(--fg-d97706, #D97706)', lineHeight: 1.5, fontWeight: 700 }}>
                   💡 Pré-rempli sur votre plus ancien mois impayé ({MONTHS_FR[defaultMonthReference - 1]} {defaultYearReference}), pour rattraper votre retard en premier. Changez-le si besoin.
                 </p>
+              )}
+                </>
+              )}
+              {priorAllowed && startRef && priorRef && priorRule && (
+                <PriorMonthsPicker
+                  maxMonths={priorRule.maxMonths}
+                  start={startRef}
+                  enabled={priorOn}
+                  onToggle={(next) => { setPriorOn(next); setPriorPick(null); }}
+                  value={priorRef}
+                  onPick={(i) => setPriorPick(i)}
+                  self={paymentTarget === 'ME'}
+                />
               )}
             </div>
           </div>
@@ -1408,7 +1458,9 @@ export function ContributionCreateForm({
         {showAdvanceNotice && monthsCovered > 0 && (
           <div className="ccf-anticipation-box">
             <div style={{ fontWeight: 800, marginBottom: '0.3rem' }}>
-              💡 Paiement anticipé détecté — {monthsCovered} mois couverts
+              {priorActive && priorRef
+                ? `💡 Rattrapage à partir de ${monthLabel(monthFromIndex(monthIndexOf(priorRef)))} — ${monthsCovered} mois couverts`
+                : `💡 Paiement anticipé détecté — ${monthsCovered} mois couverts`}
             </div>
             <div style={{ marginBottom: '0.5rem' }}>
               Votre paiement de <strong>{amountNum.toLocaleString(appLocale())} {selectedCurrency}</strong> sera

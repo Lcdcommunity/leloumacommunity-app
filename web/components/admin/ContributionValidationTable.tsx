@@ -1,4 +1,5 @@
 // web/components/admin/ContributionValidationTable.tsx
+// v+ — 🆕 Indique un rattrapage de mois d'avant l'inscription.
 //
 // v1.1 — 🌙 THÈME SOMBRE : couleurs en dur remplacées par var(--rôle-couleur, couleur d'origine)
 //   (palette dans app/theme-dark.css). Mode clair strictement identique ; mise en page inchangée.
@@ -22,13 +23,14 @@ type ExtendedContribution = Omit<Contribution, 'status'> & {
   memberName?: string;
   monthReference?: number | null;
   yearReference?: number | null;
+  coversPriorMonths?: boolean;
 };
 
 function formatMonthRef(c: ExtendedContribution): string | null {
   const m = c.monthReference;
   const y = c.yearReference;
   if (!m || !y) return null;
-  return `${MONTHS_FR[(m - 1) % 12]} ${y}`;
+  return `${MONTHS_FR[(m - 1) % 12]} ${y}${c.coversPriorMonths ? ' (avant inscription)' : ''}`;
 }
 
 function MonthCell({ contribution }: { contribution: ExtendedContribution }) {

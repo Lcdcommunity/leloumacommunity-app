@@ -1,4 +1,5 @@
 // backend/src/modules/candidacies/candidacies.service.ts
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 //
 // v1.0 — 🆕 Candidatures aux élections.
 //   • Membre : voit les scrutins ouverts aux candidatures, candidate à un poste, retire sa candidature.
@@ -425,7 +426,7 @@ export class CandidaciesService {
               status: ContributionStatus.VALIDATED,
               purpose: { in: [ContributionPurpose.REGULAR_QUOTA, ContributionPurpose.LATE_QUOTA] },
             },
-            select: { monthReference: true, yearReference: true, validatedAt: true, createdAt: true, amount: true },
+            select: { monthReference: true, yearReference: true, coversPriorMonths: true, validatedAt: true, createdAt: true, amount: true },
           },
           memberships: { orderBy: { isPrimary: 'desc' }, take: 1, select: { antenna: { select: { name: true, defaultCurrency: true } } } },
         },

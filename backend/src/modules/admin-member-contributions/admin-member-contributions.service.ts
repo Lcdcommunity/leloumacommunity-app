@@ -1,4 +1,6 @@
 // backend/src/modules/admin-member-contributions/admin-member-contributions.service.ts
+// v+ — 🆕 Le rattrapage d'avant l'inscription respecte le réglage de l'association (modules/prior-months).
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 //
 // v1.2 — 🔥 CORRIGÉ (retard de cotisation) : les helpers de calcul recopiés ici vivent désormais dans
 //   common/utils/contribution-lateness.util.ts (règle unique). Le mois de création du compte du membre est son mois
@@ -46,11 +48,13 @@ import { memberMapper } from '../member/member.mapper';
 import { CreateContributionForMemberDto } from './dto/create-contribution-for-member.dto';
 import {
   buildCoveredMonths,
-  clampToStartMonth,
+  anchorReference,
   computeLateMonths,
   findEarliestUncoveredMonth,
   startMonthOf,
 } from '../../common/utils/contribution-lateness.util';
+import { priorMonthsRefusal } from '../prior-months/prior-months-policy';
+import { readPriorMonthsSettings } from '../prior-months/prior-months-settings';
 
 // ─── Helper : carte membre encore valide ? ────────────────────────────────
 function hasValidCard(virtualCard: { expiresAt: Date | null; isLocked: boolean } | null | undefined): boolean {
@@ -155,6 +159,7 @@ export class AdminMemberContributionsService {
           select: {
             monthReference: true,
             yearReference: true,
+            coversPriorMonths: true,
             validatedAt: true,
             createdAt: true,
             amount: true,
@@ -190,6 +195,8 @@ export class AdminMemberContributionsService {
         lateMonths: computeLateMonths(covered, u.createdAt),
         earliestUnpaidMonth: earliest?.month ?? null,
         earliestUnpaidYear: earliest?.year ?? null,
+        memberSinceMonth: startMonthOf(u.createdAt).month,
+        memberSinceYear: startMonthOf(u.createdAt).year,
       };
     });
   }
@@ -219,6 +226,7 @@ export class AdminMemberContributionsService {
           select: {
             monthReference: true,
             yearReference: true,
+            coversPriorMonths: true,
             validatedAt: true,
             createdAt: true,
             amount: true,
@@ -282,11 +290,23 @@ export class AdminMemberContributionsService {
     let refMonth = dto.monthReference ?? boundMonth;
     let refYear = dto.yearReference ?? boundYear;
 
-    // Un mois antérieur à la création du compte est ramené au mois de création (le versement reste entier).
+    // Un mois antérieur à la création du compte est ramené au mois de création (le versement reste entier),
+    // sauf rattrapage facultatif demandé explicitement.
+    let coversPriorMonths = false;
     if (purpose === ContributionPurpose.REGULAR_QUOTA || purpose === ContributionPurpose.LATE_QUOTA) {
-      const anchored = clampToStartMonth({ month: refMonth, year: refYear }, startMonthOf(target.createdAt));
+      if (dto.coversPriorMonths === true) {
+        const rule = await readPriorMonthsSettings(this.prisma, associationId);
+        const refusal = priorMonthsRefusal(rule, { month: refMonth, year: refYear }, startMonthOf(target.createdAt));
+        if (refusal) throw new BadRequestException(refusal);
+      }
+      const anchored = anchorReference(
+        { month: refMonth, year: refYear },
+        startMonthOf(target.createdAt),
+        dto.coversPriorMonths === true,
+      );
       refMonth = anchored.month;
       refYear = anchored.year;
+      coversPriorMonths = anchored.coversPriorMonths;
     }
 
     if (purpose === ContributionPurpose.REGULAR_QUOTA || purpose === ContributionPurpose.LATE_QUOTA) {
@@ -333,6 +353,7 @@ export class AdminMemberContributionsService {
             purpose === ContributionPurpose.REGULAR_QUOTA || purpose === ContributionPurpose.LATE_QUOTA
               ? refYear
               : (dto.yearReference ?? null),
+          coversPriorMonths,
           validatedByUserId: adminId,
           validatedAt: new Date(),
         },

@@ -1,4 +1,5 @@
 // src/modules/member/member.mapper.ts
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 // 🔥 MODIFIÉ (12/2026) : `phoneVerified` (numéro prouvé par WhatsApp).
 //
 // v+ — 🔥 CORRIGÉ : `originVillage` renvoyait la COMMUNE faute de colonne : la fiche affichait la commune comme
@@ -156,6 +157,7 @@ export const memberMapper = {
       // ── AJOUTS pour détecter correctement les mois couverts ──────────────
       monthReference: c.monthReference ?? null,
       yearReference: c.yearReference ?? null,
+      coversPriorMonths: c.coversPriorMonths ?? false,
       // ─────────────────────────────────────────────────────────────────────
       submitter: c.submitter
         ? {

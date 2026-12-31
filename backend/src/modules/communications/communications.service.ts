@@ -1,4 +1,5 @@
 // backend/src/modules/communications/communications.service.ts
+// v+ — 🆕 Rattrapage facultatif des mois d'avant l'inscription (`coversPriorMonths`, cf. contribution-lateness.util.ts).
 // 🔥 MODIFIÉ (12/2026) : connexion par téléphone : l'e-mail d'un compte est devenu facultatif.
 //
 // v1.2 — 🔥 CORRIGÉ (retard de cotisation) : le ciblage « membres en retard » recopiait le calcul et partait de
@@ -176,7 +177,7 @@ export class CommunicationsService {
               status: ContributionStatus.VALIDATED,
               purpose: { in: [ContributionPurpose.REGULAR_QUOTA, ContributionPurpose.LATE_QUOTA] },
             },
-            select: { monthReference: true, yearReference: true, validatedAt: true, createdAt: true, amount: true },
+            select: { monthReference: true, yearReference: true, coversPriorMonths: true, validatedAt: true, createdAt: true, amount: true },
           },
           memberships: {
             where: { isPrimary: true },

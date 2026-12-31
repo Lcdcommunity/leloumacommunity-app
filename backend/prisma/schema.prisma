@@ -920,6 +920,8 @@ model Contribution {
   contributionDate  DateTime? 
   monthReference    Int? 
   yearReference     Int? 
+  /// Rattrapage FACULTATIF de mois antérieurs à la création du compte (choisi explicitement).
+  coversPriorMonths Boolean             @default(false)
 
   status            ContributionStatus  @default(PENDING_VALIDATION)
   memberComment     String?
